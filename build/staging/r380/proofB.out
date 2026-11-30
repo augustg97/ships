@@ -1,0 +1,27 @@
+[
+ {
+  "id": "fluyt",
+  "rule": "a sternpost through the stern lights",
+  "detail": "its head stands at y 6.62, the lowest lights' foot at 3.11"
+ },
+ {
+  "id": "east-indiaman",
+  "rule": "a sternpost through the stern lights",
+  "detail": "its head stands at y 5.50, the lowest lights' foot at 1.84"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a boom under the deck it swings over",
+  "detail": "its underside stands -0.21 m over the deck at u 0.853"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a boom through the stern",
+  "detail": "its underside stands 1.26 m under the top of the side at the stern"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a sternpost through the stern lights",
+  "detail": "its head stands at y 6.10, the lowest lights' foot at 5.10"
+ }
+]
