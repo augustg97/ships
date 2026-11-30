@@ -1,0 +1,22 @@
+[
+ {
+  "id": "ship-of-the-line",
+  "rule": "a truck off its deck",
+  "detail": "3 case(s), e.g. tier gun at u 0.085 side -1, fore: foot at 3.787, the deck under it 3.808"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a breeching off the ship's side",
+  "detail": "6 case(s), e.g. carriage at x -22.61 side -1, fore: -0.100 m inside the skin"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "gun gear in the deck",
+  "detail": "14 case(s), e.g. carriage at x -22.61 side -1, fore: 0.034 m"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a breeching not long enough to load the gun",
+  "detail": "4 case(s), e.g. carriage at x -22.61 side -1, fore: 2 m drawn, 1.825 m run in"
+ }
+]

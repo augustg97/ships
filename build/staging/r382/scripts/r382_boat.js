@@ -1,0 +1,11 @@
+const vm = require('vm'), fs = require('fs');
+const ctx = { console, Math, JSON, Float32Array, Uint16Array, Uint32Array, Int32Array, Uint8Array, Float64Array, Array, Object, Map, Set, WeakMap, Symbol, Promise, setTimeout, performance: { now: () => 0 } };
+ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx;
+ctx.document = { createElement: () => ({ getContext: () => null, style: {} }), createElementNS: () => ({ getContext: () => null, style: {} }) };
+vm.createContext(ctx); const W = process.argv[2];
+for (const f of ['three.min.js','shaders.js','hull.js']) vm.runInContext(fs.readFileSync(W + '/js/' + f, 'utf8'), ctx);
+ctx.__V = JSON.parse(fs.readFileSync(W + '/data/vessels.json', 'utf8')).vessels.filter(v => v.id === 'ship-of-the-line');
+vm.runInContext(`for (const V of __V) { if (!V.hull) continue; const g = SHIPS_HULL.buildShip(V.hull, { fine: true }); g.updateMatrixWorld(true);
+g.traverse(o => { if (!o.isMesh) return; let p = null; for (let q = o; q && !p; q = q.parent) p = q.userData && q.userData.part;
+ if (!p || !/boat/i.test(p.key + ' ' + (p.name||''))) return; const a = o.geometry.attributes.position, ix = o.geometry.index; const b = new THREE.Box3().setFromObject(o);
+ if (V.id === 'ship-of-the-line' ) console.log(V.id, p.key, p.name, o.name, o.geometry.type, 'tris', (ix ? ix.count : a.count) / 3, 'side', o.material.side, 'x', b.min.x.toFixed(2), b.max.x.toFixed(2), 'y', b.min.y.toFixed(2), b.max.y.toFixed(2), 'z', b.min.z.toFixed(2), b.max.z.toFixed(2)); }); }`, ctx);

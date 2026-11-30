@@ -74692,3 +74692,29 @@ The disk is nearly full. It opened the round with 2.4 GB free, and I deleted abo
 ───────────────────────────────────────────────────────────────────────────
 2026-11-30 10:27:45  round starting
   starting the :8149 server
+Round 381 is finished, pushed and live; I checked the live site and it carries data stamp 1796064150. August's second list is still fully worked, so this round took the 74's lower gun tier from round 380's queue.
+
+**What was wrong.** The lower tier was a generic pattern of 24 ports a side, nine of them with no gun. Earlier rounds had recorded that Steel gives no gun-deck ports. He does, at the foot of a page image that was already on disk and had been read only partway down.
+
+**What changed on the ship**
+- **Ports:** 14 a side at Steel's stations and size, each with its gun. The sills stand 6 ft over the water.
+- **Two checks agree with the source:** Steel's separate gun-deck and upper-deck tables put every lower port exactly midway between two upper ones. Every port also falls inside the ochre band read off the Eckersberg painting, with no change to the paint.
+- **Lids:** each lower port has an oak shutter hauled up level, with its hinges, rings, lead pipes and port ropes.
+- **Heights:** on both tiers, each port is now set off from the deck at its own station. On the upper tier, 11 ports had stood more than a centimetre off Steel's figures, the worst by 15 cm.
+
+**Checks**
+- **Audit:** 33 hulls, 0 problems, with three new port checks and a new rule for the lids. Deliberately broken geometry was caught in every case.
+- **Other ships:** the port changes left the other 32 hulls identical vertex for vertex. That comparison was run before the lids went in, and no other hull records lids.
+- **Frame ratchet:** 65 of 65 scored. Two moved, both showing the 74, and both were accepted with reasons. The other 63 are inside the gate.
+
+**Not settled**
+- Steel's figure for the aftermost lower port does not close on the ship's length. The record says so, and the ports are laid off from the foremost one.
+- First paint is at 8.57 MB of an 8.6 MB budget, so the next round has almost no room to add text or code.
+- The disk has 2.6 GB free.
+
+Next in the handoff: draw Steel's own sheer line, give each tier its own gun size, and finish the roundhouse's ladders and gangways.
+2026-11-30 11:21:59  round finished; HEAD is 9e6d668 Round 381 receipt: 65 of 65 frames scored; two movers, both the 74, accepted with reasons; the other 63 inside the gate
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 63368 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-11-30 11:31:59  round starting
+  starting the :8149 server

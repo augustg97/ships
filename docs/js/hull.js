@@ -4571,6 +4571,8 @@ roundhouse: { stage: 3, name: 'Roundhouse',
 what: 'A deck over the after part of the quarterdeck, with the cabins under it. Steel (1805) calls it the roundhouse. It was also called the poop.' },
 portLid: { stage: 3, name: 'Port lids',
 what: 'A shutter over each gun-deck port, hinged at the top and hauled up level when the port is open. Steel (1805) gives every gun-deck port of a 74 a lid of English oak on two iron hinges 4 in broad, with a lining 1 1/8 in thick that fits into the opening. Two port ropes run from rings on the lid up through lead pipes in the side, one over each hinge, to tackles on the gun deck. Steel gives no lid to the upper-deck ports, whose sills stand twice as high over the water. Eckersberg painted the lids of the Russian 74 Asow (1828) raised over her lower ports, in the ochre of the band around them.' },
+gunGear: { stage: 3, name: 'Breechings and gun tackles',
+what: 'The ropes that hold a gun at its port. The breeching passes round the button at the gun\'s breech, through a ring on each side of the carriage, and is clinched to a ring-bolt in the ship\'s side on each side of the port (Steel, 1794). It stops the recoil. It is long enough for the muzzle to come just inside the side, where the gun is loaded, so with the gun run out the slack lies on the deck. The tackles haul the gun out: one block hooks to the carriage, the other to the side, and the end of each rope is laid on the deck beside the carriage in fakes. Steel gives no sizes for these ropes; the model\'s are assumed.' },
 islandGun: { stage: 3, name: 'Quarterdeck guns',
 what: 'The guns on the quarterdeck, one in each port cut in its barricade. Steel (1805) '
 + 'gives a 74 seven such ports a side, 2 ft 9 in wide and 2 ft 6 in deep, with the sill '
@@ -4586,16 +4588,15 @@ what: 'Each quarterdeck gun rides a truck carriage: two stepped cheeks joined by
 + 'behind, stepped four times; long enough to run from the fore truck to the button. The '
 + 'trucks take up whatever height the port leaves. The upper-deck guns are laid as Muller lays a '
 + 'lower tier\'s: with the breech let down onto the hind axletree, the muzzle touches the top of the '
-+ 'port, so it cannot push the port lid open when the ship rolls. That puts each axis 0.84 m over '
++ 'port, so it cannot push the port lid open when the ship rolls. That puts each axis 0.90 m over '
 + 'the deck, low in a port 0.81 m deep whose sill is 0.61 m up (Steel, 1805). Muller gives no such '
 + 'rule for a quarterdeck; its guns stand on his standard carriage, with trucks four shot across. '
-+ 'The breeching and tackles that held a gun in its port are not drawn.' },
++ 'Each truck stands on the deck under it, which rises toward the middle of the ship.' },
 gun:      { stage: 3, name: 'Great guns',
-what: 'A 32-pounder is three metres long and weighs 2.7 tonnes; run out, a third '
-+ 'of the barrel stands outside the ship. They cannot be aimed — only the ship '
-+ 'can — which is the whole reason fleets learned to fight in line. And they '
-+ 'are why she fights on one tack at a time: the lee ports must stay shut or '
-+ 'she floods through them. Each barrel is turned to General Armstrong\'s rule for '
+what: 'An iron 32-pounder for sea service was 9 ft 6 in (2.9 m) long and weighed 2.7 tonnes; an 18-pounder was '
++ '9 ft long and weighed 2.1 tonnes; a 9-pounder was 8 ft 5 in long and weighed 1.2 tonnes (Falconer, 1769, from a '
++ 'measurement of 1753). Falconer gives a 74 all three: 32-pounders on the lower deck, 18-pounders on the upper '
++ 'and 9-pounders on the quarterdeck. Run out, a third of the barrel stands outside the ship. Each barrel is turned to General Armstrong\'s rule for '
 + 'iron guns, as Muller gives it (1768): a base ring, two reinforces and the chase, '
 + 'their lengths in sevenths of the gun, the metal thinning from 16 fourteenths of '
 + 'the bore at the vent to 8 at the muzzle, which swells out again at its mouth; '
@@ -6517,7 +6518,9 @@ cm: 0.62, wlPower: 2.6, stemFineness: 0.06, sternFineness: 0.42, transom: 0.20,
 forefoot: 0.26, run: 0.30, riseF: 0.55, riseA: 0.30, sheerBow: 0.9, sheerStern: 0.6,
 tumblehome: 0.0, stemRake: 0.06, sternRake: 0.02, strakes: 9, masts: [],
 };
-const bm = new THREE.Mesh(buildHullGeometry(boatSpec, 40, 14), pale);
+const shellM = pale.clone(); shellM.side = THREE.DoubleSide;
+const bm = new THREE.Mesh(buildHullGeometry(boatSpec, 40, 14), shellM);
+buildBoatInside(boatSpec, bm, pale, wood);
 let seatY = deckAtU(u) + bl * 0.060, beamY = 0, beamH = 0;
 if (boomed) {
 bm.geometry.computeBoundingBox();
@@ -6788,17 +6791,55 @@ g.add(d);
 }
 return tag(g, 'deadeye');
 }
-function buildGuns(S, group, mat) {
+function buildBoatInside(spec, bm, pale, wood) {
+const Hb = hullSurface(spec), L = spec.lwl, sp = (u, v) => surfacePoint(spec, Hb, u, v), V = p => new THREE.Vector3(...p);
+const yKeel = sp(0.5, 0)[1], side = (u, y, e) => { const q = sp(u, vAtY(spec, Hb, u, y)); return [q[0], y, e * Math.abs(q[2])]; };
+const add = (m, name) => { if (!m) return; m.name = name; bm.add(m); };
+const rail = [], ribs = [], N = 24, nr = Math.max(6, Math.round(L / 0.5));
+for (const e of [-1, 1]) {
+const g = k => { const q = sp(k / N, 1); return V([q[0], q[1], e * Math.abs(q[2])]); };
+for (let k = 0; k < N; k++) rail.push([g(k), g(k + 1)]);
+if (e > 0) { const q = g(N); rail.push([q, q.clone().setZ(-q.z)]); }
+for (let k = 1; k < nr; k++) { const u = 0.06 + 0.9 * k / nr, at = v => { const q = sp(u, v); return V([q[0], q[1] + 0.01, e * Math.max(0, Math.abs(q[2]) - 0.044)]); };
+for (let j = 0; j < 6; j++) ribs.push([at(0.12 + 0.145 * j), at(0.12 + 0.145 * (j + 1))]); }
+}
+add(ropeMesh(rail, Math.max(0.028, L * 0.0042), wood), 'boat-gunwale'); add(ropeMesh(ribs, 0.016, wood), 'boat-ribs');
+const box = [], nT = Math.max(3, Math.round(L * 0.62 / 1.0));
+for (let k = 0; k < nT; k++) {
+const u = 0.20 + 0.62 * k / (nT - 1), yS = Hb.sheer(u), y = yS - 0.25 * (yS - yKeel), c = side(u, y, 1);
+const half = Math.min(...[-1, 1].map(d => side(u + d * 0.115 / L, y - 0.04, 1)[2]));
+const q = new THREE.BoxGeometry(0.23, 0.04, 2 * half); q.translate(c[0], y - 0.02, 0); box.push(q);
+}
+for (const q of box) add(new THREE.Mesh(q, wood), 'boat-thwart');
+const pos = [], idx = [], n = 16;
+for (let k = 0; k <= n; k++) { const u = 0.16 + 0.70 * k / n, y = yKeel + 0.22 * (Hb.sheer(u) - yKeel), q = side(u, y, 1); const b = q[2] * 0.96; pos.push(q[0], y, -b, q[0], y, b, q[0], y - 0.02, b, q[0], y - 0.02, -b);
+if (k) for (let j = 0; j < 4; j++) { const a = 4 * k - 4 + j, c = 4 * k - 4 + (j + 1) % 4; idx.push(a, c, a + 4, c, c + 4, a + 4); } }
+const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+add(new THREE.Mesh(g, wood), 'boat-bottom-boards');
+}
+function gunSize(G, B, k) {
+if (G && G.lb > 0 && G.lenM > 0)
+return { len: G.lenM, r: 0.1016 * Math.cbrt(G.lb / 9) * 1.05 * (0.5 + GUN_BARREL.t.vent / 14), lb: G.lb, from: 'record' };
+return { len: B * 0.19 * k, r: B * 0.017 * k, lb: null, from: 'class' };
+}
+function deckCamberAt(S, H, u, z) {
+const b = Math.abs(deckEdge(S, H, u)[2]), a = Math.max(0, Math.min(8, 4 * (1 - z / b))), j = Math.min(7, Math.floor(a));
+const c = i => Math.sin(i * Math.PI / 8) * b * 0.035;
+return c(j) + (c(j + 1) - c(j)) * (a - j);
+}
+function buildGuns(S, group, mats) {
+const mat = mats.iron || mats.woodDark;
 const H = hullSurface(S);
 const decks = S.gunDecks || 0;
 if (!decks) return;
 const g = new THREE.Group();
-const len = S.beam * 0.19, r = S.beam * 0.017;
+const sizes = (S.guns && S.guns.tiers) || [], gear = [];
 const cg = new THREE.Group(), cMat = carriageMat(S);
-const rows = tierPortRows(S), house = gunHousing(len, r), stations = tierPortStations(S);
+const rows = tierPortRows(S), stations = tierPortStations(S);
 for (let d = 0; d < decks; d++) {
 const tier = sideBands(S).tiers[d];
 if (!tier) continue;
+const { len, r, lb, from } = gunSize(sizes[d], S.beam, 1), house = gunHousing(len, r);
 const row = rows[d], v = row.port;
 if (v > 0.985) continue;
 const st = stations[d];
@@ -6812,7 +6853,7 @@ const p = surfacePoint(S, H, u, port.v);
 for (const sgn of [-1, 1]) {
 const bar = new THREE.Mesh(gunBarrelGeometry(len, r), mat);
 bar.rotation.x = sgn * Math.PI / 2;
-bar.userData.tierGun = { deck: d, u, lenM: len, station: st ? 'record' : 'class' };
+bar.userData.tierGun = { deck: d, u, lenM: len, station: st ? 'record' : 'class', lb, size: from };
 let q = p;
 if (p[1] - r > H.deck(u)) {
 const head = surfacePoint(S, H, u, port.hi)[1], sill = surfacePoint(S, H, u, port.lo)[1], yA = head - house.rise;
@@ -6820,7 +6861,13 @@ q = surfacePoint(S, H, u, vAtY(S, H, u, yA));
 bar.userData.tierGun.laid = { rule: 'housed', head: +head.toFixed(4), sill: +sill.toFixed(4), axis: +yA.toFixed(4),
 rise: +house.rise.toFixed(4), thetaDeg: +(house.theta * 180 / Math.PI).toFixed(2), port: row.from,
 contested: `Muller lays the housed breech on the hind axletree; the model's bed lies on it ${(0.8 * house.calibre).toFixed(3)} m thick, and laid on the bed the gun would stand higher` };
-cg.add(gunCarriage(q[0], H.deck(u), yA, Math.abs(q[2]), sgn, len, r, cMat));
+const zF = Math.abs(q[2]);
+let ud = u; for (let i = 0; i < 4; i++) ud += (q[0] - deckEdge(S, H, ud)[0]) / S.lwl;
+const yD = H.deck(ud), rise = (k, dx = 0) => H.deck(ud + dx / S.lwl) - yD + deckCamberAt(S, H, ud + dx / S.lwl, zF - k);
+const car = gunCarriage(q[0], yD, yA, zF, sgn, len, r, cMat, rise);
+cg.add(car);
+if (st) gear.push({ car, rise, lb, wM: S.tierPorts[d].wM, sill, side: (dx, y) => { let uu = u + dx / S.lwl, w;
+for (let i = 0; i < 8; i++) { w = surfacePoint(S, H, uu, 0.62 + 0.38 * Math.min(1, y / H.sheer(uu))); uu += (q[0] + dx - w[0]) / S.lwl; } return [w[0], Math.abs(w[2])]; } });
 }
 bar.position.set(q[0], q[1], sgn * (Math.abs(q[2]) - len / 6));
 g.add(bar);
@@ -6829,6 +6876,7 @@ g.add(bar);
 }
 group.add(tag(g, 'gun'));
 if (cg.children.length) group.add(tag(cg, 'gunCarriage'));
+buildGunGear(group, gear, mats);
 }
 function buildPortLids(S, group, mats) {
 const rec = Array.isArray(S.tierPorts) ? S.tierPorts : [];
@@ -7657,7 +7705,7 @@ const red = S.gunCarriage && S.gunCarriage.paint === 'red';
 return red ? new THREE.MeshStandardMaterial({ color: 0x7a3226, roughness: 0.72 })
 : new THREE.MeshStandardMaterial({ color: 0x54402a, roughness: 0.78 });
 }
-function gunCarriage(x, yDeck, yAxis, zFace, sgn, len, r, mat) {
+function gunCarriage(x, yDeck, yAxis, zFace, sgn, len, r, mat, riseAt = () => 0) {
 const T = GUN_BARREL.t, c = r / (0.5 + T.vent / 14);
 const D = c * 20 / 21;
 const pr = gunBarrelProfile(len, r);
@@ -7666,8 +7714,9 @@ const R2 = (0.5 + T.r2end / 14 + GUN_BARREL.rise) * c;
 const sD = len * 2 / 3, sT = sD - len * 3 / 7, sR = sD + GUN_BARREL.cascabel * c;
 const slope = (Rb - R2) / (sD - sT), half = s => R2 + slope * (s - sT), wC = c;
 const yTop = yAxis + 0.00635, hF0 = 4.5 * D, RFmin = D;
-let RF = yTop - hF0 - yDeck, hF = hF0;
-if (RF < RFmin) { RF = RFmin; hF = yTop - yDeck - RF; }
+const riseF = riseAt(sT - 0.5 * c), riseH = riseAt(sD);
+let RF = yTop - hF0 - yDeck - riseF, hF = hF0;
+if (RF < RFmin) { RF = RFmin; hF = yTop - yDeck - riseF - RF; }
 const hR = hF / 2, RH = RF * 3.5 / 4;
 const y0 = yTop - hF - yDeck;
 const sAF = sT - 0.5 * c, sAH = sD, sF = sAF - RF, axB = 0.3048;
@@ -7699,15 +7748,15 @@ parts.push(geo);
 }
 const armOut = s => half(s) + wC + 0.012 + wC;
 put(new THREE.BoxGeometry(2 * (half(sAF) + wC), hAF, axB), 0, y0, sAF);
-const hindTop = y0 + 0.625 * D, hindBot = RH - 0.625 * D;
+const hindTop = y0 + 0.625 * D, hindBot = riseH + RH - 0.625 * D;
 put(new THREE.BoxGeometry(2 * (half(sAH) + wC), hindTop - hindBot, axB), 0, (hindTop + hindBot) / 2, sAH);
-for (const [R, sA] of [[RF, sAF], [RH, sAH]]) {
+for (const [R, sA, up] of [[RF, sAF, riseF], [RH, sAH, riseH]]) {
 const arm = new THREE.CylinderGeometry(D / 2, D / 2, 2 * armOut(sA) + 0.03, 10);
-arm.applyMatrix4(M.makeRotationZ(Math.PI / 2)); put(arm, 0, R, sA);
+arm.applyMatrix4(M.makeRotationZ(Math.PI / 2)); put(arm, 0, R + up, sA);
 for (const side of [-1, 1]) {
 const t = new THREE.CylinderGeometry(R, R, wC, 16);
 t.applyMatrix4(M.makeRotationZ(Math.PI / 2));
-put(t, side * (half(sA) + wC + 0.012 + wC / 2), R, sA);
+put(t, side * (half(sA) + wC + 0.012 + wC / 2), R + up, sA);
 }
 }
 put(new THREE.BoxGeometry(2 * half(sAF), 2 * D, D), 0, y0 + hF / 2, sAF);
@@ -7731,11 +7780,67 @@ geo.applyMatrix4(new THREE.Matrix4().makeScale(-sgn, 1, -sgn));
 geo.applyMatrix4(new THREE.Matrix4().makeTranslation(x, yDeck, sgn * zFace));
 const m = new THREE.Mesh(geo, mat);
 m.userData.carriage = { x, sgn, yDeck, yAxis, zFace, sF, sR, sT,
+sAF, sAH, sMid, len, wC, c, y0, hF, RF, RH, riseF, riseH, outFore: half(sMid) + wC, outHind: half(sAH) + wC, truckOut: armOut(sAF),
 muller: { calibre: +c.toFixed(4), shot: +D.toFixed(4), halfFore: +R2.toFixed(4), halfHind: +Rb.toFixed(4),
 hFore: +hF.toFixed(4), hRule: +hF0.toFixed(4), truckFore: +RF.toFixed(4), truckHind: +RH.toFixed(4),
 truckForeShot: +(2 * RF / D).toFixed(2),
 contested: Math.abs(hF - hF0) > 0.005 ? `side pieces ${(hF - hF0).toFixed(3)} m off Muller's 4.5 shot: the trucks are held to the 2-shot floor` : null } };
 return m;
+}
+function buildGunGear(group, list, mats) {
+if (!list.length) return;
+const V = (a, b, c) => new THREE.Vector3(a, b, c), breech = [], fall = [], iron = [], blocks = [], caps = [], read = [];
+const ball = new THREE.SphereGeometry(1, 8, 6), up = V(0, 1, 0), M = new THREE.Matrix4();
+for (const { car, rise, lb, wM, sill, side } of list) {
+const K = car.userData.carriage, rb = K.c / 6, rt = 0.011, R = { x: K.x, sgn: K.sgn };
+const at = (dx, y, s) => V(K.x + dx, K.yDeck + y, K.sgn * (K.zFace - s));
+const onSide = (dx, y) => { const [x, z] = side(dx, y), m = Math.abs(side(dx + 0.1, y)[1] - z) / 0.1; return V(x, y, K.sgn * (z - 0.03 * (1 + m))); };
+const dA = wM / 2 + 0.34, zA = [-1, 1].map(e => side(e * dA, sill - 0.12)[1]);
+const deck = (dx, s0, r) => { const s = Math.max(s0, (K.zFace - zA[dx > 0 ? 1 : 0]) * Math.abs(dx) / dA + 0.14); return at(dx, rise(s, dx) + r, s); };
+const ring = (p, rr, n) => { const a = V(1, 0, 0), b = V(0, 1, 0); for (let i = 0; i < n; i++) { const q = j => p.clone().addScaledVector(a, rr * Math.cos(j * 2 * Math.PI / n)).addScaledVector(b, rr * Math.sin(j * 2 * Math.PI / n)); iron.push([q(i), q(i + 1)]); } };
+for (const e of [-1, 1]) {
+const A = onSide(e * (wM / 2 + 0.34), sill - 0.12), C = at(e * (K.outFore + 0.03 + rb), K.y0 + 0.5 * K.hF, K.sMid);
+const N = at(e * (0.375 * K.c + rb), K.yAxis - K.yDeck, K.sAH + 1.02 * K.c), N0 = at(0, K.yAxis - K.yDeck, K.sAH + 1.02 * K.c + 0.375 * K.c * 0 + rb);
+const W = at(e * (K.outHind + 0.02 + rb), K.y0 + 0.74 * K.hF, K.sAH + 0.4 * K.c);
+const in1 = K.len / 3;
+const taut = A.distanceTo(V(C.x, C.y, C.z - K.sgn * in1));
+const pts = g => new THREE.CatmullRomCurve3([A, deck(e * (wM / 2 + 0.36 + 0.3 * g), 0.30, rb), deck(e * (K.truckOut + 0.12 + g), (0.30 + K.sMid) / 2, rb),
+deck(e * (K.truckOut + 0.12 + 0.3 * g), K.sMid, rb), C], false, 'centripetal').getPoints(16);
+const run = P => P.slice(1).reduce((q, p, i) => q + p.distanceTo(P[i]), 0);
+let g0 = 0, g1 = 1.2; for (let i = 0; i < 20; i++) { const m = (g0 + g1) / 2; if (run(pts(m)) < taut) g0 = m; else g1 = m; }
+let P = pts((g0 + g1) / 2);
+for (const p of P) { const s = K.zFace - K.sgn * p.z; p.y = Math.max(p.y, K.yDeck + rise(s, p.x - K.x) + rb); }
+if (run(P) > taut * 1.01) { const P0 = P; let h0 = 0, h1 = 1; for (let i = 0; i < 20; i++) { const h = (h0 + h1) / 2; P = P0.map((p, j) => p.clone().lerp(A.clone().lerp(C, j / (P0.length - 1)), h)); if (run(P) > taut) h0 = h; else h1 = h; } }
+for (let i = 0; i + 1 < P.length; i++) breech.push([P[i], P[i + 1]]);
+breech.push([C, W], [W, N], [N, N0]);
+ring(A, 0.06, 8); ring(C, 0.05, 8); iron.push([A, onSide(e * (wM / 2 + 0.34), sill - 0.12).setZ(A.z + K.sgn * 0.03)], [C, at(e * (K.outFore - 0.02), K.y0 + 0.5 * K.hF, K.sMid)]);
+R[e > 0 ? 'breechP' : 'breechN'] = { drawn: +run(P).toFixed(3), taut: +taut.toFixed(3) };
+const sE = K.sMid + 0.62 * (K.sR - K.sMid), yE = (K.riseH + 2 * K.RH + K.y0 + 0.625 * K.hF) / 2;
+const E = at(e * (K.outHind + 0.03), yE, sE), T = onSide(e * (wM / 2 + 0.18), sill - 0.04);
+iron.push([E, at(e * (K.outHind - 0.03), yE, sE)]); ring(T, 0.05, 8); iron.push([T, T.clone().setZ(T.z + K.sgn * 0.03)]);
+const d = T.clone().sub(E), D = d.length(); d.divideScalar(D);
+const n = V(0, 1, 0).addScaledVector(d, -d.y).normalize(), b1 = E.clone().addScaledVector(d, 0.20), b2 = T.clone().addScaledVector(d, -0.18);
+for (const b of [b1, b2]) { const g = ball.clone(); g.applyMatrix4(M.makeScale(0.035, 0.11, 0.06)); g.applyMatrix4(M.makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(up, d))); g.translate(b.x, b.y, b.z); blocks.push(g); }
+iron.push([E, b1], [T, b2]);
+const parts = lb >= 32 ? 3 : 2;
+for (let i = 0; i < parts; i++) { const o = (i - (parts - 1) / 2) * 0.05; fall.push([b1.clone().addScaledVector(n, o), b2.clone().addScaledVector(n, o)]); }
+const dF = K.truckOut + 0.12, sA = K.sMid + 0.22, sB = sA + 0.7;
+let p = deck(e * dF, sA, rt); fall.push([b2, p]);
+for (let i = 0; i < 4; i++) { const q = deck(e * (dF + 0.055 * i), i % 2 ? sA : sB, rt), w = deck(e * (dF + 0.055 * (i + 1)), i % 2 ? sA : sB, rt); fall.push([p, q], [q, w]); p = w; }
+const cp = new THREE.CylinderGeometry(0.5 * K.c + 0.018, 0.5 * K.c + 0.018, 0.5 * K.wC, 8, 1, false, 0, Math.PI);
+cp.applyMatrix4(M.makeRotationZ(Math.PI / 2)); const cq = at(e * (K.outFore - K.wC * 0.55), K.yAxis - K.yDeck, K.sT); cp.translate(cq.x, cq.y, cq.z); caps.push(cp);
+}
+read.push(R);
+}
+const g = new THREE.Group(), ironM = mats.iron || mats.woodDark, hemp = mats.ropeSolid || mats.spar;
+const merge = (L, mat) => { const pos = [], nor = []; for (const q0 of L) { const q = q0.toNonIndexed(); for (const v of q.attributes.position.array) pos.push(v); for (const v of q.attributes.normal.array) nor.push(v); }
+const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); return new THREE.Mesh(q, mat); };
+const add = (m, name) => { m.name = name; g.add(m); };
+list.forEach(({ car }, i) => { car.userData.gear = read[i]; });
+const rb = list[0].car.userData.carriage.c / 6;
+add(ropeMesh(breech, rb, hemp), 'gun-breechings'); add(ropeMesh(fall, 0.011, hemp), 'gun-tackles');
+add(ropeMesh(iron, 0.011, ironM), 'gun-bolts'); add(merge(blocks, mats.spar), 'gun-blocks'); add(merge(caps, ironM), 'cap-squares');
+group.add(tag(g, 'gunGear'));
 }
 function islandPorts(S, H) {
 const out = [];
@@ -7755,7 +7860,8 @@ half: Math.abs(surfacePoint(S, H, u, 1.0)[2]) });
 }
 return out;
 }
-function buildIslands(S, group, hullMat, gunMat) {
+function buildIslands(S, group, hullMat, mats) {
+const gunMat = mats.iron || mats.woodDark;
 if (!(S.islands && S.islands.list && S.islands.list.length && hullMat)) return;
 const H = hullSurface(S);
 const L = S.lwl, B = S.beam;
@@ -7933,7 +8039,7 @@ const mine = QP.filter(q => q.island === isl.name);
 if (mine.length) {
 g.userData.islandPorts = mine.map(q => ({ u: +q.u.toFixed(4), sill: +q.sill.toFixed(3), head: +q.head.toFixed(3),
 clipM: +q.clipM.toFixed(3), halfU: +q.halfU.toFixed(5) }));
-const gg = new THREE.Group(), len = B * 0.19 * 0.75, r = B * 0.017 * 0.75;
+const gg = new THREE.Group(), { len, r, lb, from } = gunSize(S.guns && S.guns.islands, B, 0.75), gear = [];
 const cg = new THREE.Group(), cMat = carriageMat(S);
 const cI = r / (0.5 + GUN_BARREL.t.vent / 14), DI = cI * 20 / 21, rFace = gunBarrelRadiusAt(len, r, len * 2 / 3);
 for (const q of mine) for (const sgn of [-1, 1]) {
@@ -7941,13 +8047,16 @@ const yM = iDeck(q.u) + 6.5 * DI - 0.00635, ya = Math.max(yM, q.sill + rFace);
 const bar = new THREE.Mesh(gunBarrelGeometry(len, r), gunMat);
 bar.rotation.x = sgn * Math.PI / 2;
 bar.position.set(xAt(q.u), ya, sgn * (q.half - len / 6));
-bar.userData.islandGun = { u: q.u, lenM: len, laid: { rule: 'construction', axis: +ya.toFixed(4), sill: q.sill, head: q.head,
+bar.userData.islandGun = { u: q.u, lenM: len, lb, size: from, laid: { rule: 'construction', axis: +ya.toFixed(4), sill: q.sill, head: q.head,
 raisedM: +(ya - yM).toFixed(4), faceR: +rFace.toFixed(4) } };
 gg.add(bar);
-cg.add(gunCarriage(xAt(q.u), iDeck(q.u), ya, q.half, sgn, len, r, cMat));
+const car = gunCarriage(xAt(q.u), iDeck(q.u), ya, q.half, sgn, len, r, cMat);
+cg.add(car);
+gear.push({ car, rise: (k, dx = 0) => iDeck(q.u + dx / L) - iDeck(q.u), lb, wM: isl.ports.wM, sill: q.sill, side: dx => [xAt(q.u) + dx, halfAt(q.u + dx / L)] });
 }
 group.add(tag(gg, 'islandGun'));
 group.add(tag(cg, 'gunCarriage'));
+buildGunGear(group, gear, mats);
 }
 if (S.islands.openRail) {
 const rg = new THREE.Group(), up = new THREE.Vector3(0, 1, 0);
@@ -13531,7 +13640,7 @@ ropeSolid: new THREE.MeshStandardMaterial({ color: 0x5a4326, roughness: 0.88 }),
 };
 const sails = buildRig(S, group, mats, FINE, FURLED);
 if (FINE) {
-buildGuns(S, group, mats.iron || mats.woodDark);
+buildGuns(S, group, mats);
 buildPortLids(S, group, mats);
 if (S.__spars && S.__spars.length)
 buildRigging(S, group, mats, S.__spars, S.__mastTops || []);
@@ -13541,7 +13650,7 @@ if (FINE) buildFittings(S, group, mats);
 if (FINE) buildFunnel(S, group);
 if (FINE && !S.flightDeck && !S.turrets) buildSuperstructure(S, group, hullMat);
 if (FINE && S.cluster) buildCluster(S, group);
-if (FINE && S.islands) buildIslands(S, group, hullMat, mats.iron || mats.woodDark);
+if (FINE && S.islands) buildIslands(S, group, hullMat, mats);
 if (FINE && S.sternSteps) buildSternTerraces(S, group, hullMat);
 if (FINE) buildJunkCastle(S, group);
 if (FINE) buildTieredCastles(S, group, mats, hullMat);

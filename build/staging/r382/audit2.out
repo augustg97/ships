@@ -1,0 +1,12 @@
+[
+ {
+  "id": "ship-of-the-line",
+  "rule": "a breeching off the ship's side",
+  "detail": "2 case(s), e.g. carriage at x -22.61 side -1, fore: -0.068 m inside the skin"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "gun gear in the deck",
+  "detail": "6 case(s), e.g. carriage at x 13.41 side -1, aft: 0.025 m"
+ }
+]
