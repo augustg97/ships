@@ -5277,108 +5277,6 @@ g.setIndex(idx);g.computeVertexNormals();
 const wwMat=new THREE.MeshStandardMaterial({color:0x3a2c1c,roughness:0.88});
 group.add(tag(new THREE.Mesh(g,wwMat),'waterway'));
 }
-const hatchVoid=new THREE.MeshStandardMaterial({color:0x0b0906,roughness:1.0});
-const quadInto=(acc,p1,p2,p3,p4)=>{
-const b=acc.pos.length / 3;
-acc.pos.push(p1[0],p1[1],p1[2],p2[0],p2[1],p2[2],
-p3[0],p3[1],p3[2],p4[0],p4[1],p4[2]);
-const ux=p2[0]-p1[0],uy=p2[1]-p1[1],uz=p2[2]-p1[2];
-const vx=p4[0]-p1[0],vy=p4[1]-p1[1],vz=p4[2]-p1[2];
-const n=[uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx];
-const m=Math.hypot(n[0],n[1],n[2])||1;
-for(let k=0;k<4;k++)acc.nrm.push(n[0] / m,n[1] / m,n[2] / m);
-acc.idx.push(b,b+1,b+2,b,b+2,b+3);
-};
-const accMesh=(acc,mat)=>{
-const g=new THREE.BufferGeometry();
-g.setAttribute('position',new THREE.Float32BufferAttribute(acc.pos,3));
-g.setAttribute('normal',new THREE.Float32BufferAttribute(acc.nrm,3));
-g.setIndex(acc.idx);
-return new THREE.Mesh(g,mat);
-};
-const gratingAt=(u,w,l)=>{
-const gg=new THREE.Group();
-const y=deckAtU(u)+B*0.004;
-const x=(u-0.5)*L;
-const t=B*0.013;
-const BAR=0.06,PITCH=0.135;
-const depth=Math.min(0.075,t+B*0.004);
-const yT=y+t,yB=yT-depth;
-const nx=Math.max(2,Math.round((l-BAR) / PITCH));
-const nz=Math.max(2,Math.round((w-BAR) / PITCH));
-const px=(l-BAR) / nx,pz=(w-BAR) / nz;
-const X0=x-l / 2,Z0=-w / 2;
-const A={pos:[],nrm:[],idx:[]};
-const topQ=(x0,x1,z0,z1,yy)=>
-quadInto(A,[x0,yy,z0],[x0,yy,z1],[x1,yy,z1],[x1,yy,z0]);
-for(let j=0;j<=nz;j++){
-const za=Z0+j*pz;
-topQ(X0,X0+l,za,za+BAR,yT);
-}
-for(let j=0;j<nz;j++){
-const za=Z0+j*pz+BAR,zb=Z0+(j+1)*pz;
-for(let k=0;k<=nx;k++){
-const xa=X0+k*px;
-topQ(xa,xa+BAR,za,zb,yT);
-}
-}
-for(let j=0;j<nz;j++){
-const za=Z0+j*pz+BAR,zb=Z0+(j+1)*pz;
-for(let k=0;k<nx;k++){
-const xa=X0+k*px+BAR,xb=X0+(k+1)*px;
-quadInto(A,[xa,yB,za],[xa,yT,za],[xa,yT,zb],[xa,yB,zb]);
-quadInto(A,[xb,yB,zb],[xb,yT,zb],[xb,yT,za],[xb,yB,za]);
-quadInto(A,[xb,yB,za],[xb,yT,za],[xa,yT,za],[xa,yB,za]);
-quadInto(A,[xa,yB,zb],[xa,yT,zb],[xb,yT,zb],[xb,yB,zb]);
-}
-}
-gg.add(accMesh(A,wood));
-const C={pos:[],nrm:[],idx:[]};
-const sect=[[0.45*t,y-0.4*t],
-[0.45*t,y+1.2*t],
-[0.15*t,y+1.5*t],
-[-0.45*t,y+1.5*t],
-[-0.45*t,y+0.7*t]];
-const hx=l / 2,hz=w / 2;
-for(let s=0;s<sect.length-1;s++){
-const[d1,h1]=sect[s],[d2,h2]=sect[s+1];
-for(const sg of[1,-1]){
-{
-const A1=[x+sg*(hx+d1),h1,-(hz+d1)],
-B1=[x+sg*(hx+d1),h1,+(hz+d1)],
-A2=[x+sg*(hx+d2),h2,-(hz+d2)],
-B2=[x+sg*(hx+d2),h2,+(hz+d2)];
-if(sg>0)quadInto(C,B1,A1,A2,B2);
-else quadInto(C,A1,B1,B2,A2);
-}
-{
-const A1=[x-(hx+d1),h1,sg*(hz+d1)],
-B1=[x+(hx+d1),h1,sg*(hz+d1)],
-A2=[x-(hx+d2),h2,sg*(hz+d2)],
-B2=[x+(hx+d2),h2,sg*(hz+d2)];
-if(sg>0)quadInto(C,A1,B1,B2,A2);
-else quadInto(C,B1,A1,A2,B2);
-}
-}
-}
-gg.add(accMesh(C,pale));
-const V={pos:[],nrm:[],idx:[]};
-quadInto(V,[X0,yB+0.004,Z0],[X0,yB+0.004,Z0+w],
-[X0+l,yB+0.004,Z0+w],[X0+l,yB+0.004,Z0]);
-gg.add(accMesh(V,hatchVoid));
-return tag(gg,'grating');
-};
-const capClear=capstanStations(S).map(c=>({x:(c.u-0.5)*L,r:c.D / 2+0.3}));
-if(timberShip&&laidDeck)[0.30,0.50,0.70].forEach(u0=>{
-const l=L*0.055;
-let x=(u0-0.5)*L;
-const hOut=l / 2+0.45*B*0.013;
-for(const c of capClear)
-if(Math.abs(x-c.x)<hOut+c.r)x=c.x+(x>=c.x?1:-1)*(hOut+c.r+0.02);
-const u=0.5+x / L;
-const w=halfAtU(u)*0.85;
-group.add(gratingAt(u,w,l));
-});
 if(S.capstan&&S.capstan.form==='spill'){
 const R=S.capstan;
 const onCastle=!!(R.onCastle&&S.castle&&S.castle.fromU!=null);
@@ -6523,19 +6421,11 @@ const skids=[-0.24,0.24].map(d=>{
 const uq=boomed?u+d*bl / L:uDeck(xB+d*bl),half=boomed?railHalfAtU(uq):Math.min(K.beam*0.55,Math.abs(deckEdge(S,H,uq)[2])-0.1);
 return{x:xB+d*bl,half,foot:boomed?railAtU(uq)+capH:deckAtU(uq)+deckCamberAt(S,H,uq,half),crown:boomed?railAtU(uq)+capH:deckAtU(uq)+deckCamberAt(S,H,uq,0)};
 });
-const skidTop=Math.max(...skids.map(q=>q.crown))+(boomed?Math.max(0.22,B*0.018):0.18);
-bm.position.set(xB,skidTop+keelLow,0);
+bm.position.set(xB,0,0);
 bm.userData.skidBoat={u:+u.toFixed(4),lengthM:+bl.toFixed(3),moved:u!==0.46||bl!==bl0,overWaist:boomed,table:'Steel long-boats'};
 group.add(tag(bm,'boat',null,PARTS.boat.what+` She is ${bl.toFixed(1)} m long and ${K.beam.toFixed(1)} m broad, with the breadth, depth, keel, ribs and thwarts Steel's table of 1805 gives a long-boat of that length.`
 +(S.year&&(S.year<1700||S.year>1860)?' The table is English and of another time; here it gives the class shape.':'')));
-for(const q of skids){
-const sk=new THREE.Mesh(new THREE.BoxGeometry(B*0.030*(boomed?1.4:1),skidTop-q.foot,2*q.half),wood);
-sk.position.set(q.x,(skidTop+q.foot) / 2,0);sk.userData.boatSkid=true;
-if(boomed)group.add(tag(sk,'boat','Skid beam',
-'A beam laid across the waist from one rail to the other. The ship\'s boat rides on two of them, over the deck where the jeer capstan is worked.'));
-else{
-group.add(tag(sk,'boat','Boat skids'));}
-}
+bm.userData.boatSeat={skids,boomed,keelLow,xB,bl,uDeck};seatBoat(S,H,group,mats,[]);
 }
 if(S.davitBoats&&S.davitBoats.length){
 const iron=new THREE.MeshStandardMaterial(
@@ -13307,13 +13197,14 @@ if(!pt||!keep(pt,o))return;
 M.multiplyMatrices(inv,o.matrixWorld);
 const A=o.geometry.attributes.position,I=o.geometry.index;
 const W=new Float32Array(A.count*3);
-let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,zA=1e9;
+let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,zA=1e9,zP=0;
 for(let i=0;i<A.count;i++){
 P.fromBufferAttribute(A,i).applyMatrix4(M);
 W[3*i]=P.x;W[3*i+1]=P.y;W[3*i+2]=P.z;
 x0=Math.min(x0,P.x);x1=Math.max(x1,P.x);y0=Math.min(y0,P.y);y1=Math.max(y1,P.y);
-zA=Math.min(zA,Math.abs(P.z));
+zA=Math.min(zA,Math.abs(P.z));zP|=P.z<0?1:2;
 }
+if(zP===3)zA=0;
 out.push({key:pt.key+'/'+pt.name,W,I,n:A.count,x0,x1,y0,y1,zA,grat:pt.key==='grating'});
 });
 return out;
@@ -13349,6 +13240,176 @@ if(pts.length===2&&seg(pts[0][0],pts[0][1],pts[1][0],pts[1][1])<rc)return o.key;
 }
 }
 return null;
+}
+function seatBoat(S,H,group,mats,hatches){
+const bm=group.children.find(o=>o.userData.boatSeat);if(!bm)return;
+for(const o of group.children.filter(o=>o.userData.boatSkid||o.userData.skidChock))group.remove(o);
+const wood=mats.woodDark,B=S.beam,{skids,boomed,keelLow,xB,bl,uDeck}=bm.userData.boatSeat,sw=B*0.030*(boomed?1.4:1);
+const tops=[],Q=skids.map(q0=>({ ...q0}));
+if(!boomed)for(const h of hatches){
+const rx=h.l / 2+h.K.headT,ln=hatchLine(S,H,h.x,rx);
+if(Math.abs(h.x-xB)>rx+bl / 2)continue;
+tops.push(ln.y0+Math.abs(ln.m)*rx+h.K.coamH);
+for(const q of Q)if(Math.abs(q.x-h.x)<rx+sw / 2+0.03){
+q.over=ln.y0+ln.m*(q.x-h.x)+Math.abs(ln.m)*sw / 2+h.K.coamH+0.02;
+q.half=Math.max(q.half,h.w / 2+h.K.coamT+0.25);
+const uq=uDeck(q.x);q.foot=H.deck(uq)+deckCamberAt(S,H,uq,q.half);
+}
+}
+const skidTop=Math.max(...Q.map(q=>q.over?q.over+0.14:q.crown+(boomed?Math.max(0.22,B*0.018):0.18)), ...tops.map(y=>y+0.05));
+bm.position.y=skidTop+keelLow;bm.userData.skidBoat.overHatch=tops.length>0;
+for(const q of Q){
+const y0=q.over||q.foot;
+const box=(h,yc,w,z,f)=>{
+const m=new THREE.Mesh(new THREE.BoxGeometry(sw,h,w),wood);m.position.set(q.x,yc,z);m.userData[f]=true;
+group.add(boomed?tag(m,'boat','Skid beam','A beam laid across the waist from one rail to the other. The ship\'s boat rides on two of them, over the deck where the jeer capstan is worked.')
+:tag(m,'boat','Boat skids'));
+};
+box(skidTop-y0,(skidTop+y0) / 2,2*q.half,0,'boatSkid');
+if(q.over)for(const e of[-1,1])box(y0+0.04-q.foot,(y0+0.04+q.foot) / 2,0.18,e*(q.half-0.09),'skidChock');
+}
+}
+const STEEL_HATCHES=[
+[20.5,[5.5,4.667],[4.167,4],[2.833,4]],[25,[5.5,4.667],[4.167,4],[2.833,4]],
+[27.5,[7.333,5.333],[4.5,4.333],[4.5,4.333]],[32,[7.333,5.333],[4.5,4.333],[4.5,4.333]],
+[36,[7,5.5],[4.5,4.333],[4.5,4.333]],[42,[7,5.5],[4.5,4.333],[4.5,4.333]]];
+const FT=0.3048;
+function hatchClass(S){
+const T=STEEL_HATCHES,bf=S.beam / FT,k=Math.min(1,bf / T[0][0]);
+let i=0;while(i<T.length-2&&bf>T[i+1][0])i++;
+const f=Math.max(0,Math.min(1,(bf-T[i][0]) / (T[i+1][0]-T[i][0])));
+const g=c=>[0,1].map(j=>(T[i][c][j]+(T[i+1][c][j]-T[i][c][j])*f)*FT*k);
+const R=S.hatchways||{},bar=R.barM||[0.0635,0.0635],C=R.coamingM;
+const K={bar:bar[0],open:bar[1],k,coamH:C?C.above:0.33*k,coamT:C?C.thick:0.11*k,headT:C?C.headLedge:0.09*k};
+const l=S.lwl*0.055,late=S.year>1850||R.count;
+return{K,main:late?[l,l*0.727]:g(1),fore:late?[l,l*0.727]:g(2),after:late?[l,l*0.727]:g(3)};
+}
+function hatchRows(S,H){
+const R=S.hatchways;if(!R||!R.list)return[];
+const K=hatchClass(S).K,mx=S.masts.map(m=>(m.at-0.5)*S.lwl+H.rake(m.at)).sort((a,b)=>a-b);
+return R.list.map(r=>{
+const x0=r.foreAbaftForeM!=null?mx[0]+r.foreAbaftForeM:r.foreAbaftMainM!=null?mx[1]+r.foreAbaftMainM:mx[1]-r.aftAforeMainM-r.lenM;
+let x=x0+r.lenM / 2;
+for(const c of capstanStations(S))if(!c.classStation){
+const cx=(c.u-0.5)*S.lwl,d=r.lenM / 2+K.headT+c.D / 2+0.3;
+if(Math.abs(x-cx)<d)x=cx+(x>=cx?1:-1)*(d+0.02);}
+return{name:r.name,x,l:r.lenM,w:r.widM,K,movedM:x-x0-r.lenM / 2};
+});
+}
+function buildGrating(S,H,mats,h){
+const wood=mats.woodDark,pale=mats.woodPale||mats.woodDark,K=h.K,{x,l,w}=h,gg=new THREE.Group();
+const hatchVoid=new THREE.MeshStandardMaterial({color:0x0b0906,roughness:1.0});
+const hx=l / 2,hz=w / 2,line=hatchLine(S,H,x,hx+K.headT);
+const ramp=p=>[p[0],p[1]+line.y0+line.m*(p[0]-x),p[2]];
+const quadInto=(acc, ...q)=>{
+const[p1,p2,p3,p4]=q.map(ramp),b=acc.pos.length / 3;
+acc.pos.push(...p1, ...p2, ...p3, ...p4);
+const ux=p2[0]-p1[0],uy=p2[1]-p1[1],uz=p2[2]-p1[2];
+const vx=p4[0]-p1[0],vy=p4[1]-p1[1],vz=p4[2]-p1[2];
+const n=[uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx];
+const m=Math.hypot(n[0],n[1],n[2])||1;
+for(let k=0;k<4;k++)acc.nrm.push(n[0] / m,n[1] / m,n[2] / m);
+acc.idx.push(b,b+1,b+2,b,b+2,b+3);
+};
+const accMesh=(acc,mat,name)=>{
+const g=new THREE.BufferGeometry();
+g.setAttribute('position',new THREE.Float32BufferAttribute(acc.pos,3));
+g.setAttribute('normal',new THREE.Float32BufferAttribute(acc.nrm,3));
+g.setIndex(acc.idx);
+const o=new THREE.Mesh(g,mat);o.name=name;gg.add(o);
+};
+const none=()=>({pos:[],nrm:[],idx:[]});
+const BAR=K.bar,PITCH=K.bar+K.open,yT=K.coamH-0.01,yB=yT-Math.min(0.076,K.coamH*0.8);
+const nx=Math.max(2,Math.round((l-BAR) / PITCH)),nz=Math.max(2,Math.round((w-BAR) / PITCH));
+const px=(l-BAR) / nx,pz=(w-BAR) / nz;
+const X0=x-hx,Z0=-hz,A=none();
+const topQ=(x0,x1,z0,z1)=>quadInto(A,[x0,yT,z0],[x0,yT,z1],[x1,yT,z1],[x1,yT,z0]);
+for(let j=0;j<=nz;j++)topQ(X0,X0+l,Z0+j*pz,Z0+j*pz+BAR);
+for(let j=0;j<nz;j++){
+const za=Z0+j*pz+BAR,zb=Z0+(j+1)*pz;
+for(let k=0;k<=nx;k++)topQ(X0+k*px,X0+k*px+BAR,za,zb);
+for(let k=0;k<nx;k++){
+const xa=X0+k*px+BAR,xb=X0+(k+1)*px;
+quadInto(A,[xa,yB,za],[xa,yT,za],[xa,yT,zb],[xa,yB,zb]);
+quadInto(A,[xb,yB,zb],[xb,yT,zb],[xb,yT,za],[xb,yB,za]);
+quadInto(A,[xb,yB,za],[xb,yT,za],[xa,yT,za],[xa,yB,za]);
+quadInto(A,[xa,yB,zb],[xa,yT,zb],[xb,yT,zb],[xb,yB,zb]);
+}
+}
+accMesh(A,wood,'hatch-board');
+const C=none(),foot=line.drop(hz+K.coamT)-0.06,e=Math.min(0.02,K.coamT*0.25);
+const sect=[[1,foot],[1,K.coamH-e],[1-e / K.coamT,K.coamH],[0,K.coamH],[0,yB-0.01]];
+for(let i=0;i<sect.length-1;i++)for(const sg of[1,-1]){
+const[[d1,h1],[d2,h2]]=[sect[i],sect[i+1]],a=d=>hx+d*K.headT,c=d=>hz+d*K.coamT;
+{const A1=[x+sg*a(d1),h1,-c(d1)],B1=[x+sg*a(d1),h1,c(d1)],A2=[x+sg*a(d2),h2,-c(d2)],B2=[x+sg*a(d2),h2,c(d2)];
+if(sg>0)quadInto(C,B1,A1,A2,B2);else quadInto(C,A1,B1,B2,A2);}
+{const A1=[x-a(d1),h1,sg*c(d1)],B1=[x+a(d1),h1,sg*c(d1)],A2=[x-a(d2),h2,sg*c(d2)],B2=[x+a(d2),h2,sg*c(d2)];
+if(sg>0)quadInto(C,A1,B1,B2,A2);else quadInto(C,B1,A1,A2,B2);}
+}
+accMesh(C,pale,'hatch-coaming');
+const V=none();
+quadInto(V,[X0,yB+0.004,Z0],[X0,yB+0.004,Z0+w],[X0+l,yB+0.004,Z0+w],[X0+l,yB+0.004,Z0]);
+accMesh(V,hatchVoid,'hatch-void');
+gg.userData.hatch={name:h.name,x:+x.toFixed(4),l,w,coamH:K.coamH,coamT:K.coamT,headT:K.headT,from:h.from};
+return tag(gg,'grating',h.name,h.what);
+}
+function hatchLine(S,H,x,r){
+const L=S.lwl,uD=X=>{let a=0,b=1;for(let i=0;i<30;i++){const m=(a+b) / 2;if((m-0.5)*L+H.rake(m)<X)a=m;else b=m;}return(a+b) / 2;};
+const crown=X=>{const u=uD(X);return H.deck(u)+deckCamberAt(S,H,u,0);};
+const ya=crown(x-r),yb=crown(x+r),m=(yb-ya) / (2*r),y0=(ya+yb) / 2;
+let bad=0;for(let k=-3;k<=3;k++)bad=Math.max(bad,Math.abs(crown(x+r*k / 4)-y0-m*r*k / 4));
+const half=Math.min(...[-r,0,r].map(d=>Math.abs(deckEdge(S,H,uD(x+d))[2])));
+const u=uD(x),drop=z=>Math.min(...[-r,0,r].map(d=>{const q=uD(x+d);return deckCamberAt(S,H,q,z)-deckCamberAt(S,H,q,0);}))-bad;
+return{y0,m,bad,half,u,drop};
+}
+const HATCH_SKIP=new Set(['capstan','deck','planking','frames','keel','waterway','wale','rail','grating','sail','yard','boom','gaff','sprit','crossbeam','oar']);
+function seatHatches(S,group,mats){
+const H=hullSurface(S),L=S.lwl,Z=hatchClass(S),R=S.hatchways||{},P=new THREE.Vector3(),M=new THREE.Matrix4();
+group.updateMatrixWorld(true);
+const inv=new THREE.Matrix4().copy(group.matrixWorld).invert(),cut=[];
+const tris=[];
+for(const o of capObstacles([group],inv,pt=>!HATCH_SKIP.has(pt.key)&&!CAP_CLEAR_ROPE.test(pt.key))){
+const boat= /^boat\/(Ship's boat|Boat skids|Skid beam)/.test(o.key);
+const I=o.I,n=I?I.count:o.n,v=[0,1,2].map(()=>new THREE.Vector3());
+for(let i=0;i<n;i+=3){
+for(let j=0;j<3;j++)v[j].fromArray(o.W,3*(I?I.getX(i+j):i+j));
+if(Math.min(...v.map(q=>Math.abs(q.z)))>3.5&&v[0].z*v[1].z>0&&v[0].z*v[2].z>0)continue;
+tris.push({boat,t:new THREE.Triangle(v[0].clone(),v[1].clone(),v[2].clone()),key:o.key,x0:Math.min(...v.map(q=>q.x)),x1:Math.max(...v.map(q=>q.x))});
+}
+}
+const caps=group.children.filter(o=>o.userData.capstanStation&&(R.capstanFirst||!o.userData.capstanStation.classStation)).map(o=>({x:o.position.x,r:o.userData.capstanStation.drumDiaM / 2+0.3}));
+const bx=new THREE.Box3();
+const why=(h,under)=>{
+const rx=h.l / 2+h.K.headT,rz=h.w / 2+h.K.coamT,ln=hatchLine(S,H,h.x,rx);
+if(ln.bad>0.03||Math.abs(ln.m)>0.12)return'step/a step in the deck';
+if(rz>ln.half*0.8)return'side/the ship\'s side';
+for(const c of caps)if(Math.abs(h.x-c.x)<rx+c.r)return'capstan/the capstan';
+for(const q of cut)if(Math.abs(h.x-q.x)<rx+q.l / 2+q.K.headT+0.4)return'grating/the next hatch';
+const c=h.K.k*0.15,tilt=Math.abs(ln.m)*rx;
+bx.min.set(h.x-rx-c,ln.y0+ln.drop(rz)-tilt+0.05,-rz-c);bx.max.set(h.x+rx+c,ln.y0+tilt+h.K.coamH+0.5,rz+c);
+for(const q of tris)if(!(q.boat&&(under|| /^(Main|Cargo)/.test(h.name)))&&q.x1>bx.min.x&&q.x0<bx.max.x&&bx.intersectsTriangle(q.t))return q.key;
+return null;
+};
+const size=(h)=>` It is ${h.l.toFixed(1)} m fore and aft and ${h.w.toFixed(1)} m across.`;
+const add=(h,from,txt)=>{h.from=from;h.what=PARTS.grating.what+size(h)+txt;cut.push(h);group.add(buildGrating(S,H,mats,h));};
+if(R.list){for(const h of hatchRows(S,H))add(h,'record',R.card||'');seatBoat(S,H,group,mats,cut);return;}
+const lost=[],mx=(S.masts||[]).map(m=>(m.at-0.5)*L+H.rake(m.at)).sort((a,b)=>a-b);
+const want=R.count?mx.slice(0,-1).map((a,i)=>({name:'Cargo hatch '+(i+1),x:(a+mx[i+1]) / 2,lo:a,hi:mx[i+1],s:Z.main}))
+:[['Fore hatch',0.30,Z.fore],['Main hatch',0.50,Z.main],['After hatch',0.70,Z.after]].map(([name,u,s])=>({name,x:(u-0.5)*L,lo:-0.36*L,hi:0.38*L,s}));
+for(const q of want){
+let first=null,hit=null;
+for(const under of[false,true])for(let k=0;k<=120&&!hit;k++)for(const sg of k?[1,-1]:[1]){
+const h={name:q.name,x:q.x+sg*k*0.2,l:q.s[0],w:q.s[1],K:Z.K};
+if(h.x<q.lo||h.x>q.hi||k*0.2>0.2*L)continue;
+const y=why(h,under);if(!k&&!under)first=y;
+if(!y){hit=h;break;}
+}
+if(hit)add(hit,'class',R.card||(S.year>1850?' Its size is a class figure and no plate of it has been read.'
+:' The size is what Steel\'s table of 1805 gives a ship of her breadth'+(S.year>1700?'.':', carried to a ship of another time or place: no source on disk gives hers.')+' No plate has been read for where it stood.'));
+else lost.push({name:q.name,u:+(0.5+q.x / L).toFixed(3),blockedBy:first});
+}
+seatBoat(S,H,group,mats,cut);
+if(lost.length)group.userData.hatchUnseated=lost;
 }
 function seatClassCapstans(S,group,mats){
 const caps=group.children.filter(o=>o.userData.capstanStation&&o.userData.capstanStation.classStation);
@@ -13699,7 +13760,10 @@ if(S.wingSail)buildWingSail(S,group,mats);
 if(FINE&&S.boats)buildBoats(S,group,mats);
 if(S.flightDeck)buildFlightDeck(S,group,mats);
 if(S.turrets)buildTurrets(S,group,mats);
+const hatched=FINE&&!(S.build==='iron'||S.build==='steel')&&deckCovering(S).mode===1,capFirst=!!(S.hatchways&&S.hatchways.capstanFirst);
+if(hatched&&!capFirst)seatHatches(S,group,mats);
 if(FINE&&S.capstan&&S.capstan.form!=='spill')seatClassCapstans(S,group,mats);
+if(hatched&&capFirst)seatHatches(S,group,mats);
 if(S.doubleHull){
 const sep=S.hullSep||S.loa*0.26;
 const hullKeys=['keel','frames','planking','deck','stempost','wale','rudder',
@@ -13782,7 +13846,8 @@ return Object.keys(byMi).map(Number).sort((a,b)=>a-b).map(k=>byMi[k]);})()};
 }}
 const coverLitN=FINE?lightUnderCovers(group,deckMat):0;
 const capstanUnseated=group.userData.capstanUnseated;
-group.userData={hullMat,sails,spec:S,furled:FURLED,capstanUnseated,coverLitN,
+const hatchUnseated=group.userData.hatchUnseated;
+group.userData={hullMat,sails,spec:S,furled:FURLED,capstanUnseated,hatchUnseated,coverLitN,
 rigTop:bb.max.y,keelBottom:bb.min.y,rigDeckY,rigTruckY,rigTruckFrom,rigTruckHow,
 extentX:bb.max.x-bb.min.x,
 waterlineY:0};
