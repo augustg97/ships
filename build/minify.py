@@ -16,6 +16,10 @@ depending on the previous significant token, which is the single classic way a n
 minifier corrupts a file silently. The state machine below tracks strings, template literals
 (including ${...} nesting), regex literals and both comment forms, so each is left alone.
 
+SPACES BETWEEN TOKENS GO (round 383): first paint stood at 8.58 MB of 8.6, and the spaces around
+operators were about 70 KB of it. They are dropped in code only, never inside a string, template,
+regex or shader, and kept wherever the two neighbours could read as one token.
+
 ⚠ NEWLINES ARE KEPT. Joining lines would need automatic-semicolon-insertion analysis to be
 safe, and the byte saving from removing them is small next to the comments. Not worth the risk
 of a fault that appears only on one code path.
@@ -89,6 +93,20 @@ def minify_js(src: str) -> str:
                     out.append(src[i:j]); prev = '/'; i = j
                     continue
             out.append(c); prev = c; i += 1
+            continue
+
+        if c in ' \t':                                   # spaces between two tokens (round 383)
+            j = i
+            while j < n and src[j] in ' \t': j += 1
+            a = out[-1][-1] if out and out[-1] else '\n'
+            b = src[j] if j < n else '\n'
+            word = lambda ch: ch.isalnum() or ch in '_$\\' or ord(ch) > 127
+            # a space is kept where removing it could join two tokens into another one: two words,
+            # ++ and --, // and /* and a regex, a number's point, ?., <!-- and -->
+            if ((word(a) and word(b)) or (a in '+-' and b in '+-') or '/' in (a, b)
+                    or b == '.' or (a, b) in (('<', '!'), ('-', '>'))):
+                out.append(' ')
+            i = j
             continue
 
         out.append(c)

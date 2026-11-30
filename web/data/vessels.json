@@ -522,6 +522,8 @@
         "draught": 1.25,
         "freeboard": 1.45,
         "cm": 0.52,
+        "skidBoat": false,
+        "skidBoatProvenance": "NO BOAT (r383). The Athenian naval inventories (IG II² 1604-1632) list a trireme's wooden and hanging gear: 170 oars with 30 spares, two steering oars, two ladders, three poles, masts, yards, the sail, undergirding cables, ropes, side screens and anchors. No boat is in the list. This is the inventory argument r179 used for the windlass. The model had drawn a class boat 6 m long on the deck amidships.",
         "oarBanks": 3,
         "oarsPerBank": [
           27,
