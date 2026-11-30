@@ -1,0 +1,87 @@
+[
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded deck work not built",
+  "detail": "Quarterdeck breast rail/breast-rail: 0"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded deck work not built",
+  "detail": "Quarterdeck breast rail/breast-beam: 0"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded deck work not built",
+  "detail": "Forecastle breast rail/breast-rail: 0"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded deck work not built",
+  "detail": "Forecastle breast rail/breast-beam: 0"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded deck work not built",
+  "detail": "Belfry/belfry-frame: 0"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded deck work not built",
+  "detail": "Belfry/bell: 0"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded deck work not built",
+  "detail": "Quarterdeck ladderway/hatch-void: 0"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded deck work not built",
+  "detail": "Quarterdeck ladderway/hatch-coaming: 0"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded deck work not built",
+  "detail": "Forecastle ladderway/hatch-void: 0"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded deck work not built",
+  "detail": "Forecastle ladderway/hatch-coaming: 0"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded deck work not built",
+  "detail": "Steam gratings/hatch-void: 0"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded deck work not built",
+  "detail": "Steam gratings/hatch-coaming: 0"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded deck work not built",
+  "detail": "Quarterdeck gratings/hatch-void: 0"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded deck work not built",
+  "detail": "Quarterdeck gratings/hatch-coaming: 0"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded deck work not built",
+  "detail": "Quarterdeck ladderway/way-rail: 0"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded deck work not built",
+  "detail": "Galley funnel/funnel-coaming: 0"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded deck work not built",
+  "detail": "Brace bitts/brace-bitts: 0"
+ }
+]

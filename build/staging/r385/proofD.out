@@ -1,0 +1,242 @@
+[
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its recorded size",
+  "detail": "Quarterdeck breast rail over the deck: 1.091 m, Steel's 0.991"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a wall where the breast rail stands",
+  "detail": "Quarterdeck: 2 triangles over the deck's edge"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its recorded size",
+  "detail": "Quarterdeck breast beam under the deck: 0.506 m, Steel's 0.406"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a wall where the breast rail stands",
+  "detail": "Forecastle: 2 triangles over the deck's edge"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its recorded size",
+  "detail": "Forecastle breast beam under the deck: 0.510 m, Steel's 0.406"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its recorded size",
+  "detail": "the belfry over the deck: 1.215 m, Steel's 0.940"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its recorded size",
+  "detail": "the belfry across: 1.140 m, Steel's 0.940"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a bell out of its frame",
+  "detail": ""
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its recorded size",
+  "detail": "Quarterdeck ladderway coaming over the deck: 0.250 m, Steel's 0.102"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its deck",
+  "detail": "Quarterdeck ladderway coaming at x 7.98"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its deck",
+  "detail": "Quarterdeck ladderway coaming at x 7.98"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its deck",
+  "detail": "Quarterdeck ladderway coaming at x 7.98"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its deck",
+  "detail": "Quarterdeck ladderway coaming at x 9.12"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its deck",
+  "detail": "Quarterdeck ladderway coaming at x 9.12"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its deck",
+  "detail": "Quarterdeck ladderway coaming at x 9.12"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its recorded size",
+  "detail": "Forecastle ladderway coaming over the deck: 0.239 m, Steel's 0.076"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its recorded size",
+  "detail": "Steam gratings coaming over the deck: 0.239 m, Steel's 0.076"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its recorded size",
+  "detail": "Steam gratings coaming over the deck: 0.239 m, Steel's 0.076"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its recorded size",
+  "detail": "Quarterdeck gratings fore and aft: 1.143 m, Steel's 0.843"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its recorded size",
+  "detail": "Quarterdeck gratings fore and aft: 1.143 m, Steel's 0.843"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its recorded size",
+  "detail": "Quarterdeck gratings fore and aft: 1.143 m, Steel's 0.843"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its recorded size",
+  "detail": "Quarterdeck gratings coaming over the deck: 0.251 m, Steel's 0.102"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its deck",
+  "detail": "Quarterdeck gratings coaming at x 6.73"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its deck",
+  "detail": "Quarterdeck gratings coaming at x 6.73"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its deck",
+  "detail": "Quarterdeck gratings coaming at x 6.73"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its deck",
+  "detail": "Quarterdeck gratings coaming at x 8.10"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its deck",
+  "detail": "Quarterdeck gratings coaming at x 8.10"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its deck",
+  "detail": "Quarterdeck gratings coaming at x 8.10"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its recorded size",
+  "detail": "Quarterdeck gratings coaming over the deck: 0.250 m, Steel's 0.102"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its deck",
+  "detail": "Quarterdeck gratings coaming at x 5.64"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its deck",
+  "detail": "Quarterdeck gratings coaming at x 5.64"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its deck",
+  "detail": "Quarterdeck gratings coaming at x 5.64"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its deck",
+  "detail": "Quarterdeck gratings coaming at x 7.01"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its deck",
+  "detail": "Quarterdeck gratings coaming at x 7.01"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its deck",
+  "detail": "Quarterdeck gratings coaming at x 7.01"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its recorded size",
+  "detail": "Quarterdeck gratings coaming over the deck: 0.250 m, Steel's 0.102"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its deck",
+  "detail": "Quarterdeck gratings coaming at x 4.54"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its deck",
+  "detail": "Quarterdeck gratings coaming at x 4.54"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its deck",
+  "detail": "Quarterdeck gratings coaming at x 4.54"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its deck",
+  "detail": "Quarterdeck gratings coaming at x 5.91"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its deck",
+  "detail": "Quarterdeck gratings coaming at x 5.91"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its deck",
+  "detail": "Quarterdeck gratings coaming at x 5.91"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a deck work off its recorded size",
+  "detail": "the funnel coaming's top over the upper deck: 2.652 m, Steel's 2.362"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a part standing in a deck work",
+  "detail": "Forecastle ladderway and mast/Mast"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a part standing in a deck work",
+  "detail": "Quarterdeck gratings and Quarterdeck ladderway"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a part standing in a deck work",
+  "detail": "Quarterdeck gratings and Quarterdeck gratings"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a part wound inside out",
+  "detail": "deckGrating: 2 meshes whose signed volume about its own centre is -0.86, -0.86 of its unsigned sum, so its faces point inward"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a part wound inside out",
+  "detail": "deckWay: 1 mesh whose signed volume about its own centre is -0.86 of its unsigned sum, so its faces point inward"
+ }
+]
