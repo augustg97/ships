@@ -1,0 +1,27 @@
+[
+ {
+  "id": "ship-of-the-line",
+  "rule": "a taffrail off Steel's height",
+  "detail": "its board's top stands at 9.50 m, the record at 9.80"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a roundhouse deck off its recorded height",
+  "detail": "Roundhouse: 0.200 m off at u 0.896"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a roundhouse's side off its deck",
+  "detail": "Roundhouse: the top of the side stands 0.43 m over its deck at the fore end"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a roundhouse open at its fore end",
+  "detail": "Roundhouse: no front bulkhead"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a roundhouse's side off Steel's drifts",
+  "detail": "Roundhouse: at x 11.97 the top stands 8.08 m over the water, the rails and drifts put it at 7.73"
+ }
+]
