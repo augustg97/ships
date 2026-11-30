@@ -1,0 +1,42 @@
+[
+ {
+  "id": "ship-of-the-line",
+  "rule": "gun-deck ports not midway between the ports above",
+  "detail": "14 of 14, first at x -20.90"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded port off Steel's sill or depth",
+  "detail": "tier 0: 14 port(s), worst at x -11.43: sill 1.641 (Steel's 1.891), 0.838 deep (0.8382)"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded port outside its paint band",
+  "detail": "tier 0: 9 port(s)"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a wale across a recorded port",
+  "detail": "tier 0: 9 port(s)"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a port lid let into the side",
+  "detail": "2 case(s), e.g. port 5: -0.082 m inside the skin"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a port lid off its hinge",
+  "detail": "2 case(s), e.g. port 7: 0.317 m off the skin at its nearest"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a port lid off its port's head",
+  "detail": "2 case(s), e.g. port 9: underside 2.220, head 2.410"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a gun-deck port with no lid",
+  "detail": "1 case(s), e.g. 2 of 28"
+ }
+]

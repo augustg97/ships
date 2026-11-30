@@ -2642,14 +2642,14 @@
         /* r373: where the curve at mid-height falls inside a port of the uppermost tier, the lining stands on the pier
            forward of that port, its after edge within 0.10 m of the port's fore edge (the straddle, CONTESTED in the build) */
         const rowsS = SHIPS_HULL.tierPortRows(H), STs = SHIPS_HULL.tierPortStations(H)[rowsS.length - 1], HSs = SHIPS_HULL.hullSurface(H);
-        const inPort = STs ? STs.ports.map(pp => [SHIPS_HULL.surfacePoint(H, HSs, pp.uLo, rowsS[rowsS.length - 1].port)[0], SHIPS_HULL.surfacePoint(H, HSs, pp.uHi, rowsS[rowsS.length - 1].port)[0]])
+        const inPort = STs ? STs.ports.map(pp => [SHIPS_HULL.surfacePoint(H, HSs, pp.uLo, pp.v)[0], SHIPS_HULL.surfacePoint(H, HSs, pp.uHi, pp.v)[0]])
           .map(q => [Math.min(...q), Math.max(...q)]).find(q => q[0] < xm && q[1] > xm) : null;
         if (inPort && band.length) { if (!(Math.max(...band) <= inPort[0] && Math.max(...band) > inPort[0] - 0.10)) say(v.id, 'an anchor-lining off the pier before a port across the curve', `the curve at y ${yM.toFixed(2)} is x ${xm.toFixed(2)}, inside the port ${inPort[0].toFixed(2)}–${inPort[1].toFixed(2)}; the lining ${Math.min(...band).toFixed(2)}–${Math.max(...band).toFixed(2)}`); }
         else if (band.length && !(Math.min(...band) <= xm && Math.max(...band) >= xm)) say(v.id, 'an anchor-lining off the bill\'s curve', `the curve at y ${yM.toFixed(2)} is x ${xm.toFixed(2)}, the lining ${Math.min(...band).toFixed(2)}–${Math.max(...band).toFixed(2)}`);
         const rows = SHIPS_HULL.tierPortRows(H), ST = SHIPS_HULL.tierPortStations(H)[rows.length - 1];
-        if (ST) { const HSb = SHIPS_HULL.hullSurface(H), top = rows[rows.length - 1];
-          for (const p of ST.ports) { const x0 = SHIPS_HULL.surfacePoint(H, HSb, p.uLo, top.port)[0], x1 = SHIPS_HULL.surfacePoint(H, HSb, p.uHi, top.port)[0];
-            const y0 = SHIPS_HULL.surfacePoint(H, HSb, p.u, top.lo)[1], y1 = SHIPS_HULL.surfacePoint(H, HSb, p.u, top.hi)[1];
+        if (ST) { const HSb = SHIPS_HULL.hullSurface(H);
+          for (const p of ST.ports) { const x0 = SHIPS_HULL.surfacePoint(H, HSb, p.uLo, p.v)[0], x1 = SHIPS_HULL.surfacePoint(H, HSb, p.uHi, p.v)[0];
+            const y0 = SHIPS_HULL.surfacePoint(H, HSb, p.u, p.lo)[1], y1 = SHIPS_HULL.surfacePoint(H, HSb, p.u, p.hi)[1];
             const n = LP.filter(q => q[0] > Math.min(x0, x1) + 0.01 && q[0] < Math.max(x0, x1) - 0.01 && q[1] > y0 && q[1] < y1).length;
             if (n) say(v.id, 'an anchor-lining over a port', `${n} lining vertices over the port at x ${Math.min(x0, x1).toFixed(2)}–${Math.max(x0, x1).toFixed(2)}`); } }
         let inC = 0;
@@ -10685,7 +10685,11 @@
               const pq = ip.filter(w => Math.abs(w.u - gi.u) < 0.01)[0]; if (pq) port = { sill: pq.sill, head: pq.head }; }
             else { let hm = null; g.traverse(n => { if (!hm && n.material && n.material.uniforms && n.material.uniforms.uTierPortHi) hm = n.material; });
               const d = ud.deck;
-              if (hm && d !== undefined) { const lo = hm.uniforms.uTierPortLo.value.getComponent(d), hi = hm.uniforms.uTierPortHi.value.getComponent(d);
+              if (hm && d !== undefined) { let lo = hm.uniforms.uTierPortLo.value.getComponent(d), hi = hm.uniforms.uTierPortHi.value.getComponent(d);
+                /* r381: a recorded port is cut at its own sill and head (uRecPortV), not at the tier's */
+                if (hm.uniforms.uTierPortRec && hm.uniforms.uTierPortRec.value.getComponent(d) > 0.5 && hm.uniforms.uRecPortV) {
+                  const k = hm.uniforms.uRecPort.value.findIndex(P => Math.round(P.z) === d && gi.u >= P.x && gi.u <= P.y);
+                  if (k >= 0) { lo = hm.uniforms.uRecPortV.value[k].x; hi = hm.uniforms.uRecPortV.value[k].y; } }
                 port = { sill: SHIPS_HULL.surfacePoint(H, HSg, gi.u, lo)[1], head: SHIPS_HULL.surfacePoint(H, HSg, gi.u, hi)[1] }; } }
             if (!port) note('a gun whose port cannot be read', tag);
             else {
@@ -10751,12 +10755,33 @@
           const xf = ring.reduce((s2, q) => s2 + q[0], 0) / ring.length;
           if (lo < HSp.deck(Math.min(1, Math.max(0, xf / H.lwl + 0.5))) + 1.5) mastX.push(xf); });
         mastX.sort((a, b) => a - b);
+        /* (h) r381: where two recorded tiers share a pitch, the lower's ports stand midway between the upper's (Steel's
+           Folios XIX and XXXII agree on this to the half inch): read off the drawn ports */
+        for (let d = 0; d + 1 < H.tierPorts.length; d++) { const A = H.tierPorts[d], C = H.tierPorts[d + 1];
+          if (!A || !C || !(A.foreM > 0) || !(C.foreM > 0) || Math.abs(A.wM + A.clearM - C.wM - C.clearM) > 0.01) continue;
+          const cx = q => { const o = []; for (let i = 0; i < nRec; i++) { const P = U.uRecPort.value[i], V = U.uRecPortV && U.uRecPortV.value[i]; if (Math.round(P.z) === q && V) o.push((SHIPS_HULL.surfacePoint(H, HSp, P.x, (V.x + V.y) / 2)[0] + SHIPS_HULL.surfacePoint(H, HSp, P.y, (V.x + V.y) / 2)[0]) / 2); } return o.sort((a, b) => a - b); };
+          const lo = cx(d), up = cx(d + 1), off = lo.filter(x => { const k = up.findIndex(y => y > x); return k < 1 || Math.abs((up[k] + up[k - 1]) / 2 - x) > 0.02; });
+          if (off.length) say(v.id, 'gun-deck ports not midway between the ports above', `${off.length} of ${lo.length}, first at x ${off[0].toFixed(2)}`); }
         H.tierPorts.forEach((R, d) => {
           if (!R || !(R.foreM > 0)) return;
           const vP = (U.uTierPortLo.value.getComponent(d) + U.uTierPortHi.value.getComponent(d)) / 2;
-          const xs = [];
+          const xs = [], VV = U.uRecPortV ? U.uRecPortV.value : null;
+          if (!VV) say(v.id, 'recorded ports cut at the tier\'s height', `tier ${d}: the hull material has no uRecPortV`);
+          let offN = 0, offW = 0, offE = '', inWale = 0, offBand = 0;
           for (let i = 0; i < nRec; i++) { const P = U.uRecPort.value[i]; if (Math.round(P.z) !== d) continue;
-            xs.push([SHIPS_HULL.surfacePoint(H, HSp, P.x, vP)[0], SHIPS_HULL.surfacePoint(H, HSp, P.y, vP)[0]]); }
+            const vc = VV ? (VV[i].x + VV[i].y) / 2 : vP, um = (P.x + P.y) / 2;
+            xs.push([SHIPS_HULL.surfacePoint(H, HSp, P.x, vc)[0], SHIPS_HULL.surfacePoint(H, HSp, P.y, vc)[0]]);
+            /* (f) r381: the sill and the head off the deck at the port's own station */
+            const lo = SHIPS_HULL.surfacePoint(H, HSp, um, VV ? VV[i].x : U.uTierPortLo.value.getComponent(d))[1], hi = SHIPS_HULL.surfacePoint(H, HSp, um, VV ? VV[i].y : U.uTierPortHi.value.getComponent(d))[1];
+            const want = HSp.deck(um) - (R.deckBelowM || 0) + R.sillM, e = Math.max(Math.abs(lo - want), Math.abs(hi - lo - R.hM));
+            if (e > 0.01) { offN++; if (e > offW) { offW = e; offE = `x ${(xs[xs.length - 1][0]).toFixed(2)}: sill ${lo.toFixed(3)} (Steel's ${want.toFixed(3)}), ${(hi - lo).toFixed(3)} deep (${R.hM})`; } }
+            /* (g) r381: and the whole opening in its tier's paint band, clear of the wales */
+            const SB = SHIPS_HULL.sideBands(H), vl = VV ? VV[i].x : 0, vh = VV ? VV[i].y : 0;
+            if (VV && H.paintBands && (vl < SB.tiers[d].lo - 1e-3 || vh > SB.tiers[d].hi + 1e-3)) offBand++;
+            if (VV && SB.wales.some(w => vl < w.v0 + w.thick / 2 - 1e-3 && vh > w.v0 - w.thick / 2 + 1e-3)) inWale++; }
+          if (offN) say(v.id, 'a recorded port off Steel\'s sill or depth', `tier ${d}: ${offN} port(s), worst at ${offE}`);
+          if (offBand) say(v.id, 'a recorded port outside its paint band', `tier ${d}: ${offBand} port(s)`);
+          if (inWale) say(v.id, 'a wale across a recorded port', `tier ${d}: ${inWale} port(s)`);
           xs.sort((a, b) => a[0] - b[0]);
           if (xs.length !== R.nSide) say(v.id, 'a recorded tier cut with the wrong number of ports', `tier ${d}: ${xs.length} drawn, the record ${R.nSide}`);
           const badW = xs.filter(q => Math.abs(q[1] - q[0] - R.wM) > 0.010);
@@ -10766,7 +10791,9 @@
           const PP = H.perpendiculars;
           if (!PP || mastX.length !== 3) say(v.id, 'perpendiculars cannot be registered on the built masts', `${mastX.length} lower masts read at their feet; perpendiculars ${PP ? 'recorded' : 'not recorded'}`);
           else if (xs.length) {
-            const lpp = R.foreM + R.nSide * R.wM + (R.nSide - 1) * R.clearM + R.aftM;
+            const Q = H.tierPorts.find(t => t && t.foreM > 0 && t.aftM > 0 && t.nSide > 0 && !t.aftOpen) || R;   // r381: a tier marked aftOpen does not supply the length
+            if (R.aftOpen && !R.contested) say(v.id, 'a port row that does not close, unstated', `tier ${d}`);
+            const lpp = Q.foreM + Q.nSide * Q.wM + (Q.nSide - 1) * Q.clearM + Q.aftM;
             const est = [mastX[0] - PP.foreMastM, mastX[1] - PP.mainMastM, mastX[2] + PP.mizzenAftM - lpp], fp = est.reduce((a, b) => a + b, 0) / 3;
             const worst = Math.max(...est.map(e => Math.abs(e - fp)));
             if (worst > 0.75) say(v.id, 'the masts and Steel\'s perpendiculars disagree', `estimates of the foremost perpendicular ${est.map(e => e.toFixed(2)).join(', ')}`);
@@ -10788,9 +10815,9 @@
             const a = o.geometry.attributes.position, M = new THREE.Matrix4().multiplyMatrices(invP, o.matrixWorld), q = new THREE.Vector3();
             for (let j = 0; j < a.count; j++) { q.fromBufferAttribute(a, j).applyMatrix4(M);
               const k = xs.findIndex(r => q.x > r[0] + 0.01 && q.x < r[1] - 0.01); if (k < 0) continue;
-              const uq = U.uRecPort.value.find(P => Math.round(P.z) === d && Math.abs(SHIPS_HULL.surfacePoint(H, HSp, (P.x + P.y) / 2, vP)[0] - (xs[k][0] + xs[k][1]) / 2) < 0.05);
+              const qi = U.uRecPort.value.findIndex(P => Math.round(P.z) === d && Math.abs(SHIPS_HULL.surfacePoint(H, HSp, (P.x + P.y) / 2, vP)[0] - (xs[k][0] + xs[k][1]) / 2) < 0.10), uq = qi >= 0 ? U.uRecPort.value[qi] : null;
               const uu = uq ? (uq.x + uq.y) / 2 : 0.5;
-              const sill = SHIPS_HULL.surfacePoint(H, HSp, uu, U.uTierPortLo.value.getComponent(d))[1], head = SHIPS_HULL.surfacePoint(H, HSp, uu, U.uTierPortHi.value.getComponent(d))[1];
+              const sill = SHIPS_HULL.surfacePoint(H, HSp, uu, uq && VV ? VV[qi].x : U.uTierPortLo.value.getComponent(d))[1], head = SHIPS_HULL.surfacePoint(H, HSp, uu, uq && VV ? VV[qi].y : U.uTierPortHi.value.getComponent(d))[1];
               const zS = Math.abs(SHIPS_HULL.surfacePoint(H, HSp, uu, vP)[2]);   // only what stands outboard of the side
               if (q.y > sill && q.y < head && Math.abs(q.z) > zS - 0.02) { if (key === 'cathead') overC++; else if (key === 'channel' || key === 'deadeye') overCh++; else if (k < xs.length - cov) over++; else covered.add(k); } } });
           if (over) say(v.id, 'a quarter gallery over a gunport', `tier ${d}: ${over} gallery vertices inside a drawn port's span`);
@@ -10802,6 +10829,59 @@
           if (cov) console.warn(`READ ${v.id}: the after ${cov} port(s) of tier ${d} lie under the quarter gallery (contested, a read): ${R.contested}`);
           if (badP) say(v.id, 'a recorded port without one gun a side', `tier ${d}: ${badP} of ${xs.length} ports`);
         });
+      }
+    }
+    /* ── A-PORT-LID (round 381): EVERY GUN-DECK PORT HAS ITS LID, OPEN AND LEVEL. Where a tier's record carries lid
+       (Steel, Folios XXV-XXVI), read off the built 'port-lids' mesh (48 vertices a lid): (a) one lid a side over each
+       port the shader cuts; (b) its underside clear of the port's head, "clear of the underside of the upper sills,
+       when the lids are opened level", and within 0.12 m of it; (c) its thickness, its breadth and its reach from the
+       side are the record's within 1 cm, and only the foremost and the after lid slope; (d) its hinge edge stands
+       outside the skin and within 0.10 m of it; (e) no anchor, cathead, channel or deadeye vertex inside it;
+       (f) a record without paint, provenance or contested is convicted, and so is a
+       drawn lid on a tier with no record. */
+    { let lm = null; g.traverse(o => { if (o.name === 'port-lids') lm = o; });
+      const TL = (Array.isArray(H.tierPorts) ? H.tierPorts : []).map((R, d) => [R, d]).filter(q => q[0] && q[0].lid);
+      if (lm && !TL.length) say(v.id, 'port lids nobody recorded', `${lm.geometry.attributes.position.count / 48} lids`);
+      if (!lm && TL.length && H.gunDecks) say(v.id, 'recorded port lids not drawn', `${TL.length} tier(s)`);
+      if (lm && TL.length) {
+        const HSl = SHIPS_HULL.hullSurface(H); g.updateMatrixWorld(true);
+        const inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), LM = new THREE.Matrix4().multiplyMatrices(inv, lm.matrixWorld);
+        const A = lm.geometry.attributes.position, lids = [];
+        for (let i = 0; i + 47 < A.count; i += 48) { const V = []; for (let j = 0; j < 48; j++) { const q = new THREE.Vector3().fromBufferAttribute(A, i + j).applyMatrix4(LM); V.push(q); } lids.push(V); }
+        const vAtL = (u, y) => { let a = 0, b = 1; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (SHIPS_HULL.surfacePoint(H, HSl, u, m)[1] < y) a = m; else b = m; } return (a + b) / 2; };
+        const skinZ = (x, y) => { let a = 0.001, b = 0.999; for (let i = 0; i < 36; i++) { const m = (a + b) / 2; if (SHIPS_HULL.surfacePoint(H, HSl, m, vAtL(m, y))[0] < x) a = m; else b = m; } const u = (a + b) / 2; return Math.abs(SHIPS_HULL.surfacePoint(H, HSl, u, vAtL(u, y))[2]); };
+        let hm = null; g.traverse(n => { if (!hm && n.material && n.material.uniforms && n.material.uniforms.uRecPortV) hm = n.material; });
+        const fit = []; g.traverse(o => { if (!o.isMesh || !o.geometry.attributes.position) return; let key = null; for (let q = o; q && !key; q = q.parent) key = q.userData && q.userData.part && q.userData.part.key;
+          if (!/^(anchor|cathead|channel|deadeye)$/.test(key || '')) return; const P = o.geometry.attributes.position, M = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
+          for (let j = 0; j < P.count; j++) fit.push([key, new THREE.Vector3().fromBufferAttribute(P, j).applyMatrix4(M)]); });
+        const bad = {}, note = (k, d) => { (bad[k] = bad[k] || []).push(d); };
+        for (const [R, d] of TL) {
+          const D = R.lid; if (!D.paint || !D.provenance || !D.contested) say(v.id, 'a port-lid record missing its paint, provenance or contested', `tier ${d}`);
+          const ports = []; if (hm) for (let i = 0; i < hm.uniforms.uRecPortN.value; i++) { const P = hm.uniforms.uRecPort.value[i], W = hm.uniforms.uRecPortV.value[i]; if (Math.round(P.z) !== d) continue;
+            const h0 = SHIPS_HULL.surfacePoint(H, HSl, P.x, W.y), h1 = SHIPS_HULL.surfacePoint(H, HSl, P.y, W.y); ports.push({ x0: h0[0], x1: h1[0], head: SHIPS_HULL.surfacePoint(H, HSl, (P.x + P.y) / 2, W.y)[1] }); }
+          const seen = new Set();
+          for (const V of lids) {
+            const c = V.reduce((s, q) => s.add(q), new THREE.Vector3()).multiplyScalar(1 / V.length), k = ports.findIndex(q => c.x > q.x0 - 0.45 && c.x < q.x1 + 0.45 && Math.abs(c.x - (q.x0 + q.x1) / 2) < 0.9);
+            if (k < 0) { note('a port lid over no port', `x ${c.x.toFixed(2)}`); continue; }
+            seen.add(k + (c.z > 0 ? 'p' : 's'));
+            const ys = V.map(q => q.y), lo = Math.min(...ys), end = k === 0 || k === ports.length - 1, pt = ports[k];
+            if (lo < pt.head + 0.002 || lo > pt.head + 0.12) note('a port lid off its port\'s head', `port ${k + 1}: underside ${lo.toFixed(3)}, head ${pt.head.toFixed(3)}`);
+            const top = V.slice(24), tops = top.map(q => q.y), want = D.liningM + D.plankM;
+            /* the plank box: corners a0/a1 (along), b0/b1 (out), c0/c1 (up) as swept; edges from its first face */
+            const e = [top[0].distanceTo(top[1]), top[1].distanceTo(top[2])], th = top[0].distanceTo(top[4]);
+            if (Math.abs(e[0] - (R.hM + D.stopM)) > 0.01 || Math.abs(e[1] - (R.wM + 2 * D.stopM)) > 0.01) note('a port lid off its size', `port ${k + 1}: ${e[0].toFixed(3)} by ${e[1].toFixed(3)}`);
+            if (!end && Math.abs(Math.max(...ys) - lo - want) > 0.01) note('a port lid off its thickness or not level', `port ${k + 1}: ${(Math.max(...ys) - lo).toFixed(3)} against ${want.toFixed(3)}`);
+            /* the hinge edge: for each lid, the plank's vertices nearest the skin */
+            const gaps = top.map(q => Math.abs(q.z) - skinZ(q.x, q.y)), g0 = Math.min(...gaps);
+            if (g0 < -0.002) note('a port lid let into the side', `port ${k + 1}: ${g0.toFixed(3)} m inside the skin`);
+            if (g0 > 0.10) note('a port lid off its hinge', `port ${k + 1}: ${g0.toFixed(3)} m off the skin at its nearest`);
+            const xs = V.map(q => q.x), zs = V.map(q => Math.abs(q.z)), bx = [Math.min(...xs), Math.max(...xs)], bz = [Math.min(...zs), Math.max(...zs)], by = [lo, Math.max(...ys)];
+            const hit = fit.find(([, q]) => q.z * c.z > 0 && q.x > bx[0] && q.x < bx[1] && q.y > by[0] && q.y < by[1] && Math.abs(q.z) > bz[0] && Math.abs(q.z) < bz[1]);
+            if (hit) note('a fitting through a port lid', `port ${k + 1}: ${hit[0]}`);
+          }
+          const miss = ports.length * 2 - seen.size; if (miss) note('a gun-deck port with no lid', `${miss} of ${ports.length * 2}`);
+        }
+        for (const [k, q] of Object.entries(bad)) say(v.id, k, `${q.length} case(s), e.g. ${q[0]}`);
       }
     }
     /* ── A-CHANNEL-RECORD (round 365): A RECORDED CHANNEL IS DRAWN AS STEEL LAYS IT. Folio LIII gives each channel of a

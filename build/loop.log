@@ -74666,3 +74666,29 @@ You've hit your weekly limit · resets Nov 30 at 9am (America/Los_Angeles) · ou
 ───────────────────────────────────────────────────────────────────────────
 2026-11-30 09:09:53  round starting
   starting the :8149 server
+Round 380 is done. The 74 now sits at the height Steel's tables give her, with the roundhouse over her quarterdeck. Everything is committed and pushed, and I read the new stamp, 1796060187, on the live site.
+
+**What changed on the 74**
+- **Deck:** her upper deck came down 0.57 m, to the 3.33 m over the water that Steel's tables give.
+- **Waist:** it is now his 6 ft 9 in deep.
+- **Stern:** the quarter galleries, stern lights and taffrail are all laid off from the same waterline.
+- **Roundhouse:** a deck 15.5 m long covers the after half of the quarterdeck. Steel's table of rail heights and his table of deck heights each put the top of its side 6 ft 7 in over the sheer rail, so two separate tables agree.
+- **Paint:** the chequer's upper band now tops out at 4.95 m, inside the 4.8–5.1 m read off Eckersberg's painting. On that scale both rows of gun ports fall inside their ochre bands.
+
+**Faults found by looking at her from astern**
+- Her spanker boom had been coming out through the stern, between the two rows of lights, since round 343. It now passes over the roundhouse and the taffrail.
+- The sternpost stuck out through the stern lights on the 74, the East Indiaman and the fluyt. Each post now ends below them.
+- The quarter-gallery lights now lean with the side; upright, they had sunk partly into the wall.
+
+**Checks**
+- **Audit:** 33 hulls, 0 problems. Three new rules cover the roundhouse, the boom and the sternpost. Each convicted the fault it was written for, either on the old build or on a deliberately broken one.
+- **Frames:** 65 of 65 captured and scored. Six moved, all of them showing the 74 as predicted, and I accepted them with written reasons. The other 59 are inside the gate.
+
+**Not done:** Steel's sheer line itself. The model's sheer is still parallel to the deck, about 0.2 m high amidships and 1.0 m low at the stern. The outline above it is already his, but the paint and gun ports follow the sheer, so they need their own reference line first. That is the first item for r381 in `HANDOFF.md`, and the record states the disagreement in the meantime.
+
+The disk is nearly full. It opened the round with 2.4 GB free, and I deleted about 200 MB of old capture directories, which are listed in `build/.r380-freed.txt`.
+2026-11-30 10:17:45  round finished; HEAD is d85b123 Round 380 receipt: 65 of 65 frames scored; six movers, all the 74, accepted with reasons; the other 59 inside the gate
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 51060 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-11-30 10:27:45  round starting
+  starting the :8149 server

@@ -1,0 +1,22 @@
+[
+ {
+  "id": "ship-of-the-line",
+  "rule": "an anchor-lining off the bill's curve",
+  "detail": "the curve at y 4.84 is x -18.97, the lining -20.70\u2013-19.80"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "an anchor-lining off the bill's curve",
+  "detail": "the curve at y 4.84 is x -18.97, the lining -20.70\u2013-19.80"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "recorded ports cut at the tier's height",
+  "detail": "tier 1: the hull material has no uRecPortV"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded port off Steel's sill or depth",
+  "detail": "tier 1: 11 port(s), worst at x 23.51: sill 4.295 (Steel's 4.443), 0.896 deep (0.813)"
+ }
+]

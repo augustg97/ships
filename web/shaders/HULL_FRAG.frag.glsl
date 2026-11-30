@@ -17,6 +17,7 @@ uniform vec4  uTierLo, uTierHi;
    0.023 either side of the old centre, so an unrecorded hull draws as before) */
 uniform vec4  uTierPortLo, uTierPortHi;
 uniform vec4  uRecPort[32];   // r364: recorded ports, (u fore edge, u after edge, tier, 0)
+uniform vec2  uRecPortV[32];  // r381: each recorded port's sill and head in v, at its own station
 uniform int   uRecPortN;
 uniform vec4  uTierPortRec;   // 1 where a tier's ports are recorded along the side
 uniform float uRecPortSoft;
@@ -363,16 +364,18 @@ void main(){
         if (d == 0) along *= step(uHawseU, (floor(u * 26.0) + 0.2) / 26.0);
         /* r364: a tier with recorded ports is cut only at Steel's stations (tierPortStations) */
         if (uTierPortRec[d] > 0.5) {
-          along = 0.0;
+          /* r381: each port is cut at its own sill and head (uRecPortV). Steel lays the ports off from the
+             deck, and a line of constant v is not parallel to the deck. */
           for (int i = 0; i < 32; i++) {
             if (i >= uRecPortN) break;
             vec4 P = uRecPort[i];
             if (abs(P.z - float(d)) > 0.5) continue;
-            along = max(along, smoothstep(P.x - uRecPortSoft, P.x + uRecPortSoft, u)
-                             * smoothstep(P.y + uRecPortSoft, P.y - uRecPortSoft, u));
+            vec2 V = uRecPortV[i];
+            port = max(port, smoothstep(P.x - uRecPortSoft, P.x + uRecPortSoft, u)
+                           * smoothstep(P.y + uRecPortSoft, P.y - uRecPortSoft, u)
+                           * smoothstep(V.x - 0.007, V.x + 0.007, v) * smoothstep(V.y + 0.007, V.y - 0.007, v));
           }
-        }
-        port = max(port, smoothstep(pl - 0.007, pl + 0.007, v) * smoothstep(ph + 0.007, ph - 0.007, v) * along);
+        } else port = max(port, smoothstep(pl - 0.007, pl + 0.007, v) * smoothstep(ph + 0.007, ph - 0.007, v) * along);
       }
       vec3 ochre = vec3(0.780, 0.585, 0.395);        // creamy-orange, not lemon
       vec3 grey  = vec3(0.180, 0.178, 0.172);        // dark grey, not black

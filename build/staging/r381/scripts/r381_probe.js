@@ -1,0 +1,12 @@
+const vm = require('vm'), fs = require('fs');
+const ctx = { console, Math, JSON, Float32Array, Uint16Array, Uint32Array, Int32Array, Uint8Array, Float64Array, Array, Object, Map, Set, WeakMap, Symbol, Promise, setTimeout, performance: { now: () => 0 } };
+ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx;
+ctx.document = { createElement: () => ({ getContext: () => null, style: {} }), createElementNS: () => ({ getContext: () => null, style: {} }) };
+vm.createContext(ctx); const W = process.argv[2];
+for (const f of ['three.min.js','shaders.js','hull.js']) vm.runInContext(fs.readFileSync(W + '/js/' + f, 'utf8'), ctx);
+const S = JSON.parse(fs.readFileSync(W + '/data/vessels.json', 'utf8')).vessels.find(v => v.id === 'ship-of-the-line').hull;
+const X = ctx.SHIPS_HULL, H = X.hullSurface(S), r = x => +x.toFixed(3), P = X.steelPerpendiculars(S, H), B = X.sideBands(S);
+console.log(JSON.stringify(P), JSON.stringify(B.tiers), JSON.stringify(B.wales));
+X.tierPortStations(S).forEach((t, d) => { if (!t) return; console.log('tier', d);
+  for (const p of t.ports) { const y = v => r(X.surfacePoint(S, H, p.u, v)[1]), b = B.tiers[d];
+    console.log('u', r(p.u), 'x', r(p.x), 'sill', y(p.lo), 'head', y(p.hi), 'deck', r(H.deck(p.u)), '| band', y(b.lo), y(b.hi), '| foot', r(y(p.lo)-y(b.lo)), 'top', r(y(b.hi)-y(p.hi)), '| wale0', y(B.wales[0].v0), y(B.wales[0].v0 + B.wales[0].thick)); } });

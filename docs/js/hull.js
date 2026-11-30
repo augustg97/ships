@@ -786,9 +786,13 @@ return T.map((t, d) => {
 const R = rec[d];
 if (!R || !(R.hM > 0)) return { lo: t.port - 0.023, hi: t.port + 0.023, port: t.port, from: 'class' };
 H = H || hullSurface(S);
-const y0 = H.deck(0.5) + R.sillM, lo = vAtY(S, H, 0.5, y0), hi = vAtY(S, H, 0.5, y0 + R.hM);
-return { lo, hi, port: (lo + hi) / 2, from: 'record' };
+const r = portRowAt(S, H, R, 0.5);
+return { lo: r.lo, hi: r.hi, port: r.port, from: 'record' };
 });
+}
+function portRowAt(S, H, R, u) {
+const y = H.deck(u) - (R.deckBelowM || 0) + R.sillM, lo = vAtY(S, H, u, y), hi = vAtY(S, H, u, y + R.hM);
+return { sill: y, head: y + R.hM, lo, hi, port: (lo + hi) / 2 };
 }
 function steelPerpendiculars(S, H) {
 const P = S.perpendiculars;
@@ -796,7 +800,7 @@ if (!P || !Array.isArray(S.masts) || S.masts.length < 3) return null;
 H = H || hullSurface(S);
 const L = S.lwl, ms = S.masts.map(m => m.at).sort((a, b) => a - b);
 const mx = ms.map(u => (u - 0.5) * L + H.rake(u));
-const T = (Array.isArray(S.tierPorts) ? S.tierPorts : []).find(t => t && t.foreM > 0 && t.aftM > 0 && t.nSide > 0);
+const T = (Array.isArray(S.tierPorts) ? S.tierPorts : []).find(t => t && t.foreM > 0 && t.aftM > 0 && t.nSide > 0 && !t.aftOpen);
 const lpp = T ? T.foreM + T.nSide * T.wM + (T.nSide - 1) * T.clearM + T.aftM : null;
 const est = [mx[0] - P.foreMastM, mx[1] - P.mainMastM];
 if (lpp) est.push(mx[ms.length - 1] + P.mizzenAftM - lpp);
@@ -814,7 +818,9 @@ if (!R || !(R.foreM > 0) || !perp) return null;
 const ports = [];
 for (let k = 0; k < R.nSide; k++) {
 const x0 = perp.fp + R.foreM + k * (R.wM + R.clearM), x1 = x0 + R.wM;
-ports.push({ x: +((x0 + x1) / 2).toFixed(4), u: uAt((x0 + x1) / 2, row.port), uLo: uAt(x0, row.port), uHi: uAt(x1, row.port) });
+let q = row, u = uAt((x0 + x1) / 2, row.port);
+for (let i = 0; i < 3; i++) { q = portRowAt(S, H, R, u); u = uAt((x0 + x1) / 2, q.port); }
+ports.push({ x: +((x0 + x1) / 2).toFixed(4), x0, x1, u, uLo: uAt(x0, q.port), uHi: uAt(x1, q.port), lo: q.lo, hi: q.hi, v: q.port, sill: q.sill, head: q.head });
 }
 return { ports, perp, from: 'record' };
 });
@@ -4563,6 +4569,8 @@ what: 'The exhaust rank, signal mast and communications radomes, packed amidship
 + 'figures, labelled as such.' },
 roundhouse: { stage: 3, name: 'Roundhouse',
 what: 'A deck over the after part of the quarterdeck, with the cabins under it. Steel (1805) calls it the roundhouse. It was also called the poop.' },
+portLid: { stage: 3, name: 'Port lids',
+what: 'A shutter over each gun-deck port, hinged at the top and hauled up level when the port is open. Steel (1805) gives every gun-deck port of a 74 a lid of English oak on two iron hinges 4 in broad, with a lining 1 1/8 in thick that fits into the opening. Two port ropes run from rings on the lid up through lead pipes in the side, one over each hinge, to tackles on the gun deck. Steel gives no lid to the upper-deck ports, whose sills stand twice as high over the water. Eckersberg painted the lids of the Russian 74 Asow (1828) raised over her lower ports, in the ochre of the band around them.' },
 islandGun: { stage: 3, name: 'Quarterdeck guns',
 what: 'The guns on the quarterdeck, one in each port cut in its barricade. Steel (1805) '
 + 'gives a 74 seven such ports a side, 2 ft 9 in wide and 2 ft 6 in deep, with the sill '
@@ -6795,18 +6803,19 @@ const row = rows[d], v = row.port;
 if (v > 0.985) continue;
 const st = stations[d];
 const cov = st ? (S.tierPorts[d].coveredAft || 0) : 0;
-const us = st ? st.ports.slice(0, st.ports.length - cov).map(p => p.u) : Array.from({ length: 26 }, (_, k) => (k + 0.5) / 26);
-for (const u of us) {
+const us = st ? st.ports.slice(0, st.ports.length - cov) : Array.from({ length: 26 }, (_, k) => ({ u: (k + 0.5) / 26, lo: row.lo, hi: row.hi, v }));
+for (const port of us) {
+const u = port.u;
 const aftLimit = Math.min(0.88, 1 - (S.run || 0.3) - 0.02);
 if (!st && (u < 0.13 || u > aftLimit)) continue;
-const p = surfacePoint(S, H, u, v);
+const p = surfacePoint(S, H, u, port.v);
 for (const sgn of [-1, 1]) {
 const bar = new THREE.Mesh(gunBarrelGeometry(len, r), mat);
 bar.rotation.x = sgn * Math.PI / 2;
 bar.userData.tierGun = { deck: d, u, lenM: len, station: st ? 'record' : 'class' };
 let q = p;
 if (p[1] - r > H.deck(u)) {
-const head = surfacePoint(S, H, u, row.hi)[1], sill = surfacePoint(S, H, u, row.lo)[1], yA = head - house.rise;
+const head = surfacePoint(S, H, u, port.hi)[1], sill = surfacePoint(S, H, u, port.lo)[1], yA = head - house.rise;
 q = surfacePoint(S, H, u, vAtY(S, H, u, yA));
 bar.userData.tierGun.laid = { rule: 'housed', head: +head.toFixed(4), sill: +sill.toFixed(4), axis: +yA.toFixed(4),
 rise: +house.rise.toFixed(4), thetaDeg: +(house.theta * 180 / Math.PI).toFixed(2), port: row.from,
@@ -6820,6 +6829,73 @@ g.add(bar);
 }
 group.add(tag(g, 'gun'));
 if (cg.children.length) group.add(tag(cg, 'gunCarriage'));
+}
+function buildPortLids(S, group, mats) {
+const rec = Array.isArray(S.tierPorts) ? S.tierPorts : [];
+if (!rec.some(t => t && t.lid)) return;
+const H = hullSurface(S), ST = tierPortStations(S), g = new THREE.Group(), UP = new THREE.Vector3(0, 1, 0);
+const wood = { pos: [], idx: [] }, iron = { pos: [], idx: [] }, rings = [], ropes = [], pipes = [];
+const box = (G, o, A, B, C, a0, a1, b0, b1, c0, c1) => {
+const P = (a, b, c) => [o.x + A.x * a + B.x * b + C.x * c, o.y + A.y * a + B.y * b + C.y * c, o.z + A.z * a + B.z * b + C.z * c];
+const flip = new THREE.Vector3().crossVectors(A, B).dot(C) < 0;
+for (const q of [[P(a0, b0, c0), P(a0, b1, c0), P(a1, b1, c0), P(a1, b0, c0)], [P(a0, b0, c1), P(a1, b0, c1), P(a1, b1, c1), P(a0, b1, c1)],
+[P(a0, b0, c0), P(a1, b0, c0), P(a1, b0, c1), P(a0, b0, c1)], [P(a0, b1, c0), P(a0, b1, c1), P(a1, b1, c1), P(a1, b1, c0)],
+[P(a0, b0, c0), P(a0, b0, c1), P(a0, b1, c1), P(a0, b1, c0)], [P(a1, b0, c0), P(a1, b1, c0), P(a1, b1, c1), P(a1, b0, c1)]]) {
+const k = G.pos.length / 3; q.forEach(v => G.pos.push(...v));
+if (flip) G.idx.push(k, k + 2, k + 1, k, k + 3, k + 2); else G.idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
+}
+};
+const lids = [];
+rec.forEach((R, d) => {
+if (!R || !R.lid || !ST[d]) return;
+const D = R.lid, ports = ST[d].ports;
+ports.forEach((p, k) => {
+const at = (u, y) => { const q = surfacePoint(S, H, u, vAtY(S, H, u, y)); return new THREE.Vector3(q[0], y, Math.abs(q[2])); };
+const endPort = k === 0 || k === ports.length - 1;
+const slope = endPort ? (H.deck(p.uHi) - H.deck(p.uLo)) / (p.x1 - p.x0) : 0;
+const a = at(p.uLo, p.head), b = at(p.uHi, p.head);
+for (const sgn of [-1, 1]) {
+const M = v => new THREE.Vector3(v.x, v.y, sgn * v.z), pa = M(a), pb = M(b);
+const T = new THREE.Vector3(pb.x - pa.x, 0, pb.z - pa.z).normalize();
+const N = new THREE.Vector3(-T.z, 0, T.x); if (N.z * sgn < 0) N.negate();
+T.y = slope; T.normalize();
+const V = new THREE.Vector3().crossVectors(T, N); if (V.y < 0) V.negate();
+const tl = D.liningM, tp = D.plankM, stop = D.stopM, w = R.wM, gap = 0.01;
+const o = M(a).add(M(b)).multiplyScalar(0.5); o.y = p.head + Math.abs(slope) * (w / 2 + stop) + gap;
+let off = 0;
+for (const u of [p.uLo - stop / S.lwl, p.u, p.uHi + stop / S.lwl]) for (const dy of [0, tl + tp + D.hingeThickM])
+off = Math.max(off, M(at(u, o.y + dy)).sub(o).dot(N));
+const n0 = off + gap;
+box(wood, o, T, N, V, -(w / 2 - 0.01), w / 2 - 0.01, n0 + 0.02, n0 + R.hM - 0.01, 0, tl);
+box(wood, o, T, N, V, -(w / 2 + stop), w / 2 + stop, n0, n0 + R.hM + stop, tl, tl + tp);
+const lid = { deck: d, k, sgn, x: p.x, under: +o.y.toFixed(4), head: +p.head.toFixed(4), n0: +n0.toFixed(4), out: +(R.hM + stop).toFixed(4) };
+for (const side of [-1, 1]) {
+const c = side * w * 0.30, hb = D.hingeBroadM / 2;
+box(iron, o, T, N, V, c - hb, c + hb, n0 - gap, n0 + (R.hM + stop) * 0.82, tl + tp, tl + tp + D.hingeThickM);
+const rg = o.clone().addScaledVector(T, c).addScaledVector(N, n0 + (R.hM + stop) * 0.90).addScaledVector(V, tl + tp + D.ringClearM / 2);
+const rr = D.ringClearM / 2 + 0.0127, Pr = [];
+for (let i = 0; i <= 8; i++) Pr.push(rg.clone().addScaledVector(T, rr * Math.cos(i * Math.PI / 4)).addScaledVector(V, rr * Math.sin(i * Math.PI / 4)));
+for (let i = 0; i < 8; i++) rings.push([Pr[i], Pr[i + 1]]);
+const yH = o.y + tl + tp + D.pipeUpM, xH = o.x + T.x * c + N.x * n0;
+let ua = 0.005, ub = 0.995; for (let i = 0; i < 30; i++) { const m = (ua + ub) / 2; if (at(m, yH).x < xH) ua = m; else ub = m; }
+const hole = M(at((ua + ub) / 2, yH));
+pipes.push([hole.clone().addScaledVector(N, -0.03), hole.clone().addScaledVector(N, 0.025)]);
+ropes.push([rg.clone().addScaledVector(V, rr), hole.clone().addScaledVector(N, 0.02)]);
+if (side > 0) lid.hole = hole.toArray().map(v => +v.toFixed(4));
+}
+lids.push(lid);
+}
+});
+});
+const ochre = new THREE.MeshStandardMaterial({ roughness: 0.82 }); ochre.color.setRGB(0.240, 0.172, 0.112);
+const geo = G => { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(G.pos, 3)); q.setIndex(G.idx); q.computeVertexNormals(); return q; };
+const ironMat = mats.iron || mats.woodDark, w = new THREE.Mesh(geo(wood), ochre), ir = new THREE.Mesh(geo(iron), ironMat);
+w.userData.solid = true; ir.userData.solid = true; w.name = 'port-lids'; w.userData.portLids = lids;
+g.add(w); g.add(ir);
+const add = (segs, r, m, name) => { const q = ropeMesh(segs, r, m); if (q) { q.name = name; g.add(q); } };
+add(rings, 0.0127, ironMat, 'port-lid-rings'); add(pipes, 0.026, ironMat, 'port-lid-pipes');
+add(ropes, 0.0127, mats.ropeSolid || mats.spar, 'port-ropes');
+group.add(tag(g, 'portLid'));
 }
 const GUN_BARREL = {
 t: { vent: 16, r1end: 14.5, r2beg: 13.5, r2end: 12.5, chBeg: 11.5, muzzle: 8 },
@@ -10104,7 +10180,7 @@ const kneeAft = u => CR ? surfacePoint(S, H, u, 1.0)[0] - (kD / 2 + 0.02) * Math
 const ST = tierPortStations(S), first = ST.filter(Boolean).map(t => t.ports[0]).sort((a, b) => a.x - b.x)[0];
 S.__catheadMoved = null;
 if (first) {
-const xFore = first.x - (S.tierPorts.find(t => t && t.wM) || {}).wM / 2 - 0.10;
+const xFore = first.x0 - 0.10;
 if (kneeAft(uc) > xFore) {
 let a = 0.0, b = uc; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (kneeAft(m) > xFore) b = m; else a = m; }
 S.__catheadMoved = { fromU: uc, toU: +a.toFixed(4), byM: +(surfacePoint(S, H, uc, 1.0)[0] - surfacePoint(S, H, a, 1.0)[0]).toFixed(3),
@@ -11539,7 +11615,7 @@ let xAft = xm(yTop) + W / 2, xForeMin = -1e9;
 const ST = tierPortStations(S)[rows.length - 1];
 const portX = [];
 if (ST) for (const p of ST.ports) {
-const x0 = surfacePoint(S, H, p.uLo, top.port)[0], x1 = surfacePoint(S, H, p.uHi, top.port)[0];
+const x0 = surfacePoint(S, H, p.uLo, p.v)[0], x1 = surfacePoint(S, H, p.uHi, p.v)[0];
 portX.push([Math.min(x0, x1), Math.max(x0, x1)]);
 }
 const mid = xm((yBot + yTop) / 2);
@@ -13265,10 +13341,12 @@ return { uTierLo: { value: v4('lo') }, uTierHi: { value: v4('hi') },
 uTierPortLo: { value: pv4('lo') }, uTierPortHi: { value: pv4('hi') }, uTierSoft: { value: sideBands(S).soft },
 ...(() => {
 const st = tierPortStations(S), list = [];
-st.forEach((t, d) => { if (t) t.ports.forEach(p => list.push(new THREE.Vector4(p.uLo, p.uHi, d, 0))); });
+const vs = [];
+st.forEach((t, d) => { if (t) t.ports.forEach(p => { list.push(new THREE.Vector4(p.uLo, p.uHi, d, 0)); vs.push(new THREE.Vector2(p.lo, p.hi)); }); });
 const n = Math.min(list.length, 32);
 while (list.length < 32) list.push(new THREE.Vector4(0, 0, -1, 0));
-return { uRecPort: { value: list.slice(0, 32) }, uRecPortN: { value: n },
+while (vs.length < 32) vs.push(new THREE.Vector2(0, 0));
+return { uRecPort: { value: list.slice(0, 32) }, uRecPortV: { value: vs.slice(0, 32) }, uRecPortN: { value: n },
 uTierPortRec: { value: new THREE.Vector4(...[0, 1, 2, 3].map(i => (st[i] ? 1 : 0))) },
 uRecPortSoft: { value: 0.04 / (S.lwl || 50) } };
 })() };
@@ -13454,6 +13532,7 @@ ropeSolid: new THREE.MeshStandardMaterial({ color: 0x5a4326, roughness: 0.88 }),
 const sails = buildRig(S, group, mats, FINE, FURLED);
 if (FINE) {
 buildGuns(S, group, mats.iron || mats.woodDark);
+buildPortLids(S, group, mats);
 if (S.__spars && S.__spars.length)
 buildRigging(S, group, mats, S.__spars, S.__mastTops || []);
 buildCoils(S, group, mats);
