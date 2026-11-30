@@ -107,7 +107,8 @@ return new THREE.Mesh(g, mat);
 function sheerTableFn(S) {
 const T = S.sheerTable;
 if (!(T && T.gunDeckOverRabbetFt && T.deadFlatAbaftFpFt && S.perpendiculars)) return null;
-const key = JSON.stringify([T, S.lwl, S.loa, S.freeboard, S.perpendiculars, S.tierPorts, (S.masts || []).map(m => m.at), S.forefoot, S.run, S.stemRake, S.sternRake]);
+const drop = (S.deck && S.deck.belowSheerM) || 0;
+const key = JSON.stringify([T, S.lwl, S.loa, S.freeboard, drop, S.perpendiculars, S.tierPorts, (S.masts || []).map(m => m.at), S.forefoot, S.run, S.stemRake, S.sternRake]);
 if (S.__sheerTable && S.__sheerTable.key === key) return S.__sheerTable.fn;
 const base = Object.assign({}, S); delete base.sheerTable; delete base.__sheerTable;
 const H0 = hullSurface(base), P = steelPerpendiculars(base, H0);
@@ -121,7 +122,9 @@ const yc = ((xa * xa + ya * ya) * (xb - xm) + (xm * xm + ym * ym) * (xa - xb) + 
 const R = Math.hypot(xa - xc, ya - yc);
 const sweepFt = xf => yc - Math.sqrt(Math.max(0, R * R - (xf - xc) * (xf - xc)));
 const yAt = u => sweepFt(((u - 0.5) * S.lwl + H0.rake(u) - P.fp) / FT) * FT;
-const lu = T.levelAtU != null ? T.levelAtU : 0.5, off = S.freeboard - yAt(lu);
+const W = T.waterlineOverRabbetFt, lu = T.levelAtU != null ? T.levelAtU : 0.5;
+const off = W ? (F(T.betweenDecksFt.midships) + F(T.upperPlankFt) - F(T.upperRoundUpFt) - F(W)) * FT + drop
+: S.freeboard - yAt(lu);
 const fn = u => yAt(u) + off;
 S.__sheerTable = { key, fn, fp: P.fp, ap: P.ap, lpp: P.lpp, deadFlatX: P.fp + xm * FT, xc: P.fp + xc * FT, R: R * FT };
 return fn;
@@ -164,9 +167,26 @@ if (!(S.islands && S.islands.list)) return null;
 for (const isl of S.islands.list) if (u >= isl.u[0] && u <= isl.u[1]) return isl;
 return null;
 };
+const poopU0 = isl => {
+const P = isl && isl.poop;
+if (!P) return Infinity;
+const x = u => (u - 0.5) * S.lwl + rake(u), xw = x(isl.u[1]) - P.lengthM;
+let a = isl.u[0], b = isl.u[1];
+for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (x(m) < xw) a = m; else b = m; }
+return (a + b) / 2;
+};
+const poopOf = u => {
+const isl = islandOf(u);
+if (!(isl && isl.poop)) return null;
+const u0 = poopU0(isl);
+return u >= u0 ? { P: isl.poop, u0, t: (u - u0) / Math.max(1e-6, isl.u[1] - u0), isl } : null;
+};
+const poopDeck = u => { const q = poopOf(u); return q ? islandDeck(u) + q.P.overDeckM[0] + (q.P.overDeckM[1] - q.P.overDeckM[0]) * q.t : null; };
+const topDeck = u => { const p = poopDeck(u); return p !== null ? p : islandDeck(u); };
 const islandTop = u => {
 const isl = islandOf(u);
 if (!isl) return null;
+if (isl.poop) { const q = poopOf(u); if (q) return sheer(u) + q.P.overSheerM[0] + (q.P.overSheerM[1] - q.P.overSheerM[0]) * q.t; }
 const t = (u - isl.u[0]) / Math.max(1e-6, isl.u[1] - isl.u[0]);
 if (isl.overSheerM) return sheer(u) + isl.overSheerM[0] + (isl.overSheerM[1] - isl.overSheerM[0]) * t;
 return isl.topM[0] + (isl.topM[1] - isl.topM[0]) * t;
@@ -178,7 +198,7 @@ const o = isl.overDeckM;
 return o ? deck(u) + o[0] + (o[1] - o[0]) * (u - isl.u[0]) / Math.max(1e-6, isl.u[1] - isl.u[0])
 : islandTop(u) - (isl.railM || S.islands.railM || 1.0);
 };
-const islandRailM = u => { const t = islandTop(u); return t === null ? null : t - islandDeck(u); };
+const islandRailM = u => { const t = islandTop(u); return t === null ? null : t - topDeck(u); };
 const wellTop = u => {
 const W = S.islands && S.islands.wells;
 if (!W) return null;
@@ -217,7 +237,7 @@ if (!deckDrop) return sheer(u);
 if (S.deck.level) return S.freeboard - deckDrop;
 return sheer(u) - deckDrop;
 };
-return { nExp, halfB, wl, keel, sheer, deck, tumble, rake, stepTop, islandTop, islandDeck, islandRailM, islandOf, wellTop, section: sectionRows(S),
+return { nExp, halfB, wl, keel, sheer, deck, tumble, rake, stepTop, islandTop, islandDeck, islandRailM, islandOf, poopU0, poopOf, poopDeck, topDeck, wellTop, section: sectionRows(S),
 straightPost: SP, postTan, stemLine };
 }
 function deckEdge(S, H, u) {
@@ -560,8 +580,17 @@ const N = 26, sided = 0.055 * S.beam / 2;
 const STEEL = S.build === 'steel' || S.build === 'iron';
 const inset = STEEL ? (aft ? -1.05 : 1.05) : 0;
 const SPL = aft ? straightPostLine(S, H) : (H.stemLine || null);
+const fTop = (() => {
+const QG = aft && !SPL && S.sternLights ? quarterGallerySpec(S, H) : null, fb = H.sheer(1.0), rows = S.sternLights || 0;
+if (!aft || SPL || !rows) return 1;
+const yT = QG && QG.taffrailY !== null ? QG.lowerCounterY
+: (QG && QG.storeys.length === rows ? QG.storeys[0].lightY : fb * (rows === 1 ? 0.55 : 0.42)) - fb * 0.08 - 0.05;
+let a = 0, b = 1;
+for (let k = 0; k < 40; k++) { const m = (a + b) / 2; if (surfacePoint(S, H, 1 - (1 - m) * 0.10, m)[1] < yT) a = m; else b = m; }
+return (a + b) / 2;
+})();
 for (let i = 0; i <= N; i++) {
-const f = i / N;
+const f = i / N * fTop;
 const u = aft ? 1 - (1 - f) * 0.10 : f * 0.10;
 const v = aft ? f : 1 - f;
 const p = SPL ? SPL.at(SPL.yFoot + f * (SPL.yHead - SPL.yFoot))
@@ -1742,7 +1771,7 @@ S.__belay = belayPins.length ? { spec: BELAY, belayed, leadTo, addFifeRail } : n
 const railAt = (uu, sgn) => {
 const uc = Math.max(0.03, Math.min(0.965, uu));
 const hz = Math.abs(surfacePoint(S, H, uc, 1)[2]) * 0.96;
-const dI = FINE && S.islands ? H.islandDeck(uc) : null;
+const dI = FINE && S.islands ? H.topDeck(uc) : null;
 return new THREE.Vector3((uc - 0.5) * L, (dI !== null ? dI : deckAt(uc)) + B * 0.012, sgn * hz);
 };
 const cyl = (x, y0, y1, r0, r1, mat, tiltZ = 0) => {
@@ -2020,7 +2049,7 @@ y0 += segs[si] * heelOf(si);
 }
 return segR[0].a;
 };
-const fifeBase = (() => { const d = hullSurface(S).islandDeck(u); return d === null ? base : d; })();
+const fifeBase = (() => { const d = hullSurface(S).topDeck(u); return d === null ? base : d; })();
 if (mk.rig === 'square' && S.__belay) S.__belay.addFifeRail(mi, u, mxA(fifeBase), fifeBase, mastRAt(fifeBase));
 segs.forEach((seg, si) => {
 if (mk.only && si >= mk.only) return;
@@ -3022,15 +3051,21 @@ const mastR = mastRAt;
 const AP = S.aftPlatform;
 const rBoom = B * 0.016;
 const footRec = mk.boomFootM != null ? base + mk.boomFootM : null;
-const footY = footRec != null ? footRec : base + lower * 0.11;
+const BOOM_OVER_DECK = 1.4;
+const overTop = footRec == null && !S.iron && S.build !== 'steel' && S.build !== 'iron' ? H.topDeck(u) : null;
+const footY = footRec != null ? footRec : Math.max(base + lower * 0.11, overTop !== null ? overTop + BOOM_OVER_DECK : -Infinity);
 const footX = mastX(footY);
 const xBoxNear = (AP && AP.u != null && AP.u > u) ? (AP.u - 0.5) * L - (AP.boxWM || 0.8) / 2 : null;
 const overPlat = xBoxNear != null && footX + boomL * Math.cos(BOOM_COCK_MIN) >= xBoxNear;
 const platTop = overPlat
 ? deckAt(AP.u) + (AP.floorM || 3.0) + 0.06 + (AP.boxHM || 1.0) + 0.15 + rBoom : -Infinity;
 const cockClear = overPlat ? Math.atan2(platTop - footY, xBoxNear - footX) : -Infinity;
-const cock = Math.max(BOOM_COCK_MIN, cockClear);
-const cockFrom = cock > BOOM_COCK_MIN + 1e-9 ? "the platform's clearance" : 'class minimum';
+const sternX = (0.5) * L + H.rake(1), qgS = overTop !== null ? quarterGallerySpec(S, H) : null;
+const sternTop = overTop === null || H.islandTop(1) === null || footX + boomL * Math.cos(BOOM_COCK_MIN) < sternX ? null
+: Math.max(H.islandTop(1) + B * 0.055 * 0.35 + B * 0.011, qgS && qgS.taffrailY !== null ? qgS.taffrailY + B * 0.007 : -Infinity);
+const cockStern = sternTop === null ? -Infinity : Math.atan2(sternTop + 0.10 + rBoom - footY, sternX - footX);
+const cock = Math.max(BOOM_COCK_MIN, cockClear, cockStern);
+const cockFrom = cock <= BOOM_COCK_MIN + 1e-9 ? 'class minimum' : cockStern > cockClear ? "the taffrail's clearance" : "the platform's clearance";
 const cosC = Math.cos(cock), sinC = Math.sin(cock);
 const bm2 = new THREE.Mesh(
 new THREE.CylinderGeometry(B * 0.012, B * 0.016, boomL, 14), woodDark);
@@ -3050,6 +3085,7 @@ if (!BOOMLESS) group.add(tag(bm2, 'yard', 'Boom',
 `(${footRec != null ? 'the record’s plate read' : 'a class share of the lower mast'}), held up at its outer end ` +
 `by a topping lift from the lower masthead; the angle is ${cockFrom === 'class minimum'
 ? 'the class minimum, a figure no plate of this ship has yet been read for'
+: cockFrom === "the taffrail's clearance" ? 'what carries it over the taffrail by a hand’s breadth'
 : 'what clears the compass platform’s box by a hand’s breadth at its near face'}.`));
 const liftMesh = ropeMesh([[new THREE.Vector3(clewX, clewY, 0), new THREE.Vector3(liftX, liftY, 0)]],
 0.012 + B * 0.0006, ropeMat);
@@ -4525,6 +4561,8 @@ what: 'The exhaust rank, signal mast and communications radomes, packed amidship
 + 'No published drawing gives these heights: every figure is DERIVED from the '
 + 'photograph on this card, scaled against the recorded length. Derived '
 + 'figures, labelled as such.' },
+roundhouse: { stage: 3, name: 'Roundhouse',
+what: 'A deck over the after part of the quarterdeck, with the cabins under it. Steel (1805) calls it the roundhouse. It was also called the poop.' },
 islandGun: { stage: 3, name: 'Quarterdeck guns',
 what: 'The guns on the quarterdeck, one in each port cut in its barricade. Steel (1805) '
 + 'gives a 74 seven such ports a side, 2 ft 9 in wide and 2 ft 6 in deep, with the sill '
@@ -4893,7 +4931,7 @@ const frameTimbers = !!(S.frames && S.frames.roomAndSpaceM);
 const steelShip = S.build === 'steel' || S.build === 'iron';
 if (openHull || !S.deck || !(S.deck.belowSheerM > 0.3) || frameTimbers || steelShip) return null;
 const L = S.lwl;
-const deckAtU = u => { const d = H.islandDeck(u); return d === null ? H.deck(u) : d; };
+const deckAtU = u => { const d = H.topDeck(u); return d === null ? H.deck(u) : d; };
 const railAtU = u => { const t = H.islandTop(u); return t === null ? H.sheer(u) : t; };
 const BW = S.bulwark || {};
 const pitch = BW.stanchionPitchM || 1.2;
@@ -4917,7 +4955,7 @@ if (u > 0.95) break;
 if (!wallAt(u)) continue;
 stations.push({ u, fb: railAtU(u), yD: deckAtU(u) });
 }
-for (const isl of ((S.islands && S.islands.list) || [])) for (const ue of isl.u) {
+for (const isl of ((S.islands && S.islands.list) || [])) for (const ue of (isl.poop ? [...isl.u, H.poopU0(isl)] : isl.u)) {
 if (ue <= 0 || ue >= 1) continue;
 for (const uu of [ue - 0.08 / L, ue + 0.08 / L])
 if (uu > 0.035 && uu < 0.965 && wallAt(uu) && !stations.some(st => Math.abs(st.u - uu) < 0.3 / L && H.islandOf(st.u) === H.islandOf(uu)))
@@ -4947,7 +4985,7 @@ let lastIsl;
 for (let i = 0; i <= NU; i++) {
 const u = 0.035 + (i / NU) * 0.93;
 const yD = deckAtU(u);
-const isl = H.islandOf(u);
+const isl = (H.poopOf(u) || {}).P || H.islandOf(u);
 if (i && isl !== lastIsl) flush();
 lastIsl = isl;
 if (!wallAt(u) || railAtU(u) - yD < yPin + 0.15) { flush(); continue; }
@@ -5008,12 +5046,12 @@ run = [];
 let lastIslC;
 const Ucap = [];
 for (let i = 0; i <= NU; i++) Ucap.push(0.035 + (i / NU) * 0.93);
-if (timberIsland) for (const isl of ((S.islands && S.islands.list) || [])) for (const ue of isl.u)
+if (timberIsland) for (const isl of ((S.islands && S.islands.list) || [])) for (const ue of (isl.poop ? [...isl.u, H.poopU0(isl)] : isl.u))
 if (ue > 0 && ue < 1) Ucap.push(ue - 0.08 / L, ue + 0.08 / L);
 Ucap.sort((a, b) => a - b);
 for (let i = 0; i < Ucap.length; i++) {
 const u = Ucap[i];
-const islC = H.islandOf(u);
+const islC = (H.poopOf(u) || {}).P || H.islandOf(u);
 if (i && islC !== lastIslC) flush();
 lastIslC = islC;
 if (!open(u)) { flush(); continue; }
@@ -7702,6 +7740,68 @@ if (uvs) g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
 g.setIndex(idx); g.computeVertexNormals();
 return new THREE.Mesh(g, mat);
 };
+function buildRoundhouse(isl, uP) {
+const P = isl.poop, u1 = isl.u[1], pg = new THREE.Group(), camb = P.roundUpM || 0, NW = 8, NL = Math.max(6, Math.round((u1 - uP) * L / 1.6));
+const wood = new THREE.MeshStandardMaterial({ color: 0x7a5c3a, roughness: 0.78, side: THREE.DoubleSide });
+const dark = new THREE.MeshStandardMaterial({ color: 0x3a2a1c, roughness: 0.8 });
+const dp = [], di = [];
+const yD = (u, f) => H.poopDeck(u) + camb * (1 - f * f);
+for (let k = 0; k <= NL; k++) {
+const t = k / NL, u = uP + 1e-5 + (u1 - uP - 1e-5) * (1 - (1 - t) * (1 - t)), [x, h] = shellAt(u, H.poopDeck(u));
+for (let j = 0; j <= NW; j++) { const f = -1 + 2 * j / NW; dp.push(x, yD(u, f), f * h); }
+}
+for (let k = 0; k < NL; k++) for (let j = 0; j < NW; j++) { const a = k * (NW + 1) + j, b = a + NW + 1; di.push(a, a + 1, b, a + 1, b + 1, b); }
+const dgeo = new THREE.BufferGeometry();
+dgeo.setAttribute('position', new THREE.Float32BufferAttribute(dp, 3));
+dgeo.setIndex(di); dgeo.computeVertexNormals();
+const dm = new THREE.Mesh(dgeo, deckMat);
+dm.userData.poopDeck = { name: P.name, u0: uP, u1, lengthM: P.lengthM };
+pg.add(dm);
+const xF = xAt(uP), hB = (P.plankM || 0.064) + 0.02, SET = 0.5;
+const uB = (() => { let a = uP, b = u1; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (xAt(m) < xF + SET) a = m; else b = m; } return (a + b) / 2; })();
+const y0 = H.islandDeck(uB) - 0.01, hw = halfAt(uB) - 0.02, plankW = 0.23, nP = Math.max(8, Math.round(2 * hw / plankW));
+const bp = [], bi = [], bc = [];
+for (let i = 0; i < nP; i++) {
+const za = -hw + 2 * hw * i / nP + 0.006, zb = -hw + 2 * hw * (i + 1) / nP - 0.006, n = bp.length / 3;
+const ya = yD(uB, za / halfAt(uB)) - hB, yb = yD(uB, zb / halfAt(uB)) - hB, w = 0.88 + 0.24 * (((i * 7919) % 13) / 13);
+bp.push(xF + SET, y0, za, xF + SET, y0, zb, xF + SET, yb, zb, xF + SET, ya, za);
+for (let c = 0; c < 4; c++) bc.push(w, w, w);
+bi.push(n, n + 1, n + 2, n, n + 2, n + 3);
+}
+const bg = new THREE.BufferGeometry();
+bg.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3));
+bg.setAttribute('color', new THREE.Float32BufferAttribute(bc, 3));
+bg.setIndex(bi); bg.computeVertexNormals();
+const bm = new THREE.Mesh(bg, Object.assign(wood.clone(), { vertexColors: true }));
+bm.userData.poopFront = { x: +(xF + SET).toFixed(3), y0: +y0.toFixed(3), hw: +hw.toFixed(3) };
+pg.add(bm);
+const back = new THREE.Mesh(new THREE.BoxGeometry(0.02, yD(uB, 0.6) - hB - y0, 2 * hw), dark);
+back.position.set(xF + SET + 0.02, (y0 + yD(uB, 0.6) - hB) / 2, 0); pg.add(back);
+const sided = P.breastBeamM ? P.breastBeamM[0] : 0.3, deep = P.breastBeamM ? P.breastBeamM[1] : 0.25;
+for (let j = 0; j < NW; j++) {
+const f0 = -1 + 2 * j / NW, f1 = f0 + 2 / NW, hh = halfAt(uP) - 0.03, za = f0 * hh, zb = f1 * hh;
+const ya = yD(uP + 1e-5, f0) - hB + 0.02 - deep / 2, yb = yD(uP + 1e-5, f1) - hB + 0.02 - deep / 2;
+const bx = new THREE.Mesh(new THREE.BoxGeometry(sided, deep, Math.hypot(zb - za, yb - ya) + 0.01), wood);
+bx.position.set(xF + sided / 2 + 0.01, (ya + yb) / 2, (za + zb) / 2); bx.rotation.x = -Math.atan2(yb - ya, zb - za);
+pg.add(bx);
+}
+for (const sg of [-1, 1]) {
+const fr = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.82, 0.92), dark), dr = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.70, 0.75), wood);
+fr.position.set(xF + SET - 0.01, y0 + 0.92, sg * hw * 0.42); dr.position.set(xF + SET - 0.02, y0 + 0.87, sg * hw * 0.42);
+pg.add(fr, dr);
+}
+const rH = P.railM || 0.914, nS = 10, hr = halfAt(uP) - 0.12;
+const at = f => [xF + 0.12, yD(uP + 1e-5, f), f * hr];
+for (let i = 0; i <= nS; i++) { const f = -1 + 2 * i / nS, [x, y, z] = at(f);
+const st = new THREE.Mesh(new THREE.BoxGeometry(0.09, rH, 0.09), wood); st.position.set(x, y + rH / 2 - 0.02, z); pg.add(st); }
+for (const [hf, w, t] of [[rH, 0.16, 0.07], [rH * 0.5, 0.07, 0.05]]) for (let i = 0; i < nS; i++) {
+const a = at(-1 + 2 * i / nS), b = at(-1 + 2 * (i + 1) / nS);
+const r = new THREE.Mesh(new THREE.BoxGeometry(w, t, Math.hypot(b[2] - a[2], b[1] - a[1]) + 0.01), wood);
+r.position.set(a[0], (a[1] + b[1]) / 2 + hf - 0.02, (a[2] + b[2]) / 2); r.rotation.x = -Math.atan2(b[1] - a[1], b[2] - a[2]);
+pg.add(r);
+}
+group.add(tag(pg, 'roundhouse', P.name, P.what));
+}
 for (const isl of S.islands.list) {
 const u0 = isl.u[0], u1 = isl.u[1], closedFwd = u0 <= 0, closedAft = u1 >= 1;
 const top = u => Math.max(H.islandTop(u), H.sheer(u) + 0.05);
@@ -7713,9 +7813,12 @@ const t = k / N;
 return u0 + (u1 - u0) * (closedFwd && !closedAft ? t * t : closedAft && !closedFwd ? 1 - (1 - t) * (1 - t) : t);
 };
 const path = [];
-for (let k = 0; k <= N; k++) { const u = stU(k); path.push({ u, x: xAt(u), z: halfAt(u) }); }
+const uP = isl.poop ? H.poopU0(isl) : null, us = [];
+for (let k = 0; k <= N; k++) us.push(stU(k));
+if (uP !== null) { us.push(uP - 1e-5, uP + 1e-5); us.sort((a, b) => a - b); }
+for (const u of us) path.push({ u, x: xAt(u), z: halfAt(u) });
 path.push({ u: u1, x: xAt(u1), z: -halfAt(u1) });
-for (let k = N; k >= 0; k--) { const u = stU(k); path.push({ u, x: xAt(u), z: -halfAt(u) }); }
+for (const u of us.slice().reverse()) path.push({ u, x: xAt(u), z: -halfAt(u) });
 path.push({ u: u0, x: xAt(u0), z: halfAt(u0) });
 const wall = [];
 const breast = isl.breastM ? (u => iDeck(u) + isl.breastM) : null;
@@ -7749,6 +7852,7 @@ dp.push(dx, y, -h, dx, y, h);
 }
 { const dm = strip(dp, deckMat, true); dm.userData.islandDeck = { name: isl.name, u0, u1 }; g.add(dm); }
 group.add(tag(g, 'forecast', isl.name, isl.what));
+if (isl.poop) buildRoundhouse(isl, uP);
 const mine = QP.filter(q => q.island === isl.name);
 if (mine.length) {
 g.userData.islandPorts = mine.map(q => ({ u: +q.u.toFixed(4), sill: +q.sill.toFixed(3), head: +q.head.toFixed(3),
@@ -10281,32 +10385,37 @@ if (!R || !R.heightsFt || !R.storeys || !R.storeys.length) return null;
 const FT = 0.3048, ft = v => (Array.isArray(v) ? v[0] + v[1] / 12 : v);
 const hf = R.heightsFt;
 const islT = H.islandTop(1), anchorY = islT !== null ? islT : H.sheer(1);
-const Y = h => anchorY - (ft(hf.taffrailTop) - ft(h)) * FT;
+const WL = R.registerOn === 'waterline' && S.sheerTable && S.sheerTable.waterlineOverRabbetFt;
+const Y = h => WL ? (ft(h) - ft(WL)) * FT : anchorY - (ft(hf.taffrailTop) - ft(h)) * FT;
 const balconyDeckY = Y(ft(hf.lowerBreastrail) - ft(hf.breastrailOverDeck));
 const qdY = H.islandDeck(1);
 const P = R.projectionM || 0.76;
 const storeys = R.storeys.map((st, i) => {
-const floorY = i === 0 ? balconyDeckY : (qdY !== null ? qdY : balconyDeckY + 2.0);
+const floorY = WL ? (i === 0 ? Y(hf.upperCounter) : qdY)
+: i === 0 ? balconyDeckY : (qdY !== null ? qdY : balconyDeckY + 2.0);
 const lightH = ft(st.lightsFt[0]) * FT, lightW = ft(st.lightsFt[1]) * FT;
 return { name: st.name, floorY, rimM: ft(st.rimFt) * FT, lightH, lightW };
 });
 const SILL_M = 0.45;
 for (let i = 0; i < storeys.length; i++) {
 const st = storeys[i];
-st.topY = i + 1 < storeys.length ? storeys[i + 1].floorY : anchorY - 0.25;
-st.sillM = Math.max(0, Math.min(SILL_M, st.topY - 0.12 - st.lightH - st.floorY));
+st.topY = i + 1 < storeys.length ? storeys[i + 1].floorY : WL && H.poopDeck(1) !== null ? H.poopDeck(1) : anchorY - 0.25;
+const want = WL && i === storeys.length - 1 ? ft(hf.breastrailOverDeck) * FT : SILL_M;
+st.sillM = Math.max(0, Math.min(want, st.topY - 0.12 - st.lightH - st.floorY));
 st.lightY = st.floorY + st.sillM + st.lightH / 2;
 }
 const read = {
 anchorY: +anchorY.toFixed(3),
-balconyDeckY: +balconyDeckY.toFixed(3), modelDeckY: +H.deck(1).toFixed(3),
+taffrailY: +Y(hf.taffrailTop).toFixed(3), registerOn: WL ? 'waterline' : 'taffrailTop',
+balconyDeckY: +balconyDeckY.toFixed(3), modelDeckY: +(WL ? qdY + (R.quarterDeckRoundUpM || 0) : H.deck(1)).toFixed(3),
 lowerCounterY: +Y(hf.lowerCounter).toFixed(3), upperCounterY: +Y(hf.upperCounter).toFixed(3),
 projectionM: P, projectionFrom: R.projectionM ? 'class: quarterGallery.projectionFromProvenance' : 'class',
 storeys: storeys.map(st => ({ name: st.name, floorY: +st.floorY.toFixed(3), topY: +st.topY.toFixed(3),
 rimM: +st.rimM.toFixed(3), lightH: +st.lightH.toFixed(3), lightW: +st.lightW.toFixed(3), lightY: +st.lightY.toFixed(3),
 sillM: +st.sillM.toFixed(3) }))
 };
-return { P, storeys, anchorY, lowerCounterY: Y(hf.lowerCounter), upperCounterY: Y(hf.upperCounter),
+return { P, storeys, anchorY, taffrailY: WL ? Y(hf.taffrailTop) : null, taffrailDepthM: hf.taffrailDepth ? ft(hf.taffrailDepth) * FT : null,
+lowerCounterY: Y(hf.lowerCounter), upperCounterY: Y(hf.upperCounter),
 pierM: R.pierM || 0.25, read };
 }
 function buildQuarterGalleryBay(S, H, QG, g, mats, glass) {
@@ -10380,7 +10489,7 @@ return m;
 };
 const body = new THREE.MeshStandardMaterial({ color: 0x9c8259, roughness: 0.68, side: THREE.DoubleSide });
 const S0 = storeys[0];
-const yF = Math.min(QG.upperCounterY, S0.floorY - 0.4), fin = [];
+const yF = QG.taffrailY !== null ? QG.lowerCounterY : Math.min(QG.upperCounterY, S0.floorY - 0.4), fin = [];
 for (let j = 0; j <= 6; j++) {
 const t = j / 6, y = yF + (S0.floorY - yF) * t;
 fin.push({ y, Lr: S0.rimM * (0.25 + 0.75 * Math.sqrt(t)), d: P * Math.pow(t, 0.7) });
@@ -10423,17 +10532,20 @@ const s = s0 + k * pitch, [x, z, tx, tz] = at(st.lightY, s);
 let nx = -tz, nz = tx; if (nz < 0) { nx = -nx; nz = -nz; }
 const lg = new THREE.Group();
 lg.position.set(x + nx * P, st.lightY, sgn * (z + nz * P));
+const pt = at(st.lightY + st.lightH / 2, s), pb = at(st.lightY - st.lightH / 2, s);
+lg.rotation.order = 'YXZ';
+lg.rotation.z = -Math.atan2((pt[0] - pb[0]) * nx + (pt[1] - pb[1]) * nz, st.lightH);
 lg.rotation.y = -Math.atan2(sgn * nz, nx);
 const sheet = new THREE.Mesh(new THREE.BoxGeometry(0.02, st.lightH, st.lightW), glass);
-sheet.position.x = 0.005; lg.add(tag(sheet, 'gallery'));
+sheet.position.x = 0.025; lg.add(tag(sheet, 'gallery'));
 const bw = 0.05, bt = 0.05;
 for (let c = 0; c <= plC; c++) {
 const bar = new THREE.Mesh(new THREE.BoxGeometry(bt, st.lightH + bw, bw), mats.woodPale);
-bar.position.set(0.02, 0, -st.lightW / 2 + (c / plC) * st.lightW); lg.add(tag(bar, 'gallery'));
+bar.position.set(0.04, 0, -st.lightW / 2 + (c / plC) * st.lightW); lg.add(tag(bar, 'gallery'));
 }
 for (let r = 0; r <= plR; r++) {
 const bar = new THREE.Mesh(new THREE.BoxGeometry(bt, bw, st.lightW + bw), mats.woodPale);
-bar.position.set(0.02, -st.lightH / 2 + (r / plR) * st.lightH, 0); lg.add(tag(bar, 'gallery'));
+bar.position.set(0.04, -st.lightH / 2 + (r / plR) * st.lightH, 0); lg.add(tag(bar, 'gallery'));
 }
 lg.userData.galleryLight = { storey: st.name, s: +s.toFixed(3), w: +st.lightW.toFixed(3), h: +st.lightH.toFixed(3) };
 g.add(lg);
@@ -10511,7 +10623,7 @@ rail.position.set(faceX(zm) + B * 0.004, zm, 0);
 g.add(tag(rail, 'transom'));
 }
 }
-if (QG) for (const zm of [QG.lowerCounterY, QG.upperCounterY, ...QG.storeys.map(st => st.floorY)]) {
+if (QG) for (const zm of [QG.lowerCounterY, QG.upperCounterY, ...QG.storeys.map(st => st.floorY).filter(y => Math.abs(y - QG.upperCounterY) > 0.05)]) {
 const w2 = halfAt(zm) * 0.94;
 const rail = new THREE.Mesh(
 new THREE.CylinderGeometry(B * 0.008, B * 0.008, w2 * 2, 6), mats.woodDark);
@@ -10521,7 +10633,19 @@ rail.userData.sternRecord = QG.read;
 g.add(tag(rail, 'transom'));
 }
 const islT = H.islandTop(1);
-if ((rows || S.gunDecks) && islT !== null) {
+if (QG && QG.taffrailY !== null && islT !== null && QG.taffrailY > islT + 0.1) {
+const halfT = halfAt(fb) * 0.97, yC = QG.taffrailY, yL = yC - (QG.taffrailDepthM || 1.0), sh = new THREE.Shape(), N = 24;
+const crown = f => islT + (yC - islT) * Math.pow(Math.cos(f * Math.PI / 2), 0.8);
+sh.moveTo(-halfT, yL); sh.lineTo(halfT, yL);
+for (let k = N; k >= 0; k--) { const f = -1 + 2 * k / N; sh.lineTo(f * halfT, Math.max(yL + 0.2, crown(f))); }
+sh.closePath();
+const tm = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.10, bevelEnabled: false }), mats.woodDark);
+tm.rotation.y = Math.PI / 2; tm.position.set(xF + 0.005, 0, 0);
+tm.userData.taffrailBoard = { top: +yC.toFixed(3), foot: +yL.toFixed(3) };
+g.add(tag(tm, 'taffrail'));
+const pts = []; for (let k = 0; k <= N; k++) { const f = -1 + 2 * k / N; pts.push(new THREE.Vector3(xF + 0.055, crown(f), f * halfT)); }
+g.add(tag(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, B * 0.007, 6, false), mats.woodPale), 'taffrail'));
+} else if ((rows || S.gunDecks) && islT !== null) {
 const halfT = halfAt(fb) * 0.97, hR = B * 0.055;
 const arc = new THREE.CatmullRomCurve3([
 new THREE.Vector3(xF, islT, -halfT),
@@ -10896,8 +11020,8 @@ const y = surfacePoint(S, H, 0.5, 1.0)[1] + GD.height + S.beam * 0.007;
 if (!top || y > top.y) top = { y, what: 'gun deck' };
 }
 if (S.islands) {
-const y = H.islandDeck(uc);
-if (y !== null && (!top || y > top.y)) top = { y, what: 'island deck' };
+const y = H.topDeck(uc);
+if (y !== null && (!top || y > top.y)) top = { y, what: H.poopOf(uc) ? 'roundhouse deck' : 'island deck' };
 }
 return top;
 }

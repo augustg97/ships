@@ -1,0 +1,15 @@
+const vm = require('vm'), fs = require('fs');
+const ctx = { console, Math, JSON, Float32Array, Uint16Array, Uint32Array, Int32Array, Uint8Array, Float64Array, Array, Object, Map, Set, WeakMap, Symbol, Promise, setTimeout, performance: { now: () => 0 } };
+ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx;
+ctx.document = { createElement: () => ({ getContext: () => null, style: {} }), createElementNS: () => ({ getContext: () => null, style: {} }) };
+vm.createContext(ctx);
+const W = process.argv[2];
+for (const f of ['three.min.js','shaders.js','hull.js']) vm.runInContext(fs.readFileSync(W + '/js/' + f, 'utf8'), ctx);
+const S = JSON.parse(fs.readFileSync(W + '/data/vessels.json', 'utf8')).vessels.find(v => v.id === 'ship-of-the-line').hull;
+const H = ctx.SHIPS_HULL.hullSurface(S), isl = S.islands.list[1], u0 = H.poopU0(isl), r = x => x === null ? null : +x.toFixed(3);
+console.log('poopU0', r(u0), 'x', r((u0 - 0.5) * S.lwl + H.rake(u0)), 'stern x', r(0.5 * S.lwl + H.rake(1)));
+for (const u of [0, 0.115, 0.26, 0.364, 0.43, 0.5, 0.7, u0 - 1e-4, u0 + 1e-4, 0.85, 0.957, 1]) console.log('u', r(u), 'deck', r(H.deck(u)), 'sheer', r(H.sheer(u)), 'isl', r(H.islandDeck(u)), 'top deck', r(H.topDeck(u)), 'top', r(H.islandTop(u)));
+const g = ctx.SHIPS_HULL.buildShip(S, { fine: true }); g.updateMatrixWorld(true);
+let qg; const T = {}; g.traverse(o => { if (o.userData.quarterGallery) qg = o.userData.quarterGallery; if (o.userData.part) { const b = new ctx.THREE.Box3().setFromObject(o); const k = o.userData.part.key + ':' + (o.userData.part.name || ''); T[k] = T[k] || { n: 0, a: 1e9, b: -1e9, x0: 1e9, x1: -1e9 }; const t = T[k]; t.n++; t.a = Math.min(t.a, b.min.y); t.b = Math.max(t.b, b.max.y); t.x0 = Math.min(t.x0, b.min.x); t.x1 = Math.max(t.x1, b.max.x); } });
+console.log(JSON.stringify(qg)); 
+for (const [k, t] of Object.entries(T)) if (/boom|spanker|gallery|taffrail|roundhouse|sternlight|fife|boat|lantern|wheel|capstan|gaff/i.test(k)) console.log(k, t.n, 'y', r(t.a), r(t.b), 'x', r(t.x0), r(t.x1));
