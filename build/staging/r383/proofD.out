@@ -1,0 +1,102 @@
+[
+ {
+  "id": "corbita",
+  "rule": "a boat off her skids",
+  "detail": "keel at y 2.787, the skid's top at 2.727"
+ },
+ {
+  "id": "corbita",
+  "rule": "a boat off her skids",
+  "detail": "keel at y 2.787, the skid's top at 2.727"
+ },
+ {
+  "id": "junk",
+  "rule": "a boat's skid off the deck",
+  "detail": "foot at y 3.280, the deck at 3.160"
+ },
+ {
+  "id": "junk",
+  "rule": "a boat's skid off the deck",
+  "detail": "foot at y 3.274, the deck at 3.154"
+ },
+ {
+  "id": "carrack",
+  "rule": "a boat off her skids",
+  "detail": "keel at y 4.810, the skid's top at 4.750"
+ },
+ {
+  "id": "carrack",
+  "rule": "a boat off her skids",
+  "detail": "keel at y 4.810, the skid's top at 4.750"
+ },
+ {
+  "id": "galley",
+  "rule": "a rib outside its boat",
+  "detail": "685 of 704 vertices sampled"
+ },
+ {
+  "id": "east-indiaman",
+  "rule": "a boat in the deck",
+  "detail": "keel at y 4.474, the deck's crown at 4.786"
+ },
+ {
+  "id": "east-indiaman",
+  "rule": "a boat off her skids",
+  "detail": "keel at y 4.474, the skid's top at 4.974"
+ },
+ {
+  "id": "east-indiaman",
+  "rule": "a boat off her skids",
+  "detail": "keel at y 4.474, the skid's top at 4.974"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a boat off Steel's long-boat",
+  "detail": "afore 1.669 m, the table's 1.469 at 26.5 ft"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a boat off her skids",
+  "detail": "keel at y 6.210, the skid's top at 6.063"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a boat off her skids",
+  "detail": "keel at y 6.210, the skid's top at 6.063"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a boat with no keel",
+  "detail": ""
+ },
+ {
+  "id": "wyoming",
+  "rule": "a boat longer than any long-boat",
+  "detail": "10.73 m against 32 ft (9.75 m)"
+ },
+ {
+  "id": "wyoming",
+  "rule": "a boat off Steel's long-boat",
+  "detail": "breadth 2.664 m, the table's 2.896 at 35.2 ft"
+ },
+ {
+  "id": "wyoming",
+  "rule": "a boat off Steel's long-boat",
+  "detail": "transom 1.647 m, the table's 1.803 at 35.2 ft"
+ },
+ {
+  "id": "clipper",
+  "rule": "a boat off Steel's long-boat",
+  "detail": "breadth 2.664 m, the table's 2.896 at 32.0 ft"
+ },
+ {
+  "id": "clipper",
+  "rule": "a boat off Steel's long-boat",
+  "detail": "transom 1.647 m, the table's 1.803 at 32.0 ft"
+ },
+ {
+  "id": "endurance",
+  "rule": "a rib outside its boat",
+  "detail": "685 of 704 vertices sampled"
+ }
+]
