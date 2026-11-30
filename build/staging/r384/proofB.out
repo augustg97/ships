@@ -1,0 +1,297 @@
+[
+ {
+  "id": "trireme",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "trireme",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "trireme",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "corbita",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "corbita",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "corbita",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "dhow",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "dhow",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "dhow",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "junk",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "junk",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "junk",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "treasure-ship",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "treasure-ship",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "treasure-ship",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "cog",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "cog",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "cog",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "caravel",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "caravel",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "caravel",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "carrack",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "carrack",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "carrack",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "galley",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "galley",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "galley",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "galleass",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "galleass",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "galleass",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "panokseon",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "panokseon",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "panokseon",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "sekibune",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "sekibune",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "sekibune",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "fluyt",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "fluyt",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "fluyt",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "east-indiaman",
+  "rule": "a hatch record this rule has no copy of",
+  "detail": ""
+ },
+ {
+  "id": "east-indiaman",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "east-indiaman",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "east-indiaman",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a hatch record this rule has no copy of",
+  "detail": ""
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "slave-ship",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "slave-ship",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "slave-ship",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "wyoming",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "wyoming",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "wyoming",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "clipper",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "clipper",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "clipper",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "endurance",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "endurance",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ },
+ {
+  "id": "endurance",
+  "rule": "a hatch without a coaming or a grating",
+  "detail": "Grating"
+ }
+]

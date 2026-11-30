@@ -1,0 +1,74 @@
+## trireme L 35 B 3.8 year -480
+  x -7.98 -6.02 u 0.300 halfw 0.71 top over deck c/l -0.00 0.03 0.06 edge 0.01 0.05 0.07 {}
+  x -0.98 0.98 u 0.500 halfw 0.75 top over deck c/l 0.03 0.03 0.03 edge 0.04 0.04 0.04 {}
+  x 6.02 7.98 u 0.700 halfw 0.71 top over deck c/l 0.04 0.03 0.02 edge 0.06 0.05 0.03 {}
+## corbita L 35 B 9 year 200
+  x -8.02 -5.98 u 0.300 halfw 1.64 top over deck c/l 0.05 0.08 0.10 edge 0.09 0.11 0.13 {}
+  x -1.02 1.02 u 0.500 halfw 1.81 top over deck c/l 0.07 0.07 0.07 edge 0.10 0.10 0.10 {"boat/Ship's boat":113,"boat/Boat skids":12}
+  x 5.98 8.02 u 0.700 halfw 1.65 top over deck c/l 0.09 0.08 0.07 edge 0.12 0.11 0.10 {}
+## dhow L 22.5 B 6.4 year undefined
+  x -5.16 -3.84 u 0.300 halfw 1.22 top over deck c/l 0.02 0.05 0.08 edge 0.05 0.08 0.10 {}
+  x -0.66 0.66 u 0.500 halfw 1.33 top over deck c/l 0.04 0.04 0.04 edge 0.07 0.07 0.07 {"yard/Lateen yard":42,"sail/Furled sail":24}
+  x 3.84 5.16 u 0.700 halfw 1.24 top over deck c/l 0.06 0.05 0.04 edge 0.09 0.08 0.06 {}
+## junk L 29 B 9.8 year 1200
+  x -6.65 -4.95 u 0.300 halfw 1.91 top over deck c/l 0.04 0.08 0.10 edge 0.08 0.11 0.14 {}
+  x -0.85 0.85 u 0.500 halfw 2.08 top over deck c/l 0.06 0.06 0.06 edge 0.10 0.10 0.10 {"boat/Ship's boat":116,"boat/Boat skids":12}
+  x 4.95 6.65 u 0.700 halfw 1.94 top over deck c/l 0.10 0.08 0.05 edge 0.13 0.11 0.09 {}
+## treasure-ship L 60 B 18 year 1410
+  x -13.76 -10.24 u 0.300 halfw 3.53 top over deck c/l 0.09 0.14 0.18 edge 0.16 0.21 0.24 {"mast/Mast":18}
+  x -1.76 1.76 u 0.500 halfw 3.82 top over deck c/l 0.12 0.12 0.12 edge 0.19 0.19 0.19 {"mast/Mast":18,"halyard/Halyard":8,"boat/Ship's boat":5}
+  x 10.24 13.76 u 0.700 halfw 3.59 top over deck c/l 0.17 0.14 0.10 edge 0.23 0.20 0.17 {"mast/Mast":18}
+cog ERR Cannot set properties of null (setting 'fillStyle')
+## caravel L 17.2 B 5.8 year undefined
+  x -3.95 -2.93 u 0.300 halfw 1.08 top over deck c/l 0.02 0.05 0.07 edge 0.04 0.07 0.10 {}
+  x -0.51 0.51 u 0.500 halfw 1.18 top over deck c/l 0.04 0.04 0.04 edge 0.06 0.06 0.06 {}
+  x 2.93 3.95 u 0.700 halfw 1.08 top over deck c/l 0.06 0.05 0.04 edge 0.08 0.07 0.06 {}
+## carrack L 35 B 11 year 1500
+  x -8.03 -5.97 u 0.300 halfw 1.82 top over deck c/l 0.06 0.12 0.16 edge 0.09 0.15 0.20 {}
+  x -1.03 1.03 u 0.500 halfw 2.00 top over deck c/l 0.10 0.10 0.10 edge 0.14 0.14 0.14 {"boat/Ship's boat":173,"boat/Boat skids":12}
+  x 5.97 8.03 u 0.700 halfw 1.83 top over deck c/l 0.15 0.11 0.06 edge 0.19 0.15 0.10 {}
+## galley L 39.5 B 5.2 year 1571
+  x -9.02 -6.78 u 0.300 halfw 1.01 top over deck c/l 0.03 0.04 0.05 edge 0.05 0.06 0.07 {"oar/Oars":26,"bench/Pedagna":58,"bench/Rowing bench":80,"apostis/Corsia":4}
+  x -1.12 1.12 u 0.500 halfw 1.07 top over deck c/l 0.04 0.04 0.04 edge 0.06 0.06 0.06 {"boat/Ship's boat":89,"boat/Boat skids":8,"oar/Oars":32,"bench/Rowing bench":60,"bench/Pedagna":78,"apostis/Corsia":4}
+  x 6.78 9.02 u 0.700 halfw 1.01 top over deck c/l 0.07 0.04 0.01 edge 0.08 0.06 0.03 {"oar/Oars":20,"bench/Pedagna":34,"bench/Rowing bench":88,"apostis/Corsia":4}
+## galleass L 44 B 8 year 1571
+  x -10.06 -7.54 u 0.300 halfw 1.50 top over deck c/l 0.05 0.07 0.08 edge 0.08 0.10 0.11 {"bench/Pedagna":44,"apostis/Corsia":3}
+  x -1.26 1.26 u 0.500 halfw 1.61 top over deck c/l 0.06 0.06 0.06 edge 0.09 0.09 0.09 {"boat/Ship's boat":83,"boat/Boat skids":12,"bench/Pedagna":58,"apostis/Corsia":4}
+  x 7.54 10.06 u 0.700 halfw 1.50 top over deck c/l 0.09 0.07 0.04 edge 0.12 0.10 0.07 {"bench/Pedagna":53,"apostis/Corsia":4}
+## panokseon L 30 B 7.6 year 1597
+  x -6.87 -5.13 u 0.300 halfw 1.53 top over deck c/l 0.03 0.06 0.08 edge 0.06 0.09 0.11 {}
+  x -0.87 0.87 u 0.500 halfw 1.66 top over deck c/l 0.05 0.05 0.05 edge 0.08 0.08 0.08 {"boat/Ship's boat":59,"boat/Boat skids":12}
+  x 5.13 6.87 u 0.700 halfw 1.55 top over deck c/l 0.07 0.05 0.03 edge 0.10 0.08 0.06 {}
+## sekibune L 22.5 B 5 year 1597
+  x -5.15 -3.85 u 0.300 halfw 1.04 top over deck c/l -0.00 0.03 0.06 edge 0.02 0.05 0.08 {}
+  x -0.65 0.65 u 0.500 halfw 1.09 top over deck c/l 0.03 0.03 0.03 edge 0.05 0.05 0.05 {"mast/Mast":9}
+  x 3.85 5.15 u 0.700 halfw 1.05 top over deck c/l 0.05 0.03 0.01 edge 0.07 0.05 0.03 {}
+## fluyt L 27.5 B 6.6 year 1620
+  x -6.29 -4.71 u 0.300 halfw 1.03 top over deck c/l -0.11 0.07 0.07 edge -0.09 0.09 0.09 {"boat/Ship's boat":97,"boat/Boat skids":8}
+  x -0.79 0.79 u 0.500 halfw 1.04 top over deck c/l 0.05 0.07 0.13 edge 0.07 0.09 0.15 {"mast/Mast":18,"jeers/Jeers":16}
+  x 4.71 6.29 u 0.700 halfw 1.02 top over deck c/l 0.21 0.07 -0.15 edge 0.23 0.09 -0.13 {}
+## east-indiaman L 43 B 12.4 year 1620
+  x -9.86 -7.34 u 0.300 halfw 2.18 top over deck c/l 0.07 0.12 0.16 edge 0.11 0.16 0.20 {}
+  x -1.26 1.26 u 0.500 halfw 2.31 top over deck c/l 0.11 0.11 0.11 edge 0.15 0.15 0.15 {"boat/Ship's boat":167,"boat/Boat skids":10}
+  x 7.34 9.86 u 0.700 halfw 2.18 top over deck c/l 0.14 0.12 0.09 edge 0.18 0.16 0.13 {}
+## ship-of-the-line L 51 B 14.6 year 1780
+  x -9.13 -6.15 u 0.350 halfw 2.82 top over deck c/l 0.10 0.12 0.13 edge 0.16 0.17 0.19 {}
+  x -1.49 1.49 u 0.500 halfw 2.91 top over deck c/l 0.11 0.11 0.11 edge 0.16 0.17 0.16 {}
+  x 11.27 14.25 u 0.750 halfw 2.56 top over deck c/l 0.17 0.14 0.11 edge 0.21 0.19 0.16 {}
+## slave-ship L 26 B 8 year 1590
+  x -5.96 -4.44 u 0.300 halfw 1.42 top over deck c/l 0.04 0.07 0.10 edge 0.06 0.10 0.13 {"boat/Ship's boat":39}
+  x -0.76 0.76 u 0.500 halfw 1.53 top over deck c/l 0.07 0.07 0.07 edge 0.09 0.10 0.10 {"boat/Ship's boat":53}
+  x 4.44 5.96 u 0.700 halfw 1.42 top over deck c/l 0.09 0.07 0.06 edge 0.11 0.10 0.08 {}
+## wyoming L 100.4 B 15.3 year undefined
+  x -22.93 -17.23 u 0.300 halfw 3.10 top over deck c/l 0.07 0.11 0.14 edge 0.13 0.17 0.20 {"mast/Mast":18}
+  x -2.85 2.85 u 0.500 halfw 3.24 top over deck c/l 0.10 0.10 0.10 edge 0.16 0.16 0.16 {"boat/Ship's boat":250,"boat/Boat skids":24}
+  x 17.23 22.93 u 0.700 halfw 3.12 top over deck c/l 0.13 0.11 0.08 edge 0.19 0.17 0.14 {"mast/Mast":18}
+## clipper L 59 B 10.97 year 1869
+  x -13.49 -10.11 u 0.300 halfw 2.20 top over deck c/l 0.05 0.08 0.10 edge 0.10 0.12 0.14 {}
+  x -1.69 1.69 u 0.500 halfw 2.34 top over deck c/l 0.07 0.07 0.07 edge 0.11 0.12 0.11 {"boat/Ship's boat":94,"boat/Boat skids":12}
+  x 10.11 13.49 u 0.700 halfw 2.23 top over deck c/l 0.09 0.08 0.07 edge 0.13 0.12 0.11 {"deckhouse/Deckhouse":2}
+ever-given ERR Cannot set properties of null (setting 'fillStyle')
+## endurance L 39.6 B 7.6 year 1912
+  x -9.05 -6.79 u 0.300 halfw 1.54 top over deck c/l 0.03 0.06 0.08 edge 0.06 0.08 0.11 {}
+  x -1.13 1.13 u 0.500 halfw 1.64 top over deck c/l 0.05 0.05 0.05 edge 0.08 0.08 0.08 {"boat/Ship's boat":53,"boat/Boat skids":10}
+  x 6.79 9.05 u 0.700 halfw 1.55 top over deck c/l 0.07 0.05 0.04 edge 0.09 0.08 0.07 {"funnel/Boiler casing":44,"funnel/Funnel":94}

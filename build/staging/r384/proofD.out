@@ -1,0 +1,117 @@
+[
+ {
+  "id": "corbita",
+  "rule": "a hatch's coaming off its height",
+  "detail": "Fore hatch: 0.411 m over the deck, the record's 0.330"
+ },
+ {
+  "id": "corbita",
+  "rule": "a hatch's coaming off its height",
+  "detail": "Main hatch: 0.410 m over the deck, the record's 0.330"
+ },
+ {
+  "id": "corbita",
+  "rule": "a hatch's coaming off its height",
+  "detail": "After hatch: 0.411 m over the deck, the record's 0.330"
+ },
+ {
+  "id": "dhow",
+  "rule": "a hatch off the deck",
+  "detail": "Fore hatch: 6 of 36 points of its coaming's foot are not under the planks"
+ },
+ {
+  "id": "junk",
+  "rule": "a hatch off its size",
+  "detail": "Fore hatch: 1.372 by 1.585 m, 1.372 by 1.321"
+ },
+ {
+  "id": "junk",
+  "rule": "a hatch off its size",
+  "detail": "Main hatch: 2.231 by 1.953 m, 2.231 by 1.628"
+ },
+ {
+  "id": "junk",
+  "rule": "a hatch off its size",
+  "detail": "After hatch: 1.372 by 1.585 m, 1.372 by 1.321"
+ },
+ {
+  "id": "carrack",
+  "rule": "a part standing in a hatch",
+  "detail": "Main hatch at x 1.80: mast/Mast"
+ },
+ {
+  "id": "panokseon",
+  "rule": "a hatch off the deck",
+  "detail": "Fore hatch: 36 of 36 points of its coaming's foot are not under the planks"
+ },
+ {
+  "id": "panokseon",
+  "rule": "a hatch off the deck",
+  "detail": "Main hatch: 36 of 36 points of its coaming's foot are not under the planks"
+ },
+ {
+  "id": "panokseon",
+  "rule": "a hatch off the deck",
+  "detail": "After hatch: 36 of 36 points of its coaming's foot are not under the planks"
+ },
+ {
+  "id": "east-indiaman",
+  "rule": "a hatch off its recorded station",
+  "detail": "After hatch: 0.30 m"
+ },
+ {
+  "id": "slave-ship",
+  "rule": "capstans off the record's stations",
+  "detail": "the capstan is drawn at u 0.205 and the record's provenance does not name that station"
+ },
+ {
+  "id": "slave-ship",
+  "rule": "a part in a capstan's sweep",
+  "detail": "boat/Ship's boat in the bars' sweep at x -5.39 y 4.26 z 0.05; the capstan at x -7.67: drumhead radius 0.48 m, bars to 2.28 m at y 4.23\u20134.28"
+ },
+ {
+  "id": "slave-ship",
+  "rule": "a skid chock under no skid",
+  "detail": "top at y 3.513"
+ },
+ {
+  "id": "slave-ship",
+  "rule": "a skid chock under no skid",
+  "detail": "top at y 3.513"
+ },
+ {
+  "id": "slave-ship",
+  "rule": "a boat off her skids",
+  "detail": "keel at y 3.313, the skid's top at 3.473"
+ },
+ {
+  "id": "slave-ship",
+  "rule": "a boat in a hatch",
+  "detail": "Main hatch: boat/Ship's boat"
+ },
+ {
+  "id": "slave-ship",
+  "rule": "winding contradicts declared normals",
+  "detail": "1 boat mesh(es) \u2014 double-sided lighting flips these the wrong way"
+ },
+ {
+  "id": "wyoming",
+  "rule": "hatches miscounted",
+  "detail": "4 drawn and 0 unseated, 5 due"
+ },
+ {
+  "id": "wyoming",
+  "rule": "a recorded hatch not cut",
+  "detail": "4 of 5"
+ },
+ {
+  "id": "clipper",
+  "rule": "a skid chock under no skid",
+  "detail": "top at y 3.838"
+ },
+ {
+  "id": "clipper",
+  "rule": "a skid chock under no skid",
+  "detail": "top at y 3.838"
+ }
+]

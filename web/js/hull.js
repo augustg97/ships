@@ -20337,7 +20337,7 @@ function seatBoat(S, H, group, mats, hatches) {
 
 /* ── THE HATCHWAYS (round 384) ──────────────────────────────────────────────────────────────
    Until r384 every timber hull had three gratings at u 0.30, 0.50 and 0.70, each 0.055 of her length by 0.425 of her
-   breadth, placed without asking what else stood there. Wyoming and the treasure ship had masts through them, eight hulls
+   breadth, placed without asking what else stood there. Four hulls had a mast through them, thirteen hulls
    a boat or its skids in one, Endurance her funnel, the galleys their benches. Each was also one level board on a deck
    that sheers: the fluyt's stood 0.21 m over her deck at one end and 0.15 m under it at the other.
    SIZES. Steel (1805), Folio XXI, "Hatchways": the main hatchway fore and aft and thwartships, the fore and the after, for
