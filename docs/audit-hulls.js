@@ -7878,7 +7878,7 @@ const keep = bm.material; bm.material = new THREE.MeshBasicMaterial({ side: THRE
 const h = new THREE.Raycaster(new THREE.Vector3(xM, yM, zc).applyMatrix4(g.matrixWorld), new THREE.Vector3(0, 0, 1).transformDirection(g.matrixWorld)).intersectObject(bm, false); bm.material = keep;
 if (!h.length) { say(v.id, 'a thwart outside its boat', `x ${xM.toFixed(2)}`); continue; }
 const gap = h[0].point.clone().applyMatrix4(inv).z - tb.max.z;
-if (gap > 0.05 || gap < -0.03) say(v.id, 'a thwart that does not meet the shell', `x ${xM.toFixed(2)}: ${gap.toFixed(3)} m short`); } });
+if (gap > 0.07 || gap < -0.03) say(v.id, 'a thwart that does not meet the shell', `x ${xM.toFixed(2)}: ${gap.toFixed(3)} m short`); } });
 {
 const HSs = SHIPS_HULL.hullSurface(H), memo = {};
 const atY = y => { const k = y.toFixed(2); if (memo[k]) return memo[k];

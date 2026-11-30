@@ -6800,19 +6800,20 @@ for (const e of [-1, 1]) {
 const g = k => { const q = sp(k / N, 1); return V([q[0], q[1], e * Math.abs(q[2])]); };
 for (let k = 0; k < N; k++) rail.push([g(k), g(k + 1)]);
 if (e > 0) { const q = g(N); rail.push([q, q.clone().setZ(-q.z)]); }
-for (let k = 1; k < nr; k++) { const u = 0.06 + 0.9 * k / nr, at = v => { const q = sp(u, v); return V([q[0], q[1] + 0.01, e * Math.max(0, Math.abs(q[2]) - 0.044)]); };
-for (let j = 0; j < 6; j++) ribs.push([at(0.12 + 0.145 * j), at(0.12 + 0.145 * (j + 1))]); }
+for (let k = 1; k < nr; k++) {
+const u = Math.round(40 * (0.06 + 0.9 * k / nr)) / 40, at = j => { const q = sp(u, j / 14); return V([q[0], q[1] + 0.03, e * Math.max(0, Math.abs(q[2]) - 0.046)]); };
+for (let j = 2; j < 14; j++) ribs.push([at(j), at(j + 1)]); }
 }
 add(ropeMesh(rail, Math.max(0.028, L * 0.0042), wood), 'boat-gunwale'); add(ropeMesh(ribs, 0.016, wood), 'boat-ribs');
 const box = [], nT = Math.max(3, Math.round(L * 0.62 / 1.0));
 for (let k = 0; k < nT; k++) {
 const u = 0.20 + 0.62 * k / (nT - 1), yS = Hb.sheer(u), y = yS - 0.25 * (yS - yKeel), c = side(u, y, 1);
 const half = Math.min(...[-1, 1].map(d => side(u + d * 0.115 / L, y - 0.04, 1)[2]));
-const q = new THREE.BoxGeometry(0.23, 0.04, 2 * half); q.translate(c[0], y - 0.02, 0); box.push(q);
+const q = new THREE.BoxGeometry(0.23, 0.04, 2 * half - 0.04); q.translate(c[0], y - 0.02, 0); box.push(q);
 }
 for (const q of box) add(new THREE.Mesh(q, wood), 'boat-thwart');
 const pos = [], idx = [], n = 16;
-for (let k = 0; k <= n; k++) { const u = 0.16 + 0.70 * k / n, y = yKeel + 0.22 * (Hb.sheer(u) - yKeel), q = side(u, y, 1); const b = q[2] * 0.96; pos.push(q[0], y, -b, q[0], y, b, q[0], y - 0.02, b, q[0], y - 0.02, -b);
+for (let k = 0; k <= n; k++) { const u = 0.16 + 0.70 * k / n, y = yKeel + 0.22 * (Hb.sheer(u) - yKeel), q = side(u, y, 1); const b = q[2] * 0.90; pos.push(q[0], y, -b, q[0], y, b, q[0], y - 0.02, b, q[0], y - 0.02, -b);
 if (k) for (let j = 0; j < 4; j++) { const a = 4 * k - 4 + j, c = 4 * k - 4 + (j + 1) % 4; idx.push(a, c, a + 4, c, c + 4, a + 4); } }
 const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
 add(new THREE.Mesh(g, wood), 'boat-bottom-boards');

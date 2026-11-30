@@ -1,0 +1,407 @@
+[
+ {
+  "id": "trireme",
+  "rule": "a boat you can see through",
+  "detail": "18 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "trireme",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -0.61: 0.164 m short"
+ },
+ {
+  "id": "trireme",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x 1.13: 0.175 m short"
+ },
+ {
+  "id": "trireme",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x 2.87: 0.165 m short"
+ },
+ {
+  "id": "corbita",
+  "rule": "a boat you can see through",
+  "detail": "18 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "corbita",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x 0.09: 0.164 m short"
+ },
+ {
+  "id": "corbita",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x 1.83: 0.175 m short"
+ },
+ {
+  "id": "corbita",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x 3.57: 0.165 m short"
+ },
+ {
+  "id": "junk",
+  "rule": "a boat you can see through",
+  "detail": "16 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "junk",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -2.56: 0.142 m short"
+ },
+ {
+  "id": "junk",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -1.11: 0.145 m short"
+ },
+ {
+  "id": "junk",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x 0.33: 0.140 m short"
+ },
+ {
+  "id": "treasure-ship",
+  "rule": "a boat you can see through",
+  "detail": "15 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "treasure-ship",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x 2.85: 0.231 m short"
+ },
+ {
+  "id": "treasure-ship",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x 4.17: 0.265 m short"
+ },
+ {
+  "id": "treasure-ship",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x 5.48: 0.265 m short"
+ },
+ {
+  "id": "treasure-ship",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x 6.80: 0.263 m short"
+ },
+ {
+  "id": "treasure-ship",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x 8.12: 0.239 m short"
+ },
+ {
+  "id": "carrack",
+  "rule": "a boat you can see through",
+  "detail": "18 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "carrack",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -3.09: 0.164 m short"
+ },
+ {
+  "id": "carrack",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -1.34: 0.175 m short"
+ },
+ {
+  "id": "carrack",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x 0.40: 0.165 m short"
+ },
+ {
+  "id": "galley",
+  "rule": "a boat you can see through",
+  "detail": "16 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "galley",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -0.81: 0.181 m short"
+ },
+ {
+  "id": "galley",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x 0.51: 0.200 m short"
+ },
+ {
+  "id": "galley",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x 1.81: 0.199 m short"
+ },
+ {
+  "id": "galley",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x 3.13: 0.183 m short"
+ },
+ {
+  "id": "galleass",
+  "rule": "a boat you can see through",
+  "detail": "18 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "galleass",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -0.12: 0.198 m short"
+ },
+ {
+  "id": "galleass",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x 1.34: 0.222 m short"
+ },
+ {
+  "id": "galleass",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x 2.80: 0.221 m short"
+ },
+ {
+  "id": "galleass",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x 4.26: 0.202 m short"
+ },
+ {
+  "id": "panokseon",
+  "rule": "a boat you can see through",
+  "detail": "18 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "panokseon",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x 0.20: 0.146 m short"
+ },
+ {
+  "id": "panokseon",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x 1.70: 0.150 m short"
+ },
+ {
+  "id": "panokseon",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x 3.19: 0.144 m short"
+ },
+ {
+  "id": "fluyt",
+  "rule": "a boat you can see through",
+  "detail": "13 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "fluyt",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -4.45: 0.136 m short"
+ },
+ {
+  "id": "fluyt",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -3.08: 0.138 m short"
+ },
+ {
+  "id": "fluyt",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -1.71: 0.134 m short"
+ },
+ {
+  "id": "east-indiaman",
+  "rule": "a boat you can see through",
+  "detail": "18 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "east-indiaman",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -3.79: 0.194 m short"
+ },
+ {
+  "id": "east-indiaman",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -2.36: 0.218 m short"
+ },
+ {
+  "id": "east-indiaman",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -0.94: 0.217 m short"
+ },
+ {
+  "id": "east-indiaman",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x 0.49: 0.198 m short"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a gun off its record",
+  "detail": "42 case(s), e.g. tier: 2.838 m, bore 0.1628; a 32-pounder is 2.8956 m, bore 0.1628"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a truck off its deck",
+  "detail": "42 case(s), e.g. tier gun at u 0.085 side -1, hind: foot at 3.799, the deck under it 3.866"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "gun gear in the deck",
+  "detail": "84 case(s), e.g. carriage at x -22.61 side -1, fore: 0.055 m"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a breeching off the ship's side",
+  "detail": "80 case(s), e.g. carriage at x -22.61 side -1, aft: 0.197 m inside the skin"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a breeching not long enough to load the gun",
+  "detail": "32 case(s), e.g. carriage at x -15.99 side -1, aft: 2.132 m drawn, 2.178 m run in"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a boat you can see through",
+  "detail": "21 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -10.19: 0.210 m short"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -9.00: 0.239 m short"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -7.83: 0.237 m short"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -6.65: 0.237 m short"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -5.47: 0.217 m short"
+ },
+ {
+  "id": "slave-ship",
+  "rule": "a boat you can see through",
+  "detail": "15 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "slave-ship",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -2.91: 0.131 m short"
+ },
+ {
+  "id": "slave-ship",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -1.61: 0.130 m short"
+ },
+ {
+  "id": "slave-ship",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -0.32: 0.127 m short"
+ },
+ {
+  "id": "wyoming",
+  "rule": "a boat you can see through",
+  "detail": "18 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "wyoming",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -17.31: 0.325 m short"
+ },
+ {
+  "id": "wyoming",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -16.19: 0.368 m short"
+ },
+ {
+  "id": "wyoming",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -15.09: 0.388 m short"
+ },
+ {
+  "id": "wyoming",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -13.98: 0.390 m short"
+ },
+ {
+  "id": "wyoming",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -12.88: 0.390 m short"
+ },
+ {
+  "id": "wyoming",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -11.77: 0.387 m short"
+ },
+ {
+  "id": "wyoming",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -10.67: 0.371 m short"
+ },
+ {
+  "id": "wyoming",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -9.55: 0.344 m short"
+ },
+ {
+  "id": "clipper",
+  "rule": "a boat you can see through",
+  "detail": "18 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "clipper",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -5.20: 0.253 m short"
+ },
+ {
+  "id": "clipper",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -4.02: 0.290 m short"
+ },
+ {
+  "id": "clipper",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -2.85: 0.296 m short"
+ },
+ {
+  "id": "clipper",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -1.68: 0.296 m short"
+ },
+ {
+  "id": "clipper",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -0.51: 0.290 m short"
+ },
+ {
+  "id": "clipper",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x 0.67: 0.265 m short"
+ },
+ {
+  "id": "endurance",
+  "rule": "a boat you can see through",
+  "detail": "16 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "endurance",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -4.71: 0.181 m short"
+ },
+ {
+  "id": "endurance",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -3.39: 0.201 m short"
+ },
+ {
+  "id": "endurance",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -2.08: 0.200 m short"
+ },
+ {
+  "id": "endurance",
+  "rule": "a thwart that does not meet the shell",
+  "detail": "x -0.77: 0.184 m short"
+ }
+]

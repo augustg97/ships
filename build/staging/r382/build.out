@@ -20,7 +20,7 @@ build_site.py — the gate
 4b. one fetch
    one fetch call, inside fetchRetry (app.js:158)
 6. stamp, then copy
-   stamp 1796068608
+   stamp 1796070032
    shaders.js comments stripped: 171112 -> 50543 bytes
    minified docs/ 4.15 MB -> 2.44 MB (41% of script and style bytes)
    provenance split: 331 strings, 0.43 MB, out of vessels.json into provenance.json; merged back, equal to the source
@@ -31,5 +31,5 @@ build_site.py — the gate
    on demand   0.45 MB (provenance.json; fetched by APP.loadProvenance, not at first paint)
    total       126.3 MB (budget 460.0)
 
-PUBLISHED. data-version 1796068608
+PUBLISHED. data-version 1796070032
 Verify the LIVE stamp after pushing — a successful push is not a successful deploy.

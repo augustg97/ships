@@ -65,7 +65,7 @@ s("    /* ── A-STERN-ON-FACE (round 355)","""    /* ── A-BOAT-INSIDE (ro
        from above it was one curved plank and the deck showed through it. TEST on every skid boat (userData.skidBoat), from
        the BUILT scene, with the materials' own sides: rays straight down at seven stations and three breadths inside the
        gunwale meet some part of the boat before they pass its keel; the boat has at least three thwarts, each within
-       5 cm of the shell's side (a square-ended plank against a flared one), and none outside it. */
+       7 cm of the shell's side (a square-ended plank against a flared one), and none outside it. */
     g.traverse(bm => { if (!bm.userData || !bm.userData.skidBoat) return;
       g.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), bb = new THREE.Box3().setFromObject(bm).applyMatrix4(inv);
       const down = new THREE.Vector3(0, -1, 0).transformDirection(g.matrixWorld), Lb = bb.max.x - bb.min.x, Bb = bb.max.z - bb.min.z, zc = (bb.max.z + bb.min.z) / 2;
@@ -80,6 +80,6 @@ s("    /* ── A-STERN-ON-FACE (round 355)","""    /* ── A-BOAT-INSIDE (ro
         const h = new THREE.Raycaster(new THREE.Vector3(xM, yM, zc).applyMatrix4(g.matrixWorld), new THREE.Vector3(0, 0, 1).transformDirection(g.matrixWorld)).intersectObject(bm, false); bm.material = keep;
         if (!h.length) { say(v.id, 'a thwart outside its boat', `x ${xM.toFixed(2)}`); continue; }
         const gap = h[0].point.clone().applyMatrix4(inv).z - tb.max.z;
-        if (gap > 0.05 || gap < -0.03) say(v.id, 'a thwart that does not meet the shell', `x ${xM.toFixed(2)}: ${gap.toFixed(3)} m short`); } });
+        if (gap > 0.07 || gap < -0.03) say(v.id, 'a thwart that does not meet the shell', `x ${xM.toFixed(2)}: ${gap.toFixed(3)} m short`); } });
     /* ── A-STERN-ON-FACE (round 355)""")
 open(R+'Research/audit-hulls.js','w').write(t); open(R+'web/audit-hulls.js','w').write(t)

@@ -1,0 +1,162 @@
+[
+ {
+  "id": "trireme",
+  "rule": "a boat you can see through",
+  "detail": "21 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "trireme",
+  "rule": "a boat with no thwarts",
+  "detail": "0"
+ },
+ {
+  "id": "corbita",
+  "rule": "a boat you can see through",
+  "detail": "21 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "corbita",
+  "rule": "a boat with no thwarts",
+  "detail": "0"
+ },
+ {
+  "id": "junk",
+  "rule": "a boat you can see through",
+  "detail": "21 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "junk",
+  "rule": "a boat with no thwarts",
+  "detail": "0"
+ },
+ {
+  "id": "treasure-ship",
+  "rule": "a boat you can see through",
+  "detail": "21 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "treasure-ship",
+  "rule": "a boat with no thwarts",
+  "detail": "0"
+ },
+ {
+  "id": "carrack",
+  "rule": "a boat you can see through",
+  "detail": "21 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "carrack",
+  "rule": "a boat with no thwarts",
+  "detail": "0"
+ },
+ {
+  "id": "galley",
+  "rule": "a boat you can see through",
+  "detail": "21 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "galley",
+  "rule": "a boat with no thwarts",
+  "detail": "0"
+ },
+ {
+  "id": "galleass",
+  "rule": "a boat you can see through",
+  "detail": "21 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "galleass",
+  "rule": "a boat with no thwarts",
+  "detail": "0"
+ },
+ {
+  "id": "panokseon",
+  "rule": "a boat you can see through",
+  "detail": "21 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "panokseon",
+  "rule": "a boat with no thwarts",
+  "detail": "0"
+ },
+ {
+  "id": "fluyt",
+  "rule": "a boat you can see through",
+  "detail": "21 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "fluyt",
+  "rule": "a boat with no thwarts",
+  "detail": "0"
+ },
+ {
+  "id": "east-indiaman",
+  "rule": "a boat you can see through",
+  "detail": "21 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "east-indiaman",
+  "rule": "a boat with no thwarts",
+  "detail": "0"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a truck off its deck",
+  "detail": "55 case(s), e.g. tier gun at u 0.085 side -1, fore: foot at 3.753, the deck under it 3.808"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a gun without its breeching or tackle",
+  "detail": "84 case(s), e.g. carriage at x -22.59 side -1, fore: 0 and 0 vertices"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a boat you can see through",
+  "detail": "21 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a boat with no thwarts",
+  "detail": "0"
+ },
+ {
+  "id": "slave-ship",
+  "rule": "a boat you can see through",
+  "detail": "21 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "slave-ship",
+  "rule": "a boat with no thwarts",
+  "detail": "0"
+ },
+ {
+  "id": "wyoming",
+  "rule": "a boat you can see through",
+  "detail": "21 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "wyoming",
+  "rule": "a boat with no thwarts",
+  "detail": "0"
+ },
+ {
+  "id": "clipper",
+  "rule": "a boat you can see through",
+  "detail": "21 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "clipper",
+  "rule": "a boat with no thwarts",
+  "detail": "0"
+ },
+ {
+  "id": "endurance",
+  "rule": "a boat you can see through",
+  "detail": "21 of 21 rays from above pass through the skid boat"
+ },
+ {
+  "id": "endurance",
+  "rule": "a boat with no thwarts",
+  "detail": "0"
+ }
+]
