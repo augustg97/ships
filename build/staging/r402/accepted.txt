@@ -23,3 +23,5 @@ descent-coast
 descent-high
 descent
 sea-magnified
+aboard-yamato
+ship-steamer
