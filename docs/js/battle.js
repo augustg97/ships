@@ -102,6 +102,10 @@ z:-Math.pow(Math.abs(t),1.7)*form.depth+form.lead};
 return{x:t*form.front / 2+((i%3)-1)*(form.jx||0),
 z:-(form.back||0)-(i%form.rows)*form.gap};
 }
+function fleetShip(battle,id){
+const V=APP.vessels.vessels,own=(battle.hulls||{})[id],ves=V.find(x=>x.id===(own?own.like:id));
+return own?{ ...ves,hull:{ ...ves.hull, ...own.hull}}:ves;
+}
 function btYear(y){return y<0?(-y)+' BC':''+y;}
 function btOpen(battle){
 btInit();
@@ -112,13 +116,15 @@ BT.ships=[];
 const V=(APP.vessels&&APP.vessels.vessels)||[];
 battle.fleets.forEach((F,fi)=>{
 const side=F.side!==undefined?F.side:fi;
-const ves=V.find(x=>x.id===F.id);
-if(!ves||!ves.hull)return;
-const proto=window.SHIPS_HULL.buildShip(ves.hull,{furled:!!F.furled});
+const kinds=(F.ships||[[F.id,F.n]]).map(([id,n])=>{
+const ves=fleetShip(battle,id);
+const proto=window.SHIPS_HULL.buildShip(ves.hull,{furled:!!F.furled,fleet:true});
 window.SHIPS_HULL.castShadows(proto);
-const P=compilePolar(ves.polar);
+return{id,n,ves,proto,P:compilePolar(ves.polar),k:0};
+});
 for(let i=0;i<F.n;i++){
-const o=i===0?proto:proto.clone();
+const K=kinds.reduce((a,b)=>((b.k+0.5) / b.n<(a.k+0.5) / a.n?b:a));K.k++;
+const{ves,proto,P}=K,o=K.k===1?proto:proto.clone();
 const holder=new THREE.Group();
 o.rotation.y=Math.PI / 2;
 o.position.y=-(proto.userData.waterlineY||0);
@@ -127,7 +133,7 @@ BT.scene.add(holder);
 const t=(i-(F.n-1) / 2) / ((F.n-1) / 2);
 const st=formStation(F.form,t,i);
 BT.ships.push({
-obj:holder,side,P,loa:ves.hull.loa,beam:ves.hull.beam,draught:ves.hull.draught,
+obj:holder,id:K.id,side,P,loa:ves.hull.loa,beam:ves.hull.beam,room:Math.max(ves.hull.beam,proto.userData.oarSpan),draught:ves.hull.draught,
 t,x:0,z:0,hd:0,spd:0,phase:i*1.7,
 face:(F.face||0)*Math.PI / 180,
 heelK:F.furled?0.2:1,
@@ -203,7 +209,7 @@ if(Math.hypot(dx,dz)>(a.loa+b.loa) / 2+gap+1)return 0;
 let m=1e9;
 for(const h of[ah,ah+Math.PI / 2,bh,bh+Math.PI / 2]){
 const ux=-Math.sin(h),uz=Math.cos(h);
-const r=(s,q)=>Math.abs(ux*-Math.sin(q)+uz*Math.cos(q))*s.loa / 2+Math.abs(ux*Math.cos(q)+uz*Math.sin(q))*s.beam / 2;
+const r=(s,q)=>Math.abs(ux*-Math.sin(q)+uz*Math.cos(q))*s.loa / 2+Math.abs(ux*Math.cos(q)+uz*Math.sin(q))*s.room / 2;
 m=Math.min(m,r(a,ah)+r(b,bh)+gap-Math.abs(dx*ux+dz*uz));
 }
 return Math.max(0,m);
@@ -519,4 +525,4 @@ al.setX(i,Math.sin(Math.min(1,f*3.2)*Math.PI*0.5)*(1-f));
 p.needsUpdate=true;sz.needsUpdate=true;al.needsUpdate=true;
 }
 addEventListener('resize',btResize);
-window.SHIPS_BT={closeBasins,btOpen,btClose,btFrame,btGoDay,btYear,formStation,btShoreElev,btElevLocal,btShoreLoad,SHORE_PALS,BT};
+window.SHIPS_BT={closeBasins,btOpen,btClose,btFrame,btGoDay,btYear,formStation,fleetShip,btShoreElev,btElevLocal,btShoreLoad,SHORE_PALS,BT};

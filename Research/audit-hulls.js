@@ -5102,7 +5102,7 @@
             `lights end ${(part.planking.x[1] - part.sternlight.x[1]).toFixed(2)} m inboard ` +
             'of the aft face');
     }
-    if (H.gunDecks && H.transom && H.build !== 'steel' && H.build !== 'iron') {
+    if (H.gunDecks && H.transom && !H.castles && H.build !== 'steel' && H.build !== 'iron') {
       if (!part.gallery) say(v.id, 'declared but not drawn', 'quarter galleries');
       else if (part.planking && part.gallery.x[1] < part.planking.x[1])
         say(v.id, 'stern furniture buried in the hull',
@@ -14998,7 +14998,7 @@
       if (!Array.isArray(b.cam) || b.cam.length !== 3 || !b.cam.every(isFinite))
         say(bid, 'a campaign without a board camera', 'cam is [lon, lat, altitude km]');
       for (const F of (b.fleets || [])) {
-        const ves = VS.find(x => x.id === F.id);
+        const ves = SHIPS_BT.fleetShip ? SHIPS_BT.fleetShip(b, F.id) : VS.find(x => x.id === F.id);      // r399: or one of the battle's own hulls
         if (!ves || !ves.hull || !ves.polar)
           say(bid, 'a fleet no vessel answers to',
               `fleet "${F.name}" asks for vessel "${F.id}" — not in the vessel list with hull ` +
@@ -15511,7 +15511,7 @@
      lay one inside the other, and every ship on her station swung to the north and lay stopped under full sail. */
   if (SHIPS_BT.btOpen && APP.battles) {
     const B = SHIPS_BT.BT; const hit=(a,b)=>{ const dx=b.x-a.x,dz=b.z-a.z; if (Math.hypot(dx,dz)>(a.loa+b.loa)/2) return 0; let m=1e9;
-  for (const h of [a.hd,a.hd+Math.PI/2,b.hd,b.hd+Math.PI/2]) { const u=[-Math.sin(h),Math.cos(h)], r=s=>Math.abs(u[0]*-Math.sin(s.hd)+u[1]*Math.cos(s.hd))*s.loa/2+Math.abs(u[0]*Math.cos(s.hd)+u[1]*Math.sin(s.hd))*s.beam/2;
+  for (const h of [a.hd,a.hd+Math.PI/2,b.hd,b.hd+Math.PI/2]) { const u=[-Math.sin(h),Math.cos(h)], r=s=>Math.abs(u[0]*-Math.sin(s.hd)+u[1]*Math.cos(s.hd))*s.loa/2+Math.abs(u[0]*Math.cos(s.hd)+u[1]*Math.sin(s.hd))*(s.room||s.beam)/2;
    m=Math.min(m,r(a)+r(b)-Math.abs(dx*u[0]+dz*u[1])); } return Math.max(0,m); };
 
     for (const b of APP.battles.battles.filter(q => q.campaign && q.fleets)) {
@@ -15538,13 +15538,52 @@
     SHIPS_BT.btClose();
     for (const [n, m] of [['close-up', SHIPS_PSG.PSG.sea], ['action', B.sea]]) if (m && m.material.uniforms.uWakeBody && !/wakeReach2/.test(await (await fetch('js/' + (n === 'action' ? 'battle' : 'passage') + '.js', { cache: 'no-store' })).text())) say(n, 'a wake cut short', 'uWakeBody.w is not wakeReach2');
   }
+  /* ── A-WHOLE (round 399): A SHIP IN A FLEET IS THE WHOLE SHIP, AND SHE HAD BEEN BUILT. Every model the Action draws has, welded, the part the
+     Shipwright's build has, triangle for triangle, but for what is inside her or cut in her decks (frames, gratings, capstan) and the coarser
+     skin (a boat's skids are two boxes fewer where no hatch is under them: one part in a hundred is let go); she is at most 24 draws; her oars and all, she keeps her own water (A-FLEET's breadth). A fleet drawn of several models says where
+     their numbers come from, and they add up; a battle's own hulls say where their dimensions come from; no model is of a type first built
+     after the day. Until r399 the Action drew the globe's tokens: no galley had an oar, no panokseon a tower, no carrack a castle, and the
+     English fleet of 1588 was eighteen Dutch fluyts, a type of 1595. */
+  if (SHIPS_BT.btOpen && APP.battles) {
+    const B = SHIPS_BT.BT, LEFT = new Set(['frames', 'grating', 'capstan', 'logtop', 'planking', '-']);
+    const tris = o => (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3, full = {};
+    for (const b of APP.battles.battles.filter(q => q.campaign && q.fleets)) {
+      /* where the Armada's markers stand: to leeward of the English on every day but the first, when they were in Plymouth, and Portland */
+      if (b.id === 'armada') for (const d of b.campaign) { const w = d.w * Math.PI / 180, up = (d.elon - d.lon) * Math.cos(d.lat * Math.PI / 180) * Math.sin(w) + (d.elat - d.lat) * Math.cos(w) > 0;
+        if (up === (d.d === '30 July' || d.d === '2 Aug')) say(b.id, 'a day whose markers contradict its text', `${d.d}: the ${up ? 'English' : 'Armada'} to windward`); }
+      if (b.shore) { SHIPS_BT.btOpen(b); for (let i = 0; i < 400 && !(SHIPS_BT.BT.shoreReady && SHIPS_BT.BT.shoreFor === b.id); i++) await new Promise(r => setTimeout(r, 25));
+        for (const d of b.campaign) { const e = SHIPS_BT.btShoreElev(d.lon, d.lat); if (e > 0) say(b.id, 'a fleet that stands on land', `${d.d}: ${e.toFixed(0)} m up`); } }
+      if (!SHIPS_BT.fleetShip) { say(b.id, 'a ship in a fleet that is not whole', 'no fleetShip'); continue; }
+      if (b.hulls && !b.hullsProvenance) say(b.id, 'a hull of a battle’s own with no provenance', 'hullsProvenance');
+      for (const F of b.fleets) {
+        const L = F.ships || [[F.id, F.n]];
+        if (F.ships && (!F.shipsProvenance || L.reduce((a, q) => a + q[1], 0) !== F.n)) say(b.id, 'a fleet whose numbers are not accounted for', `${F.name}: ${L.map(q => q[1]).join('+')} of ${F.n}`);
+        for (const [id] of L) { const v = SHIPS_BT.fleetShip(b, id), own = (b.hulls || {})[id], y0 = own ? own.hull.year : v && (v.era || [])[0];
+          if (!v || !v.hull) say(b.id, 'a fleet no vessel answers to', id);
+          else if (y0 > b.year) say(b.id, 'a ship not yet built', `${F.name}: ${id} of ${y0} in ${b.year}`);
+          if (!v || !v.hull || full[b.id + id]) continue;
+          const W = SHIPS_HULL.buildShip(v.hull, { furled: !!F.furled, fleet: true }), G = SHIPS_HULL.buildShip(v.hull, { furled: !!F.furled, fine: true }), K = {}; full[b.id + id] = 1;
+          G.updateMatrixWorld(true);
+          G.traverse(o => { if (!o.isMesh) return; for (let p = o; p && p !== G; p = p.parent) if (!p.visible) return; let p = o; while (p && !(p.userData && p.userData.part)) p = p.parent; const k = p ? p.userData.part.key : '-'; K[k] = (K[k] || 0) + tris(o); });
+          const D = W.userData.welded || {}, off = Object.keys(K).filter(k => !LEFT.has(k) && Math.abs((D[k] || 0) - K[k]) > Math.max(0.5, 0.01 * K[k])); let n = 0; W.traverse(o => { if (o.isMesh) n++; });
+          if (off.length) say(b.id, 'a ship in a fleet that is not whole', `${id}: ${off.map(k => k + ' ' + (D[k] || 0) + ' of ' + K[k]).join(', ')}`);
+          if (n > 24) say(b.id, 'a ship in a fleet that is not welded', `${id}: ${n} draws`);
+          const x = g => { const q = new THREE.Box3().setFromObject(g, true); return [q.min.x, q.max.x, q.min.y, q.max.y, q.min.z, q.max.z]; }, p = x(W), q = x(G), far = Math.max(...p.map((a, i) => Math.abs(a - q[i])));
+          if (far > 0.4) say(b.id, 'a ship in a fleet that is not whole', `${id}: her extents are ${far.toFixed(2)} m out`);
+        } }
+      SHIPS_BT.btOpen(b);
+      for (const F of b.fleets) for (const [id, n] of F.ships || [[F.id, F.n]]) { const got = B.ships.filter(s => s.id === id).length; if (got < n) say(b.id, 'a fleet whose numbers are not accounted for', `${id}: ${got} of ${n} drawn`); }
+      for (const s of B.ships) { let ok = false; s.obj.traverse(o => { if (o.isMesh && o.geometry.attributes.color) ok = true; }); if (!ok) { say(b.id, 'a ship in a fleet that is not whole', `${s.id}: the Action draws another build`); break; } }
+    }
+    SHIPS_BT.btClose();
+  }
   /* ── A-FETCH (round 397): A BATTLE'S SEA IS ITS OWN WIND'S, ON ITS OWN WATER, AND ITS SHIPS RIDE IT. Every campaign day says what fetch and
      depth its wind had and the battle says how they were got; the table windSea makes of them holds the height it states, runs with the
      wind, and is no higher than that wind's full sea. No file but sea.js floats a hull, and none moves one by a sine of its own. Until
      r397 the Action drew the 7 m/s ocean sea on every day, in a strait a kilometre wide as in the Channel. */
   if (!SHIPS_SEA.windSea || !SHIPS_SEA.rideWater) say('sea.js', 'a battle on the ocean’s sea', 'windSea or rideWater is missing');
   else {
-    const BL = (await (await fetch('data/battles.json', { cache: 'no-store' })).json()).battles;
+    const BL = APP.battles.battles;                   // r399: the record in the page, with its provenance merged (provenance.json)
     for (const b of BL) { if (!b.campaign || !b.campaign.length) continue;
       if (!b.seaProvenance) say(b.id, 'a fetch with no answer', 'seaProvenance is missing');
       for (const d of b.campaign) { const U = 0.836 * Math.pow(d.f, 1.5), to = (d.w + 180) * Math.PI / 180;

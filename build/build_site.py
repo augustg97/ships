@@ -301,14 +301,21 @@ def _prov_merge(v, path, s):
 
 
 def split_provenance(data_dir):
-    """docs/data/vessels.json -> the record without its provenance strings, plus
-    docs/data/provenance.json = { <vessel id>: { <path>: <string> } }. Round-tripped."""
-    vp = os.path.join(data_dir, "vessels.json")
-    pp = os.path.join(data_dir, "provenance.json")
+    """docs/data/vessels.json and battles.json (r399) -> the records without their provenance strings, plus
+    docs/data/provenance.json = { <vessel or battle id>: { <path>: <string> } }. Round-tripped."""
+    prov, n, nbytes = {}, 0, 0
+    for name in ("vessels", "battles"):
+        a, b = split_one(os.path.join(data_dir, name + ".json"), name, prov)
+        n += a; nbytes += b
+    json.dump(prov, open(os.path.join(data_dir, "provenance.json"), "w", encoding="utf-8"), separators=(",", ":"), ensure_ascii=False)
+    return {"n": n, "bytes": nbytes}
+
+
+def split_one(vp, key, into):
     src = json.load(open(vp, encoding="utf-8"))
     rec = json.loads(json.dumps(src))              # a deep copy to strip
     prov, n, nbytes = {}, 0, 0
-    for v in rec["vessels"]:
+    for v in rec[key]:
         found = []
         _prov_walk(v, "", found)
         if not found:
@@ -326,7 +333,7 @@ def split_provenance(data_dir):
             del o[toks[-1]]
     # the round trip: merged back, the split record is the source, key for key
     back = json.loads(json.dumps(rec))
-    by_id = {v["id"]: v for v in back["vessels"]}
+    by_id = {v["id"]: v for v in back[key]}
     for vid, m in prov.items():
         for path, s in m.items():
             _prov_merge(by_id[vid], path, s)
@@ -335,8 +342,10 @@ def split_provenance(data_dir):
     if json.dumps(back, sort_keys=True) != json.dumps(src, sort_keys=True):
         fail("provenance split does not round-trip to the source record (serialised)")
     json.dump(rec, open(vp, "w", encoding="utf-8"), separators=(",", ":"), ensure_ascii=False)
-    json.dump(prov, open(pp, "w", encoding="utf-8"), separators=(",", ":"), ensure_ascii=False)
-    return {"n": n, "bytes": nbytes}
+    if set(prov) & set(into):
+        fail(f"an id stands in two records: {sorted(set(prov) & set(into))}")
+    into.update(prov)
+    return n, nbytes
 
 
 def strip_glsl(src):

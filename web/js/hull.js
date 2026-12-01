@@ -17642,7 +17642,7 @@ function buildStern(S, group, mats) {
       new THREE.Vector3(xF, islT, halfT)]);
     g.add(tag(new THREE.Mesh(
       new THREE.TubeGeometry(arc, 16, B * 0.011, 6, false), mats.woodDark), 'taffrail'));
-  } else if (rows || S.gunDecks) {
+  } else if ((rows || S.gunDecks) && !S.castles) {      // r399: a hull with castles has the poop's own rail over her stern, and no quarter galleries of the 1700s
     const halfT = halfAt(fb) * 0.97;
     const hR = B * 0.055;
     const arc = new THREE.CatmullRomCurve3([
@@ -17670,7 +17670,7 @@ function buildStern(S, group, mats) {
      Storeys follow the stern-light tiers, because the galleries were the same cabins
      carried round the corner — their panes sit at the SAME heights as the rows. */
   if (QG) buildQuarterGalleryBay(S, H, QG, g, mats, glass);
-  else if (S.gunDecks) {
+  else if (S.gunDecks && !S.castles) {
     const zG0 = fb * 0.30, zG1 = fb * (rows >= 2 ? 0.88 : 0.62);
     const NZ = 8, NA = 5, rMax = B * 0.052;
     const rAt = zH => {
@@ -21634,7 +21634,10 @@ function seatClassCapstans(S, group, mats) {
 }
 
 function buildShip(S, opts) {
-  const FINE = !!(opts && opts.fine);
+  /* r399: A SHIP IN A FLEET IS THE WHOLE SHIP. opts.fleet builds every fine part (castles, oars, towers, guns, head, anchors) on the
+     coarse skin, leaving out what is inside her or cut into her decks (frames, hatches, capstan), and welds them by material (weldShip). */
+  const FLEET = !!(opts && opts.fleet);
+  const FINE = FLEET || !!(opts && opts.fine);
   /* the canvas STATE: set (under way) or furled (stowed on the spars). A view's choice,
      not a fact of the ship, so it arrives as an option — the record owns what canvas she
      carries, the caller owns whether she is shown wearing it. */
@@ -21768,7 +21771,7 @@ function buildShip(S, opts) {
     : timber;
   if (FINE) {
     /* every frame its own object, so one rib can be picked out of the skeleton */
-    if (!ONE_PIECE) {
+    if (!ONE_PIECE && !FLEET) {
       const fus = frameStations(S, 30);
       fus.forEach((u, f) =>
         group.add(tag(new THREE.Mesh(buildFramesGeometry(S, 1, u), frameMat),
@@ -21892,7 +21895,7 @@ function buildShip(S, opts) {
   }
 
   const hull = new THREE.Mesh(
-    FINE ? buildHullGeometry(S, 420, 72) : buildHullGeometry(S), hullMat);
+    FINE && !FLEET ? buildHullGeometry(S, 420, 72) : buildHullGeometry(S), hullMat);
   group.add(tag(hull, 'planking'));
 
   /* the weather deck keys off what the DECK was, not what the hull was: liners and
@@ -22074,9 +22077,9 @@ function buildShip(S, opts) {
   /* every part is built: a class-station capstan now moves clear of them (round 346) */
   /* and the hatches, on every timber hull with a laid deck (round 384): before the capstan, which moves clear of them, unless
      the record says the capstan takes the deck first (hatchways.capstanFirst) and the hatches move clear of it. */
-  const hatched = FINE && !(S.build === 'iron' || S.build === 'steel') && deckCovering(S).mode === 1, capFirst = !!(S.hatchways && S.hatchways.capstanFirst);
+  const hatched = FINE && !FLEET && !(S.build === 'iron' || S.build === 'steel') && deckCovering(S).mode === 1, capFirst = !!(S.hatchways && S.hatchways.capstanFirst);
   if (hatched && !capFirst) seatHatches(S, group, mats);
-  if (FINE && S.capstan && S.capstan.form !== 'spill') seatClassCapstans(S, group, mats);
+  if (FINE && !FLEET && S.capstan && S.capstan.form !== 'spill') seatClassCapstans(S, group, mats);
   if (hatched && capFirst) seatHatches(S, group, mats);
 
   /* ── A DOUBLE CANOE IS TWO HULLS ───────────────────────────────────────────────────
@@ -22231,7 +22234,57 @@ function buildShip(S, opts) {
                         "2 m of antifouling in the air" of rounds 31–32. If the parametrisation
                         ever moves the waterline off y = 0, change it HERE and nowhere else. */
                      waterlineY: 0 };
+  if (FLEET) weldShip(group);
   return group;
+}
+
+/* ── ONE MESH A MATERIAL (round 399) ─────────────────────────────────────────────────────
+ * The fine build is three to six hundred meshes, and forty ships of it are twenty thousand draws. A
+ * ship in a fleet is looked at whole and never taken apart, so her parts are welded: every mesh's
+ * triangles, in the ship's own frame, gathered by material and draw order. Plain timber, iron and rope
+ * (a lit colour and nothing else) are one mesh to each finish, with the colour on the vertices: roughness to the
+ * nearest fifth, metal or not. userData.welded keeps each part's triangle count. */
+function weldShip(group) {
+  group.updateMatrixWorld(true);
+  const inv = group.matrixWorld.clone().invert(), bins = new Map(), gone = [], count = {}, v = new THREE.Vector3(); let oars = 0;
+  const plain = m => m.type === 'MeshStandardMaterial' && !m.map && !m.transparent && !m.vertexColors && !m.emissive.getHex() && m.colorWrite;
+  const like = m => plain(m) ? [Math.round(m.roughness * 5), m.metalness > 0.3, m.side, m.flatShading].join() : m.uuid;
+  const seen = o => { for (let p = o; p && p !== group; p = p.parent) if (!p.visible) return false; return true; };
+  group.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh || Array.isArray(o.material)) return;
+    gone.push(o);
+    if (!seen(o)) return;
+    const P = plain(o.material), names = Object.keys(o.geometry.attributes).filter(k => !P || k === 'position' || k === 'normal').sort(), g = o.geometry, n = g.attributes.position.count;
+    const sig = names.map(k => k + g.attributes[k].itemSize).join(), key = [like(o.material), sig, o.renderOrder].join('|');
+    if (!bins.has(key)) bins.set(key, { material: o.material, order: o.renderOrder, names, size: names.map(k => g.attributes[k].itemSize), data: names.map(() => []), idx: [], base: 0, col: plain(o.material) ? [] : null });
+    const B = bins.get(key), M = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld), N = new THREE.Matrix3().getNormalMatrix(M), flip = M.determinant() < 0;
+    names.forEach((k, a) => {
+      const A = g.attributes[k], D = B.data[a];
+      for (let i = 0; i < n; i++) {
+        if (k === 'position') { v.fromBufferAttribute(A, i).applyMatrix4(M); D.push(v.x, v.y, v.z); }
+        else if (k === 'normal') { v.fromBufferAttribute(A, i).applyMatrix3(N).normalize(); D.push(v.x, v.y, v.z); }
+        else for (let j = 0; j < A.itemSize; j++) D.push(A.array[i * A.itemSize + j]);
+      }
+    });
+    if (B.col) for (let i = 0; i < n; i++) B.col.push(o.material.color.r, o.material.color.g, o.material.color.b);
+    const m = g.index ? g.index.count : n, at = i => (g.index ? g.index.array[i] : i) + B.base;
+    for (let i = 0; i + 2 < m; i += 3) B.idx.push(at(i), at(flip ? i + 2 : i + 1), at(flip ? i + 1 : i + 2));
+    B.base += n;
+    let p = o; while (p && !(p.userData && p.userData.part)) p = p.parent;
+    const part = p ? p.userData.part.key : '-'; if (part === 'oar') { const b = new THREE.Box3().setFromBufferAttribute(g.attributes.position).applyMatrix4(M); oars = Math.max(oars, b.max.z, -b.min.z); } count[part] = (count[part] || 0) + m / 3;
+  });
+  gone.forEach(o => o.parent.remove(o));
+  bins.forEach(B => {
+    const g = new THREE.BufferGeometry();
+    B.names.forEach((k, a) => g.setAttribute(k, new THREE.Float32BufferAttribute(B.data[a], B.size[a])));
+    g.setIndex(B.idx);
+    let mat = B.material;
+    if (B.col) { g.setAttribute('color', new THREE.Float32BufferAttribute(B.col, 3)); mat = mat.clone(); mat.color.setRGB(1, 1, 1); mat.vertexColors = true; }
+    const m = new THREE.Mesh(g, mat); m.renderOrder = B.order;
+    group.add(m);
+  });
+  for (let i = group.children.length - 1; i >= 0; i--) { const c = group.children[i]; let any = false; c.traverse(o => { any = any || o.isMesh || o.isLine || o.isPoints; }); if (!any) group.remove(c); }
+  group.userData.welded = count; group.userData.oarSpan = oars * 2;
 }
 
 window.SHIPS_HULL = { ShipMaterial, setLight, SHIP_LIGHT, castShadows, fitSun, spritOf, sheerTableFn, cheekLines, hawseCentres, sideBands, tierPortRows, tierPortStations, steelPerpendiculars, waleFinish, PARTS, readWaleV, buildKeelGeometry, buildFramesGeometry, buildShip, buildHullGeometry, hullSurface, exponentForCm,

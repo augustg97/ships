@@ -197,6 +197,12 @@ function formStation(form, t, i) {
            z: -(form.back || 0) - (i % form.rows) * form.gap };
 }
 
+/* r399: a fleet's model: a vessel, or one of the battle's own (`hulls`: a vessel with the dimensions a source gives changed) */
+function fleetShip(battle, id) {
+  const V = APP.vessels.vessels, own = (battle.hulls || {})[id], ves = V.find(x => x.id === (own ? own.like : id));
+  return own ? { ...ves, hull: { ...ves.hull, ...own.hull } } : ves;
+}
+
 /* negative years are years BC — the same convention the vessel records use */
 function btYear(y) { return y < 0 ? (-y) + ' BC' : '' + y; }
 
@@ -215,23 +221,20 @@ function btOpen(battle) {
        ahead of the line) but they are League ships, anchored at fleet 0's origin. Without
        `side` the block's index is its side, which is every two-fleet battle unchanged. */
     const side = F.side !== undefined ? F.side : fi;
-    const ves = V.find(x => x.id === F.id);
-    if (!ves || !ves.hull) return;
-    /* `furled` is the fleet record's canvas state: a trireme fought under oar with her
-       sails struck — often with no mast aboard at all, so bare spars are themselves a
-       stated simplification (Research/SALAMIS.md) */
-    const proto = window.SHIPS_HULL.buildShip(ves.hull, { furled: !!F.furled });
-    window.SHIPS_HULL.castShadows(proto);              // r398: a clone keeps the flags
-    /* one compiled polar per fleet, shared by every ship in it — route.js's own */
-    const P = compilePolar(ves.polar);
-    /* ⚠ Object3D.clone() DEEP-COPIES userData THROUGH JSON. Any live object reference held
-       there — a material, a Vector3, a texture — comes back as a lifeless plain object, so
-       `clone.userData.hullMat.uniforms.uCam.value.copy(...)` threw "not a function" and, being
-       inside the frame callback, took the whole render loop down with it. Meshes SHARE their
-       material by reference, so the proto's real material is the one every clone draws with.
-       Never read a live reference back out of a clone's userData. */
+    /* r399: the fleet is the ships it had (`ships`: model and number, shipsProvenance; a fleet of one model is that model n times),
+       dealt through the formation so that no model stands in one block. Each is the whole ship: until this round they were the
+       globe's tokens, and no galley in this view had an oar. `furled` is the canvas state (Research/SALAMIS.md). */
+    const kinds = (F.ships || [[F.id, F.n]]).map(([id, n]) => {
+      const ves = fleetShip(battle, id);
+      const proto = window.SHIPS_HULL.buildShip(ves.hull, { furled: !!F.furled, fleet: true });
+      window.SHIPS_HULL.castShadows(proto);              // r398: a clone keeps the flags
+      return { id, n, ves, proto, P: compilePolar(ves.polar), k: 0 };      // one compiled polar a model: route.js's own
+    });
+    /* ⚠ Object3D.clone() DEEP-COPIES userData THROUGH JSON: never read a live reference (a material, a Vector3) out of a clone's
+       userData. Meshes share their material by reference, so the proto's is the one every clone draws with. */
     for (let i = 0; i < F.n; i++) {
-      const o = i === 0 ? proto : proto.clone();
+      const K = kinds.reduce((a, b) => ((b.k + 0.5) / b.n < (a.k + 0.5) / a.n ? b : a)); K.k++;
+      const { ves, proto, P } = K, o = K.k === 1 ? proto : proto.clone();
       const holder = new THREE.Group();
       /* the hull's bow is at local -X; a quarter turn puts it on local +Z, which is this
          view's forward, so heading is a plain rotation about Y from here on */
@@ -242,7 +245,7 @@ function btOpen(battle) {
       const t = (i - (F.n - 1) / 2) / ((F.n - 1) / 2);
       const st = formStation(F.form, t, i);
       BT.ships.push({
-        obj: holder, side, P, loa: ves.hull.loa, beam: ves.hull.beam, draught: ves.hull.draught,
+        obj: holder, id: K.id, side, P, loa: ves.hull.loa, beam: ves.hull.beam, room: Math.max(ves.hull.beam, proto.userData.oarSpan), draught: ves.hull.draught,
         t, x: 0, z: 0, hd: 0, spd: 0, phase: i * 1.7,
         /* `face` turns the fleet on its snap heading: 1588's fleets ran the same course
            in line ahead, but at Salamis the column met the line BOW TO BOW, and a line
@@ -360,12 +363,13 @@ function btSetDay() {
 /* r398: how deep two hulls, each a rectangle on its own heading, stand in one another: metres, or nothing. Ships in company keep
    half a beam of clear water. */
 function btFoul(a, ah, b, bh) {
-  const dx = b.tx - a.tx, dz = b.tz - a.tz, gap = (a.beam + b.beam) / 4;
+  const dx = b.tx - a.tx, dz = b.tz - a.tz, gap = (a.beam + b.beam) / 4;      // `room` is her breadth with her oars out
+ 
   if (Math.hypot(dx, dz) > (a.loa + b.loa) / 2 + gap + 1) return 0;
   let m = 1e9;
   for (const h of [ah, ah + Math.PI / 2, bh, bh + Math.PI / 2]) {
     const ux = -Math.sin(h), uz = Math.cos(h);
-    const r = (s, q) => Math.abs(ux * -Math.sin(q) + uz * Math.cos(q)) * s.loa / 2 + Math.abs(ux * Math.cos(q) + uz * Math.sin(q)) * s.beam / 2;
+    const r = (s, q) => Math.abs(ux * -Math.sin(q) + uz * Math.cos(q)) * s.loa / 2 + Math.abs(ux * Math.cos(q) + uz * Math.sin(q)) * s.room / 2;
     m = Math.min(m, r(a, ah) + r(b, bh) + gap - Math.abs(dx * ux + dz * uz));
   }
   return Math.max(0, m);
@@ -824,4 +828,4 @@ function btStepSmoke(dt, windTo) {
 }
 
 addEventListener('resize', btResize);
-window.SHIPS_BT = { closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };
+window.SHIPS_BT = { closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };

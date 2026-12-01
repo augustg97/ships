@@ -575,7 +575,7 @@ let P=null;
 try{P=await fetchRetry('data/provenance.json?v='+DV,'json');}catch(e){P=null;}
 if(!P)return out;
 out.split=true;
-const byId=new Map(((APP.vessels&&APP.vessels.vessels)||[]).map(v=>[v.id,v]));
+const byId=new Map([...((APP.vessels&&APP.vessels.vessels)||[]), ...((APP.battles&&APP.battles.battles)||[])].map(v=>[v.id,v]));
 for(const id in P){
 const v=byId.get(id);
 for(const path in P[id]){
@@ -2021,7 +2021,7 @@ color:parseInt(F.color,16),transparent:true,opacity:0.95}));
 campGroup.add(ln);
 campWake.push({line:ln,pts});
 }else campWake.push(null);
-const ves=((APP.vessels&&APP.vessels.vessels)||[]).find(x=>x.id===F.id);
+const ves=window.SHIPS_BT.fleetShip(b,F.id);
 if(!ves||!ves.hull){campShip.push(null);continue;}
 const proto=window.SHIPS_HULL.buildShip(ves.hull,{furled:!!F.furled});
 const fleet=new THREE.Group();

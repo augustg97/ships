@@ -1182,7 +1182,7 @@ APP.loadProvenance = function () {
     try { P = await fetchRetry('data/provenance.json?v=' + DV, 'json'); } catch (e) { P = null; }
     if (!P) return out;
     out.split = true;
-    const byId = new Map(((APP.vessels && APP.vessels.vessels) || []).map(v => [v.id, v]));
+    const byId = new Map([...((APP.vessels && APP.vessels.vessels) || []), ...((APP.battles && APP.battles.battles) || [])].map(v => [v.id, v]));   // r399: and the battles'
     for (const id in P) {
       const v = byId.get(id);
       for (const path in P[id]) {
@@ -3751,7 +3751,7 @@ function startCampaign(b) {
 
        ONE hull is generated per fleet and CLONED. `clone()` shares geometry and material,
        so twenty-six ships cost one hull's worth of vertices. */
-    const ves = ((APP.vessels && APP.vessels.vessels) || []).find(x => x.id === F.id);
+    const ves = window.SHIPS_BT.fleetShip(b, F.id);
     if (!ves || !ves.hull) { campShip.push(null); continue; }
     const proto = window.SHIPS_HULL.buildShip(ves.hull, { furled: !!F.furled });
     const fleet = new THREE.Group();
