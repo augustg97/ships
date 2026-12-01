@@ -1518,8 +1518,6 @@ function swFrame(now) {
   if (SW.ground && SW.ground.material.uniforms.uRip)
     SW.ground.material.uniforms.uRip.value =
       SHIPS_SEA.rippleRange(SW.cam, SW.renderer ? SW.renderer.domElement.height : 900);
-  const hm = SW.ship.userData.hullMat;
-  if (hm) hm.uniforms.uCam.value.copy(SW.cam.position);
   /* place the names: project each ship's foot to the screen */
   /* ── PLACE THE NAMES, AND LET THEM YIELD TO EACH OTHER ──────────────────────────────
      Where the small hulls bunch, their labels overlapped into a smear. The globe already
@@ -1595,6 +1593,7 @@ function swFrame(now) {
     }
   }
   swPumpDetail();          /* one hull toward the fine window, per frame */
+  window.SHIPS_HULL.setLight(SW.key.position.clone().sub(SW.key.target.position));   // r394: the ship's own shaders take the scene's key light
   SW.renderer.render(SW.scene, SW.cam);
 }
 

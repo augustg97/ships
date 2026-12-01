@@ -2658,12 +2658,12 @@ function buildSternTerraces(S, group, hullMat) {
      near-vertical orientation read 216 sRGB on the parapet and 89 on the shell an arm's
      length below it, because MeshStandardMaterial is lit by the scene through ACES while
      the shell is lit by HULL_FRAG's own sun. STEEL_FRAG is that recipe on a plain colour,
-     and the uniforms are the hull material's OWN uSun/uCam objects, so the wall cannot
+     and the uniforms are the shared SHIP_LIGHT, so the wall cannot
      drift from the shell it stands on. */
   const steel = hex => new THREE.ShaderMaterial({
     vertexShader: SHADERS['STEEL_VERT.vert'], fragmentShader: SHADERS['STEEL_FRAG.frag'],
     side: THREE.DoubleSide,
-    uniforms: { uSun: hullMat.uniforms.uSun, uCam: hullMat.uniforms.uCam,
+    uniforms: { ...SHIP_LIGHT,
                 uCol: { value: new THREE.Color(hex) } } });
   const white = steel(S.topside || '#e4e2dc');
   const capMat = steel('#4a5057');
@@ -6918,6 +6918,23 @@ function buildCoils(S, group, mats) {
  * Flax canvas is not white either. It is a warm oatmeal that greys and stains with weather;
  * HMS Victory's topsails were No. 1 canvas, the heaviest of the sixteen grades.
  */
+/* ── ONE SUN FOR EVERY SHADER OF THE SHIP, AND IT IS THE SCENE'S (round 394) ──────────
+ * The shell, the plating, the decks and the sails are ShaderMaterials, so three.js does not light
+ * them; these three uniforms do, and every such material in this file spreads the same three
+ * objects. A scene calls setLight with the direction of its own directional light before it draws:
+ * the Shipwright, the Action, the Yard, the globe, and the close-up's near field. clone() returns
+ * the vector itself, because material.clone() clones a vector uniform and a copy would keep
+ * the sun of the moment it was made. */
+class SharedV3 extends THREE.Vector3 { clone() { return this; } }
+class SharedV2 extends THREE.Vector2 { clone() { return this; } }
+const SHIP_LIGHT = { uSun: { value: new SharedV3(0.5, 0.72, 0.42).normalize() }, uUp: { value: new SharedV3(0, 1, 0) },
+                     uLightK: { value: new SharedV2(1, 1) } };
+/* dir: toward the sun in the scene's world; up: toward the sky (the globe's is radial); sunK and skyK: 1 by day */
+function setLight(dir, up, sunK, skyK) {
+  SHIP_LIGHT.uSun.value.copy(dir).normalize();
+  if (up) SHIP_LIGHT.uUp.value.copy(up).normalize(); else SHIP_LIGHT.uUp.value.set(0, 1, 0);
+  SHIP_LIGHT.uLightK.value.set(sunK === undefined ? 1 : sunK, skyK === undefined ? 1 : skyK);
+}
 const SAIL_VERT = SHADERS['SAIL_VERT.vert'];
 
 const SAIL_FRAG = SHADERS['SAIL_FRAG.frag'];
@@ -7113,7 +7130,7 @@ function makeSail(x, yTop, width, height, mat, group, kind, trim, reef, discs) {
   const sailMat = new THREE.ShaderMaterial({
     vertexShader: SAIL_VERT, fragmentShader: SAIL_FRAG, side: THREE.DoubleSide,
     uniforms: { uPanels: { value: Math.max(4, Math.round(width / 0.61)) },
-                uSun: { value: new THREE.Vector3(0.5, 0.72, 0.42).normalize() },
+                ...SHIP_LIGHT,
                 uReefOn: { value: rb.length ? 1 : 0 }, uReefAt: { value: new THREE.Vector3(rb[0] !== undefined ? rb[0] : -1, rb[1] !== undefined ? rb[1] : -1, rb[2] !== undefined ? rb[2] : -1) },
                 uReefN: { value: rb.length }, uReefW: { value: rb.length ? reef.bandM / 2 : 0 }, uReefPitch: { value: rb.length ? reef.n : 1 },
                 uSailM: { value: new THREE.Vector2(width, height) } },
@@ -7293,7 +7310,7 @@ function makeTriSail(A, B, C, group, belly, leechPull, footSpar) {
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
     vertexShader: SAIL_VERT, fragmentShader: SAIL_FRAG, side: THREE.DoubleSide,
     uniforms: { uPanels: { value: Math.max(4, Math.round((footSpar ? head : distToLine(A, B, C)) / 0.61)) },   // r393: cloths are counted across, tack to leech
-                uSun: { value: new THREE.Vector3(0.5, 0.72, 0.42).normalize() } },
+                ...SHIP_LIGHT },
   }));
   m.userData.kind = 'tri';
   m.userData.held = footSpar ? ['head', 'foot'] : ['head'];
@@ -7365,7 +7382,7 @@ function makeQuadSail(A, B, C, D, group, belly, held, slackK) {   // r392: slack
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
     vertexShader: SAIL_VERT, fragmentShader: SAIL_FRAG, side: THREE.DoubleSide,
     uniforms: { uPanels: { value: Math.max(4, Math.round(chord / 0.61)) },
-                uSun: { value: new THREE.Vector3(0.5, 0.72, 0.42).normalize() } },
+                ...SHIP_LIGHT },
   }));
   m.userData.kind = 'quad';
   m.userData.held = HELD.slice();
@@ -11939,7 +11956,7 @@ function buildSuperstructure(S, group, hullMat) {
   const roofDeckMat = (hullMat && roofsLaid && cover.recorded && cover.mode === 1)
     ? new THREE.ShaderMaterial({
         vertexShader: SHADERS['DECK_VERT.vert'], fragmentShader: SHADERS['DECK_FRAG.frag'],
-        uniforms: { uSun: hullMat.uniforms.uSun, uCam: hullMat.uniforms.uCam,
+        uniforms: { ...SHIP_LIGHT,
                     uCol:    { value: new THREE.Color(cover.col) },
                     uMode:   { value: cover.mode },
                     uPlankW: { value: cover.plankW || 1 },
@@ -12737,7 +12754,7 @@ function buildSuperstructure(S, group, hullMat) {
  * there, one edge), the deck lies railM under the top, and each end is closed by a bulkhead
  * that runs down to the MAIN deck, because the well deck looks at the island's front from
  * a bulwark's depth below the sheer. The wall takes the shell's own light (STEEL_FRAG on the
- * hull material's uSun/uCam, the r102 lesson) so a black island on a black hull is one
+ * shared SHIP_LIGHT, the r102 lesson) so a black island on a black hull is one
  * black. Masts keep the main deck (see islandTop in hullSurface). Record-gated.
  * ⚠ EVERY STATION LIES ON THE LOFT'S DECK-LEVEL LINE (round 294): x = (u − 0.5) L + H.rake(u),
  * the line the shell's sheer, every mast foot and the bowsprit's heel are placed on. r292
@@ -13025,7 +13042,7 @@ function buildIslands(S, group, hullMat, mats) {
   const steel = hex => new THREE.ShaderMaterial({
     vertexShader: SHADERS['STEEL_VERT.vert'], fragmentShader: SHADERS['STEEL_FRAG.frag'],
     side: THREE.DoubleSide,
-    uniforms: { uSun: hullMat.uniforms.uSun, uCam: hullMat.uniforms.uCam,
+    uniforms: { ...SHIP_LIGHT,
                 uCol: { value: new THREE.Color(hex) } } });
   /* r343: a timber island's barricade wears a recorded paint (islands.finish, the wale's
      vocabulary: the 74's is tarred black on Asow); without it the topside colour, as before */
@@ -13070,7 +13087,7 @@ function buildIslands(S, group, hullMat, mats) {
   const deckMat = new THREE.ShaderMaterial({
     vertexShader: SHADERS['DECK_VERT.vert'], fragmentShader: SHADERS['DECK_FRAG.frag'],
     side: THREE.DoubleSide,
-    uniforms: { uSun: hullMat.uniforms.uSun, uCam: hullMat.uniforms.uCam,
+    uniforms: { ...SHIP_LIGHT,
                 uCol: { value: new THREE.Color(cover.col) }, uMode: { value: cover.mode },
                 uPlankW: { value: cover.plankW || 1 }, uButtL: { value: cover.buttL || 1 },
                 uPlankRun: { value: cover.run || 0 } } });
@@ -18057,9 +18074,7 @@ function lightUnderCovers(group, deckMat) {
     cp = instanceMatrix * cp;
   #endif
     vCovO = (uHullInv * modelMatrix * cp).xyz;
-    /* uSun is a view-space direction: the transpose of the view rotation takes it to world, then to hull */
-    vec3 ws = vec3(dot(viewMatrix[0].xyz, uSun), dot(viewMatrix[1].xyz, uSun), dot(viewMatrix[2].xyz, uSun));
-    vCovLo = normalize(mat3(uHullInv) * ws); }`);
+    vCovLo = normalize(mat3(uHullInv) * uSun); }`);   // uSun is a world direction (r394)
         sh.fragmentShader = '#define COVER_PARTS\n' + coverGlsl() + 'varying vec3 vCovO;\nvarying vec3 vCovLo;\n' +
           sh.fragmentShader.replace('#include <aomap_fragment>', `#include <aomap_fragment>
   { vec2 cvis = coverVisPart(vCovO, vCovLo);
@@ -18067,7 +18082,7 @@ function lightUnderCovers(group, deckMat) {
     float skv = max(cvis.y, 0.08);
     reflectedLight.indirectDiffuse *= skv; reflectedLight.indirectSpecular *= skv; }`);
       };
-      m.customProgramCacheKey = () => 'cover-lit-r354';
+      m.customProgramCacheKey = () => 'cover-lit-r394';
       clones.set(o.material, m);
     }
     o.material = m;
@@ -18441,7 +18456,7 @@ function buildTieredCastles(S, group, mats, hullMat) {
   const deckM = new THREE.ShaderMaterial({
     vertexShader: SHADERS['DECK_VERT.vert'], fragmentShader: SHADERS['DECK_FRAG.frag'],
     side: THREE.DoubleSide,
-    uniforms: { uSun: hullMat.uniforms.uSun, uCam: hullMat.uniforms.uCam,
+    uniforms: { ...SHIP_LIGHT,
                 uCol: { value: new THREE.Color(cover.col) }, uMode: { value: cover.mode },
                 uPlankW: { value: cover.plankW || 1 }, uButtL: { value: cover.buttL || 1 },
                 uPlankRun: { value: cover.run || 0 } } });
@@ -21603,7 +21618,6 @@ function buildShip(S, opts) {
   const FURLED = !!(opts && opts.furled);
   const group = new THREE.Group();
 
-  const sun = new THREE.Vector3(0.5, 0.72, 0.42).normalize();
   /* ── THE DRESS IS A DATE ─────────────────────────────────────────────────────────────
      The restored plating pass painted one Victorian scheme fleet-wide — salmon antifouling,
      gilt cove line, riveted lands — on ships from 1858 to 2017. Each of those is a dated
@@ -21621,7 +21635,7 @@ function buildShip(S, opts) {
   const hullMat = new THREE.ShaderMaterial({
     vertexShader: HULL_VERT, fragmentShader: HULL_FRAG, side: THREE.DoubleSide,
     uniforms: {
-      uSun: { value: sun }, uCam: { value: new THREE.Vector3() },
+      ...SHIP_LIGHT,
       uStrakes: { value: S.strakes || 26 },
       /* portholes spaced by a REAL distance — about 3 m between centres on a liner — so the
          count follows the ship's length rather than the length following the count */
@@ -21755,13 +21769,13 @@ function buildShip(S, opts) {
     if (S.build !== 'iron' && S.build !== 'steel' && S.build !== 'dugout') {
       const WF = waleFinish(S), SB = sideBands(S);
       /* a RECORDED finish is the side's own paint, so it takes the shell's own light: STEEL_FRAG
-         on the hull material's uSun/uCam (the r102 lesson). In the scene's lights through ACES
+         on the shared SHIP_LIGHT (the r102 lesson). In the scene's lights through ACES
          the first r341 witness drew the 74's tarred wales as pale grey stripes on a dark band.
          The class fallback keeps its MeshStandardMaterial brown, byte-identical. */
       const waleMat = WF.from === 'record'
         ? new THREE.ShaderMaterial({
             vertexShader: SHADERS['STEEL_VERT.vert'], fragmentShader: SHADERS['STEEL_FRAG.frag'],
-            uniforms: { uSun: hullMat.uniforms.uSun, uCam: hullMat.uniforms.uCam, uCol: { value: WF.color } } })
+            uniforms: { ...SHIP_LIGHT, uCol: { value: WF.color } } })
         : new THREE.MeshStandardMaterial({ color: WF.color, roughness: 0.9 });
       const lw = tag(new THREE.Mesh(buildWaleGeometry(S, SB.wales[0].v0, SB.wales[0].thick), waleMat), 'wale');
       lw.userData.waleProud = lw.geometry.userData.waleProud; lw.userData.waleProudM = lw.geometry.userData.waleProudM;
@@ -21869,7 +21883,7 @@ function buildShip(S, opts) {
      in the hull's envelope — scene-lit through ACES beside a shell and terrace walls lit
      by HULL_FRAG's own sun, the same two-lighting-models fault round 102 measured at
      216 vs 89 sRGB on Azzam's parapet. DECK_FRAG is the shell's closing recipe on a
-     metric covering term, sharing the hull material's OWN uSun/uCam uniform objects. */
+     metric covering term, on the shared SHIP_LIGHT uniforms. */
   /* ⚠ THE r106 STAGED GATE IS GONE (round 107): every weather deck draws in DECK_FRAG,
      recorded or fallback. Round 106 lit only the recorded covering (azzam) and held the
      other 32 ships byte-identical, because the fleet-wide relight moves ~40 baselines
@@ -21881,7 +21895,7 @@ function buildShip(S, opts) {
   const deckShader = col => new THREE.ShaderMaterial({
     vertexShader: SHADERS['DECK_VERT.vert'], fragmentShader: SHADERS['DECK_FRAG.frag'],
     side: THREE.DoubleSide,
-    uniforms: { uSun: hullMat.uniforms.uSun, uCam: hullMat.uniforms.uCam,
+    uniforms: { ...SHIP_LIGHT,
                 uCol:    { value: new THREE.Color(col) },
                 uMode:   { value: cover.mode },
                 uPlankW: { value: cover.plankW || 1 },
@@ -22197,5 +22211,5 @@ function buildShip(S, opts) {
   return group;
 }
 
-window.SHIPS_HULL = { spritOf, sheerTableFn, cheekLines, hawseCentres, sideBands, tierPortRows, tierPortStations, steelPerpendiculars, waleFinish, PARTS, readWaleV, buildKeelGeometry, buildFramesGeometry, buildShip, buildHullGeometry, hullSurface, exponentForCm,
+window.SHIPS_HULL = { setLight, SHIP_LIGHT, spritOf, sheerTableFn, cheekLines, hawseCentres, sideBands, tierPortRows, tierPortStations, steelPerpendiculars, waleFinish, PARTS, readWaleV, buildKeelGeometry, buildFramesGeometry, buildShip, buildHullGeometry, hullSurface, exponentForCm,
                       superellipseFullness, surfacePoint, landingStrip, islandSide, sideOver, sideName, linerHouse, netDefenceGeom };

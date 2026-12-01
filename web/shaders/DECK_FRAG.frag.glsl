@@ -4,8 +4,8 @@ precision highp float;
    through ACES while the shell beside it, the terrace walls and risers all take HULL_FRAG's
    one-sun recipe — the same two-lighting-models-on-one-surface fault round 102 measured at
    216 vs 89 sRGB on Azzam's parapet. So this is the shell's closing recipe (sun, sky, water
-   bounce, the same gamma, the same normal convention) on a covering term, sharing the hull
-   material's own uSun/uCam uniform objects so the deck cannot drift from the ship it caps.
+   bounce, the same gamma, the same normal convention) on a covering term, on the shared
+   SHIP_LIGHT uniforms so the deck cannot drift from the ship it caps.
 
    The covering is METRIC and in HULL space (vO): planks run parallel to the centreline at
    uPlankW metres with seams at (n + 1/2)·uPlankW either side of it, so one plank — the king
@@ -14,7 +14,8 @@ precision highp float;
    deck edge, not this shader. Plank dimensions are class defaults below what any plate can
    resolve; the part card says so. */
 varying vec3 vN; varying vec3 vP; varying vec3 vO;
-uniform vec3 uSun, uCam, uCol;
+uniform vec3 uCol;
+#include "LIGHT.chunk.glsl"
 uniform float uMode;     // 0 = bare timber, 1 = laid planks, 2 = painted steel
 uniform float uPlankW;   // plank width, metres
 uniform float uButtL;    // plank length between butts, metres
@@ -28,14 +29,15 @@ float noise(vec2 p){ vec2 i=floor(p),f=fract(p); vec2 u=f*f*(3.0-2.0*f);
 
 void main(){
   vec3 N = normalize(vN);
-  vec3 V = normalize(uCam - vP);
-  vec3 L = normalize(uSun);
+  if (!gl_FrontFacing) N = -N;                   // r394: the underside of a deck is not lit by the sun over it
+  vec3 V = normalize(cameraPosition - vP);
+  vec3 L = uSun;
   vec3 col = uCol;
 
   /* metres per pixel ≈ dist · 2·tan(17°)/1500 px for the 34° lens — the screen footprint
      every covering-scale term fades against (the r106 moiré rule: a sub-pixel feature is
      not a feature, it aliases; fade it to its mean and the far field holds its tone) */
-  float mpp = length(uCam - vP) * 4.1e-4;
+  float mpp = length(cameraPosition - vP) * 4.1e-4;
 
   if (uMode > 0.5 && uMode < 1.5) {
     /* laid planking */
@@ -93,10 +95,8 @@ void main(){
 
   vec2 cvis = coverVis(vO, vLo);   // COVER.chunk.glsl, the term every part under the cover shares
   float sunVis = cvis.x, skyVis = cvis.y;
-  float lam = max(dot(N, L), 0.0) * sunVis;
-  float sky = (0.5 + 0.5 * N.y) * max(skyVis, 0.08);
-  float bounce = max(0.0, -N.y) * 0.30;
-  vec3 lit = col * (0.24 * sky + 0.95 * lam) + col * bounce * vec3(0.34, 0.52, 0.62);
+  float lam = sunOn(N) * sunVis * uLightK.x;
+  vec3 lit = shipLit(col, N, sunVis, max(skyVis, 0.08));
   vec3 Hv = normalize(L + V);
   float specK = uMode > 1.5 ? 0.16 : 0.09;       // oiled wood sheens broader than paint
   float spec = pow(max(dot(N, Hv), 0.0), 22.0) * specK;

@@ -971,8 +971,6 @@ SW.cam.lookAt(aimX,look,aimZ);
 if(SW.ground&&SW.ground.material.uniforms.uRip)
 SW.ground.material.uniforms.uRip.value=
 SHIPS_SEA.rippleRange(SW.cam,SW.renderer?SW.renderer.domElement.height:900);
-const hm=SW.ship.userData.hullMat;
-if(hm)hm.uniforms.uCam.value.copy(SW.cam.position);
 if(SW.layout){
 const el=document.getElementById('shipwright');
 const w=el.clientWidth,h=el.clientHeight;
@@ -1022,6 +1020,7 @@ r.querySelector('b').textContent=m+(m===1?' metre':' metres');
 }
 }
 swPumpDetail();
+window.SHIPS_HULL.setLight(SW.key.position.clone().sub(SW.key.target.position));
 SW.renderer.render(SW.scene,SW.cam);
 }
 function rigLine(vessel){

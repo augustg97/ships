@@ -768,6 +768,8 @@ function writeHash() {
 }
 
 /* ── sun position ───────────────────────────────────────────────────────── */
+/* r394: the ship tokens' own shaders take the globe's sun, and the sky is radial: straight up from the sub-point */
+function globeLight() { window.SHIPS_HULL.setLight(seaKey.position, camera.position, seaKey.intensity / 2.9, 1); }
 let seaKey = null, seaSky = null;   /* the Sea view's only two lights — see below */
 
 function sunVector(monthFrac) {
@@ -2437,6 +2439,9 @@ function frame(now) {
        that order with the clears done by hand. Only DEPTH is cleared between passes; clearing
        colour is what destroyed it. */
     const NP = window.SHIPS_PSG.PSG;
+    /* r394: two scenes, two frames of axes, one ship's light: each pass sets its own */
+    const nearLight = () => window.SHIPS_HULL.setLight(NP.sun.position, null, NP.sun.intensity / 3.0, NP.hemi.intensity / 1.55);
+    nearLight();
     renderer.autoClear = false;
     renderer.clear(true, true, true);
 
@@ -2452,14 +2457,17 @@ function frame(now) {
     NP.sky.visible = false;
     setCameraDepthRange();
     renderer.clearDepth();
+    globeLight();
     renderer.render(scene, camera);                    // 2. the Earth, where it projects
 
     renderer.clearDepth();
+    nearLight();
     renderer.render(NP.scene, NP.cam);                 // 3. the water she is in
     NP.sky.visible = true;
     renderer.autoClear = true;
 
   } else {
+    globeLight();
     renderer.render(scene, camera);
   }
   armNext();

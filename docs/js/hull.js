@@ -1596,7 +1596,7 @@ const capH=S.capM||0.2;
 const steel=hex=>new THREE.ShaderMaterial({
 vertexShader:SHADERS['STEEL_VERT.vert'],fragmentShader:SHADERS['STEEL_FRAG.frag'],
 side:THREE.DoubleSide,
-uniforms:{uSun:hullMat.uniforms.uSun,uCam:hullMat.uniforms.uCam,
+uniforms:{ ...SHIP_LIGHT,
 uCol:{value:new THREE.Color(hex)}}});
 const white=steel(S.topside||'#e4e2dc');
 const capMat=steel('#4a5057');
@@ -3988,6 +3988,15 @@ group.add(tag(cm,'coil','Coils',
 `The falls of ${belayed.length} lines (${[...new Set(belayed.map(b => b.part))].map(p => { const n = belayed.filter(b => b.part === p).length; return n + ' ' + p + (n > 1 ? 's' : ''); }).join(', ')}) `+
 'coiled and hung on their belaying pins under their rail — the pin rail along the bulwark, the fife rail at a mast’s foot, or the cross-piece of its bitts: a 0.55 m hank a pin, a class figure — a coil is sized to the hand that makes it up, not to the ship.'));
 }
+class SharedV3 extends THREE.Vector3{clone(){return this;}}
+class SharedV2 extends THREE.Vector2{clone(){return this;}}
+const SHIP_LIGHT={uSun:{value:new SharedV3(0.5,0.72,0.42).normalize()},uUp:{value:new SharedV3(0,1,0)},
+uLightK:{value:new SharedV2(1,1)}};
+function setLight(dir,up,sunK,skyK){
+SHIP_LIGHT.uSun.value.copy(dir).normalize();
+if(up)SHIP_LIGHT.uUp.value.copy(up).normalize();else SHIP_LIGHT.uUp.value.set(0,1,0);
+SHIP_LIGHT.uLightK.value.set(sunK===undefined?1:sunK,skyK===undefined?1:skyK);
+}
 const SAIL_VERT=SHADERS['SAIL_VERT.vert'];
 const SAIL_FRAG=SHADERS['SAIL_FRAG.frag'];
 function makeSail(x,yTop,width,height,mat,group,kind,trim,reef,discs){
@@ -4096,7 +4105,7 @@ const rb=reef&&Array.isArray(reef.bands)?reef.bands.slice(0,3):[];
 const sailMat=new THREE.ShaderMaterial({
 vertexShader:SAIL_VERT,fragmentShader:SAIL_FRAG,side:THREE.DoubleSide,
 uniforms:{uPanels:{value:Math.max(4,Math.round(width / 0.61))},
-uSun:{value:new THREE.Vector3(0.5,0.72,0.42).normalize()},
+...SHIP_LIGHT,
 uReefOn:{value:rb.length?1:0},uReefAt:{value:new THREE.Vector3(rb[0]!==undefined?rb[0]:-1,rb[1]!==undefined?rb[1]:-1,rb[2]!==undefined?rb[2]:-1)},
 uReefN:{value:rb.length},uReefW:{value:rb.length?reef.bandM / 2:0},uReefPitch:{value:rb.length?reef.n:1},
 uSailM:{value:new THREE.Vector2(width,height)}},
@@ -4178,7 +4187,7 @@ g.computeVertexNormals();
 const m=new THREE.Mesh(g,new THREE.ShaderMaterial({
 vertexShader:SAIL_VERT,fragmentShader:SAIL_FRAG,side:THREE.DoubleSide,
 uniforms:{uPanels:{value:Math.max(4,Math.round((footSpar?head:distToLine(A,B,C)) / 0.61))},
-uSun:{value:new THREE.Vector3(0.5,0.72,0.42).normalize()}},
+...SHIP_LIGHT},
 }));
 m.userData.kind='tri';
 m.userData.held=footSpar?['head','foot']:['head'];
@@ -4227,7 +4236,7 @@ g.computeVertexNormals();
 const m=new THREE.Mesh(g,new THREE.ShaderMaterial({
 vertexShader:SAIL_VERT,fragmentShader:SAIL_FRAG,side:THREE.DoubleSide,
 uniforms:{uPanels:{value:Math.max(4,Math.round(chord / 0.61))},
-uSun:{value:new THREE.Vector3(0.5,0.72,0.42).normalize()}},
+...SHIP_LIGHT},
 }));
 m.userData.kind='quad';
 m.userData.held=HELD.slice();
@@ -7492,7 +7501,7 @@ const roofsBareTop=!!(S.deck&&S.deck.roofs==='terraces');
 const roofDeckMat=(hullMat&&roofsLaid&&cover.recorded&&cover.mode===1)
 ?new THREE.ShaderMaterial({
 vertexShader:SHADERS['DECK_VERT.vert'],fragmentShader:SHADERS['DECK_FRAG.frag'],
-uniforms:{uSun:hullMat.uniforms.uSun,uCam:hullMat.uniforms.uCam,
+uniforms:{ ...SHIP_LIGHT,
 uCol:{value:new THREE.Color(cover.col)},
 uMode:{value:cover.mode},
 uPlankW:{value:cover.plankW||1},
@@ -8228,7 +8237,7 @@ const L=S.lwl,B=S.beam;
 const steel=hex=>new THREE.ShaderMaterial({
 vertexShader:SHADERS['STEEL_VERT.vert'],fragmentShader:SHADERS['STEEL_FRAG.frag'],
 side:THREE.DoubleSide,
-uniforms:{uSun:hullMat.uniforms.uSun,uCam:hullMat.uniforms.uCam,
+uniforms:{ ...SHIP_LIGHT,
 uCol:{value:new THREE.Color(hex)}}});
 const timberWall=!(S.build==='steel'||S.build==='iron')&&!S.iron&&hullMat.fragmentShader===HULL_FRAG;
 const wlV=hullMat.uniforms.uWaterline?hullMat.uniforms.uWaterline.value:0.62;
@@ -8256,7 +8265,7 @@ const cover=deckCovering(S);
 const deckMat=new THREE.ShaderMaterial({
 vertexShader:SHADERS['DECK_VERT.vert'],fragmentShader:SHADERS['DECK_FRAG.frag'],
 side:THREE.DoubleSide,
-uniforms:{uSun:hullMat.uniforms.uSun,uCam:hullMat.uniforms.uCam,
+uniforms:{ ...SHIP_LIGHT,
 uCol:{value:new THREE.Color(cover.col)},uMode:{value:cover.mode},
 uPlankW:{value:cover.plankW||1},uButtL:{value:cover.buttL||1},
 uPlankRun:{value:cover.run||0}}});
@@ -11772,9 +11781,7 @@ sh.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
 cp = instanceMatrix * cp;
 #endif
 vCovO = (uHullInv * modelMatrix * cp).xyz;
-/* uSun is a view-space direction: the transpose of the view rotation takes it to world, then to hull */
-vec3 ws = vec3(dot(viewMatrix[0].xyz, uSun), dot(viewMatrix[1].xyz, uSun), dot(viewMatrix[2].xyz, uSun));
-vCovLo = normalize(mat3(uHullInv) * ws); }`);
+vCovLo = normalize(mat3(uHullInv) * uSun); }`);
 sh.fragmentShader='#define COVER_PARTS\n'+coverGlsl()+'varying vec3 vCovO;\nvarying vec3 vCovLo;\n'+
 sh.fragmentShader.replace('#include <aomap_fragment>',`#include <aomap_fragment>
 { vec2 cvis = coverVisPart(vCovO, vCovLo);
@@ -11782,7 +11789,7 @@ reflectedLight.directDiffuse *= cvis.x; reflectedLight.directSpecular *= cvis.x;
 float skv = max(cvis.y, 0.08);
 reflectedLight.indirectDiffuse *= skv; reflectedLight.indirectSpecular *= skv; }`);
 };
-m.customProgramCacheKey=()=>'cover-lit-r354';
+m.customProgramCacheKey=()=>'cover-lit-r394';
 clones.set(o.material,m);
 }
 o.material=m;
@@ -12001,7 +12008,7 @@ const cover=deckCovering(S);
 const deckM=new THREE.ShaderMaterial({
 vertexShader:SHADERS['DECK_VERT.vert'],fragmentShader:SHADERS['DECK_FRAG.frag'],
 side:THREE.DoubleSide,
-uniforms:{uSun:hullMat.uniforms.uSun,uCam:hullMat.uniforms.uCam,
+uniforms:{ ...SHIP_LIGHT,
 uCol:{value:new THREE.Color(cover.col)},uMode:{value:cover.mode},
 uPlankW:{value:cover.plankW||1},uButtL:{value:cover.buttL||1},
 uPlankRun:{value:cover.run||0}}});
@@ -14299,7 +14306,6 @@ function buildShip(S,opts){
 const FINE=!!(opts&&opts.fine);
 const FURLED=!!(opts&&opts.furled);
 const group=new THREE.Group();
-const sun=new THREE.Vector3(0.5,0.72,0.42).normalize();
 const yearBuilt=S.year||0;
 const WELDED=!!S.iron&&yearBuilt>=1950;
 const bottom=new THREE.Color();
@@ -14310,7 +14316,7 @@ else bottom.setRGB(0.86,0.55,0.47);
 const hullMat=new THREE.ShaderMaterial({
 vertexShader:HULL_VERT,fragmentShader:HULL_FRAG,side:THREE.DoubleSide,
 uniforms:{
-uSun:{value:sun},uCam:{value:new THREE.Vector3()},
+...SHIP_LIGHT,
 uStrakes:{value:S.strakes||26},
 uPortholes:{value:S.portholes?Math.round(S.lwl / 3.0):0},
 ...(()=>{
@@ -14400,7 +14406,7 @@ const WF=waleFinish(S),SB=sideBands(S);
 const waleMat=WF.from==='record'
 ?new THREE.ShaderMaterial({
 vertexShader:SHADERS['STEEL_VERT.vert'],fragmentShader:SHADERS['STEEL_FRAG.frag'],
-uniforms:{uSun:hullMat.uniforms.uSun,uCam:hullMat.uniforms.uCam,uCol:{value:WF.color}}})
+uniforms:{ ...SHIP_LIGHT,uCol:{value:WF.color}}})
 :new THREE.MeshStandardMaterial({color:WF.color,roughness:0.9});
 const lw=tag(new THREE.Mesh(buildWaleGeometry(S,SB.wales[0].v0,SB.wales[0].thick),waleMat),'wale');
 lw.userData.waleProud=lw.geometry.userData.waleProud;lw.userData.waleProudM=lw.geometry.userData.waleProudM;
@@ -14471,7 +14477,7 @@ const cover=deckCovering(S);
 const deckShader=col=>new THREE.ShaderMaterial({
 vertexShader:SHADERS['DECK_VERT.vert'],fragmentShader:SHADERS['DECK_FRAG.frag'],
 side:THREE.DoubleSide,
-uniforms:{uSun:hullMat.uniforms.uSun,uCam:hullMat.uniforms.uCam,
+uniforms:{ ...SHIP_LIGHT,
 uCol:{value:new THREE.Color(col)},
 uMode:{value:cover.mode},
 uPlankW:{value:cover.plankW||1},
@@ -14671,5 +14677,5 @@ extentX:bb.max.x-bb.min.x,
 waterlineY:0};
 return group;
 }
-window.SHIPS_HULL={spritOf,sheerTableFn,cheekLines,hawseCentres,sideBands,tierPortRows,tierPortStations,steelPerpendiculars,waleFinish,PARTS,readWaleV,buildKeelGeometry,buildFramesGeometry,buildShip,buildHullGeometry,hullSurface,exponentForCm,
+window.SHIPS_HULL={setLight,SHIP_LIGHT,spritOf,sheerTableFn,cheekLines,hawseCentres,sideBands,tierPortRows,tierPortStations,steelPerpendiculars,waleFinish,PARTS,readWaleV,buildKeelGeometry,buildFramesGeometry,buildShip,buildHullGeometry,hullSurface,exponentForCm,
 superellipseFullness,surfacePoint,landingStrip,islandSide,sideOver,sideName,linerHouse,netDefenceGeom};

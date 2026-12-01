@@ -1,0 +1,7 @@
+r394: deleted untracked captures build/staging/r392/run1
+r394: deleted untracked captures build/staging/r366/scored1
+r394: deleted untracked captures build/staging/r363/r2b
+r394: deleted untracked captures build/staging/r378/s1
+r394: deleted untracked captures build/staging/r365/r2b
+r394: deleted untracked captures build/staging/r374/part1
+r394: deleted untracked captures build/staging/r364/r1b

@@ -6,19 +6,19 @@ precision highp float;
    own one-sun recipe — measured round 102 at 216 vs 89 sRGB for the SAME white paint on the
    SAME orientation, a hard tone seam along Azzam's whole terrace run. So this is HULL_FRAG's
    closing light recipe (sun, sky, water bounce, paint spec, the same gamma), on a plain
-   colour, sharing the hull material's own uSun/uCam uniform objects so it cannot drift.
+   colour, the shared SHIP_LIGHT uniforms, so it cannot drift.
    Deliberately kept normal-convention-identical to HULL_VERT — quirks included — because
    matching the shell exactly is the whole point. */
 varying vec3 vN; varying vec3 vP;
-uniform vec3 uSun, uCam, uCol;
+uniform vec3 uCol;
+#include "LIGHT.chunk.glsl"
 void main(){
   vec3 N = normalize(vN);
-  vec3 V = normalize(uCam - vP);
-  vec3 L = normalize(uSun);
-  float lam = max(dot(N, L), 0.0);
-  float sky = 0.5 + 0.5 * N.y;
-  float bounce = max(0.0, -N.y) * 0.30;
-  vec3 lit = uCol * (0.24 * sky + 0.95 * lam) + uCol * bounce * vec3(0.34, 0.52, 0.62);
+  if (!gl_FrontFacing) N = -N;                   // r394: the inside of a wall takes the light of its own facing, as the shell's does
+  vec3 V = normalize(cameraPosition - vP);
+  vec3 L = uSun;
+  float lam = sunOn(N) * uLightK.x;
+  vec3 lit = shipLit(uCol, N, 1.0, 1.0);
   vec3 Hv = normalize(L + V);
   float spec = pow(max(dot(N, Hv), 0.0), 22.0) * 0.16;
   lit += vec3(1.0, 0.97, 0.90) * spec * lam;

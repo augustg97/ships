@@ -86,7 +86,7 @@ function btInit() {
 
   BT.scene.add(new THREE.HemisphereLight(0x9dc2d8, 0x1e2a30, 1.15));
   const sun = new THREE.DirectionalLight(0xfff0d6, 1.5); sun.position.set(400, 620, 300);
-  BT.scene.add(sun);
+  BT.scene.add(sun); BT.sun = sun;
 
   /* the sea: the same wind-driven surface as the Yard, at fleet scale */
   /* ── ⚠ A 120 km PLANE OF TWO TRIANGLES CANNOT HAVE WAVES IN IT ────────────────────
@@ -190,7 +190,7 @@ function btOpen(battle) {
   if (!battle || !battle.campaign || !battle.fleets) return false;
   BT.spec = battle;
   BT.ships.forEach(s => BT.scene.remove(s.obj));
-  BT.ships = []; BT.mats = [];
+  BT.ships = [];
 
   const V = (APP.vessels && APP.vessels.vessels) || [];
   battle.fleets.forEach((F, fi) => {
@@ -212,8 +212,7 @@ function btOpen(battle) {
        `clone.userData.hullMat.uniforms.uCam.value.copy(...)` threw "not a function" and, being
        inside the frame callback, took the whole render loop down with it. Meshes SHARE their
        material by reference, so the proto's real material is the one every clone draws with.
-       Hold that, and never read a live reference back out of a clone's userData. */
-    if (proto.userData.hullMat) BT.mats.push(proto.userData.hullMat);
+       Never read a live reference back out of a clone's userData. */
     for (let i = 0; i < F.n; i++) {
       const o = i === 0 ? proto : proto.clone();
       const holder = new THREE.Group();
@@ -635,7 +634,6 @@ function btFrame(now, dt) {
   /* the tessellated patch rides with the camera; the wave field is a function of world
      position, so sliding the mesh beneath it does not move a single crest */
   BT.sea.position.set(BT.cam.position.x, 0, BT.cam.position.z);
-  BT.mats.forEach(hm => hm.uniforms.uCam.value.copy(BT.cam.position));
 
   if (BT.playing) {
     BT.dayT = (BT.dayT || 0) + dt;
@@ -646,6 +644,7 @@ function btFrame(now, dt) {
       btSetDay();
     }
   }
+  window.SHIPS_HULL.setLight(BT.sun.position);   // r394
   BT.renderer.render(BT.scene, BT.cam);
 }
 

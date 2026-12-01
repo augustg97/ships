@@ -32909,3 +32909,33 @@ Each side of the fore mast has eight falls on the bitts and one on the pin rail;
 
 **RECEIPT (03:08).** 66 of 66 frames captured (02:19-03:07), one process each, at a load of 8-18; `ship-carrier` timed out once, beside the Node proofs, and its second capture reads inside the gate. Thirty-five frames moved, all predicted, all looked at (`wit/mv1.png` to `mv4.png`), all accepted with reasons in FRAME-LOG.md. After the first 26: ship-treasure 6.219%, sea-canoe-floor 1.804% (the crab claws' edges run clean where they were scalloped), aboard-treasure 0.522%, map-floor 0.473%, aboard-coast 0.282%, action-gravelines 0.233%, aboard-wyoming 0.198%, ship-dreadnought 0.121% (a neighbour's sails), aboard-cable 0.062%. The other 31 are inside the gate (`score3.out`, written before the last two accepts).
 **r393: 66 of 66 frames scored, 35 accepted, nothing carried.**
+
+## Round 394 — 2026-12-01 — Every ship is now lit by the sun of the scene she is in. The hull, the decks, the plating and the sails were lit by a sun fixed to the viewer, over the right shoulder from every bearing, while the sea, the masts and the fittings were lit by the scene's own. At sea a ship now has a lit side and a shadowed side, and a sail is dimmer and warmer from behind; until this round it was brighter from behind than from the sun's side.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r393's item 1 as a class: the fault was in all four of the ship's shaders, and in the term that lights the parts under a deck. It opened at 03:17 with 0.6 GB free and a load of 7. r393 left no unscored frames. Seven directories of untracked captures from closed rounds were deleted (`build/.r394-freed.txt`; 1.2 GB).
+
+**THE FAULT.** `HULL_VERT`, `STEEL_VERT`, `DECK_VERT` and `SAIL_VERT` gave the normal in the eye's frame, and `uSun` was a constant of 1.0 in that frame. The sky term read the eye's 'up' too, so a deck seen from above was lit as a wall. `uCam`, which places the paint's highlight, was set in the Shipwright, the Action and the Yard and stayed at the origin at sea. In the Shipwright the fault hardly showed: the bearing turns the SHIP under a camera that keeps its place, and the constant happened to lie near the key light. It showed wherever a camera goes round a ship: the Sea, the Action and the globe.
+
+**WHAT CHANGED** (`web/shaders`, `hull.js`, `app.js`, `battle.js`, `shipwright.js`, `yard.js`; script `r394_edit.py`, re-runnable on the saved HEAD files, every replacement asserted):
+1. `LIGHT.chunk.glsl`, included by all four fragment shaders: `uSun`, `uUp`, `uLightK` (the strength of sun and sky) and `shipLit`, the one closing recipe. It was written out three times.
+2. The vertex shaders take the normal back to the world's frame. The highlight reads three.js's own `cameraPosition`; `uCam` is gone from the ship.
+3. `SHIP_LIGHT` in `hull.js`, three uniform objects that every ship material shares, and `setLight`. The Shipwright, the Action, the Yard, the globe and the near field each set it from their own directional light before they draw; the two passes of the close-up set it twice. The near field passes its night levels too, so a hull darkens at night as her masts do.
+4. A vector that clones to itself (`SharedV3`). `material.clone()` copies a vector uniform, and a copy would keep the sun of the moment it was made.
+5. `SAIL_FRAG`: the cloth is lit on both faces and seen from one. The face toward the viewer sends back sun and sky; 0.38 of what falls on the other face comes through, warm.
+6. The plating and the decks flip their normal on a back face, as the shell has since r216.
+7. Sun to sky is 0.80 to 0.40 (it was 0.95 to 0.24). At the old figures a hull's shadowed side would have had an eighth of the lit side's light, and the Shipwright's own rig has far more fill than that.
+
+**AUDIT.** One new rule, **A-SUN**, in two halves. In the loop: every ship shader's three uniforms, and those of its clone, are SHIP_LIGHT's own objects. After the loop it DRAWS one material of each kind on a square into a render target: from 60 degrees to either side it must be as bright, with the sun behind it it must be dimmer, and a sail's back must be dimmer than its face and not black. Then the Shipwright's key light, sky, water and ship must agree within 8 degrees, and each file that renders ships must set the light.
+- **Final audit: 33 hulls, 0 problems** (`a1.out`, :8151, the tree that was published).
+- **Proofs.** New tree, Node half: 0 on 31 hulls. HEAD's `hull.js`: 97. New tree, rendered half (`proofs.out`): the wale reads 113.7 and 113.7 from the two sides and 55.7 with the sun behind it. HEAD's shaders under the new `hull.js` (:8152): 113 and 44 for the wale, 132 and 52 for the planking, 119 and 47 for the deck, and a sail that reads 195 from the sun's side and 211 from behind.
+
+**WITNESS** (`build/staging/r394/wit/`, UI hidden): `sea.png` (trireme, clipper and Titanic at sea from two opposite bearings, before and after), `a.png` (nine views after), `cmp1.png`.
+
+**RULE 0** (`wit/sea.png`). Does this read as a rendered world rather than a chart? Yes: ships on a moving sea under one sun, with the shadow of each on the same side. Three facts a viewer can read off it: (1) which side the sun is on, from any one ship; (2) the clipper's after sails, seen from the shadowed side, are dimmer than her jibs' lit faces; (3) the trireme's side toward the sun is brown and its far side nearly black, as its oars and stays already were.
+
+**NOT DONE, and why.** Class figures: 0.80 to 0.40, the sail's 0.38. The four shaders still receive no cast shadow: `castShadow` maps fall on the standard parts only, so a course throws no shadow on the hull or on the sail abaft it. The Shipwright's key light is 5.8 degrees off the sun of its sky and its water (`selectShip` places it by the ship's reach); the rule's gate is 8 because of it.
+
+**FOR r395:**
+1. **Cast shadows on the hull, the decks and the sails.** The key light's map exists (Shipwright and near field). The four shaders need `lights: true` with the shadow chunks, or the map and its matrix as two more SHIP_LIGHT uniforms set in `setLight`; the second keeps one program per kind.
+2. **One sun in the Shipwright.** Place the key along the sky's sun at `SW.key.position.set` (line 1188), and bring A-SUN's gate down to 1 degree. The map's bias may need a look.
+3. r393's items 2 (the push over a top, row by row), 3 (the roach of a square sail's foot) and 4 (the carried list).

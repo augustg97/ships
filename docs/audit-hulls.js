@@ -7556,6 +7556,14 @@ const P=o.geometry.attributes.position,L=o.geometry.parameters.height,r={};for(l
 for(const[q,k]of[[1,30 / 31],[2,7 / 8],[3,7 / 10],[4,3 / 7]])if(!(r[0]>0)||Math.abs(r[q] / r[0]-k)>0.01){say(v.id,"a yard off Steel's quarters",`yard ${L.toFixed(1)} m at x ${o.userData.slung.mastX}: ${(r[q] / r[0]).toFixed(3)} of its slings at quarter ${q}, p. 46 gives ${k.toFixed(3)}`);break;}});
 }
 {
+const bad=new Map();let seen=0;
+g.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material)){if(!m||!m.isShaderMaterial||m.colorWrite===false)continue;seen++;
+const L=SHIPS_HULL.SHIP_LIGHT,k=o.userData.part?o.userData.part.key:o.name||'?';
+if(!L||['uSun','uUp','uLightK'].some(n=>!m.uniforms[n]||m.uniforms[n].value!==L[n].value||m.clone().uniforms[n].value!==L[n].value))bad.set(k,(bad.get(k)||0)+1);}});
+if(!seen)say(v.id,'a ship with no shader to judge','A-SUN found none');
+for(const[k,n]of bad)say(v.id,'a part with a sun of its own',`${k}: ${n} material${n > 1 ? 's' : ''} not on SHIP_LIGHT`);
+}
+{
 g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),st={},cl=[],V=new THREE.Vector3();
 g.traverse(o=>{if(!o.isMesh)return;if(o.userData.standingStay)st[o.userData.standingStay.name]=o.userData.standingStay;if(o.userData.staysailStay)st[o.userData.staysailStay.name]=o.userData.staysailStay;if(o.userData.staysailOn&&!o.userData.staysailOn.head)cl.push(o);
 if(H.sparTable&&o.userData.staysail){const F=o.userData.staysail,A=o.geometry.attributes.position,b=new THREE.Box3().setFromObject(o),run=b.max.x-b.min.x;if((F.hiY-F.loY) / run<0.35)say(v.id,'a staysail on a stay too flat to set it',`mast ${F.mi}, staysail ${F.k}: ${((F.hiY - F.loY) / run).toFixed(2)} m in the metre`);}});
@@ -11078,5 +11086,32 @@ g.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(g),lo=e.x+b.min
 if(pr&&lo-pr.hi<2)say(e.id,"a ship that reaches into the next berth",`${(lo - pr.hi).toFixed(1)} m clear of ${pr.id}`);
 pr={hi,id:e.id};}
 }
+if(typeof SW!=='undefined'&&SW.renderer&&SHIPS_HULL.setLight){
+const mats=new Map(),V3=(x,y,z)=>new THREE.Vector3(x,y,z),L=SHIPS_HULL.SHIP_LIGHT,keep=[L.uSun.value.x,L.uSun.value.y,L.uSun.value.z];
+for(const id of['ship-of-the-line','azzam','titanic']){const e=SW.layout.find(q=>q.id===id);if(!e)continue;
+SHIPS_HULL.buildShip(e.v.hull,{fine:true}).traverse(o=>{const m=o.material;if(!o.isMesh||!m||!m.isShaderMaterial||m.colorWrite===false)return;
+const k=m.fragmentShader.length+'/'+m.vertexShader.length;if(!mats.has(k)||(mats.get(k).m.uniforms.uCoverN&&mats.get(k).m.uniforms.uCoverN.value>0))mats.set(k,{m,key:o.userData.part?o.userData.part.key:'?'});});}
+const T=new THREE.WebGLRenderTarget(64,64),px=new Uint8Array(64*64*4),R=SW.renderer;
+const geo=new THREE.PlaneGeometry(4,4);geo.rotateY(Math.PI / 2);
+const shot=(m,sun,at)=>{const sc=new THREE.Scene(),me=new THREE.Mesh(geo,m);me.frustumCulled=false;sc.add(me);const c=new THREE.PerspectiveCamera(20,1,0.1,100);c.position.copy(at);c.lookAt(0,0,0);
+SHIPS_HULL.setLight(sun);const was=R.getRenderTarget(),sh=R.shadowMap.autoUpdate,ac=R.autoClear;R.shadowMap.autoUpdate=false;R.autoClear=true;R.setRenderTarget(T);R.clear();R.render(sc,c);R.readRenderTargetPixels(T,0,0,64,64,px);R.setRenderTarget(was);R.shadowMap.autoUpdate=sh;R.autoClear=ac;
+let s=0,n=0;for(let i=0;i<px.length;i+=4){const j=i / 4,x=j%64,y=(j-x) / 64;if(x<26||x>37||y<26||y>37)continue;s+=px[i]+px[i+1]+px[i+2];n++;}return s / n / 3;};
+const a=Math.PI / 3,out=[];
+for(const{m,key}of mats.values()){
+const A=shot(m,V3(1,0.4,0),V3(5,0,8.66)),B=shot(m,V3(1,0.4,0),V3(5,0,-8.66)),C=shot(m,V3(-1,0.4,0),V3(5,0,8.66)),D=shot(m,V3(-1,0.4,0),V3(5,0,-8.66));
+out.push(`${key} ${A.toFixed(1)} ${B.toFixed(1)} ${C.toFixed(1)} ${D.toFixed(1)}`);
+if(A<4){say('every ship','a shader that draws nothing in the test',`${key}: ${A.toFixed(1)}`);continue;}
+if(Math.abs(A-B)>0.05*Math.max(A,B)||Math.abs(C-D)>0.08*Math.max(C,D))say('every ship','a light that goes round with the eye',`${key}: ${A.toFixed(0)} and ${B.toFixed(0)} from the two sides, ${C.toFixed(0)} and ${D.toFixed(0)} with the sun behind`);
+if(C>0.90*A||C<0.15*A)say('every ship','a surface with no shadowed side',`${key}: ${A.toFixed(0)} with the sun before it, ${C.toFixed(0)} with the sun behind it`);
+}
+if(mats.size<4)say('every ship','a ship shader the test did not reach',`${mats.size} kinds`);
+window.__SUN_REPORT=out;
+SHIPS_HULL.setLight(V3(...keep));
+const key=SW.key.position.clone().sub(SW.key.target.position).normalize(),gu=SW.ground.material.uniforms.uSun.value.clone().normalize();
+for(const[n,d]of[["the ship's shaders",V3(...keep)],['the water',gu],['the sky',SW.sky.material.uniforms.uSun.value.clone().normalize()]])
+if(d.angleTo(key)>8*Math.PI / 180)say('shipwright','two suns in one scene',`${n}: ${(d.angleTo(key) * 180 / Math.PI).toFixed(1)} degrees from the key light`);
+}else say('every ship','a ship lit by no scene','SHIPS_HULL.setLight is missing');
+for(const f of['app','battle','shipwright','yard']){const s=await(await fetch('js/'+f+'.js',{cache:'no-store'})).text();
+if(/\.render\(/.test(s)&&!/setLight\(/.test(s))say(f+'.js','a scene that draws ships and sets no sun','no setLight before its render');}
 return{problems,checked:rows.length,rows};
 })()

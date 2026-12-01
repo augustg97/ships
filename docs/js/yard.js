@@ -15,7 +15,7 @@ YARD.cam=new THREE.PerspectiveCamera(32,1,0.1,40000);
 YARD.scene.add(new THREE.HemisphereLight(0x9fc4d8,0x203040,1.25));
 const dir=new THREE.DirectionalLight(0xfff3dd,1.5);
 dir.position.set(60,90,50);
-YARD.scene.add(dir);
+YARD.scene.add(dir);YARD.sun=dir;
 const seaG=new THREE.PlaneGeometry(1,1,1,1);
 YARD.sea=new THREE.Mesh(seaG,new THREE.ShaderMaterial({
 vertexShader:SEA_VERT,fragmentShader:SEA_FRAG,
@@ -117,8 +117,7 @@ YARD.ship.position.y=Math.sin(t*0.55)*L*0.004;
 YARD.sea.material.uniforms.uTime.value=t;
 YARD.sea.material.uniforms.uWind.value=wind;
 YARD.sea.material.uniforms.uCam.value.copy(YARD.cam.position);
-const hm=YARD.ship.userData.hullMat;
-if(hm)hm.uniforms.uCam.value.copy(YARD.cam.position);
+window.SHIPS_HULL.setLight(YARD.sun.position);
 YARD.renderer.render(YARD.scene,YARD.cam);
 }
 addEventListener('resize',yardResize);

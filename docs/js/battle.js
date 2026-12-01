@@ -33,7 +33,7 @@ BT.scene.add(sky);
 BT.cam=new THREE.PerspectiveCamera(38,1,0.5,90000);
 BT.scene.add(new THREE.HemisphereLight(0x9dc2d8,0x1e2a30,1.15));
 const sun=new THREE.DirectionalLight(0xfff0d6,1.5);sun.position.set(400,620,300);
-BT.scene.add(sun);
+BT.scene.add(sun);BT.sun=sun;
 BT.sea=new THREE.Mesh(new THREE.PlaneGeometry(4200,4200,256,256),new THREE.ShaderMaterial({
 vertexShader:SEA_VERT,fragmentShader:SEA_FRAG,
 uniforms:{uSun:{value:new THREE.Vector3(0.5,0.72,0.42).normalize()},
@@ -101,7 +101,7 @@ btInit();
 if(!battle||!battle.campaign||!battle.fleets)return false;
 BT.spec=battle;
 BT.ships.forEach(s=>BT.scene.remove(s.obj));
-BT.ships=[];BT.mats=[];
+BT.ships=[];
 const V=(APP.vessels&&APP.vessels.vessels)||[];
 battle.fleets.forEach((F,fi)=>{
 const side=F.side!==undefined?F.side:fi;
@@ -109,7 +109,6 @@ const ves=V.find(x=>x.id===F.id);
 if(!ves||!ves.hull)return;
 const proto=window.SHIPS_HULL.buildShip(ves.hull,{furled:!!F.furled});
 const P=compilePolar(ves.polar);
-if(proto.userData.hullMat)BT.mats.push(proto.userData.hullMat);
 for(let i=0;i<F.n;i++){
 const o=i===0?proto:proto.clone();
 const holder=new THREE.Group();
@@ -376,7 +375,6 @@ BT.sea.material.uniforms.uTime.value=BT.t;
 BT.sea.material.uniforms.uCam.value.copy(BT.cam.position);
 if(BT.land&&BT.land.visible)BT.land.material.uniforms.uCam.value.copy(BT.cam.position);
 BT.sea.position.set(BT.cam.position.x,0,BT.cam.position.z);
-BT.mats.forEach(hm=>hm.uniforms.uCam.value.copy(BT.cam.position));
 if(BT.playing){
 BT.dayT=(BT.dayT||0)+dt;
 if(BT.dayT>9.0){
@@ -386,6 +384,7 @@ document.getElementById('btDay').value=BT.day;
 btSetDay();
 }
 }
+window.SHIPS_HULL.setLight(BT.sun.position);
 BT.renderer.render(BT.scene,BT.cam);
 }
 function btPuff(x,z,hd,loa){

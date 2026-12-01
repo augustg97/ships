@@ -352,6 +352,7 @@ const ship=APP.view==='ship'&&typeof SW==='object'&&SW.spec?`&s=${SW.spec.id}`:'
 const h=`#e=${S.era}&t=${Math.round(S.year)}${view}${ship}`;
 if(location.hash!==h)history.replaceState(null,'',h);
 }
+function globeLight(){window.SHIPS_HULL.setLight(seaKey.position,camera.position,seaKey.intensity / 2.9,1);}
 let seaKey=null,seaSky=null;
 function sunVector(monthFrac){
 const dayOfYear=monthFrac / 12*365.25;
@@ -1307,6 +1308,8 @@ if(eraFleet&&!PSGV.on)eraFleet.visible=true;
 }
 if((PSGV.on&&window.SHIPS_PSG.PSG.on)||descending){
 const NP=window.SHIPS_PSG.PSG;
+const nearLight=()=>window.SHIPS_HULL.setLight(NP.sun.position,null,NP.sun.intensity / 3.0,NP.hemi.intensity / 1.55);
+nearLight();
 renderer.autoClear=false;
 renderer.clear(true,true,true);
 NP.sea.visible=false;
@@ -1320,12 +1323,15 @@ if(NP.fleetGroup)NP.fleetGroup.visible=true;
 NP.sky.visible=false;
 setCameraDepthRange();
 renderer.clearDepth();
+globeLight();
 renderer.render(scene,camera);
 renderer.clearDepth();
+nearLight();
 renderer.render(NP.scene,NP.cam);
 NP.sky.visible=true;
 renderer.autoClear=true;
 }else{
+globeLight();
 renderer.render(scene,camera);
 }
 armNext();

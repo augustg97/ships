@@ -1,7 +1,7 @@
 precision highp float;
 varying vec2 vUv; varying vec3 vN;
 uniform float uPanels;      // number of 24-inch cloths across this sail
-uniform vec3 uSun;
+#include "LIGHT.chunk.glsl"
 /* r284 (0y⁸⁹): the reef bands. uReefOn is 0 on every sail whose record answers nothing — a uniform a material
    does not set reads 0 in three.js, so a sail built without these stays byte-identical. uReefAt holds up to
    three bands' rows (0 the head, 1 the foot), uReefN how many of them are live, uReefW the band's half-width
@@ -62,39 +62,22 @@ void main(){
       col *= mix(1.0, 0.55, eye);
     }
   }
-  /* ── CANVAS IS TRANSLUCENT, and that is half of why a sail reads as fabric ──────────
-     A sail lit from behind GLOWS, and the spars and rigging in front of it show through as
-     dark bars. A shell that only reflects can never look like cloth however it is shaped,
-     because cloth's defining optical property is that light gets through it. Wet-and-strained
-     canvas passes perhaps 12%; here the back face is lit by the same sun as the front. */
-  float back = max(0.0, dot(-normalize(vN), normalize(uSun)));
-  col += flax * pow(back, 1.6) * 0.42;
   /* bolt-rope and tabling darken the edges */
   float edge = min(min(vUv.x, 1.0 - vUv.x), min(vUv.y, 1.0 - vUv.y));
   col *= mix(0.78, 1.0, smoothstep(0.0, 0.035, edge));
-  /* ── LIGHTING CLOTH IS NOT LIGHTING A SOLID ────────────────────────────────────────
-     abs(dot(N, L)) lights both faces identically, which is why the sails looked like painted
-     shells: a solid has a lit side and a dark side, and canvas has neither. What it has is
-
-     TRANSMISSION. Light passes THROUGH the cloth, so the shadowed face is lit by whatever is
-     behind it — and lit warmly, because the fibres scatter long wavelengths further. A backlit
-     sail is the brightest thing on a ship and it glows amber, not white.
-
-     SUBSURFACE FALLOFF. The wrap term below is Lambert pushed past the terminator, which is
-     what any thin scattering material does: there is no hard shadow line on a sail because the
-     light does not stop at 90°, it bleeds round.
-
-     AND NO SPECULAR AT ALL. Flax has no gloss. Every highlight the old shader gave it was a
-     lie about the material, and highlights are exactly what the eye uses to decide something
-     is hard. */
+  /* ── CLOTH IS LIT ON BOTH FACES AND SEEN FROM ONE (round 394) ──────────────────────
+     The face the viewer sees sends back what falls on it, sun and sky; and a part of what falls on the
+     OTHER face comes through, warmer, because the fibres pass long wavelengths further. So the lit side
+     is the bright side, and the side away from the sun is dimmer and warm. SAIL_TAU is the light passed
+     through as a fraction of the light sent back, a class figure. No specular: flax has no gloss.
+     Until r394 the sun went with the camera and the transmitted term was larger than the reflected one, so
+     a sail looked much the same from every bearing and was brighter from behind than from the sun's side. */
   vec3 N = normalize(vN);
-  vec3 Ldir = normalize(uSun);
-  float front = max(0.0, dot(N, Ldir));
-  float backl = max(0.0, dot(-N, Ldir));
-  float wrap  = max(0.0, (dot(N, Ldir) + 0.55) / 1.55);     // scattering past the terminator
+  if (!gl_FrontFacing) N = -N;
+  const float SAIL_TAU = 0.38;
   vec3 warm = vec3(1.06, 0.96, 0.80);                       // transmitted light runs amber
-  col = col * (0.30 + 0.62 * wrap)                          // ambient + wrapped diffuse
-      + col * warm * pow(backl, 1.35) * 0.80                // what comes THROUGH the cloth
-      + col * front * 0.14;                                 // and the little that bounces off
+  float E0 = SUN_K * uLightK.x * sunOn(N)  + SKY_K * uLightK.y * skyOn(N);
+  float E1 = SUN_K * uLightK.x * sunOn(-N) + SKY_K * uLightK.y * skyOn(-N);
+  col = col * (E0 + warm * SAIL_TAU * E1);
   gl_FragColor = vec4(pow(clamp(col,0.0,1.4), vec3(0.4545)), 1.0);
 }

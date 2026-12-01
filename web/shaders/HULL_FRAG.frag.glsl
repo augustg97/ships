@@ -1,6 +1,6 @@
 precision highp float;
 varying vec2 vUv; varying vec3 vN; varying vec3 vP;
-uniform vec3 uSun, uCam;
+#include "LIGHT.chunk.glsl"
 uniform float uStrakes;      // number of planking strakes keel to sheer
 uniform float uPlankLen;     // plank butts along the hull, = LOA / plank length
 uniform float uFrames;       // frame crossings along the hull, = LOA / room-and-space
@@ -72,8 +72,8 @@ void main(){
      inside takes the light a real inner face takes; a closed hull shows no back face and
      is byte-identical. */
   if (!gl_FrontFacing) N = -N;
-  vec3 V = normalize(uCam - vP);
-  vec3 L = normalize(uSun);
+  vec3 V = normalize(cameraPosition - vP);
+  vec3 L = uSun;
 
   vec3 col;
   bool underwater = v < uWaterline;
@@ -400,10 +400,8 @@ void main(){
 
   /* ── light. One sun, a broad sky term, and a bounce off the water so the underside of the
      hull is never black — which it never is, at sea. */
-  float lam = max(dot(N, L), 0.0);
-  float sky = 0.5 + 0.5 * N.y;
-  float bounce = max(0.0, -N.y) * 0.30;
-  vec3 lit = col * (0.24 * sky + 0.95 * lam) + col * bounce * vec3(0.34, 0.52, 0.62);
+  float lam = sunOn(N) * uLightK.x;
+  vec3 lit = shipLit(col, N, 1.0, 1.0);
 
   /* wet sheen below the waterline, and a spec on the paint above it */
   vec3 Hv = normalize(L + V);
