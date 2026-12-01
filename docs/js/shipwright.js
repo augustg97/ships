@@ -626,7 +626,8 @@ const L=v.hull.loa;
 const gap=i===0?0:Math.max(9,0.30*Math.max(prevL,L));
 const x=cursor+(i===0?L / 2:prevL / 2+gap+L / 2);
 cursor=x;prevL=L;
-SW.layout.push({id:v.id,v,x,loa:L,obj:null,fine:false,built:false,
+const SPG=SHIPS_HULL.spritOf(v.hull,null),reach=SPG?-SPG.at(SPG.s1,SPG.off).x-L / 2:0;
+SW.layout.push({id:v.id,v,x:x+Math.max(0,reach) / 2,loa:L,obj:null,fine:false,built:false,
 furlBuilt:!!SW.furled});
 });
 const lay=document.getElementById('swLabels');

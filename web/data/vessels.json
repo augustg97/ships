@@ -5392,7 +5392,7 @@
           "kneeCurve": 0.06,
           "kneeRiseFrom": "CLASS: the rise of the arms on the knee of the head (kneeRisePerM, kneeCurve) continues the bow's sheer, 0.12 m per m, and adds a lift of 0.06 m per m squared. Steel's Plan of the Head (Plate 38) would give it, and it is not online (r375).",
           "provenance": "RECORDED, r377. Steel, Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee), the 74-gun column. Folio XLIX (BookReader leaf 583, build/staging/r377/dl/leaf583.jpg, 3013 px across; crop l583-cheeks.png): CHEEKS in number on each side two; distance between the cheeks on a square at stem 2 ft 6 in; arms of the cheeks, length on the side 11 ft 9 in, length on the knee at least 6 ft 3 in; lower cheek sided at the after end 1 ft 0 in, fore end 0 ft 7 in, moulded along the side 1 ft 2 in, fore end 0 ft 5 in; upper cheek sided at the after end 0 ft 11 in, fore end 0 ft 6 in, moulded along the side 1 ft 1 in, at fore end 0 ft 4 3/4 in; cheeks to be bolted each with twelve bolts, 1 1/4 in. Folio XLVIII (leaf 581, crop l581-head.png), height from the upper edge of the rabbet of the keel to the lower side of the lower cheek at the stem 26 ft 3 in, to the upper side of the main rail at the stem 34 ft 0 in. A cheek is a knee whose two arms lie in one nearly level plane, so its siding is its depth and its moulding its standing-off from the side: Book II's sheer draught sets off 'the siding or depth of the cheek' on the sheer plan (djvu line 15826). Book II (line 15309), for the 80 and the 74: 'the situation of the hawse-holes may here determine the position of the upper edge of the lower cheek'; and (line 16546) the holes' 'diameter between the cheeks, leaving sufficient substance for the bolster'. The model centres the 2 ft 6 in gap on the holes' line at the stem. A 17 in hole in a 1 1/2 in pipe then has 5 in of bolster above and below it, the figure Steel gives for the bolster under the hawse-holes of a 64 (line 15332).",
-          "contested": "The heights over the keel's rabbet are not used to place the cheeks, because they do not fit the model's bow. Steel's lower cheek stands 7 ft 9 in (2.362 m) under his main rail's upper side at the stem. The model's head rails are CLASS, and its main rail's top stands 3.39 m over the lower cheek's lower side at the stem, 1.03 m more than Steel's (userData.headRead). The cheeks are laid from the hawse-holes, whose height is itself CLASS (hawse.height). Registered on the taffrail (the r357 anchor), Steel's 26 ft 3 in puts the lower cheek's lower side 0.91 m above the waterline; the model's stands at 2.82 m, 1.91 m higher. The arms on the knee are short of Steel's 'at least' 6 ft 3 in (1.905 m): the lower cheek's is 1.08 m and the upper's 1.81 m. The model's knee of the head is CLASS and narrows toward the stem at those heights, so each arm stops 5 cm inside its fore edge, and its depth and moulding there are what the taper of its recorded length gives at that point. Steel's sheer is higher aft and lower forward than the model's, and only his sheer draught (Plate 1, not online) would settle the bow."
+          "contested": "The cheeks are laid from the hawse-holes, whose height is itself CLASS (hawse.height). On Steel's waterline (18 ft 4 in over the rabbet, r378) his lower cheek's lower side at the stem, 26 ft 3 in, is 2.41 m over the water; the model's is 2.03 m, 0.38 m lower. The heights are not moved yet, because the holes would move with them."
         },
         "cathead": {
           "sidedM": 0.4445,
@@ -5757,9 +5757,8 @@
                   "from": "topgallant",
                   "circM": 0.1143,
                   "to": {
-                    "on": "bees",
-                    "f": 0.99,
-                    "side": 0
+                    "on": "jibBoom",
+                    "f": 0.97
                   }
                 }
               ],
@@ -7170,7 +7169,7 @@
           "contested": "Steel sets the stem's head at a distance before the foremost perpendicular that his table does not give, so above the sweep's centre the stem stands upright here; his curves forward a little. Under the water the heights are spread over the model's draught of 6.6 m, as the table of bodies' are. The foremost perpendicular stands 1.57 m before the model's waterline length, which is 51 m against his 175 ft 6 in (53.5 m) between the perpendiculars, so the planking now ends 1.3 m before lwl's forward end at the water. stemRake no longer draws the stem; it is kept because the stern's overhang is scaled by the sum of the two rakes (r129)."
         },
         "bowspritStiveIn": 16,
-        "bowspritProvenance": "RECORDED, r389: Steel, Folio XX (leaf 525, build/staging/r389/dl/leaf525.jpg), the 74's column, row R: 'Bowsprits to stive upwards, in a yard in length' 1 ft 4 in, taken along the spar, 26.4 degrees. It lies on the stem's head (Folio II, 35 ft 9 in over the rabbet) and its heel runs on inboard to the upper deck under the forecastle. The length outboard of the stem is still the class's 0.26 of the waterline.",
+        "bowspritProvenance": "RECORDED, r389: Steel, Folio XX (leaf 525, build/staging/r389/dl/leaf525.jpg), the 74's column, row R: 'Bowsprits to stive upwards, in a yard in length' 1 ft 4 in, taken along the spar, 26.4 degrees. It lies on the stem's head (Folio II, 35 ft 9 in over the rabbet). Its length is hull.spritGear's (r390).",
         "headTable": {
           "beakheadFt": [
             7,
@@ -7337,7 +7336,7 @@
             2,
             6
           ],
-          "foreYardHalfM": 12.0,
+          "foreYardHalfM": 12.95,
           "kneeForeLineFt": [
             [
               15.0,
@@ -7380,14 +7379,71 @@
               5.5
             ]
           ],
-          "bobstayAtFt": [
-            5.4,
-            20.6
-          ],
           "figureHalfM": 0.3,
           "sourceYear": 1805,
           "provenance": "RECORDED, r389. Steel (1805; 1822 edition), the 74's column, read off the page scans (3013 px across). Folio XLVIII (leaf 581, build/staging/r377/dl/leaf581.jpg): the beakhead 7 ft 6 in from the foreside of the stem to the foreside of the bulkhead; the head, from the foreside of the stem to the fore part of the knee 15 ft 0 in, to the breast of the figure 15 ft 9 in, the hair-bracket's fore part 3 ft 9 in abaft the breast; over the rabbet the main rail's upper side at the stem 34 ft 0 in, the upper part of the knee at the fore part 35 ft 0 in, the scroll of the hair-bracket 38 ft 3 in, the upper part of the figure's head 42 ft 0 in; the knee sided 1 ft 4 1/2 in at the stem and 5 in at the fore part, cut down 10 in above the upper cheek. Folio XLIX (leaf 583): the main rail moulded 1 ft 0 in and 6 in, sided 9 1/2 in and 5 3/4 in; the middle rail 8 in and 4 3/8 in, 6 in and 3 5/8 in; the lower 7 1/4 in and 4 1/8 in, 5 1/4 in and 3 1/8 in; three head timbers sided 7 1/4, 5 3/4 and 4 1/4 in, the foremost 8 ft 0 in afore the stem. Folio L (leaf 585, build/staging/r389/dl/leaf585.jpg): ledges 3 in broad and 2 1/2 in deep; the carlings 5 1/4 in by 6 1/2 in; the boomkins, of fir, 1 ft 3 in by 1 ft 4 in, tapering to three quarters, 'length sufficient to plumb with the outer end of the fore yard when braced sharp'; two gammoning holes, two bobstay holes; the gripe 3 ft 9 in in the broadest place. Folio XLVII (leaf 579): the timber-head for the anchor-stopper 2 ft 6 in above the planksheer. Book II (djvu 15803-15872, 16605-16645) draws the head from them: the main rail level from the beakhead to the stem, 'a straight line' in plan from the side at the beakhead to the figure; the middle and lower rails dividing the height to the upper cheek evenly at every timber; the knee's foreside a serpentine line meeting the stem about six feet below the load-water line and spreading into the gripe; the boomkins at 36 degrees to the middle line, nearly over the middle head timber; two seats of ease a side, afore and abaft the boomkins.",
-          "contested": "Steel's Plan of the Head (Plate 38) is not online, so the curves between his points are the class's: the knee's foreside (kneeForeLineFt), the main rail's sweep up to the hair-bracket and to its head at the beakhead, and the head timbers' hollow. The figure's shape is the class's inside his reach and height; he gives none. The planksheer (41 ft 6 in) is the top of the model's forecastle barricade and is higher than Steel's. The beakhead's bulkhead is not drawn: the forecastle still runs to the stem over the flat. The bobstays' holes have his number and size and no height in his table. Not drawn: the false rail, the iron horses, the head beam and its knees, the washboards, the bolsters."
+          "contested": "Steel's Plan of the Head (Plate 38) is not online, so the curves between his points are the class's: the knee's foreside (kneeForeLineFt), the main rail's sweep up to the hair-bracket and to its head at the beakhead, and the head timbers' hollow. The figure's shape is the class's inside his reach and height; he gives none. The planksheer (41 ft 6 in) is the top of the model's forecastle barricade and is higher than Steel's. Not drawn: the false rail, the iron horses, the head beam and its knees, the washboards, the bolsters."
+        },
+        "spritGear": {
+          "bowspritFt": 67.5,
+          "bowspritDiaIn": 35,
+          "jibBoomFt": 50.3333,
+          "jibBoomDiaIn": 14.5,
+          "jackstaffIn": 5,
+          "spritsailYardFt": 62,
+          "spritsailYardDiaIn": 13,
+          "bobstayF": [
+            0.667,
+            0.745
+          ],
+          "bobstayHoleFt": [
+            [
+              4.6,
+              19.6
+            ],
+            [
+              6.0,
+              22.2
+            ]
+          ],
+          "bobstayIn": 8,
+          "collarBobIn": 8.5,
+          "heartIn": 14,
+          "laniardIn": 4,
+          "shroudF": [
+            0.685,
+            0.725
+          ],
+          "shroudBoltM": [
+            [
+              0.055,
+              1.75
+            ],
+            [
+              0.07,
+              1.75
+            ]
+          ],
+          "shroudBoltOutM": 0.15,
+          "shroudIn": 8,
+          "collarShroudIn": 6.5,
+          "slingsIn": 6.5,
+          "liftIn": 3.5,
+          "standingLiftIn": 4.5,
+          "guyIn": 4.5,
+          "guyBlockIn": 13,
+          "guyFallIn": 3,
+          "guyQuarter": 0.5,
+          "guyBoltU": [
+            0.055,
+            5.2
+          ],
+          "martingaleM": 2.4,
+          "martingaleIn": 4.5,
+          "martingaleEndFt": 7,
+          "sourceYear": 1794,
+          "provenance": "RECORDED, r390. SPARS: Steel, Elements and Practice of Rigging and Seamanship (1794), Mastmaking, p. 49, 'Dimensions of Masts and Yards in the Royal Navy', the 74-gun ship of 1799 tons (archive.org bim_eighteenth-century_the-elements-and-practic_steel-david_1794_1, leaf 66, build/staging/r390/dl/m66.jpg, 3405 px wide): bowsprit 67 ft 6 in by 35 in; jib-boom 50 ft 4 in by 14 1/2 in; spritsail yard 62 ft 0 in by 13 in; fore yard 85 ft 0 in by 20 in. SHAPES, the same volume: the bowsprit's bed three tenths of its length and six inches from the butt, its diameters at the quarters 60/61, 11/12, 4/5 and 5/9 and 6/7 at the heel (p. 17); the cap five jib-boom diameters long, two and half a jackstaff broad, four ninths of that thick, the round hole its thickness under the top, the tenon's 2/7 of the bowsprit's diameter under the hole; the bees 2 1/4 diameters long, rising three inches in a foot of breadth; the jib-boom's saddle one third of the boom within the outer end and the slings' one fifth of the bowsprit's length (p. 32); the jib-boom's diameters 40/41, 11/12, 5/6 and 2/3 outside the cap (p. 35). ROPES: the Table of the Dimensions of Rigging (Art of Rigging, 1806, artofriggingcont1806stee n179 to n181, build/staging/r390/dl/h179.png, h180.png, t181.png), ships of 110 to 74 guns, inches round: bobstays 8 with 14-inch hearts, collars 8 1/2, laniards 4; bowsprit shrouds 8 with four 14-inch hearts, collars 6 1/2; spritsail-yard slings 6 1/2, lifts 3 1/2, standing lifts 4 1/2; jib-boom guy pendents 4 1/2 with 13-inch blocks, falls 3. LEADS: the same book, 'Progressive method of rigging': a bobstay through a hole in the knee of the head, double, like the link of a chain; the shrouds to eye-bolts on each side of the bow; the guys through thimbles on the quarters of the spritsail yard to the side near the cathead; the martingale stay through a score in the end of an ash bar on the fore side of the cap, to an eye-bolt in the head. Lever (1808) puts the first collar and the boom's saddle about two thirds out.",
+          "contested": "The table gives a ship of 110 to 74 guns three bobstays; the 74's knee has two holes (Folio L), and two are drawn. The holes' heights, the eye-bolts' places in the bow, the collars' places between the saddle and the slings, the martingale's length and its stay's size (the jib guys') are class figures. The two spars' tops are Steel's lengths, so the bowsprit's heel stands between decks, under the upper deck. The jib-boom lies parallel to the bowsprit: the cap's figures put its axis where the saddle does, to 3 cm. The fore stays' hearts stand over the jib-boom with the collar's parts on each side of it, which no source read here states. Not drawn: the spritsail, the spritsail topsail and its yard, the horses, the braces of the spritsail yard, the jackstaff, the woolding."
         }
       }
     },

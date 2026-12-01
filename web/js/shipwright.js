@@ -925,7 +925,10 @@ function swBuildYard() {
        ⚠ Except under ?frozen, where the pump completes the whole line before anything is
        drawn: frozen must mean frozen, and a capture of a half-built yard would differ from
        one taken a second later. */
-    SW.layout.push({ id: v.id, v, x, loa: L, obj: null, fine: false, built: false,
+    /* round 390: a ship with a recorded jib-boom reaches 20 m past the end of her own length, and it went 3 m into the
+       stern of the ship ahead. Her berth's middle is then the middle of her whole reach; no other berth moves. */
+    const SPG = SHIPS_HULL.spritOf(v.hull, null), reach = SPG ? -SPG.at(SPG.s1, SPG.off).x - L / 2 : 0;
+    SW.layout.push({ id: v.id, v, x: x + Math.max(0, reach) / 2, loa: L, obj: null, fine: false, built: false,
                      furlBuilt: !!SW.furled });
   });
   /* ── A NAME UNDER EVERY HULL ────────────────────────────────────────────────────────

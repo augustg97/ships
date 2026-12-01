@@ -1,0 +1,52 @@
+[
+ {
+  "id": "ship-of-the-line",
+  "rule": "a fall ending under the pin rail",
+  "detail": "Tacks: its lowest vertex y 5.48 at x -31.22, |z| 3.21 lies 1.44 m under the nearest pin's centre \u2014 a fall through the rail to the deck"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a bowsprit cap off its spars",
+  "detail": "from y 11.42 to 13.26; the boom passes at 12.62 and the bowsprit ends at 12.08"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a stay through something solid",
+  "detail": "Fore topmast stay: jibBoom / Bee at [-39.5,12.1,-0.3]"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a stay through something solid",
+  "detail": "Fore topmast preventer stay: jibBoom / Bee at [-39.5,12.1,0.3]"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a part wound inside out",
+  "detail": "bowsprit: 2 meshes whose signed volume about its own centre is -1.00, -1.00 of its unsigned sum, so its faces point inward"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a part wound inside out",
+  "detail": "jibBoom: 1 mesh whose signed volume about its own centre is -1.00 of its unsigned sum, so its faces point inward"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a part that faces the centreline",
+  "detail": "bowsprit (port): 40 of 40, 122 of 122 athwartships triangles face inboard on a FrontSide material, so it is culled from outside"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a part that faces the centreline",
+  "detail": "bowsprit (starboard): 40 of 40, 122 of 122 athwartships triangles face inboard on a FrontSide material, so it is culled from outside"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a part that faces the centreline",
+  "detail": "jibBoom (port): 275 of 275 athwartships triangles face inboard on a FrontSide material, so it is culled from outside"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a part that faces the centreline",
+  "detail": "jibBoom (starboard): 275 of 275 athwartships triangles face inboard on a FrontSide material, so it is culled from outside"
+ }
+]

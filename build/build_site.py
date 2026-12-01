@@ -270,7 +270,9 @@ def _prov_walk(o, path, out):
             if not PROV_KEY.match(k) or k.isdigit():
                 if any("rovenance" in kk for kk in _keys_below(x)) or "rovenance" in k:
                     fail(f"provenance path through an ambiguous key {k!r} at {path}")
-            if "rovenance" in k:
+            if k == "contested" and isinstance(x, str):      # r390: the audit is its only reader too
+                out.append((f"{path}.{k}" if path else k, x))
+            elif "rovenance" in k:
                 if not isinstance(x, str):
                     fail(f"{path}.{k} names a provenance but holds a {type(x).__name__}")
                 out.append((f"{path}.{k}" if path else k, x))

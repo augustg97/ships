@@ -663,7 +663,8 @@ function stemSweep(S) {
 /* The bowsprit's axis where it leaves the ship, and its steeve. Where the stem is swept the spar lies on the stem's head at
    the table's stive, so much in a yard of its length, and its heel runs on down inside the ship to the deck. */
 function bowspritOf(S, H) {
-  const W = stemSweep(S), B = S.beam;
+  const W = stemSweep(S), B = S.beam, G = spritOf(S, H);
+  if (G) return { x0: G.x0, y0: G.y0, steeve: G.steeve, heelM: G.bed, G };      // round 390
   if (W && S.bowspritStiveIn) {
     const steeve = Math.asin(S.bowspritStiveIn / 36), r = B * 0.020, y0 = W.yHead + r / Math.cos(steeve), dk = H.deck(0.04) + r;
     return { x0: W.X0, y0, steeve, heelM: Math.max(0, (y0 - dk) / Math.sin(steeve)) };
@@ -4552,7 +4553,11 @@ function buildRig(S, group, mats, FINE, FURLED) {
           if (k === 0) {
             if (!yd.bare) {   // r315: a bare crossjack has no clews to sheet or tack
               lead(sheets, clew, u + 0.17, sgn, 'sheet');
-              lead(tacks, clew, u - 0.15, sgn, 'tack');
+              /* round 390: the fore tack goes down to the boomkin's end and in over the beakhead's bulkhead */
+              const HT = mi === 0 && S.headTable && !FURLED ? headLayout(S, H) : null;
+              if (HT) { const bk = boomkinOf(S, H, HT).tip(sgn), fa = V3(HT.X(HT.dBeak) - 0.05, HT.Y(HT.f(S.headTable.planksheerFt)) + 0.45, sgn * 4.0);
+                tacks.push([clew, bk], [bk, fa]); lead(tacks, fa, u - 0.15, sgn, 'tack'); }
+              else lead(tacks, clew, u - 0.15, sgn, 'tack');
             }
           } else {
             const below = mastYards[k - 1];
@@ -6637,7 +6642,7 @@ function buildRig(S, group, mats, FINE, FURLED) {
   if (S.bowsprit) {
     const u0 = 0.02, BSP = bowspritOf(S, H);            // round 389: one place says where the spar leaves the ship
     const x0 = BSP.x0;
-    const len = L * S.bowsprit;
+    const SG = BSP.G || null, len = SG ? SG.len : L * S.bowsprit;
     /* the sprit's heel is on the deck under the stem head, which on a hull with a recorded
        forecastle island (hull.islands, r292) is the forecastle's deck, railM under its top */
     /* r343: a ship with a beakhead runs her bowsprit out UNDER the forecastle, its heel on the
@@ -6645,14 +6650,16 @@ function buildRig(S, group, mats, FINE, FURLED) {
     const islS = H.islandOf(u0);
     const spritDeck = BSP.heelM ? BSP.y0 : islS && islS.spritHeel !== 'main' ? H.islandDeck(u0) : deckAt(u0);
     const steeve = BSP.steeve;
-    const bg = new THREE.CylinderGeometry(B * 0.010, B * 0.020, len, 16);
-    if (BSP.heelM) { const hg = new THREE.Mesh(new THREE.CylinderGeometry(B * 0.020, B * 0.020, BSP.heelM, 16), woodDark);
+    const bg = SG ? sparGeometry(SG, Array.from({ length: 13 }, (_, k) => [len * k / 12, 0, SG.R(len * k / 12)])) : new THREE.CylinderGeometry(B * 0.010, B * 0.020, len, 16);
+    if (SG) { const hm = new THREE.Mesh(sparGeometry(SG, Array.from({ length: 5 }, (_, k) => [-SG.bed * (1 - k / 4), 0, SG.R(-SG.bed * (1 - k / 4))])), woodDark); hm.userData.spritHeel = SG.bed; group.add(tag(hm, 'bowsprit', 'Bowsprit, its heel inboard')); }
+    else if (BSP.heelM) { const hg = new THREE.Mesh(new THREE.CylinderGeometry(B * 0.020, B * 0.020, BSP.heelM, 16), woodDark);
       hg.rotation.z = Math.PI / 2 - steeve; hg.position.set(x0 + Math.cos(steeve) * BSP.heelM / 2, spritDeck - Math.sin(steeve) * BSP.heelM / 2, 0); hg.userData.spritHeel = BSP.heelM; group.add(tag(hg, 'bowsprit', 'Bowsprit, its heel inboard')); }
     const bm = new THREE.Mesh(bg, woodDark);
-    bm.rotation.z = Math.PI / 2 - steeve;
-    bm.position.set(x0 - Math.cos(steeve) * len / 2,
-                    spritDeck + Math.sin(steeve) * len / 2, 0);
+    if (!SG) { bm.rotation.z = Math.PI / 2 - steeve;
+      bm.position.set(x0 - Math.cos(steeve) * len / 2,
+                    spritDeck + Math.sin(steeve) * len / 2, 0); }
     group.add(tag(bm, 'bowsprit'));
+    if (SG) buildSpritGear(S, H, group, mats, SG);
     /* a point f of the way out along the spar, from its root at the stemhead */
     const spritAt = f => [x0 - Math.cos(steeve) * len * f,
                           spritDeck + Math.sin(steeve) * len * f];
@@ -6662,7 +6669,7 @@ function buildRig(S, group, mats, FINE, FURLED) {
        stem at the waterline that pulls back down, and a sprit carrying headsails without
        one is a spar about to be lifted out of the ship. Two, on the big schooners —
        inner and cap. */
-    if (S.headsails) {
+    if (S.headsails && !SG) {
       const bobX = BSP.heelM ? headLayout(S, H) : null;     // round 389: through the holes in the knee of the head
       const stemFoot = bobX ? new THREE.Vector3(bobX.X(S.headTable.bobstayAtFt[0]), bobX.Y(S.headTable.bobstayAtFt[1]), 0) : new THREE.Vector3(x0 + B * 0.03, 0.5, 0);
       const bobSegs = [0.52, 0.93].map(f => {
@@ -6703,9 +6710,13 @@ function buildRig(S, group, mats, FINE, FURLED) {
       const n = S.headsails;
       for (let k = 0; k < n; k++) {
         const t = n === 1 ? 0.6 : k / (n - 1);
-        const tack = spritAt(0.10 + 0.86 * t);
+        /* round 390: with a jib-boom the jib's tack is on the traveller at its end and the fore topmast staysail's on the
+           bowsprit within the cap; both stays come from the fore topmast's head */
+        const jib = SG && k === n - 1, sTack = !SG ? 0 : jib ? SG.s0 + (SG.s1 - SG.s0) * 0.95 : SG.len * 0.90;
+        const tackV = SG ? SG.at(sTack, jib ? SG.off + SG.rj(sTack) + 0.06 : SG.overBoom(sTack) + 0.06) : null;
+        const tack = SG ? [tackV.x, tackV.y] : spritAt(0.10 + 0.86 * t);
         /* r387: on the mast's axis at its own height, as the staysails' stays are */
-        const headY = hounds + (truck - hounds) * t;
+        const headY = hounds + (truck - hounds) * (SG ? (n === 1 ? 1 : 0.72 + 0.28 * t) : t);
         const head = [fx + Math.tan((fm.rake || 0) * Math.PI / 180) * (headY - fbase), headY];
         const staySeg = [new THREE.Vector3(tack[0], tack[1], 0),
                          new THREE.Vector3(head[0], head[1], 0)];
@@ -6730,7 +6741,8 @@ function buildRig(S, group, mats, FINE, FURLED) {
           const luff2 = Math.hypot(head[0] - tack[0], head[1] - tack[1]);
           const halfF = Math.min(0.14, (luff2 * 0.075) / len);
           const fT = 0.10 + 0.86 * t;
-          const bA = spritAt(Math.max(0.02, fT - halfF)), bB = spritAt(Math.min(0.98, fT + halfF));
+          const onSpar = sq => { const p = SG.at(sq, SG.overBoom(sq) + 0.10 - B * 0.012 / Math.cos(steeve)); return [p.x, p.y]; };
+          const bA = SG ? onSpar(sTack - 2.6) : spritAt(Math.max(0.02, fT - halfF)), bB = SG ? onSpar(sTack - 0.1) : spritAt(Math.min(0.98, fT + halfF));
           hs = makeFurl(new THREE.Vector3(bA[0], bA[1] + B * 0.012, 0),
                         new THREE.Vector3(bB[0], bB[1] + B * 0.012, 0),
                         triA2(tack, head, clew), furlMat(mats), group, {});
@@ -7716,11 +7728,9 @@ const PARTS = {
                   + 'pipe 1.25 inches thick. His table is of about 1805 and her hull is of 1620, so the size is '
                   + 'his and not a record of a ship of her own century.' },
   head:     { stage: 4, name: 'Head and beakhead',
-              what: 'A working platform carried out beyond the stem, and the rails that sweep up '
-                  + 'to it are STRUCTURE, not ornament: they stay the bowsprit sideways against '
-                  + "the forestays' pull, which is the load that would otherwise tear it out of "
-                  + 'the ship. The gammoning lashes it down to the stem. And the crew\'s heads '
-                  + 'were out here, over the water, which is where the word comes from.' },
+              what: 'The timbers and rails built out before the stem. The knee of the head carries the figure and takes the '
+                  + 'gammoning, the rope that lashes the bowsprit down. The rails and the head timbers carry a floor of '
+                  + 'gratings. The crew\'s privies, the seats of ease, stand on it over the water.' },
   transom:  { stage: 2, name: 'Transom',
               what: 'The square tuck closing the hull across the stern above the waterline. It '
                   + 'flares as it rises, so a square-sterned ship is widest at her taffrail — '
@@ -8184,9 +8194,14 @@ const PARTS = {
                   + 'platform, the fidded heel of the topmast, the men stationed aloft — bears '
                   + 'on those two faces.' },
   bowsprit: { stage: 4, name: 'Bowsprit',
-              what: 'A mast lying almost flat, projecting over the bow. It is what the forestays '
-                  + 'lead to — without it the foremast has nothing pulling it forward, and the '
-                  + 'whole rig falls aft.' },
+              what: 'A spar that slopes up and forward over the bow. The stays of the fore mast and its topmast are made '
+                  + 'fast to it, and they hold those masts against falling aft.' },
+  jibBoom:  { stage: 4, name: 'Jib-boom',
+              what: 'A spar run out over the end of the bowsprit, through a round hole in the bowsprit\'s cap. The jib\'s '
+                  + 'tack and the fore topgallant stay are made fast near its end.' },
+  spritYard: { stage: 4, name: 'Spritsail yard',
+              what: 'The yard slung across under the bowsprit. It sets the spritsail, and it spreads the guys that hold '
+                  + 'the jib-boom sideways. It is drawn with no sail.' },
   shroud:   { stage: 5, name: 'Shrouds',
               what: 'Standing rigging: fixed ropes from the masthead down to the channels on the '
                   + "hull's side, taking the sideways pull of the sails. Tarred against rot — "
@@ -11248,14 +11263,15 @@ function gunBarrelGeometry(len, r, seg) {
  *                                              or a height over the deck in metres), then down to `down`:
  *                                              'deck' (an eye-bolt), 'top', or a drop in metres to a second collar
  *                  { on: 'bees', f, side }     the bees at the side of the bowsprit's end
+ *                  { on: 'jibBoom', f }        a thimble in the strap on the jib-boom's end (r390)
  *   backstays[]    { from, pairs, circM, deadeyeM }, each set up with two deadeyes on the channel: a topmast's between
  *                  the after shrouds, a topgallant's at the channel's after end. */
 function standingLayout(S, H, mastTops, R) {
   const L = S.lwl, B = S.beam, V = (x, y, z) => new THREE.Vector3(x, y, z || 0);
   const out = { stays: [], backstays: [] };
   const walk = u => { const d = H.topDeck(u); return d === null ? H.deck(u) : d; };
-  const { steeve, x0, y0: sd } = bowspritOf(S, H), len = L * (S.bowsprit || 0);
-  const sprit = f => ({ p: V(x0 - Math.cos(steeve) * len * f, sd + Math.sin(steeve) * len * f), r: B * (0.020 - 0.010 * f) });
+  const { steeve, x0, y0: sd } = bowspritOf(S, H), len = L * (S.bowsprit || 0), SG = bowspritOf(S, H).G || null;
+  const sprit = f => SG ? { p: SG.at(f * SG.len), r: SG.R(f * SG.len), s: f * SG.len } : ({ p: V(x0 - Math.cos(steeve) * len * f, sd + Math.sin(steeve) * len * f), r: B * (0.020 - 0.010 * f) });
   /* A lower stay leaves its mast inside the top's hole, between the trestletrees. A topmast's leaves it over the
      crosstrees, so that it passes over the hoisted yard; its backstays leave it under them. */
   const headOf = (m, from, back) => from === 'lower' ? m.topY : from === 'topmast' ? (m.tmHead === null ? null : m.tmHead + (back ? -0.15 : 0.5)) : m.tgHead === null ? null : m.tgHead + (back ? 0 : 0.25);
@@ -11284,7 +11300,15 @@ function standingLayout(S, H, mastTops, R) {
       if (q.on === 'bowsprit') {
         const a = sprit(q.f);
         S1.rings.push({ p: a.p, r: a.r, axis: V(-Math.cos(steeve), Math.sin(steeve)), rr: st.collarM / (2 * Math.PI) });
-        S1.pts = [head, hearts(a.p, a.r, head)];
+        if (SG && a.s > SG.s0) {
+          /* round 390: the jib-boom's heel lies on the spar here. The hearts stand over the boom, and the collar's two
+             parts come down on each side of it and go round the bowsprit */
+          const A = SG.at(a.s, SG.off + SG.rj(a.s)); S1.pts = [head, hearts(A, 0.03, head)];
+          for (const s of [-1, 1]) { const rr2 = st.collarM / (2 * Math.PI); S1.legs.push({ a: S1.fit[0].p.clone().add(V(0, 0, s * st.heartM * 0.42)), mid: SG.at(a.s, SG.off * 0.5, s * (Math.max(a.r, SG.rj(a.s)) + rr2 + 0.02)), b: SG.at(a.s, 0, s * (a.r + rr2)), rr: rr2 }); }
+        } else S1.pts = [head, hearts(a.p, a.r, head)];
+      } else if (q.on === 'jibBoom') {
+        const e = SG ? SG.at(SG.s0 + (SG.s1 - SG.s0) * q.f, SG.off + SG.rj(SG.s0 + (SG.s1 - SG.s0) * q.f) + rr + 0.02) : sprit(0.99).p; lift(S1, m, e); S1.pts = [head, e];
+        S1.fit.push({ kind: 'block', p: e.clone(), r: 0.07 });
       } else if (q.on === 'stem') {
         const a = sprit(q.f), tu = H.islandTop(0.01), top = V(a.p.x, Math.max(a.p.y + a.r + 0.05, (tu === null ? H.sheer(0.01) : Math.max(tu, H.sheer(0.01))) + q.overStemM), 0);
         /* the stay touches the mast ahead on one side: where the straight line passes its axis */
@@ -11300,8 +11324,9 @@ function standingLayout(S, H, mastTops, R) {
         S1.rings.push({ p: A, r: ra, axis: V(0, 1, 0), rr: st.collarM / (2 * Math.PI) });
         S1.pts = [head, hearts(A, ra, head)];
       } else if (q.on === 'bees') {
-        const a = sprit(q.f), e = V(a.p.x, a.p.y + (q.side ? 0 : a.r + rr + 0.01), q.side * (a.r + rr + 0.02)); lift(S1, m, e); S1.pts = [head, e];
-        S1.fit.push({ kind: 'bee', p: q.side ? V(a.p.x, a.p.y, q.side * (a.r + 0.03)) : e.clone(), r: q.side ? 0.12 : 0.06 });
+        const a = sprit(q.f), e = V(a.p.x, a.p.y + (q.side ? 0 : a.r + rr + 0.01), q.side * (a.r + rr + 0.02)); if (SG && q.side) { const bt = SG.R(SG.len) / 2, zb = SG.R(a.s) * 0.72 + SG.R(SG.len) * 2 / 3 - 0.02; e.copy(SG.at(a.s, SG.R(a.s) * 0.72 + bt * 0.52 + rr, q.side * zb)); }   // round 390: on the bee's upper side
+        lift(S1, m, e); S1.pts = [head, e];
+        if (!SG || !q.side) S1.fit.push({ kind: 'bee', p: q.side ? V(a.p.x, a.p.y, q.side * (a.r + 0.03)) : e.clone(), r: q.side ? 0.12 : 0.06 });
       } else if (q.on === 'lead') {
         const dk = walk(ahead.u);
         /* at the bibs the stay comes in under the after edge of the top and between its trestletrees */
@@ -11357,7 +11382,7 @@ function buildStandingRig(S, H, group, mats, mastTops, R) {
   const pl = a => a.map(p => [+p.x.toFixed(3), +p.y.toFixed(3), +p.z.toFixed(3)]);
   const chain = pts => pts.slice(1).map((p, i) => [pts[i], p]);
   const WHERE = { bowsprit: 'set up with two hearts to a collar round the bowsprit', stem: 'led past the fore mast and set up with two hearts over the bowsprit, to a collar through the knee of the head',
-    mast: 'set up with two hearts to a collar round the mast ahead', bees: 'led to the bees at the end of the bowsprit', lead: 'led through a block on the mast ahead and made fast below it' };
+    mast: 'set up with two hearts to a collar round the mast ahead', bees: 'led to the bees at the end of the bowsprit', jibBoom: 'led through a thimble at the end of the jib-boom', lead: 'led through a block on the mast ahead and made fast below it' };
   for (const st of Q.stays) {
     const m = ropeMesh(chain(st.pts), st.rr, ropeMat); if (!m) continue;
     m.userData.standingStay = { mi: st.mi, name: st.name, from: st.from, on: st.to.on, pts: pl(st.pts), circM: +(st.rr * 2 * Math.PI).toFixed(4), down: st.down === undefined ? null : st.down, passes: st.passes || null };
@@ -16402,6 +16427,88 @@ function sweptTimber(rows) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g = g.toNonIndexed(); g.computeVertexNormals();
   return g;
 }
+/* ── THE BOWSPRIT, THE JIB-BOOM AND THEIR RIGGING, FROM THE TABLES (hull.spritGear, round 390, the 74) ───────────
+   Steel's Mastmaking (1794) gives the bowsprit's and the jib-boom's length and diameter, their taper, the bed, the cap,
+   the bees and the saddles. The Table of Rigging (1806) gives the ropes. Distances s are metres outboard of the stem's head
+   along the bowsprit's axis; n is square to it, upwards. */
+function spritOf(S, H) {
+  const T = S.spritGear, W = stemSweep(S); if (!T || !W) return null;
+  const IN = 0.0254, D = T.bowspritDiaIn * IN, total = T.bowspritFt * 0.3048, bed = 0.3 * total + 6 * IN, len = total - bed, steeve = Math.asin(S.bowspritStiveIn / 36);
+  const taper = (P, k) => { const j = Math.max(0, Math.min(P.length - 1.000001, k * (P.length - 1))), i = Math.floor(j); return P[i] + (P[i + 1] - P[i]) * (j - i); };
+  const R = s => D / 2 * (s < 0 ? 1 + (6 / 7 - 1) * Math.min(1, -s / bed) : taper([1, 60 / 61, 11 / 12, 4 / 5, 5 / 9], s / len));
+  const x0 = W.X0, y0 = W.yHead + D / 2 / Math.cos(steeve), e = [-Math.cos(steeve), Math.sin(steeve)], n = [Math.sin(steeve), Math.cos(steeve)];
+  const at = (s, up, z) => new THREE.Vector3(x0 + e[0] * s + n[0] * (up || 0), y0 + e[1] * s + n[1] * (up || 0), z || 0);
+  /* the cap, plumb: its thickness, the hole, 2/7 of the bowsprit's diameter, and the tenon, 7/8 of what is left, up and down */
+  const d = T.jibBoomDiaIn * IN, capB = 2 * d + T.jackstaffIn * IN / 2, capT = capB * 4 / 9, capL = 5 * d, hole = d + 0.75 * IN, tenon = R(len) * 2 * 7 / 8;
+  const gapC = hole / 2 + D * 2 / 7 + tenon / 2, off = gapC * Math.cos(steeve), capTop = capT + hole + D * 2 / 7 + tenon / 2;
+  const jl = T.jibBoomFt * 0.3048, s0 = len - jl / 3, s1 = s0 + jl;
+  const rj = s => d / 2 * (s <= len ? 1 : taper([1, 40 / 41, 11 / 12, 5 / 6, 2 / 3], (s - len) / (s1 - len)));
+  return { T, D, total, bed, len, steeve, x0, y0, e, n, R, at, d, capB, capT, capL, capTop, off, s0, s1, rj, overBoom: s => (s > s0 ? off + rj(s) : R(s)) };
+}
+/* a spar of round section along the bowsprit's line: rows of [s, offset up, radius], capped */
+function sparGeometry(G, rows, sides) {
+  const N = sides || 18, pos = [], idx = [], pt = (r, a) => G.at(r[0], r[1] + Math.cos(a) * r[2], Math.sin(a) * r[2]);
+  for (const r of rows) for (let j = 0; j < N; j++) { const p = pt(r, j / N * Math.PI * 2); pos.push(p.x, p.y, p.z); }
+  for (let k = 0; k + 1 < rows.length; k++) for (let j = 0; j < N; j++) { const a = k * N + j, b = k * N + (j + 1) % N; idx.push(a, a + N, b, b, a + N, b + N); }
+  const b0 = pos.length / 3; for (const k of [0, rows.length - 1]) { const p = G.at(rows[k][0], rows[k][1]); pos.push(p.x, p.y, p.z); }
+  const L = (rows.length - 1) * N; for (let j = 0; j < N; j++) { idx.push(b0, j, (j + 1) % N); idx.push(b0 + 1, L + (j + 1) % N, L + j); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+function buildSpritGear(S, H, group, mats, G) {
+  const { T, at, R } = G, V = (x, y, z) => new THREE.Vector3(x, y, z || 0), IN = 0.0254, rope = mats.ropeSolid || mats.spar, wood = mats.woodDark, LY = headLayout(S, H);
+  const rOf = c => c * IN / (2 * Math.PI);
+  const put = (geo, mat, key, name, what, data) => { const m = new THREE.Mesh(geo, mat); if (data) m.userData.spritPart = data; group.add(tag(m, key, name, what)); return m; };
+  const line = (segs, r, name, what, data) => { const m = ropeMesh(segs, r, rope); if (data) m.userData.spritPart = data; group.add(tag(m, 'stay', name, what)); };
+  const fit = new THREE.Group(), heart = (p, r, kind) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, r * 0.55, 16), kind === 'bolt' ? mats.iron : wood); m.rotation.x = Math.PI / 2; m.position.copy(p); m.userData.spritFit = kind; fit.add(m); };
+  const ring = (s, rr) => { const m = new THREE.Mesh(new THREE.TorusGeometry(R(s) + rr, rr, 8, 24), rope); m.quaternion.setFromUnitVectors(V(0, 0, 1), V(G.e[0], G.e[1])); m.position.copy(at(s)); m.userData.spritFit = 'collar'; fit.add(m); };
+  const rows = (a, b, n, f) => Array.from({ length: n + 1 }, (_, k) => f(a + (b - a) * k / n));
+  /* the boom: its heel on a saddle, its middle in the cap's round hole */
+  put(sparGeometry(G, rows(G.s0, G.s1, 24, s => [s, G.off, G.rj(s)])), wood, 'jibBoom', null, null, { kind: 'jibBoom' });
+  { const hT = G.off - G.d / 2, r0 = R(G.s0 + 0.2), b = new THREE.BoxGeometry(G.D / 2, Math.max(0.04, hT - r0 + 0.12), G.d * 1.3), m = put(b, wood, 'jibBoom', 'Saddle of the jib-boom', 'The seat on the bowsprit that the heel of the jib-boom lies on.', { kind: 'saddle' });
+    m.rotation.z = -G.steeve; m.position.copy(at(G.s0 + G.D / 4, (hT + r0 - 0.12) / 2)); }
+  { const c = at(G.len - G.capT / 2 / Math.cos(G.steeve)), m = put(new THREE.BoxGeometry(G.capT, G.capL, G.capB), wood, 'jibBoom', 'Bowsprit cap', 'The block of elm on the end of the bowsprit. The square hole fits the bowsprit\'s tenon, and the jib-boom runs out through the round one over it.', { kind: 'cap' });
+    m.position.set(c.x, c.y + G.capTop - G.capL / 2, 0); }
+  for (const sgn of [1, -1]) { const bl = 2.25 * G.D, bw = R(G.len) * 2 * 2 / 3, bt = R(G.len) / 2, sc = G.len - G.capT - bl / 2, g = new THREE.BoxGeometry(bl, bt, bw), m = put(g, wood, 'jibBoom', 'Bee', 'A plank of elm on each side of the bowsprit\'s end, with holes for the fore topmast stays.', { kind: 'bee', sgn });
+    m.rotation.order = 'ZXY'; m.rotation.z = -G.steeve; m.rotation.x = -sgn * Math.atan(0.25); m.position.copy(at(sc, R(sc) * 0.72, sgn * (R(sc) * 0.72 + bw / 2))); }
+  /* the spritsail yard, slung under the bowsprit a fifth of its length within the outer end */
+  const yr = T.spritsailYardDiaIn * IN / 2, yh = T.spritsailYardFt * 0.3048 / 2, ys = G.len - G.total / 5, yc = at(ys, -(R(ys) + yr + 0.06));
+  { const P = [1, 30 / 31, 7 / 8, 7 / 10, 3 / 7], pts = []; for (let k = -16; k <= 16; k++) { const t = Math.abs(k) / 16 * 4, i = Math.min(3, Math.floor(t)); pts.push(new THREE.Vector2(yr * (P[i] + (P[i + 1] - P[i]) * (t - i)), yh * k / 16)); }
+    const m = put(new THREE.LatheGeometry([new THREE.Vector2(0.001, -yh), ...pts, new THREE.Vector2(0.001, yh)], 14), wood, 'spritYard', null, null, { kind: 'spritsailYard' }); m.rotation.x = Math.PI / 2; m.position.copy(yc); }
+  ring(ys, rOf(T.slingsIn));
+  for (const sgn of [1, -1]) { const q = V(yc.x, yc.y + yr * 3 / 7, sgn * yh * 0.97); line([[at(G.len - G.capT - 0.1, 0, sgn * R(G.len)), q]], rOf(T.liftIn), 'Spritsail yard lift', 'It holds the end of the spritsail yard up, from the bowsprit\'s cap.', { kind: 'lift', sgn });
+    line([[at(G.len - 1.6, 0, sgn * R(G.len - 1.6)), V(yc.x, yc.y + yr * 0.9, sgn * yh * 0.3)]], rOf(T.standingLiftIn), 'Spritsail yard standing lift', 'It holds the spritsail yard up nearer the middle, from a strap round the bowsprit.', { kind: 'standingLift', sgn }); }
+  /* hearts, two on the line from a to b, with their lanyard; the rope itself starts abaft the second */
+  const rh = T.heartIn * IN / 2, setUp = (a, b, off) => { const d = b.clone().sub(a).normalize(), h0 = a.clone().addScaledVector(d, off + rh), h1 = h0.clone().addScaledVector(d, 2 * rh + 0.35); heart(h0, rh, 'heart'); heart(h1, rh, 'heart');
+    const ly = ropeMesh([-0.4, 0, 0.4].map(k => [h0.clone().add(V(0, 0, k * rh)), h1.clone().add(V(0, 0, k * rh))]), rOf(T.laniardIn), rope); ly.userData.spritFit = 'laniard'; fit.add(ly); return h1.clone().addScaledVector(d, rh * 0.7); };
+  T.bobstayF.forEach((f, k) => { const s = f * G.len, [dh, hh] = T.bobstayHoleFt[k], hole = V(LY.X(dh), LY.Y(hh)), a = at(s, -(R(s) + 0.02)), kw = kneeHalfAt(LY, dh) + rOf(T.bobstayIn);
+    ring(s, rOf(T.collarBobIn)); const e = setUp(a, hole, 0.04), r = rOf(T.bobstayIn);
+    line([-1, 1].map(sg => [V(e.x, e.y, sg * rh * 0.75), V(hole.x, hole.y, sg * kw)]), r, 'Bobstay', 'It runs from a hole in the knee of the head up to a heart under the bowsprit, and holds the spar down against the pull of the fore stays. It is double, like the link of a chain.', { kind: 'bobstay', k, f }); });
+  T.shroudF.forEach((f, k) => { for (const sgn of [1, -1]) { const s = f * G.len, B = T.shroudBoltM[k], p = surfacePoint(S, H, B[0], vAtY(S, H, B[0], B[1])), bolt = V(p[0], p[1], sgn * (Math.abs(p[2]) + T.shroudBoltOutM)), a = at(s, 0, sgn * (R(s) + 0.02));
+    ring(s, rOf(T.collarShroudIn)); heart(bolt, 0.05, 'bolt'); const e = setUp(a, bolt, 0.03);
+    line([[e, bolt]], rOf(T.shroudIn), 'Bowsprit shroud', 'It runs from a collar round the bowsprit to an eye-bolt in the bow, and holds the spar sideways.', { kind: 'shroud', k, sgn, f }); } });
+  /* the guys of the jib-boom, through a thimble on each quarter of the spritsail yard, to the side near the cathead */
+  const tip = at(G.s1 - 1.5 * G.d - 0.1, G.off), mz = T.martingaleM, mx = at(G.len).x - 0.06, my = at(G.len).y + G.capTop - G.capL + 0.25;
+  for (const sgn of [1, -1]) { const q = V(yc.x, yc.y + yr + 0.05, sgn * yh * T.guyQuarter), B = T.guyBoltU, sp = surfacePoint(S, H, B[0], vAtY(S, H, B[0], B[1])), bolt = V(sp[0], sp[1], sgn * (Math.abs(sp[2]) + 0.05));
+    const d = bolt.clone().sub(q), L = d.length(); d.normalize(); const b1 = q.clone().addScaledVector(d, L * 0.45), b2 = bolt.clone().addScaledVector(d, -0.3), br = T.guyBlockIn * IN / 2;
+    heart(b1, br, 'block'); heart(b2, br, 'block'); heart(bolt, 0.05, 'bolt'); heart(q, 0.07, 'thimble');
+    line([[V(tip.x, tip.y, sgn * G.rj(G.s1 - 0.5)), q], [q, b1]], rOf(T.guyIn), 'Jib-boom guy', 'It holds the jib-boom sideways. It leads through a thimble on the spritsail yard, which spreads it.', { kind: 'guy', sgn });
+    line([-1, 1].map(k => [b1.clone().add(V(0, k * br * 0.5)), b2.clone().add(V(0, k * br * 0.5))]), rOf(T.guyFallIn), 'Jib-boom guy fall', 'The tackle that sets the guy taut.', { kind: 'guyFall', sgn }); }
+  /* the martingale: an ash bar down from the fore side of the cap, and the stay through a score in its end */
+  { const g = new THREE.CylinderGeometry(0.075, 0.05, mz, 10), m = put(g, wood, 'jibBoom', 'Martingale', 'A bar of ash that stands down from the fore side of the bowsprit\'s cap. The martingale stay leads over its lower end, so that it pulls the jib-boom down.', { kind: 'martingale' });
+    m.position.set(mx - G.capT * 0.5, my - mz / 2, 0); const low = V(mx - G.capT * 0.5, my - mz + 0.08), dE = T.martingaleEndFt, e = V(LY.X(dE), LY.Y(LY.mainTop(dE)) + 0.03, -(LY.mainZ(dE) - 0.10)), dr = e.clone().sub(low).normalize(), b = e.clone().addScaledVector(dr, -1.3);
+    heart(b, 0.13, 'block'); heart(e, 0.05, 'bolt');
+    line([[V(tip.x, tip.y - G.rj(G.s1 - 0.5) / Math.cos(G.steeve)), low], [low, b]], rOf(T.martingaleIn), 'Martingale stay', 'It runs from the end of the jib-boom over the end of the martingale to the head, and holds the boom down.', { kind: 'martingaleStay' });
+    const fl = ropeMesh([-1, 1].map(k => [b.clone().add(V(0, k * 0.06)), e.clone().add(V(0, k * 0.02))]), rOf(T.guyFallIn), rope); fl.userData.spritFit = 'fall'; fit.add(fl); }
+  group.add(tag(fit, 'stayFit', 'Setting up of the bowsprit\'s rigging'));
+}
+/* half the knee's siding at a station d, feet before the stem: it tapers from the stem to the fore part */
+function kneeHalfAt(LY, d) { const a = LY.f(LY.T.kneeSidedFt[0]), b = LY.f(LY.T.kneeSidedFt[1]), k = Math.max(0, Math.min(1, d / LY.dKnee)); return (a + (b - a) * k) * LY.FT / 2; }
+/* the boomkin's line: out at 36 degrees to the middle line, as far as the fore yard's arm when braced sharp */
+function boomkinOf(S, H, LY) {
+  const fore = S.masts[0], xm = (fore.at - 0.5) * S.lwl + H.rake(fore.at), a = 36 * Math.PI / 180, xo = xm - S.headTable.foreYardHalfM * Math.cos(a);
+  const z0 = 0.5, xh = LY.X(0.2), yh = LY.Y(LY.hMain) + 0.22;
+  return { a, xo, z0, xh, yh, tip: sgn => new THREE.Vector3(xo + 0.12, yh + 0.50, sgn * (z0 + (xh - xo - 0.12) * Math.tan(a))) };
+}
 function buildHeadTable(S, H, group, mats, LY) {
   const { T, W, X, Y, FT, f } = LY, g = new THREE.Group(), read = { kind: 'headTable', timbers: [], rails: {}, ledges: 0 };
   const put = (geo, mat, kind, extra) => { const m = new THREE.Mesh(geo, mat); m.userData.headPart = Object.assign({ kind }, extra || {}); m.userData.solid = true; g.add(m); return m; };
@@ -16436,8 +16543,7 @@ function buildHeadTable(S, H, group, mats, LY) {
     put(sweptTimber(flip(hb, sgn)), pale, 'hairBracket', { sgn });
     /* THE BOOMKIN: out over the middle head timber at 36° to the middle line, its heel against the knight-head, long enough
        to plumb the fore yard's arm when braced sharp */
-    const fore = S.masts[0], xm = (fore.at - 0.5) * S.lwl + H.rake(fore.at), half = T.foreYardHalfM, a = 36 * Math.PI / 180, xo = xm - half * Math.cos(a), bk = [];
-    const z0 = 0.5, xh = X(0.2), yh = Y(LY.hMain) + 0.22;
+    const { a, xo, z0, xh, yh } = boomkinOf(S, H, LY), bk = [];
     for (let k = 0; k <= 12; k++) { const t = k / 12, x = xh + (xo - xh) * t, q = 1 - t / 4, w = f(T.boomkinFt[0]) * FT * q * 0.5, h = f(T.boomkinFt[1]) * FT * q * 0.5;
       bk.push([[x, yh + 0.25 * t - h, z0 + (xh - x) * Math.tan(a) - w], [x, yh + 0.25 * t + h, z0 + (xh - x) * Math.tan(a) - w], [x, yh + 0.25 * t + h, z0 + (xh - x) * Math.tan(a) + w], [x, yh + 0.25 * t - h, z0 + (xh - x) * Math.tan(a) + w]]); }
     put(sweptTimber(flip(bk, sgn)), dark, 'boomkin', { sgn, tipX: +xo.toFixed(3) });
@@ -16465,8 +16571,8 @@ function buildHeadTable(S, H, group, mats, LY) {
   }
   /* THE GAMMONING: two, round the spar and through the mortises in the knee */
   const BS = bowspritOf(S, H);
-  for (const d of [2.2, 5.2]) { const x = X(d), ya = BS.y0 + Math.tan(BS.steeve) * (BS.x0 - x), top = ya + S.beam * 0.020 + 0.06, bot = Y(LY.kneeTop(d)) - 0.35, pts = [];
-    for (let i = 0; i <= 7 * 20; i++) { const a = i / 20 * Math.PI * 2; pts.push(new THREE.Vector3(x - 0.18 + 0.36 * i / 140, (top + bot) / 2 + (top - bot) / 2 * Math.cos(a), Math.sin(a) * (Math.cos(a) > 0 ? S.beam * 0.020 + 0.05 : LY.kneeTh / 2 + 0.05))); }
+  for (const d of [2.2, 5.2]) { const x = X(d), ya = BS.y0 + Math.tan(BS.steeve) * (BS.x0 - x), rg = BS.G ? BS.G.R((BS.x0 - x) / Math.cos(BS.steeve)) : S.beam * 0.020, top = ya + (BS.G ? rg / Math.cos(BS.steeve) : rg) + 0.06, bot = Y(LY.kneeTop(d)) - 0.35, pts = [];
+    for (let i = 0; i <= 7 * 20; i++) { const a = i / 20 * Math.PI * 2; pts.push(new THREE.Vector3(x - 0.18 + 0.36 * i / 140, (top + bot) / 2 + (top - bot) / 2 * Math.cos(a), Math.sin(a) * (Math.cos(a) > 0 ? rg + 0.05 : LY.kneeTh / 2 + 0.05))); }
     const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 280, 0.035, 5, false), mats.ropeSolid); m.userData.headPart = { kind: 'gammoning', d }; g.add(m); }
   S.__headTable = read;
   group.add(tag(g, 'head'));
@@ -16749,7 +16855,7 @@ function buildHead(S, group, mats) {
   /* the head PROJECTS — a 74's beak stands metres beyond the rabbet, and the first cut of
      this builder put the nose 1.2 m out and the whole structure vanished against the bow */
   const kneeX = top[0] - L * (grade >= 2 ? 0.050 : 0.034);
-  const kneeTopY = spritY(kneeX) - B * 0.020;
+  const kneeTopY = spritY(kneeX) - (BSP && BSP.G ? BSP.G.D / 2 : B * 0.020);
   const shape = new THREE.Shape();
   if (HL) {
     /* round 389: the knee of the head as the table gives it. Its upper edge is cut down to the upper cheek and rises to the
@@ -21940,5 +22046,5 @@ function buildShip(S, opts) {
   return group;
 }
 
-window.SHIPS_HULL = { sheerTableFn, cheekLines, hawseCentres, sideBands, tierPortRows, tierPortStations, steelPerpendiculars, waleFinish, PARTS, readWaleV, buildKeelGeometry, buildFramesGeometry, buildShip, buildHullGeometry, hullSurface, exponentForCm,
+window.SHIPS_HULL = { spritOf, sheerTableFn, cheekLines, hawseCentres, sideBands, tierPortRows, tierPortStations, steelPerpendiculars, waleFinish, PARTS, readWaleV, buildKeelGeometry, buildFramesGeometry, buildShip, buildHullGeometry, hullSurface, exponentForCm,
                       superellipseFullness, surfacePoint, landingStrip, islandSide, sideOver, sideName, linerHouse, netDefenceGeom };
