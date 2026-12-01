@@ -1,0 +1,12 @@
+[
+ {
+  "id": "sea.js",
+  "rule": "a hull and a mesh on two phases",
+  "detail": "SEA_VERT.vert"
+ },
+ {
+  "id": "sea.js",
+  "rule": "a hull and a mesh on two phases",
+  "detail": "SEA_FRAG.frag"
+ }
+]

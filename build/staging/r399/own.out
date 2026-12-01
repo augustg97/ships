@@ -1,0 +1,50 @@
+6 49
+own-queens-galleon | capstans off the record's stations | the capstan is drawn at u 0.635 and the record's provenance does not name that station
+own-queens-galleon | a head with no provenance | hull.head 1 declared, hull.headProvenance absent — a knee, a rail a side and gammoning drawn on no stated ground
+own-queens-galleon | a lateen mizzen yard with no answer | masts[2] (station 0.76, lateen mizzen): lateenYardProvenance is absent; the record does not say where the yard's length, angle and heel come from
+own-queens-galleon | a lateen mizzen yard with no answer | masts[3] (station 0.9, lateen mizzen): lateenYardProvenance is absent; the record does not say where the yard's length, angle and heel come from
+own-queens-galleon | a course height with no answer | masts[0] (station 0.14): the course hangs at a class share of the lower mast and the record says nothing of where it hangs (courseAtProvenance opening PLATE READ with a c
+own-queens-galleon | a course height with no answer | masts[1] (station 0.5): the course hangs at a class share of the lower mast and the record says nothing of where it hangs (courseAtProvenance opening PLATE READ with a co
+own-queens-galleon | a hoisting yard with no answer | masts[0] (station 0.14): the yards above the course are set at the class 0.88 of their sections and the record says nothing of where they are set (hoistProvenance opening
+own-queens-galleon | a hoisting yard with no answer | masts[1] (station 0.5): the yards above the course are set at the class 0.88 of their sections and the record says nothing of where they are set (hoistProvenance opening 
+own-queens-galleon | a topmast head with no answer | masts[0] (station 0.14): a topmast on a hull dated 1586 carries crosstrees and the record says nothing of whether it carried a top (topmastTopProvenance opening PLATE REA
+own-queens-galleon | a topmast head with no answer | masts[1] (station 0.5): a topmast on a hull dated 1586 carries crosstrees and the record says nothing of whether it carried a top (topmastTopProvenance opening PLATE READ
+own-queens-galleon | a lateen mizzen with no answer for its topsail | masts[2]: mizzenTopsail false, provenance absent
+own-queens-galleon | a lateen mizzen with no answer for its topsail | masts[3]: mizzenTopsail false, provenance absent
+own-english-merchantman | capstans off the record's stations | the capstan is drawn at u 0.4 and the record's provenance does not name that station
+own-english-merchantman | a head with no provenance | hull.head 1 declared, hull.headProvenance absent — a knee, a rail a side and gammoning drawn on no stated ground
+own-english-merchantman | a lateen mizzen yard with no answer | masts[2] (station 0.83, lateen mizzen): lateenYardProvenance is absent; the record does not say where the yard's length, angle and heel come from
+own-english-merchantman | a course height with no answer | masts[0] (station 0.13): the course hangs at a class share of the lower mast and the record says nothing of where it hangs (courseAtProvenance opening PLATE READ with a c
+own-english-merchantman | a course height with no answer | masts[1] (station 0.53): the course hangs at a class share of the lower mast and the record says nothing of where it hangs (courseAtProvenance opening PLATE READ with a c
+own-english-merchantman | a hoisting yard with no answer | masts[0] (station 0.13): the yards above the course are set at the class 0.88 of their sections and the record says nothing of where they are set (hoistProvenance opening
+own-english-merchantman | a hoisting yard with no answer | masts[1] (station 0.53): the yards above the course are set at the class 0.88 of their sections and the record says nothing of where they are set (hoistProvenance opening
+own-english-merchantman | a lateen mizzen with no answer for its topsail | masts[2]: mizzenTopsail false, provenance absent
+own-english-bark | declared but not drawn | capstan: the builder found no clear station, and the record's provenance does not say "No capstan is drawn"
+own-english-bark | a course height with no answer | masts[1] (station 0.52): the course hangs at a class share of the lower mast and the record says nothing of where it hangs (courseAtProvenance opening PLATE READ with a c
+own-english-bark | a hoisting yard with no answer | masts[1] (station 0.52): the yards above the course are set at the class 0.88 of their sections and the record says nothing of where they are set (hoistProvenance opening
+own-english-bark | a rig row the masts contradict | the Rig row says "three or four mast" and hull.masts steps 2
+own-spanish-galleon | capstans off the record's stations | the capstan is drawn at u 0.635 and the record's provenance does not name that station
+own-spanish-galleon | a head with no provenance | hull.head 1 declared, hull.headProvenance absent — a knee, a rail a side and gammoning drawn on no stated ground
+own-spanish-galleon | a lateen mizzen yard with no answer | masts[2] (station 0.78, lateen mizzen): lateenYardProvenance is absent; the record does not say where the yard's length, angle and heel come from
+own-spanish-galleon | a lateen mizzen yard with no answer | masts[3] (station 0.91, lateen mizzen): lateenYardProvenance is absent; the record does not say where the yard's length, angle and heel come from
+own-spanish-galleon | a course height with no answer | masts[0] (station 0.14): the course hangs at a class share of the lower mast and the record says nothing of where it hangs (courseAtProvenance opening PLATE READ with a c
+own-spanish-galleon | a course height with no answer | masts[1] (station 0.52): the course hangs at a class share of the lower mast and the record says nothing of where it hangs (courseAtProvenance opening PLATE READ with a c
+own-spanish-galleon | a hoisting yard with no answer | masts[0] (station 0.14): the yards above the course are set at the class 0.88 of their sections and the record says nothing of where they are set (hoistProvenance opening
+own-spanish-galleon | a hoisting yard with no answer | masts[1] (station 0.52): the yards above the course are set at the class 0.88 of their sections and the record says nothing of where they are set (hoistProvenance opening
+own-spanish-galleon | a topmast head with no answer | masts[0] (station 0.14): a topmast on a hull dated 1588 carries crosstrees and the record says nothing of whether it carried a top (topmastTopProvenance opening PLATE REA
+own-spanish-galleon | a topmast head with no answer | masts[1] (station 0.52): a topmast on a hull dated 1588 carries crosstrees and the record says nothing of whether it carried a top (topmastTopProvenance opening PLATE REA
+own-spanish-galleon | a lateen mizzen with no answer for its topsail | masts[2]: mizzenTopsail false, provenance absent
+own-spanish-galleon | a lateen mizzen with no answer for its topsail | masts[3]: mizzenTopsail false, provenance absent
+own-nao | capstans off the record's stations | the capstan is drawn at u 0.765 and the record's provenance does not name that station
+own-urca | declared but not drawn | capstan: the builder found no clear station, and the record's provenance does not say "No capstan is drawn"
+own-urca | a lateen mizzen yard with no answer | masts[2] (station 0.84, lateen mizzen): lateenYardProvenance is absent; the record does not say where the yard's length, angle and heel come from
+own-urca | a course height with no answer | masts[0] (station 0.14): the course hangs at a class share of the lower mast and the record says nothing of where it hangs (courseAtProvenance opening PLATE READ with a c
+own-urca | a course height with no answer | masts[1] (station 0.54): the course hangs at a class share of the lower mast and the record says nothing of where it hangs (courseAtProvenance opening PLATE READ with a c
+own-urca | a hoisting yard with no answer | masts[0] (station 0.14): the yards above the course are set at the class 0.88 of their sections and the record says nothing of where they are set (hoistProvenance opening
+own-urca | a hoisting yard with no answer | masts[1] (station 0.54): the yards above the course are set at the class 0.88 of their sections and the record says nothing of where they are set (hoistProvenance opening
+own-urca | a lateen mizzen with no answer for its topsail | masts[2]: mizzenTopsail false, provenance absent
+own-english-merchantman | shared polar curve | byte-identical with own-queens-galleon
+own-english-bark | shared polar curve | byte-identical with own-queens-galleon
+own-spanish-galleon | shared polar curve | byte-identical with own-queens-galleon
+own-nao | shared polar curve | byte-identical with own-queens-galleon
+own-urca | shared polar curve | byte-identical with own-queens-galleon

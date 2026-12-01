@@ -75055,3 +75055,49 @@ The next queue is in `HANDOFF.md`. The carried frames come first, then the Actio
 ───────────────────────────────────────────────────────────────────────────
 2026-12-01 07:29:17  round starting
   starting the :8149 server
+Round 397 is finished, pushed and live (stamp 1796142295, read back from the site). August's second list is still complete, so I took the first three items the last round left for this one.
+
+**What changed**
+- **Battle seas:** each of the 39 campaign days now has waves raised by its own wind over its own water. Fetch and depth are measured from the seabed and coast data. Waves at Gravelines are 1.9 m; at mid-morning at Salamis they are 14 cm. Before, every day used the open ocean's table for a 7 m/s wind.
+- **Ships riding the sea:** one function now floats every hull in every scene. The Action's and the Yard's ships had been moving on a sine of their own. The Shipwright's hulls rolled the wrong way.
+- **The water:** the swell is lit at every pixel and its crests have ends, so far water no longer lies in level bars. The white line on the Myeongnyang horizon is gone.
+- **The weather-gauge label:** the text on the Action's card was unreadable, at a contrast of about 1.2. It is now about 6.
+
+**Checks**
+- **Audit:** 33 hulls, 0 problems on the first push. The two later pushes change no hull. I re-ran the new rule and the scene rules on the last build, not the full audit, and they found 0.
+- **Ratchet:** 22 of 66 frames were scored on the final code. 21 moved as predicted; I looked at each and accepted it with a reason. 44 frames are carried to the next round because the machine was too loaded, and the handoff lists them in capture order.
+
+**Open, all in the handoff**
+- **Speed:** the new sea costs about 6 ms more per frame on your M1 (24 to 30 ms, measured under load). Moving one term out of the pixel shader should recover most of it.
+- **Data:** four campaign days stand on land in the coast data. Salamis's card describes a swell that the model does not raise.
+- **Size:** first paint is 8.59 MB of the 8.6 MB budget.
+- **Disk:** 1.2 GB was free when last checked. `Research/baselines/_spin` is 2.8 GB of scratch that can be regenerated; deleting it needs your word.
+2026-12-01 08:41:43  round finished; HEAD is 30d49ba Round 397: handoff, and 5 more frames accepted with reasons
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 49386 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-01 08:51:43  round starting
+  starting the :8149 server
+Round 398 is committed, pushed and live (stamp 1796147469 confirmed, with the new `battle.js` and `styles.css` served). The receipt push changes no app file, and its Pages run was still in progress when I stopped. August's second list stays worked in full, so I took three items from round 397's queue.
+
+**What changed**
+- **The Action's fleets are under way.** On round 397's build, ships on station swung to the north within seconds and lay stopped under full sail.
+  - They now hold a course. The Armada's thirteen days carry a speed derived from the recorded positions.
+  - Every hull moving through the water leaves a wake, and the sun throws each ship's shadow on her neighbours and the sea.
+- **No two ships share the same water.** At Myeongnyang, 98 pairs of hulls stood one inside another. Now there are none on any campaign day.
+- **Text can be read on its ground.** 40 kinds of text fell under 4.5:1 contrast, including the selected era tab at 2:1. In the rule's check there are now none.
+- **The sea costs less to draw.** The Shipwright's dhow went from 31.5 to 25.3 ms a frame. Gravelines went from 26.1 to 24.6 ms, with forty wakes and the shadows added.
+
+**Checks**
+- **Audit:** the full 33-hull run found 2 problems, both in the new fleet rule. I fixed them and re-ran the two new rules on the final build: 0 problems. The full audit was not run again; no later change touched a hull.
+- **Proofs:** the new rules find 97 problems on round 397's build and convict all six faults I put in on purpose. One check missed its fault at first and was tightened.
+- **Water:** in three Sea frames the open water matches round 397's to 1 level in 255.
+
+**Not finished**
+- **Frames:** 19 of 66 were captured, looked at and accepted with reasons. The other 47 are carried, because the type change moves every frame and the machine was busy. I also lost about 13 minutes to failed capture streams before tracing it to the first version of the wakes.
+- **Contrast rule:** it misses text inside a panel that fades, such as the voyage list while a ship is followed. That is queued for round 399.
+- **Page weight:** first paint is 8.59 MB of the 8.6 MB budget, so there is almost no room left.
+2026-12-01 10:04:47  round finished; HEAD is b516b61 Round 398: receipt, and 8 more frames accepted with reasons
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 62227 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-01 10:14:47  round starting
+  starting the :8149 server
