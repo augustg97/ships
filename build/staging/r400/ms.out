@@ -1,0 +1,12 @@
+grav close 8149 median 24.9 ms, min 23.8
+quarter 8149 median 37.1 ms, min 29.2
+treasure 8149 median 29.0 ms, min 25.5
+grav close 8151 median 24.8 ms, min 23.4
+quarter 8151 median 45.5 ms, min 33.6
+treasure 8151 median 32.7 ms, min 27.2
+grav close 8149 median 28.1 ms, min 24.5
+quarter 8149 median 42.0 ms, min 30.7
+treasure 8149 median 29.7 ms, min 25.4
+grav close 8151 median 27.5 ms, min 25.2
+quarter 8151 median 30.8 ms, min 29.0
+treasure 8151 median 28.8 ms, min 24.9

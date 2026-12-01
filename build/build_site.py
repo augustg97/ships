@@ -373,7 +373,9 @@ def strip_glsl_bundle(js):
     the JS around them unchanged"""
     import re
     def sub(m):
-        return m.group(1) + json.dumps(strip_glsl(json.loads(m.group(2))))
+        # r400: indentation and runs of spaces go too (4.8 KB of first paint); line ends stay, so a preprocessor line keeps its own
+        g = re.sub(r"[ \t]+", " ", strip_glsl(json.loads(m.group(2))))
+        return m.group(1) + json.dumps(re.sub(r"\n[ \t]+|[ \t]+\n|\n\n+", "\n", g))
     return re.sub(r'(:\s*)("(?:[^"\\]|\\.)*")', sub, js)
 
 
@@ -400,7 +402,12 @@ def stamp_and_copy():
     # (4.9 km/px) and never requests level 3, so shipping it would put 262 MB into the repo
     # that nothing fetches — and the working copy in web/ is regenerable from build_tiles.py
     # in a few minutes. When the detail-patch loader lands, publish it and delete this.
-    shutil.copytree(WEB, DOCS, ignore=shutil.ignore_patterns("z3"))
+    # r400: a copy by APFS clone shares its blocks with web/, so a build no longer takes 120 MB of a full disk; elsewhere cp fails and copy2 does it
+    def clone(src, dst):
+        if subprocess.run(["cp", "-cp", src, dst], stderr=subprocess.DEVNULL).returncode:
+            shutil.copy2(src, dst)
+        return dst
+    shutil.copytree(WEB, DOCS, copy_function=clone, ignore=shutil.ignore_patterns("z3"))
     open(os.path.join(DOCS, ".nojekyll"), "w").close()
 
     # ── MINIFY THE PUBLISHED COPY ONLY ────────────────────────────────────────────────

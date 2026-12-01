@@ -1,0 +1,29 @@
+new []
+HEAD [
+  'SEA_FRAG | a wake drawn without its dispersion | no phase and gradient of both families in shipWake'
+]
+plus [
+  'SEA_FRAG | a wake that breaks the dispersion | transverse: kx^2 against k0 |k| is out by 100 per cent',
+  'SEA_FRAG | a wake lit by another wave than is drawn | transverse: the gradient is out by 1.169 /m',
+  'SEA_FRAG | a wake that breaks the dispersion | divergent: kx^2 against k0 |k| is out by 198 per cent',
+  'SEA_FRAG | a wake lit by another wave than is drawn | divergent: the gradient is out by 44.205 /m'
+]
+gradient [
+  'SEA_FRAG | a wake lit by another wave than is drawn | transverse: the gradient is out by 0.216 /m',
+  'SEA_FRAG | a wake lit by another wave than is drawn | divergent: the gradient is out by 39.799 /m'
+]
+nyquist [
+  'SEA_FRAG | a wake wave drawn finer than the pixels | a wave is drawn until its phase turns 8.0 rad a pixel; two pixels a wave is 3.14'
+]
+paint [
+  "SEA_FRAG | a wake that is paint | the waves' slope does not reach the water's normal"
+]
+forgot [
+  'SEA_FRAG | a wake whose lost slope is forgotten | the waves a pixel is too wide for are not kept as roughness'
+]
+fleet [
+  'SEA_FRAG | a view whose wakes make no waves | the fleet and the close-up do not both gather the slope'
+]
+bow [
+  'SEA_FRAG | a bow wave that does not scale with speed | 2.2 / FT * min(1.67 * beamB / loa, 0.6) * 6.0'
+]

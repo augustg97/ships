@@ -105,7 +105,7 @@ float fbm(vec2 p){ float v=0.0,a=0.5; for(int i=0;i<5;i++){ v+=a*noise(p); p*=2.
    bounds — outside them every term below is analytically zero — so a source whose wake
    cannot touch this fragment costs a few dot products, which is what lets six of these run
    per fragment without the water noticing. */
-float shipWake(vec2 rel, vec2 dir, float loa, float beamB, float kn, float dist, float drift){
+float shipWake(vec2 rel, vec2 dir, float loa, float beamB, float kn, float dist, float drift, vec2 hv, float fr, float px, inout vec2 slope, inout float lost, inout float air){
   if (kn < 0.15 || loa < 0.5) return 0.0;
   float along  = dot(rel, -dir);                    /* positive ASTERN of her */
   float spd    = clamp(kn / 16.0, 0.25, 1.5);
@@ -148,11 +148,11 @@ float shipWake(vec2 rel, vec2 dir, float loa, float beamB, float kn, float dist,
      Both come out of one piece of physics, so both are drawn from it. At a point m =
      across/aStem inside the wedge, stationary phase picks the wave direction theta that
      contributes: tan(theta) = (1 -/+ sqrt(1 - 8 m^2)) / (4 m) — the '-' root is the
-     transverse family, the '+' root the divergent — and the phase there is
-     k0 * aStem * (cos t + m sin t) / cos^2 t, k0 = g/V^2. The factor runs from 1.00 on
-     the track to 1.53 at the cusp, which is exactly the backward curl every aerial
-     photograph shows, and the discriminant hitting zero at m = 1/(2*sqrt(2)) IS the
-     19.47-degree wedge — the same number, from the same dispersion, not a second model.
+     transverse family, the '+' root the divergent. r400: the phase those are the roots of is
+     k0 * aStem * sec(theta) * (1 - m tan(theta)), k0 = g/V^2: 1.00 on the track and 0.92 at
+     the cusp, so a transverse crest lies 9 per cent farther astern at its ends. Until r400 the
+     sign before m was a plus, which made it 1.53 and bent every crest forward. The
+     discriminant reaches zero at m = 1/(2*sqrt(2)), the 19.47-degree wedge.
 
      AND THE WEDGE SPRINGS FROM THE STEM. The arms used to start a quarter-length abaft
      amidships; the wave pattern of a moving hull starts where the hull starts. aStem is
@@ -183,74 +183,81 @@ float shipWake(vec2 rel, vec2 dir, float loa, float beamB, float kn, float dist,
      churn texture is ~16 m grain, so beyond that grain's pixel reach the band keeps its
      MEAN rather than sparkling sub-pixel noise. */
   float aft    = along - halfL;                     /* positive ABAFT the stern */
-  float halfW  = beamB * (0.5 + 1.1 * clamp(aft / len, 0.0, 1.0));
-  float churn  = fbm(vec2(aft * 0.06 - drift * 1.7, across * 0.10));
-  float churnReach = uRip * 8.0;
-  float churnTex = mix(0.775, 0.55 + 0.45 * churn,
-                       1.0 - smoothstep(churnReach * 0.5, churnReach, dist));
-  w += smoothstep(-soft, soft, aft) * fade * fade * churnSpd *
-       smoothstep(halfW, halfW * 0.30, across) * churnTex;
+  /* r400: what the screws and the hull have broken is foam for some seconds and water full of fine bubbles for minutes. So the
+     band is two things: foam in patches, whose share of the surface falls by half in every 25 s of her way, and under it pale
+     water (air) that lasts the length of the wake and is smoother than the sea beside it. Its edge is as ragged as the
+     turbulence that made it. Until r400 it was one strip of grey between two ruled lines. (25 s and the colour are class figures.) */
+  float halfW  = beamB * (0.42 + 0.9 * sqrt(clamp(aft / len, 0.0, 1.0)));
+  if (aft > -soft * 2.0 && across < halfW * 1.8) {
+    float lat  = dot(rel, vec2(-dir.y, dir.x));
+    float sz   = beamB * 0.22, s1 = 1.0 - smoothstep(0.3, 1.2, fr / sz), s2 = 1.0 - smoothstep(0.3, 1.2, 4.0 * fr / sz);
+    float big  = s1 > 0.0 ? mix(0.5, fbm(vec2(aft / (sz * 5.0), lat / (sz * 1.6))), s1) : 0.5;
+    float fine = s2 > 0.0 ? mix(0.5, fbm(vec2(aft / (sz * 1.1) + 7.3, lat / (sz * 0.5))), s2) : 0.5;
+    float edge = across / (halfW * (0.55 + 0.9 * big));
+    float body = smoothstep(-soft, soft, aft) * smoothstep(1.05, 0.55, edge) * smoothstep(0.0, 0.5, fade);
+    float age  = max(aft, 0.0) / max(kn * 0.5144, 0.3);
+    float cover = min(0.80, clamp(kn / 17.0, 0.14, 1.15) * (0.15 + 0.65 * exp(-age / 36.0)) * (0.35 + 0.65 * fade));
+    float grain = mix(cover, smoothstep(1.0 - cover - 0.26, 1.0 - cover + 0.26, 0.5 + ((0.55 * big + 0.45 * fine) - 0.5) * 2.6), s1);
+    air = max(air, body * (0.30 + 0.45 * big) * min(1.0, churnSpd));
+    w  += body * grain * 0.85;
+  }
 
-  /* ── 2-3. THE KELVIN PATTERN, from its own dispersion ─────────────────────────────
-     lambda = 2*pi*V^2/g — a slow boat leaves close-set ripples, a fast ship long swells,
-     and it is not a free parameter. Both wave families below share it through k0. */
+  /* ── 2-3. THE KELVIN WAVES ─────────────────────────────────────────────────────────
+     r400: THEY ARE SLOPES OF THE WATER, and light finds them as it finds the swell's. Until r400 they were white paint on a flat sea.
+     The height is Michell's for a wedge bow (1898; Tuck's form): the free-wave amplitude is (2/pi) tan(aE)/k0 times
+     1 - exp(-k0 T sec^2), the same in every direction, and stationary phase makes of it a sqrt(2 pi / |psi''|), with
+     psi'' = k0 x sec^3 (1 - 2t^2)/(1 + 2t^2). At the cusp the two families are one and the height is Airy's, which is
+     the ceiling here; outside it the height falls as Airy's function does. aE, the half angle of entrance, is
+     1.67 B/L and T is 0.4 B (class figures). A wave is never steeper than Michell's 0.44, and what would be is broken water.
+     Each family fades as its own length, along its own direction, comes down to the pixel's; what is lost is kept as
+     roughness, as the swell's is. */
   float V      = kn * 0.5144;                       /* knots to metres per second */
-  float lambda = max(2.0, 6.2831853 * V * V / 9.81);
-  float k0     = 6.2831853 / lambda;
-  float m      = across / max(aStem, 1.0);
-  float mc     = min(m, 0.3530);                    /* just inside the cusp, disc >= 0 */
+  float k0     = 9.81 / (V * V);
+  float xs     = max(aStem, 1.57 / k0);             /* a quarter of a wave abaft the stem */
+  float m      = across / xs;
+  float mc     = min(m, 0.35355);
   float disc   = sqrt(max(0.0, 1.0 - 8.0 * mc * mc));
-  /* the transverse root: theta -> 0 on the track, 35.26 deg at the cusp */
-  float tT = (mc > 1e-3) ? (1.0 - disc) / (4.0 * mc) : mc;
-  float cT = inversesqrt(1.0 + tT * tT);
-  float phT = k0 * aStem * (cT + mc * tT * cT) / (cT * cT);
-  /* the divergent root: steep short waves near the track, meeting the transverse family
-     at the cusp. Only evaluated where the arm envelope is non-zero, so the floor on mc
-     never shows. */
-  float tD = (1.0 + disc) / (4.0 * max(mc, 0.02));
-  float cD = inversesqrt(1.0 + tD * tD);
-  float phD = k0 * aStem * (cD + mc * tD * cD) / (cD * cD);
+  float kx     = k0 * xs;
+  float z      = 1.961 * pow(kx, 0.66667) * max(0.0, m - 0.35355);
+  float reach  = smoothstep(0.0, 0.55, fade) * exp(-0.77 * z - 0.195 * z * z) * smoothstep(0.0, 0.8 / k0 + beamB * 0.15, aStem);
+  if (reach > 0.004) {
+    vec2  side = vec2(-dir.y, dir.x) * sign(dot(rel, vec2(-dir.y, dir.x)) + 1e-6);
+    float a0   = 0.63662 * min(1.67 * beamB / loa, 0.6) / k0;
+    float airy = 0.773 * pow(1.0 / (0.6495 * kx), 0.33333);
+    for (int f = 0; f < 2; f++) {
+      float t = f == 0 ? (mc > 1e-3 ? (1.0 - disc) / (4.0 * mc) : mc) : (1.0 + disc) / (4.0 * max(mc, 0.02));
+      float s2 = 1.0 + t * t, sec = sqrt(s2);
+      float k = k0 * s2;
+      float a = a0 * (1.0 - exp(-k * 0.4 * beamB)) * min(airy, sqrt(6.2831853 / max(kx * sec * s2 * abs(1.0 - 2.0 * t * t) / (1.0 + 2.0 * t * t), 1e-4)));
+      /* the divergent family is drawn outside the water her hull has broken, and the transverse abaft her */
+      float gate = reach * (f == 0 ? smoothstep(-soft, soft, aft) : smoothstep(beamB * 0.35, beamB * 0.8, across));
+      float ak = a * k * gate;
+      vec2  g = k0 * sec * (-dir) - k0 * sec * t * side;          // the phase's own gradient, k0 sec^2 long
+      float seen = 1.0 - smoothstep(0.8, 3.0, length(vec2(dot(g, hv) * fr, dot(g, vec2(-hv.y, hv.x)) * px)));
+      float ph = kx * sec * (1.0 - mc * t) + (f == 0 ? 0.7854 : -0.7854);
+      float st = min(ak, 0.40);
+      slope += g / k * st * seen * cos(ph);
+      lost  += 0.5 * st * st * (1.0 - seen * seen);
+      /* r400: what is over-steep has broken, along its crest */
+      w += smoothstep(0.22, 0.44, ak) * 0.50 * mix(0.35, smoothstep(0.1, 0.95, sin(ph)), seen);
+    }
+  }
 
-  /* ── 2. THE ARMS: divergent-wave feathers along the cusp line ─────────────────────
-     The envelope holds the 19.47-degree line; the feathers are the divergent crests
-     themselves, cos(phD), each a short oblique wavelet — which is why a real arm
-     sparkles instead of reading as a rope. Feather grain is about half a lambda, and
-     fades by the pixel law like everything else. */
-  float arm    = abs(across - aStem * 0.3536);
-  float armW   = beamB * (0.35 + 0.9 * clamp(aStem / len, 0.0, 1.0));
-  float feaReach = uRip * lambda * 0.25;
-  float feather = mix(0.5, 0.5 + 0.5 * cos(phD),
-                      1.0 - smoothstep(feaReach * 0.5, feaReach, dist));
-  w += smoothstep(-soft * 0.5, soft * 1.5, aStem - beamB * 0.5) * fade * fade * 0.42 *
-       smoothstep(armW, armW * 0.10, arm) * feather;
-
-  /* ── 3. THE TRANSVERSE WAVES, curved by the same phase ────────────────────────────
-     cos(phT) instead of cos(k0*along): the crests now curl backward toward the cusps,
-     where they merge with the divergent family, because the phase factor grows from 1.0
-     to 1.53 across the wedge. The gate dies AT the wedge edge in m, the wedge's own
-     coordinate. */
-  float inArm  = smoothstep(0.354, 0.30, m);
-  float barReach = uRip * lambda * 0.5;
-  w += smoothstep(-soft, soft, aft) * fade * fade * inArm * 0.22 *
-       (0.5 + 0.5 * cos(phT)) *
-       (1.0 - smoothstep(barReach * 0.5, barReach, dist));
-
-  /* ── 4. THE BOW WAVE, a crest hugging the stem ────────────────────────────────────
-     An annulus at about half a beam off the stem, softened over its own width, and
-     gated so it cannot reach more than a fraction of a beam ahead of her: the water
-     ahead of a ship is undisturbed, which is most of what makes a bow wave read as a
-     bow wave. */
-  vec2  stem   = dir * halfL;                       /* her stem, in patch metres */
-  float dStem  = length(rel - stem);
-  float bowR   = beamB * 0.55;
-  float ring   = smoothstep(bowR * 1.9, bowR * 0.9, dStem) *
-                 smoothstep(bowR * 0.15, bowR * 0.7, dStem);
-  /* ⚠ the first gate left 40% of the annulus's dead-ahead arc alive, and from above the
-     bow wore a complete RING — a coin under her stem. The window now closes just ahead
-     of the stem, so what survives is a horseshoe opening astern: two shoulder crests
-     and nothing in the water she has not yet reached. */
-  w += ring * smoothstep(-halfL - beamB * 0.35, -halfL + beamB * 0.45, along) *
-       0.60 * churnSpd;
+  /* ── 4. THE BOW WAVE ──────────────────────────────────────────────────────────────
+     r400: its height is Noblesse's (2008), 2.2 tan(aE) V^2/g / (1 + F_T), F_T on the draught, and it stands 1.1 V^2/g / (1 + F_T)
+     abaft the stem. The water it breaks lies along her side, about two heights broad, and is spent in three of that length.
+     A 366 m ship at 20 knots throws one of 3 m. Until r400 it was a half-moon of grey as broad as the ship, on every hull at
+     every speed. */
+  float FT = 1.0 + V / sqrt(9.81 * 0.4 * beamB), zb = 2.2 / FT * min(1.67 * beamB / loa, 0.6) / k0, xb = 1.1 / (k0 * FT);
+  float ub = clamp(aStem / (0.35 * loa), 0.0, 1.0);
+  float off = across - 0.5 * beamB * ub * (2.0 - ub);         /* out from her side, the bow taken as a parabola */
+  float bw = zb * (1.2 + 1.2 * min(aStem / (3.0 * xb), 1.0)), bs = max(bw, px * 0.7);
+  if (aStem > -bs && aStem < 5.0 * xb + bs && off < bs * 1.6) {
+    float gr = 1.0 - smoothstep(0.3, 1.2, fr / (zb * 1.2));
+    float bn = gr > 0.0 ? mix(0.5, fbm(vec2(aStem / (zb * 1.6) - drift, off / (zb * 0.7))), gr) : 0.5;
+    w += smoothstep(-bs * 0.6, bs * 0.8, aStem) * (1.0 - smoothstep(1.5 * xb, 4.5 * xb, aStem)) *
+         smoothstep(bs * 1.4, bs * 0.2, off) * (bw / bs) * mix(0.5, smoothstep(0.30, 0.62, bn), gr) * 0.80;
+  }
 
   /* ⚠ and NOT another * spd here — that was applying the speed twice to terms that had
      already taken it, which is how a slow ship ended up with 7% of a wake. */
@@ -301,10 +308,39 @@ void main(){
   }
   wn = normalize(wn);
 
-  vec2 rp = vP.xz * 0.42;
   float drift = uTime * 0.30;
+  /* ── THEIR WAKES — one call per hull with way on, the subject in slot 0 ─────────────
+     Overlapping wakes ADD before the clamp: two hulls' aerated water in the same patch of
+     sea really is brighter than one's, up to the same ceiling one ship already had. */
+  float w = 0.0;
+  vec2 wakeS = vec2(0.0);
+  float air = 0.0;
+#ifdef WAKE_HUB
+  /* r398: a fleet's forty wakes are looked up on a grid laid over it, so a pixel asks for the four that can reach it and no others */
+  vec2 wg = (vP.xz - uWakeHub.xy) * uWakeHub.z;
+  if (wg.x > 0.0 && wg.x < 1.0 && wg.y > 0.0 && wg.y < 1.0) {
+    vec4 id = texture2D(uWakeGrid, wg) * 255.0;
+    for (int k = 0; k < 4; k++) {
+      float n = k == 0 ? id.x : (k == 1 ? id.y : (k == 2 ? id.z : id.w));
+      if (n < 0.5) break;
+      float cx = (n - 0.5) / float(MAX_WAKES);
+      vec4 wp = texture2D(uWakeTab, vec2(cx, 0.25)), wb = texture2D(uWakeTab, vec2(cx, 0.75));
+      w += shipWake(vP.xz - wp.xy, wp.zw, wb.x, wb.y, wb.z, dist, drift, hv, fr, px, wakeS, lost, air);
+    }
+  }
+#else
+  for (int i = 0; i < MAX_WAKES; i++) {
+    if (i >= uWakeN) break;
+    vec2 wr = vP.xz - uWakePose[i].xy;
+    if (dot(wr, wr) > uWakeBody[i].w) continue;        // r398: w is the square of how far from her any of it can reach (SHIPS_SEA.wakeReach2)
+    w += shipWake(vP.xz - uWakePose[i].xy, uWakePose[i].zw,
+                  uWakeBody[i].x, uWakeBody[i].y, uWakeBody[i].z, dist, drift, hv, fr, px, wakeS, lost, air);
+  }
+#endif
+  wn = normalize(wn - vec3(wakeS.x, 0.0, wakeS.y));     // both are small: the swell's slopes and the wakes' add
+  vec2 rp = vP.xz * 0.42;
   float rippleFade = 1.0 - smoothstep(uRip * 0.22, uRip, dist);
-  float rs = (0.10 + 0.030 * uWind) * rippleFade;
+  float rs = (0.10 + 0.030 * uWind) * rippleFade * (1.0 - 0.6 * air);
   /* r398: noise is taken only where something of it reaches the pixel. Each of these five was taken at every pixel and
      multiplied by nought over most of the sea; what is drawn is the same to a level in 255. */
   vec3 N = wn;
@@ -318,6 +354,7 @@ void main(){
   vec3 body = mix(shal, deep, clamp(dist / (uScale * 8.0), 0.0, 1.0));
   /* r396: a ship's shadow on the water. The light that comes back out of it, the glitter and the white water lose the sun
      and keep the sky's share; what the surface reflects of the sky is the same in the shadow as out of it. */
+  body = mix(body, vec3(0.085, 0.205, 0.235), air);   // r400: water with bubbles in it sends light back
   float vis = shadowOn(vP, vec3(0.0, 1.0, 0.0));
   float sunless = mix(0.38, 1.0, vis);             // class: LIGHT's sky against its sun at 48 degrees
   body *= sunless;
@@ -381,32 +418,7 @@ void main(){
   if (foam > 2e-5) foam *= streakFade > 0.0 ? mix(0.485, smoothstep(0.36, 0.62, fbm(vP.xz * 0.9 + vec2(drift * 1.2, 0.0))), streakFade) : 0.485;
   col = mix(col, vec3(0.86, 0.90, 0.92) * sunless, clamp(foam, 0.0, 0.9));
 
-  /* ── THEIR WAKES — one call per hull with way on, the subject in slot 0 ─────────────
-     Overlapping wakes ADD before the clamp: two hulls' aerated water in the same patch of
-     sea really is brighter than one's, up to the same ceiling one ship already had. */
-  float w = 0.0;
-#ifdef WAKE_HUB
-  /* r398: a fleet's forty wakes are looked up on a grid laid over it, so a pixel asks for the four that can reach it and no others */
-  vec2 wg = (vP.xz - uWakeHub.xy) * uWakeHub.z;
-  if (wg.x > 0.0 && wg.x < 1.0 && wg.y > 0.0 && wg.y < 1.0) {
-    vec4 id = texture2D(uWakeGrid, wg) * 255.0;
-    for (int k = 0; k < 4; k++) {
-      float n = k == 0 ? id.x : (k == 1 ? id.y : (k == 2 ? id.z : id.w));
-      if (n < 0.5) break;
-      float cx = (n - 0.5) / float(MAX_WAKES);
-      vec4 wp = texture2D(uWakeTab, vec2(cx, 0.25)), wb = texture2D(uWakeTab, vec2(cx, 0.75));
-      w += shipWake(vP.xz - wp.xy, wp.zw, wb.x, wb.y, wb.z, dist, drift);
-    }
-  }
-#else
-  for (int i = 0; i < MAX_WAKES; i++) {
-    if (i >= uWakeN) break;
-    vec2 wr = vP.xz - uWakePose[i].xy;
-    if (dot(wr, wr) > uWakeBody[i].w) continue;        // r398: w is the square of how far from her any of it can reach (SHIPS_SEA.wakeReach2)
-    w += shipWake(vP.xz - uWakePose[i].xy, uWakePose[i].zw,
-                  uWakeBody[i].x, uWakeBody[i].y, uWakeBody[i].z, dist, drift);
-  }
-#endif
+  /* ── THE WHITE OF THEIR WAKES, summed above with their waves ── */
   w = clamp(w, 0.0, 0.85);
   /* aerated water is brighter, and it scatters instead of reflecting */
   col = mix(col, vec3(0.88, 0.92, 0.94) * sunless, w);
