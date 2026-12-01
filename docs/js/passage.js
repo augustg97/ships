@@ -31,7 +31,7 @@ PSG.sky.frustumCulled=false;
 PSG.sky.renderOrder=-1000;
 PSG.scene.add(PSG.sky);
 const g=radialDisc(2.0,SEA_R,340,256,6371000.0);
-PSG.sea=new THREE.Mesh(g,new THREE.ShaderMaterial({
+PSG.sea=new THREE.Mesh(g,new window.SHIPS_HULL.ShipMaterial({
 vertexShader:SHADERS['SEA_VERT.vert'],fragmentShader:SHADERS['SEA_FRAG.frag'],
 uniforms:{
 uSun:{value:new THREE.Vector3(0.4,0.7,0.5)},

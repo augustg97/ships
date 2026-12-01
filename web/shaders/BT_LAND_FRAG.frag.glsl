@@ -50,13 +50,12 @@ float vnoiseB(vec2 p){
 }
 
 void main(){
-  /* underwater ground belongs to the SEA's picture, not this one. The sea patch rides with
-     the camera and ends at 2.1 km; beyond it, seabed fragments drawn here painted a darker
-     water than the sea's own haze and turned the patch edge into a hard line across the
-     strait. Discarded, the background — the same horizon colour the sea fades to — owns
-     every water pixel past the patch, exactly as it did before the shore existed, and the
-     land above it still stands. The -1 m skirt keeps the waterline seam closed inshore. */
-  if (vE < -1.0) discard;
+  /* ── r396: THE RASTER DIVIDES THE PIXELS, as it does in the close-up. The sea and the land are two discs whose rings do
+     not match, so beyond 2 km their chords cross wherever low land is within a swell of the sea, and the depth test drew
+     streaks of water over Flanders. The sea leaves every pixel whose ground is land (SEA_FRAG, uHasDepth 2); the land
+     leaves the rest, but for what its own chord stands over the water there (a headland's front wall). */
+  float eF = shoreElevF(vLL);
+  if (eF <= 0.0 && vE < 2.0) discard;
   float dist = length(vP - uCam);
   /* the stencil follows the ground one pixel covers: the data is ~30 m, so never finer */
   float stepM = max(30.0, dist * 0.02);
@@ -70,7 +69,7 @@ void main(){
 
   /* the named palette: vegetation on the gentle ground, the rock material where the slope
      passes its own threshold, a waterline band where the ground meets the sea */
-  float e0 = max(vE, 0.0);
+  float e0 = max(max(vE, eF), 0.0);
   float slope = 1.0 - nrm.y;                       /* 0 flat .. ~1 cliff */
   float g1 = vnoiseB(vP.xz * 0.011);               /* vegetation patchiness, ~90 m */
   float g2 = vnoiseB(vP.xz * 0.09);                /* ground grain, ~11 m */
@@ -81,7 +80,7 @@ void main(){
   col *= 0.88 + 0.24 * g2;
 
   /* underwater ground: wet dark rock, so the seabed seen through a wave trough is not beige */
-  col = mix(vec3(0.10, 0.14, 0.13), col, smoothstep(-1.5, 0.8, vE));
+  col = mix(vec3(0.10, 0.14, 0.13), col, smoothstep(-1.5, 0.8, e0));
 
   /* lit by the Action's sun and its overcast sky — a fixed ambient, a real lambert */
   float lam = clamp(dot(nrm, normalize(uSun)), 0.0, 1.0);

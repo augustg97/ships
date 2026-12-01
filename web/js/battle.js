@@ -105,13 +105,21 @@ function btInit() {
     uniforms: { uSun: { value: new THREE.Vector3(0.5, 0.72, 0.42).normalize() },
                 uCam: { value: new THREE.Vector3() }, uTime: { value: 0 },
                 uWind: { value: 9 }, uScale: { value: 240 }, uRip: { value: 3000 },
-                uWave: { value: SHIPS_SEA.seaWaveUniform() } },
+                uWave: { value: SHIPS_SEA.seaWaveUniform() },
+                uDepth: { value: null }, uAnchor: { value: new THREE.Vector2() }, uSeaLevel: { value: 0 },   // r396: the sea ends where the shore's raster is land
+                uHasDepth: { value: 0 }, uShoreB: { value: new THREE.Vector4() } },
   }));
   BT.sea.rotation.x = -Math.PI / 2; BT.sea.frustumCulled = false;
   /* after the open-hull depth plug (renderOrder 1), so the sea cannot render inside an
      undecked hull whose floor is below the waterline — see buildShip, round 122 */
   BT.sea.renderOrder = 2;
   BT.scene.add(BT.sea);
+  /* r396: the whole of the water once more, behind the land and writing no depth. Where the sea stops at the shore's raster and
+     the land stands a metre above or below it, a sight line passes between the two, and what it finds is water. */
+  BT.seaBack = new THREE.Mesh(BT.sea.geometry, new THREE.ShaderMaterial({ vertexShader: SEA_VERT, fragmentShader: SEA_FRAG,
+    depthWrite: false, uniforms: { ...BT.sea.material.uniforms, uHasDepth: { value: 0 } } }));
+  BT.seaBack.rotation.x = -Math.PI / 2; BT.seaBack.frustumCulled = false; BT.seaBack.renderOrder = -500; BT.seaBack.visible = false;
+  BT.scene.add(BT.seaBack);
 
   /* powder smoke: quads that bloom and drift down the wind */
   const NS = 460;
@@ -267,7 +275,7 @@ function btSetDay() {
   BT.curMs = isFinite(d.ck) ? d.ck * KN : 0;
   BT.curTo = (isFinite(d.cs) ? d.cs : 0) * Math.PI / 180;
   BT.anc = Array.isArray(d.anc) ? d.anc : [];
-  BT.sea.material.uniforms.uWind.value = 2.5 + d.f * 1.9;
+  BT.sea.material.uniforms.uWind.value = BT.tws;      // r396: the wind the ships sail in; it was 2.5 + 1.9 F, half a force more in a fresh breeze
   const CARD = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
   document.getElementById('btDate').textContent = d.d + ' ' + btYear(BT.spec.year);
   document.getElementById('btWind').innerHTML =
@@ -291,6 +299,7 @@ function btSetDay() {
      shore mesh and the grounding rule both derive lon/lat from local metres through this. */
   BT.dayLonR = d.lon * Math.PI / 180; BT.dayLatR = d.lat * Math.PI / 180;
   if (BT.land) BT.land.material.uniforms.uDay.value.set(BT.dayLonR, BT.dayLatR);
+  BT.sea.material.uniforms.uAnchor.value.set(BT.dayLonR, BT.dayLatR);
   const FL = BT.spec.fleets;
   let gaugeFleet = engSep > 0 ? FL[1] : FL[0];
   BT.gauge = gaugeFleet.name + ' holds the weather gauge';
@@ -404,6 +413,26 @@ const SHORE_PALS = {
               rockS: [0.14, 0.42], bare: [1e5, 2e5, 0.0], shoreHi: 5.0 },
 };
 
+/* r396: GROUND BELOW SEA LEVEL IS NOT SEA UNLESS THE SEA REACHES IT. The elevation says nothing of water: the polders behind
+   Dunkirk lie under sea level and are dry, and were drawn as lakes of open sea with a swell on them. The sea is what is joined to
+   the patch's edge or to a fleet's own station by cells at or under 0; the rest is raised to 0.3 m, in the grid the ships ground
+   on and in the pixels the shaders read. Returns how many cells it raised. */
+function closeBasins(G, W, H, battle, sh, px) {
+  const seen = new Uint8Array(G.length), q = [];
+  const put = i => { if (!seen[i] && G[i] <= 0) { seen[i] = 1; q.push(i); } };
+  for (let x = 0; x < W; x++) { put(x); put((H - 1) * W + x); }
+  for (let y = 0; y < H; y++) { put(y * W); put(y * W + W - 1); }
+  for (const d of battle.campaign || []) for (const [lo, la] of [[d.lon, d.lat], [d.elon, d.elat]]) {
+    const x = Math.floor((lo - sh.lon0) / (sh.lon1 - sh.lon0) * W), y = Math.floor((sh.lat1 - la) / (sh.lat1 - sh.lat0) * H);
+    if (x >= 0 && x < W && y >= 0 && y < H) put(y * W + x);
+  }
+  while (q.length) { const i = q.pop(), x = i % W;
+    if (x > 0) put(i - 1); if (x < W - 1) put(i + 1); if (i >= W) put(i - W); if (i < G.length - W) put(i + W); }
+  const v = Math.round((0.3 + 11000) / 20000 * 65535); let n = 0;
+  for (let i = 0; i < G.length; i++) if (G[i] <= 0 && !seen[i]) { G[i] = 0.3; px[i * 4] = v >> 8; px[i * 4 + 1] = v & 255; n++; }
+  return n;
+}
+
 /* ── the shore: a battle that carries a DEM patch gets its coast staged around the fleets ──
    Loaded once per battle through the app's own tile discipline (createImageBitmap with
    colorSpaceConversion 'none' — these PNGs are DATA, and a colour-managed browser quietly
@@ -415,6 +444,7 @@ function btShoreLoad(battle) {
   const sh = battle.shore;
   BT.shoreReady = false; BT.shoreGrid = null; BT.shoreFor = battle.id;
   if (BT.land) BT.land.visible = false;
+  if (BT.sea) BT.sea.material.uniforms.uHasDepth.value = 0;
   if (!sh) { BT.shoreReady = true; return; }
   window.fetchRetry(sh.src, 'blob')
     .then(b => createImageBitmap(b, { colorSpaceConversion: 'none' }))
@@ -424,7 +454,7 @@ function btShoreLoad(battle) {
       cv.width = img.width; cv.height = img.height;
       const cx = cv.getContext('2d', { willReadFrequently: true });
       cx.drawImage(img, 0, 0);
-      const px = cx.getImageData(0, 0, cv.width, cv.height).data;
+      const im = cx.getImageData(0, 0, cv.width, cv.height), px = im.data;
       const G = new Float32Array(cv.width * cv.height);
       /* ⚠ px holds BYTES, 0-255. The shader's decode `(t.r * 65280 + t.g * 255) / 65535`
          is written for GLSL's NORMALIZED channels (t.r = R/255, so t.r * 65280 = R * 256);
@@ -433,6 +463,7 @@ function btShoreLoad(battle) {
          back to, and the live helm refused every step. The byte form of the same decode: */
       for (let i = 0; i < G.length; i++)
         G[i] = (px[i * 4] * 256 + px[i * 4 + 1]) / 65535 * 20000 - 11000;
+      if (closeBasins(G, cv.width, cv.height, battle, sh, px)) cx.putImageData(im, 0, 0);
       BT.shoreGrid = G; BT.shoreW = cv.width; BT.shoreH = cv.height;
       BT.shoreB = { lon0: sh.lon0, lat0: sh.lat0, lon1: sh.lon1, lat1: sh.lat1 };
       /* the GPU half needs the Action's scene; the audit drives this loader headless
@@ -473,6 +504,8 @@ function btShoreLoad(battle) {
       U.uShore.value = tex;
       U.uB.value.set(sh.lon0, sh.lat0, sh.lon1, sh.lat1);
       U.uDay.value.set(BT.dayLonR, BT.dayLatR);
+      const US = BT.sea.material.uniforms;
+      US.uDepth.value = tex; US.uShoreB.value.copy(U.uB.value); US.uAnchor.value.copy(U.uDay.value); US.uHasDepth.value = 2;
       if (!SHORE_PALS[sh.veg])
         console.warn('shore veg "' + sh.veg + '" names no palette — wearing phrygana as a LABELLED fallback');
       const pal = SHORE_PALS[sh.veg] || SHORE_PALS.phrygana;
@@ -639,6 +672,7 @@ function btFrame(now, dt) {
   /* the tessellated patch rides with the camera; the wave field is a function of world
      position, so sliding the mesh beneath it does not move a single crest */
   BT.sea.position.set(BT.cam.position.x, 0, BT.cam.position.z);
+  BT.seaBack.position.copy(BT.sea.position); BT.seaBack.visible = BT.sea.material.uniforms.uHasDepth.value > 1.5;
 
   if (BT.playing) {
     BT.dayT = (BT.dayT || 0) + dt;
@@ -688,4 +722,4 @@ function btStepSmoke(dt, windTo) {
 }
 
 addEventListener('resize', btResize);
-window.SHIPS_BT = { btOpen, btClose, btFrame, btGoDay, btYear, formStation, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };
+window.SHIPS_BT = { closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };

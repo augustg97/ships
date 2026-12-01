@@ -5,6 +5,7 @@ varying vec3 vP; varying vec2 vUv; varying vec3 vN; varying float vCrest;
    this instant's wave has carried its surface — sampling at the displaced position opened
    a one-wave-wide seam of backdrop along every coast, flickering with the phase. */
 varying vec2 vRest;
+varying float vSig;   // r396: the standard deviation of the surface, so a crest is high against its own sea
 uniform float uTime, uWind;
 /* ── ⚠ AND THE WATER WAS FIXED TO THE SHIP ──────────────────────────────────────────────
    The near-field sea is one mesh at the origin of its own scene, and the scene is anchored
@@ -40,7 +41,7 @@ void main() {
   vRest = P.xz;
   vec3 acc = vec3(0.0);
   vec3 nrm = vec3(0.0, 1.0, 0.0);
-  float crest = 0.0;
+  float crest = 0.0, var = 0.0;
   for (int i = 0; i < 4; i++) {
     vec2  d = normalize(uWave[i].xy);
     float L = uWave[i].z;
@@ -61,11 +62,11 @@ void main() {
     nrm.x -= d.x * k * A * co;
     nrm.z -= d.y * k * A * co;
     nrm.y -= Q * k * A * s;
-    crest += s * uWave[i].w;
+    crest += s * uWave[i].w; var += 0.5 * A * A;
   }
   P += acc;
   vP = P;
   vN = normalize(nrm);
-  vCrest = crest;
+  vCrest = crest; vSig = sqrt(var);
   gl_Position = projectionMatrix * viewMatrix * vec4(P, 1.0);
 }

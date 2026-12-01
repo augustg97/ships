@@ -123,7 +123,7 @@ function psgInit(R, globeCamera) {
      cover at 3.5 per cent growth apiece: 4 m between rings at 100 m out, 400 m at 10 km,
      8 km at the far edge. One mesh, every altitude. */
   const g = radialDisc(2.0, SEA_R, 340, 256, 6371000.0);
-  PSG.sea = new THREE.Mesh(g, new THREE.ShaderMaterial({
+  PSG.sea = new THREE.Mesh(g, new window.SHIPS_HULL.ShipMaterial({
     vertexShader: SHADERS['SEA_VERT.vert'], fragmentShader: SHADERS['SEA_FRAG.frag'],
     uniforms: {
       uSun: { value: new THREE.Vector3(0.4, 0.7, 0.5) },

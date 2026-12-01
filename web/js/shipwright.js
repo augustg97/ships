@@ -112,7 +112,7 @@ function swInit() {
      horizon rather than as an edge. Same helper, exported rather than copied: two discs would
      be two models of one sea and they would drift. */
   const gg = window.SHIPS_PSG.radialDisc(40, 26000, 150, 192, 6371000);
-  const gm = new THREE.Mesh(gg, new THREE.ShaderMaterial({
+  const gm = new THREE.Mesh(gg, new window.SHIPS_HULL.ShipMaterial({
     vertexShader: SEA_VERT, fragmentShader: SEA_FRAG,
     uniforms: { uSun: { value: new THREE.Vector3(0.5, 0.72, 0.42).normalize() },
                 uCam: { value: new THREE.Vector3() }, uTime: { value: 0 },
@@ -122,6 +122,7 @@ function swInit() {
                 uWave: { value: SHIPS_SEA.seaWaveUniform(6.5) } },
   }));
   gm.rotation.x = -Math.PI / 2;
+  gm.receiveShadow = true;       // r396: the ship's shadow lies on the water
   gm.frustumCulled = false;      /* a horizon is always around you, like the sky */
   /* after the open-hull depth plug (renderOrder 1), so the sea cannot render inside an
      undecked hull whose floor is below the waterline — see buildShip, round 122 */

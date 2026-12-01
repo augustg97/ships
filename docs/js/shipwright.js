@@ -41,7 +41,7 @@ skyM.frustumCulled=false;
 skyM.renderOrder=-1000;
 SW.sky=skyM;SW.scene.add(skyM);
 const gg=window.SHIPS_PSG.radialDisc(40,26000,150,192,6371000);
-const gm=new THREE.Mesh(gg,new THREE.ShaderMaterial({
+const gm=new THREE.Mesh(gg,new window.SHIPS_HULL.ShipMaterial({
 vertexShader:SEA_VERT,fragmentShader:SEA_FRAG,
 uniforms:{uSun:{value:new THREE.Vector3(0.5,0.72,0.42).normalize()},
 uCam:{value:new THREE.Vector3()},uTime:{value:0},
@@ -49,6 +49,7 @@ uWind:{value:6.5},uScale:{value:150},uRip:{value:3000},
 uWave:{value:SHIPS_SEA.seaWaveUniform(6.5)}},
 }));
 gm.rotation.x=-Math.PI / 2;
+gm.receiveShadow=true;
 gm.frustumCulled=false;
 gm.renderOrder=2;
 SW.ground=gm;SW.scene.add(gm);

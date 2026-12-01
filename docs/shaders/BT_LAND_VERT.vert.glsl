@@ -41,7 +41,9 @@ void main(){
   float lat = uDay.y + P.z / BTL_R;
   float lon = uDay.x - P.x / (BTL_R * max(0.05, cos(lat)));   /* +X is WEST */
   vLL = vec2(lon, lat);
-  float e = shoreElev(vLL);
+  /* r396: no lower than 3 m under the sea. A chord from a hill to a -30 m "outside" vertex put the foot of every far
+     coast under the water it stands before. vE is the DRAWN height, so it is clamped with it. */
+  float e = max(shoreElev(vLL), -3.0);
   vE = e;
   /* the disc already carries the Earth's sagitta in P.y; the land rides on top of it */
   P.y += e;

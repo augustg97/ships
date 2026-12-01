@@ -1,5 +1,7 @@
 precision highp float;
 varying vec3 vP; varying vec2 vUv; varying vec3 vN; varying float vCrest;
+uniform vec2 uDrift;         /* the ground under the patch, see SEA_VERT: a breaker stays where it broke */
+varying float vSig;          /* this sea's own standard deviation, metres */
 varying vec2 vRest;          /* pre-Gerstner ground position — see SEA_VERT */
 uniform vec3 uSun, uCam; uniform float uTime, uWind, uScale;
 /* ── ⚠ HOW FAR THE FINE RIPPLE IS STILL WORTH DRAWING ─────────────────────────────────────
@@ -51,6 +53,8 @@ uniform vec4 uWakePose[MAX_WAKES];
 uniform vec4 uWakeBody[MAX_WAKES];
 uniform int  uWakeN;
 
+#include "SHADOW.chunk.glsl"
+uniform vec4 uShoreB;          // r396: uHasDepth 2: uDepth is the Action's own patch, and these its bounds (lon0, lat0, lon1, lat1), degrees
 uniform sampler2D uDepth;      // the globe's elevation field — RG is 16-bit elevation
 uniform vec2  uAnchor;         // lon, lat of the patch's origin, RADIANS
 uniform float uSeaLevel;       // metres relative to today, for deep time
@@ -70,6 +74,12 @@ vec2 seaUV(vec3 p, out float coslat){
 float seaElevAt(vec3 p){
   float cl;
   vec2 uv = seaUV(p, cl);
+  if (uHasDepth > 1.5) {
+    vec2 q = vec2((uv.x - 0.5) * 360.0, (0.5 - uv.y) * 180.0);
+    q = (q - uShoreB.xy) / (uShoreB.zw - uShoreB.xy);
+    if (q.x <= 0.0 || q.x >= 1.0 || q.y <= 0.0 || q.y >= 1.0) return -30.0;
+    uv = vec2(q.x, 1.0 - q.y);
+  }
   vec3 t = texture2D(uDepth, fract(uv)).rgb;
   return (t.r * 65280.0 + t.g * 255.0) / 65535.0 * SEA_ELEV_SPAN + SEA_ELEV_MIN - uSeaLevel;
 }
@@ -267,6 +277,11 @@ void main(){
   vec3 deep = vec3(0.014, 0.048, 0.086);
   vec3 shal = vec3(0.036, 0.116, 0.146);
   vec3 body = mix(shal, deep, clamp(dist / (uScale * 8.0), 0.0, 1.0));
+  /* r396: a ship's shadow on the water. The light that comes back out of it, the glitter and the white water lose the sun
+     and keep the sky's share; what the surface reflects of the sky is the same in the shadow as out of it. */
+  float vis = shadowOn(vP, vec3(0.0, 1.0, 0.0));
+  float sunless = mix(0.38, 1.0, vis);             // class: LIGHT's sky against its sun at 48 degrees
+  body *= sunless;
 
   /* ── SUBSURFACE SCATTER ON THE BACK OF A WAVE ──────────────────────────────────────
      A wave lit from behind glows green through its crest, because the water there is thin
@@ -297,16 +312,25 @@ void main(){
   float rough = mix(430.0, 38.0, clamp(uWind / 16.0, 0.0, 1.0));
   float spec = pow(max(dot(N, Hv), 0.0), rough);
   float facet = 0.55 + 0.45 * fbm(vP.xz * 1.9 + vec2(drift * 2.2, 0.0));
-  col += vec3(1.0, 0.955, 0.86) * spec * (1.6 * facet) * fres * 4.0;
+  col += vec3(1.0, 0.955, 0.86) * spec * (1.6 * facet) * fres * 4.0 * vis;
 
   /* ── FOAM WHERE THE CREST OUTRUNS ITSELF ───────────────────────────────────────────
      A wave breaks when its crest moves faster than the wave does. Foam therefore belongs on
      the crests and in the streaks that trail off them, and only once there is wind enough. */
-  float breakF = smoothstep(6.0, 14.0, uWind);
-  float crestN = smoothstep(0.35, 0.95, vCrest / max(0.6, 0.9));
+  /* r396: HOW MUCH OF THE SEA IS WHITE IS MEASURED: Monahan and O'Muircheartaigh (1980), W = 3.84e-6 U^3.41, 0.3 per cent
+     of the surface at 7 m/s, 3 per cent at 14. A breaker stands where the crest is high against this sea's own
+     waves AND in a patch some tens of metres long, so the two together, at unit variance, are cut at the height that a share
+     W of a normal surface stands above (Abramowitz and Stegun 26.2.23). Until r396 the crest was in metres against a
+     fixed 0.9, so in a force 6 every crest broke along its whole length and the whitecaps lay in level bands. */
+  float W = clamp(3.84e-6 * pow(max(uWind, 0.1), 3.41) / 0.55, 1e-5, 0.4);   // 0.55: the share of a breaker's patch that is white
+  float tq = sqrt(-2.0 * log(W));
+  float cut = tq - (2.515517 + tq * (0.802853 + tq * 0.010328)) / (1.0 + tq * (1.432788 + tq * (0.189269 + tq * 0.001308)));
+  float patchN = (fbm((vRest + uDrift) * 0.055 + vec2(drift * 0.10, 0.0)) - 0.48) / 0.135;
+  float high = 0.72 * vCrest / max(vSig, 0.02) + 0.69 * patchN;
   float streak = fbm(vP.xz * 0.9 + vec2(drift * 1.2, 0.0));
-  float foam = crestN * breakF * smoothstep(0.42, 0.78, streak);
-  col = mix(col, vec3(0.86, 0.90, 0.92), clamp(foam, 0.0, 0.9));
+  float streakFade = 1.0 - smoothstep(uRip * 0.35, uRip * 1.2, dist);
+  float foam = smoothstep(cut - 0.12, cut + 0.30, high) * mix(0.55, smoothstep(0.36, 0.62, streak), streakFade);
+  col = mix(col, vec3(0.86, 0.90, 0.92) * sunless, clamp(foam, 0.0, 0.9));
 
   /* ── THEIR WAKES — one call per hull with way on, the subject in slot 0 ─────────────
      Overlapping wakes ADD before the clamp: two hulls' aerated water in the same patch of
@@ -319,7 +343,7 @@ void main(){
   }
   w = clamp(w, 0.0, 0.85);
   /* aerated water is brighter, and it scatters instead of reflecting */
-  col = mix(col, vec3(0.88, 0.92, 0.94), w);
+  col = mix(col, vec3(0.88, 0.92, 0.94) * sunless, w);
 
   /* ── ONE ATMOSPHERE — the same law and the same colour the near ground uses ─────────
      uScale is the eye height, so this used to extinguish over a few hundred metres from a

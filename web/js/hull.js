@@ -22234,5 +22234,5 @@ function buildShip(S, opts) {
   return group;
 }
 
-window.SHIPS_HULL = { setLight, SHIP_LIGHT, castShadows, fitSun, spritOf, sheerTableFn, cheekLines, hawseCentres, sideBands, tierPortRows, tierPortStations, steelPerpendiculars, waleFinish, PARTS, readWaleV, buildKeelGeometry, buildFramesGeometry, buildShip, buildHullGeometry, hullSurface, exponentForCm,
+window.SHIPS_HULL = { ShipMaterial, setLight, SHIP_LIGHT, castShadows, fitSun, spritOf, sheerTableFn, cheekLines, hawseCentres, sideBands, tierPortRows, tierPortStations, steelPerpendiculars, waleFinish, PARTS, readWaleV, buildKeelGeometry, buildFramesGeometry, buildShip, buildHullGeometry, hullSurface, exponentForCm,
                       superellipseFullness, surfacePoint, landingStrip, islandSide, sideOver, sideName, linerHouse, netDefenceGeom };

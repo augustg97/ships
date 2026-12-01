@@ -21,11 +21,22 @@ uniform float uPlankW;   // plank width, metres
 uniform float uButtL;    // plank length between butts, metres
 uniform float uPlankRun; // 0 = planks run fore-and-aft (the king plank on the centreline), 1 = athwartships
 #include "COVER.chunk.glsl"
-varying vec3 vLo;
+varying vec3 vLo; varying vec3 vEo;
 
 float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 float noise(vec2 p){ vec2 i=floor(p),f=fract(p); vec2 u=f*f*(3.0-2.0*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),u.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),u.x),u.y); }
+
+/* r396: the share of the pixel that a line of half-width hw covers, its middle d away, on a pixel f across; lines recur
+   every pitch metres, and a pixel that wide holds just their mean. A seam narrower than a pixel is then a faint even line at any
+   range. Until r396 it was a 10 mm line read at one point of the pixel and faded out between 4 and 2 pixels a PLANK,
+   with the footprint taken square on: from above, the caulking of every laid deck stood as rows of black dots. */
+float lineCov(float d, float hw, float f, float pitch) {
+  f = clamp(f, 0.002, pitch);
+  float c = clamp((min(d + 0.5 * f, hw) - max(d - 0.5 * f, -hw)) / f, 0.0, 1.0);
+  float e = pitch - d;                             // the next line, where the pixel reaches it
+  return min(1.0, c + clamp((min(e + 0.5 * f, hw) - max(e - 0.5 * f, -hw)) / f, 0.0, 1.0));
+}
 
 void main(){
   vec3 N = normalize(vN);
@@ -55,8 +66,13 @@ void main(){
     /* seam and butt distances in METRES, so the caulk is ~10 mm on any ship */
     float dSeam = abs(fract(sp) - 0.5) * uPlankW;
     float dButt = abs(fract(bu) - 0.5) * uButtL;
-    float seam = smoothstep(0.004, 0.011, dSeam);
-    float butt = smoothstep(0.005, 0.013, dButt);
+    /* the pixel on the deck: mpp across the line of sight, mpp / sin(elevation) along it */
+    vec3 ev = normalize(vEo); float sy = max(abs(ev.y), 0.03), hl = max(length(ev.xz), 1e-4);
+    float st = mpp / sy, cx = abs(ev.x) / hl, cz = abs(ev.z) / hl;
+    vec2 foot = vec2(sqrt(st * st * cx * cx + mpp * mpp * cz * cz), sqrt(st * st * cz * cz + mpp * mpp * cx * cx));
+    float fA = mix(foot.y, foot.x, uPlankRun), fL = mix(foot.x, foot.y, uPlankRun);
+    float seam = 1.0 - lineCov(dSeam, 0.0075, 1.3 * fA, uPlankW);
+    float butt = 1.0 - lineCov(dButt, 0.0090, 1.3 * fL, uButtL);
     /* each plank is its own tree, sawn on its own day: tone per plank and per length */
     float tone = 0.90 + 0.20 * hash(vec2(pi * 3.1, seg * 5.7));
     float grain = noise(vec2(alongC * 7.0, pi * 31.7)) * 0.6
@@ -69,10 +85,8 @@ void main(){
        fwidth needs an ES-1.00 extension pragma the checker (rightly) refuses, so the
        footprint comes from the camera distance above — a soft fade does not need it
        exact. */
-    float plankPx = uPlankW / max(mpp, 1e-5);
+    float plankPx = uPlankW / max(fA, 1e-5);
     float res = clamp(plankPx * 0.5 - 1.0, 0.0, 1.0);   // 0 below 2 px, full from 4 px
-    seam = mix(1.0, seam, res);
-    butt = mix(1.0, butt, res);
     tone = mix(1.0, tone, res);
     grain = mix(0.5, grain, res);
     col = uCol * tone * (0.86 + 0.24 * grain);
