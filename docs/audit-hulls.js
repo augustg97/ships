@@ -11193,6 +11193,8 @@ for(const[n,m]of[['shipwright',typeof SW!=='undefined'&&SW.ground],['close-up',S
 const u=m.material.uniforms.uMesh,P=m.geometry.attributes.position,I=m.geometry.index;if(!u){say(n,'a sea whose mesh draws waves it cannot hold','no uMesh');continue;}
 let g=0;for(let i=Math.floor(I.count / 2 / 3)*3,e=Math.min(I.count,i+6000);i+2<e;i+=3)for(const[a,b]of[[0,1],[1,2]]){const x=I.getX(i+a),y=I.getX(i+b),rr=Math.max(Math.hypot(P.getX(x),P.getY(x)),Math.hypot(P.getX(y),P.getY(y)));g=Math.max(g,Math.min(Math.abs(Math.hypot(P.getX(x),P.getY(x))-Math.hypot(P.getX(y),P.getY(y)))||1e9,1e9) / rr);}
 if(g<1e8&&u.value<0.9*g)say(n,'a sea whose mesh draws waves it cannot hold',`uMesh ${u.value.toFixed(4)}, the rings stand ${g.toFixed(4)} apart`);}
+for(const n of['SEA_VERT.vert','SEA_FRAG.frag']){const src=SHADERS[n],nums=t=>(t.match(/\d+\.\d+/g)||[]).map(Number).sort().join(),m= /return (1\.5 \* sin[^;]+);/.exec(src),q= /return (1\.5 \* Math\.sin[^;]+);/.exec(SHIPS_SEA.crestPhase?SHIPS_SEA.crestPhase.toString():'');
+if(!m||!q||[...new Set(nums(m[1]).split(','))].join()!==[...new Set(nums(q[1]).split(','))].join()||(src.match(/crestPhase\(/g)||[]).length<2)say('sea.js','a hull and a mesh on two phases',n);}
 const V=SHADERS['SEA_VERT.vert'],G=SHADERS['SEA_FRAG.frag'];
 if(!/smoothstep\(L \/ 5\.0, L \/ 2\.5, r \* uMesh\)/.test(V)||Math.abs(SHIPS_SEA.meshVis(100,13,0.02)-1)>1||Math.abs(SHIPS_SEA.meshVis(100,6,0.02)-(()=>{const k=Math.min(1,Math.max(0,(2-1.2) / 1.2));return 1-k*k*(3-2*k);})())>1e-6)say('sea.js','a hull and a mesh that lose a wave by two laws','meshVis');
 if(/varying\s+vec3\s+vN|vCrest/.test(V+G))say('SEA_FRAG','a wave read at a vertex','the swell’s normal or crest is a varying');

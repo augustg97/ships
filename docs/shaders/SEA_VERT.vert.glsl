@@ -56,7 +56,7 @@ void main() {
     float A = uWave[i].w;
     float k = 6.2831853 / L;
     float c = sqrt(9.81 / k);                       // deep-water phase speed
-    float ph = k * dot(d, P.xz + uDrift) - c * k * uTime;
+    float ph = k * dot(d, P.xz + uDrift) - c * k * uTime + crestPhase(P.xz + uDrift, d, k, c * k, uTime);
     float s = sin(ph), co = cos(ph);
     /* steepness, held below the value at which a Gerstner wave folds through itself */
     float Q = min(0.72 / max(k * A * 4.0, 1e-4), 1.0);

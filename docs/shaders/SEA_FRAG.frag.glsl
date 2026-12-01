@@ -1,5 +1,6 @@
 precision highp float;
 varying vec3 vP; varying vec2 vUv;
+#include "WAVE_MESH.chunk.glsl"
 uniform vec4 uWave[8];        /* the same table the mesh was displaced by */
 uniform vec2 uDrift;         /* the ground under the patch, see SEA_VERT: a breaker stays where it broke */
 varying vec2 vRest;          /* pre-Gerstner ground position — see SEA_VERT */
@@ -277,7 +278,7 @@ void main(){
     vec2  d = normalize(uWave[i].xy);
     float A = uWave[i].w;
     float k = 6.2831853 / max(uWave[i].z, 0.1);
-    float ph = k * dot(d, vRest + uDrift) - sqrt(9.81 * k) * uTime;
+    float om = sqrt(9.81 * k), ph = k * dot(d, vRest + uDrift) - om * uTime + crestPhase(vRest + uDrift, d, k, om, uTime);
     float Q = min(0.72 / max(k * A * 4.0, 1e-4), 1.0);
     float seen = 1.0 - smoothstep(0.9, 5.0, k * length(vec2(dot(d, hv) * fr, dot(d, vec2(-hv.y, hv.x)) * px)));
     float s = sin(ph), co = cos(ph);

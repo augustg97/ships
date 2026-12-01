@@ -24,5 +24,6 @@ async function run(name,edit){
  await run('floatShip outside',f=>f.shipwright+='\nSHIPS_SEA.floatShip(1);');
  await run('not on her marks',f=>f.battle=f.battle.replace('-(proto.userData.waterlineY || 0)','0'));
  await run('a crest read at a vertex',f=>f.shaders=f.shaders.replace('uniform float uBack','varying float vCrest; uniform float uBack'));
+ await run('no crest phase in the hull',f=>f.sea=f.sea.replace('+ crestPhase(x, z, dx, dz, k, c * k, t);','').replace('1.5 * Math.sin(k * 0.11','1.5 * Math.sin(k * 0.21'));
  await run('no uBack on the near sea',f=>f.battle=f.battle.replace('uBack: { value: 0 }',''));
 })();

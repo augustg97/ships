@@ -17,6 +17,7 @@ v.cut("  vec3 nrm = vec3(0.0, 1.0, 0.0);","  for (int i","""  /* r397: a wave is
 """)
 v.rep("uniform vec4 uWave[4];","uniform vec4 uWave[8];   // r397: eight, so a wind's sea has two headings in each of its four bands; a short table leaves the rest at 0")
 v.rep("i < 4; i++) {","i < 8; i++) {\n    if (uWave[i].w <= 0.0) continue;")
+v.rep("float ph = k * dot(d, P.xz + uDrift) - c * k * uTime;","float ph = k * dot(d, P.xz + uDrift) - c * k * uTime + crestPhase(P.xz + uDrift, d, k, c * k, uTime);")
 v.rep("float L = uWave[i].z;","float L = max(uWave[i].z, 0.1);")
 v.cut("    acc.x += Q * A * d.x * co;","  }\n  P += acc;","""    A *= meshVis(ring, L);
     acc.x += Q * A * d.x * co;
@@ -32,10 +33,18 @@ open(SH+'WAVE_MESH.chunk.glsl','w').write("""/* ── WHAT A MESH OF WATER CAN 
    law, and floats a hull on what is left. A mesh that gives no uMesh carries everything. */
 uniform float uMesh;
 float meshVis(float r, float L) { return 1.0 - smoothstep(L / 5.0, L / 2.5, r * uMesh); }
+/* ── A CREST HAS ENDS (round 397). One sine to a wave runs unbroken to the horizon, and eight of them cross in a lattice. A real
+   train is a narrow band, so its crests are some wavelengths long and come in groups; the phase of each wave is carried back
+   and forth along and across its run over nine and fifteen wavelengths, and the pattern travels at the group velocity, half the
+   wave's own. sea.js has the same law (crestPhase). Class figures. */
+float crestPhase(vec2 X, vec2 d, float k, float w, float t) {
+  vec2 n = vec2(-d.y, d.x), Y = X - d * (0.5 * w / k * t);
+  return 1.5 * sin(k * 0.11 * dot(n + 0.35 * d, Y) + 37.0 * k) + 1.5 * sin(k * 0.067 * dot(n - 0.60 * d, Y) + 91.0 * k);
+}
 """)
 # ── the fragment stage ──
 f=F(S+'shaders.head/SEA_FRAG.frag.glsl',SH+'SEA_FRAG.frag.glsl')
-f.rep("varying vec3 vP; varying vec2 vUv; varying vec3 vN; varying float vCrest;","varying vec3 vP; varying vec2 vUv;\nuniform vec4 uWave[8];        /* the same table the mesh was displaced by */")
+f.rep("varying vec3 vP; varying vec2 vUv; varying vec3 vN; varying float vCrest;","varying vec3 vP; varying vec2 vUv;\n#include \"WAVE_MESH.chunk.glsl\"\nuniform vec4 uWave[8];        /* the same table the mesh was displaced by */")
 f.rep("varying float vSig;          /* this sea's own standard deviation, metres */\n","")
 f.rep("""  vec2 rp = vP.xz * 0.42;""","""  /* r397: THE SWELL'S NORMAL, WAVE BY WAVE, AT EVERY PIXEL. px is the water one pixel covers across the line of sight and fr along
      it; a sea is never looked at flatter than its own slopes stand, a tenth. A wave fades as its length comes down to the pixel's,
@@ -51,7 +60,7 @@ f.rep("""  vec2 rp = vP.xz * 0.42;""","""  /* r397: THE SWELL'S NORMAL, WAVE BY 
     vec2  d = normalize(uWave[i].xy);
     float A = uWave[i].w;
     float k = 6.2831853 / max(uWave[i].z, 0.1);
-    float ph = k * dot(d, vRest + uDrift) - sqrt(9.81 * k) * uTime;
+    float om = sqrt(9.81 * k), ph = k * dot(d, vRest + uDrift) - om * uTime + crestPhase(vRest + uDrift, d, k, om, uTime);
     float Q = min(0.72 / max(k * A * 4.0, 1e-4), 1.0);
     float seen = 1.0 - smoothstep(0.9, 5.0, k * length(vec2(dot(d, hv) * fr, dot(d, vec2(-hv.y, hv.x)) * px)));
     float s = sin(ph), co = cos(ph);
@@ -113,6 +122,12 @@ function windSea(U, F, d, to) {
   return Object.assign(out, { Hs, Tp });
 }
 
+/* WAVE_MESH.chunk.glsl's crestPhase, line for line. */
+function crestPhase(x, z, dx, dz, k, w, t) {
+  const nx = -dz, nz = dx, v = 0.5 * w / k * t, a = x - dx * v, b = z - dz * v;
+  return 1.5 * Math.sin(k * 0.11 * ((nx + 0.35 * dx) * a + (nz + 0.35 * dz) * b) + 37.0 * k) + 1.5 * Math.sin(k * 0.067 * ((nx - 0.60 * dx) * a + (nz - 0.60 * dz) * b) + 91.0 * k);
+}
+
 /* WAVE_MESH.chunk.glsl's law: what a mesh whose points stand `mesh` of their distance apart still draws of a wave at r. */
 function meshVis(r, L, mesh) { const k = Math.max(0, Math.min(1, ((r * (mesh || 0)) - L / 5) / (L / 5))); return 1 - k * k * (3 - 2 * k); }
 function seaDrawn(sea, r, mesh) { return seaTable(sea).map(w => [w[0], w[1], w[2], w[3] * meshVis(r, w[2], mesh), w[3]]); }
@@ -141,7 +156,9 @@ s.rep("const A = seaAmp(i, wind), k = 6.2831853 / W[2], co","const A = W[3], k =
 s.rep("      const Q = Math.min(0.72 / Math.max(k * A * 4.0, 1e-4), 1.0);\n      ox","      const Q = Math.min(0.72 / Math.max(k * (W[4] === undefined ? A : W[4]) * 4.0, 1e-4), 1.0);\n      ox")
 s.rep("  let y = 0, pitch = 0, roll = 0;\n  for (let i = 0; i < SEA_WAVES.length; i++) {\n    const W = SEA_WAVES[i];","  let y = 0, pitch = 0, roll = 0;\n  const T = seaTable(wind);\n  for (let i = 0; i < T.length; i++) {\n    const W = T[i];")
 s.rep("    const A = seaAmp(i, wind);\n    const k = 6.2831853 / W[2];","    const A = W[3];\n    const k = 6.2831853 / W[2];")
-s.rep("window.SHIPS_SEA = { restAt,","window.SHIPS_SEA = { seaTable, windSea, meshVis, seaDrawn, rideWater, restAt,")
+s.rep("    const ph = k * (dx * x + dz * z) - c * k * t;","    const ph = k * (dx * x + dz * z) - c * k * t + crestPhase(x, z, dx, dz, k, c * k, t);",2)
+s.rep("co = Math.cos(k * (dx * a + dz * b) - Math.sqrt(9.81 / k) * k * t);","om = Math.sqrt(9.81 * k), co = Math.cos(k * (dx * a + dz * b) - om * t + crestPhase(a, b, dx, dz, k, om, t));")
+s.rep("window.SHIPS_SEA = { restAt,","window.SHIPS_SEA = { crestPhase, seaTable, windSea, meshVis, seaDrawn, rideWater, restAt,")
 s.save()
 # ── passage.js ──
 p=F(S+'passage.head.js',W+'js/passage.js')

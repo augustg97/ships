@@ -87,6 +87,12 @@ function windSea(U, F, d, to) {
   return Object.assign(out, { Hs, Tp });
 }
 
+/* WAVE_MESH.chunk.glsl's crestPhase, line for line. */
+function crestPhase(x, z, dx, dz, k, w, t) {
+  const nx = -dz, nz = dx, v = 0.5 * w / k * t, a = x - dx * v, b = z - dz * v;
+  return 1.5 * Math.sin(k * 0.11 * ((nx + 0.35 * dx) * a + (nz + 0.35 * dz) * b) + 37.0 * k) + 1.5 * Math.sin(k * 0.067 * ((nx - 0.60 * dx) * a + (nz - 0.60 * dz) * b) + 91.0 * k);
+}
+
 /* WAVE_MESH.chunk.glsl's law: what a mesh whose points stand `mesh` of their distance apart still draws of a wave at r. */
 function meshVis(r, L, mesh) { const k = Math.max(0, Math.min(1, ((r * (mesh || 0)) - L / 5) / (L / 5))); return 1 - k * k * (3 - 2 * k); }
 function seaDrawn(sea, r, mesh) { return seaTable(sea).map(w => [w[0], w[1], w[2], w[3] * meshVis(r, w[2], mesh), w[3]]); }
@@ -149,7 +155,7 @@ function seaAt(x, z, t, wind) {
     const A = W[3];
     const k = 6.2831853 / L;
     const c = Math.sqrt(9.81 / k);
-    const ph = k * (dx * x + dz * z) - c * k * t;
+    const ph = k * (dx * x + dz * z) - c * k * t + crestPhase(x, z, dx, dz, k, c * k, t);
     const s = Math.sin(ph), co = Math.cos(ph);
     const Q = Math.min(0.72 / Math.max(k * (W[4] === undefined ? A : W[4]) * 4.0, 1e-4), 1.0);
     y  += A * s;
@@ -170,7 +176,7 @@ function restAt(x, z, t, wind) {
     let ox = 0, oz = 0;
     for (let i = 0; i < T.length; i++) {
       const W = T[i], dl = Math.hypot(W[0], W[1]) || 1, dx = W[0] / dl, dz = W[1] / dl;
-      const A = W[3], k = 6.2831853 / W[2], co = Math.cos(k * (dx * a + dz * b) - Math.sqrt(9.81 / k) * k * t);
+      const A = W[3], k = 6.2831853 / W[2], om = Math.sqrt(9.81 * k), co = Math.cos(k * (dx * a + dz * b) - om * t + crestPhase(a, b, dx, dz, k, om, t));
       const Q = Math.min(0.72 / Math.max(k * (W[4] === undefined ? A : W[4]) * 4.0, 1e-4), 1.0);
       ox += Q * A * dx * co; oz += Q * A * dz * co;
     }
@@ -266,7 +272,7 @@ function floatShip(obj, x, z, heading, lengthM, t, wind, beamM, draughtM) {
     const A = W[3];
     const k = 6.2831853 / W[2];
     const c = Math.sqrt(9.81 / k);
-    const ph = k * (dx * x + dz * z) - c * k * t;
+    const ph = k * (dx * x + dz * z) - c * k * t + crestPhase(x, z, dx, dz, k, c * k, t);
     const s = Math.sin(ph), co = Math.cos(ph);
 
     const muL = dx * hx + dz * hz;        /* cos of the wave's angle to her axis */
@@ -405,5 +411,5 @@ function animateWheels(root, t, speedKn) {
   });
 }
 
-window.SHIPS_SEA = { seaTable, windSea, meshVis, seaDrawn, rideWater, restAt, rippleRange, SEA_WAVES, seaWaveUniform, updateWaveUniform, seaAmp, seaAt, floatShip,
+window.SHIPS_SEA = { crestPhase, seaTable, windSea, meshVis, seaDrawn, rideWater, restAt, rippleRange, SEA_WAVES, seaWaveUniform, updateWaveUniform, seaAmp, seaAt, floatShip,
                      animateOars, animateWheels };

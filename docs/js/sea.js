@@ -27,6 +27,10 @@ const E=B.reduce((q,w)=>q+w[0],0),off=[[11,-15],[17,-12],[31,-26],[48,-41]],out=
 B.forEach(([e,f],i)=>off[i].forEach((a,n)=>{const h=to+a*Math.PI / 180,F=f*(n?0.965:1.035);out.push([-Math.sin(h),Math.cos(h),g*Tp*Tp / (6.2831853*F*F),Math.sqrt(Hs*Hs / 16*e / E)]);}));
 return Object.assign(out,{Hs,Tp});
 }
+function crestPhase(x,z,dx,dz,k,w,t){
+const nx=-dz,nz=dx,v=0.5*w / k*t,a=x-dx*v,b=z-dz*v;
+return 1.5*Math.sin(k*0.11*((nx+0.35*dx)*a+(nz+0.35*dz)*b)+37.0*k)+1.5*Math.sin(k*0.067*((nx-0.60*dx)*a+(nz-0.60*dz)*b)+91.0*k);
+}
 function meshVis(r,L,mesh){const k=Math.max(0,Math.min(1,((r*(mesh||0))-L / 5) / (L / 5)));return 1-k*k*(3-2*k);}
 function seaDrawn(sea,r,mesh){return seaTable(sea).map(w=>[w[0],w[1],w[2],w[3]*meshVis(r,w[2],mesh),w[3]]);}
 function rideWater(o,x,z,yaw,along,loa,t,sea,beam,draught,drift,r,mesh){
@@ -61,7 +65,7 @@ const L=W[2];
 const A=W[3];
 const k=6.2831853 / L;
 const c=Math.sqrt(9.81 / k);
-const ph=k*(dx*x+dz*z)-c*k*t;
+const ph=k*(dx*x+dz*z)-c*k*t+crestPhase(x,z,dx,dz,k,c*k,t);
 const s=Math.sin(ph),co=Math.cos(ph);
 const Q=Math.min(0.72 / Math.max(k*(W[4]===undefined?A:W[4])*4.0,1e-4),1.0);
 y+=A*s;
@@ -79,7 +83,7 @@ for(let n=0;n<3;n++){
 let ox=0,oz=0;
 for(let i=0;i<T.length;i++){
 const W=T[i],dl=Math.hypot(W[0],W[1])||1,dx=W[0] / dl,dz=W[1] / dl;
-const A=W[3],k=6.2831853 / W[2],co=Math.cos(k*(dx*a+dz*b)-Math.sqrt(9.81 / k)*k*t);
+const A=W[3],k=6.2831853 / W[2],om=Math.sqrt(9.81*k),co=Math.cos(k*(dx*a+dz*b)-om*t+crestPhase(a,b,dx,dz,k,om,t));
 const Q=Math.min(0.72 / Math.max(k*(W[4]===undefined?A:W[4])*4.0,1e-4),1.0);
 ox+=Q*A*dx*co;oz+=Q*A*dz*co;
 }
@@ -115,7 +119,7 @@ const dx=W[0] / dl,dz=W[1] / dl;
 const A=W[3];
 const k=6.2831853 / W[2];
 const c=Math.sqrt(9.81 / k);
-const ph=k*(dx*x+dz*z)-c*k*t;
+const ph=k*(dx*x+dz*z)-c*k*t+crestPhase(x,z,dx,dz,k,c*k,t);
 const s=Math.sin(ph),co=Math.cos(ph);
 const muL=dx*hx+dz*hz;
 const muB=dx*tx+dz*tz;
@@ -180,5 +184,5 @@ const omega=(v / Math.max(1,d.R))*0.88;
 o.rotation.z=-d.sgn*omega*t;
 });
 }
-window.SHIPS_SEA={seaTable,windSea,meshVis,seaDrawn,rideWater,restAt,rippleRange,SEA_WAVES,seaWaveUniform,updateWaveUniform,seaAmp,seaAt,floatShip,
+window.SHIPS_SEA={crestPhase,seaTable,windSea,meshVis,seaDrawn,rideWater,restAt,rippleRange,SEA_WAVES,seaWaveUniform,updateWaveUniform,seaAmp,seaAt,floatShip,
 animateOars,animateWheels};
