@@ -5,7 +5,6 @@ precision highp float;
    The normal comes from the elevation field's own gradient, in metres, which is what gives a
    ridge its light and dark side. */
 varying vec3 vP;
-const vec3 HORIZON_C = vec3(0.360, 0.470, 0.585);
 varying vec2 vLL;
 varying float vAmpS;
 varying float vH;
@@ -119,11 +118,12 @@ void main(){
      is the sky's own near-horizon value — and the hour arrives afterwards, as the one factor
      the sky and the sea also apply, so a night coast is a moonlit coast against a moonlit
      sky rather than a black strip under a noon one. See ATMO.chunk.glsl. */
-  col = mix(col, HORIZON_C, 1.0 - exp(-dist / 38000.0));
   col *= atmoBright(uSun);
   col = vec3(1.0) - exp(-max(col, 0.0) * 0.98);
   col = pow(col, vec3(0.4545));
   col = clamp((col - 0.46) * 1.26 + 0.46, 0.0, 1.0);
+  /* r401: after the ground's own tone, so that the haze is the sky's colour on the screen */
+  col = pow(mix(pow(col, vec3(2.2)), skyClear(0.0) * atmoBright(uSun), haze(dist)), vec3(0.4545));
 
   gl_FragColor = vec4(col, 1.0);
 }

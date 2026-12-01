@@ -27,10 +27,8 @@ void main() {
   vec3 D = normalize(vDir);
   float h = clamp(D.y, -0.10, 1.0);
 
-  vec3 zenith  = vec3(0.185, 0.395, 0.740);
-  vec3 horizon = vec3(0.760, 0.845, 0.930);
   /* pow shapes how fast the wash-out falls off with altitude; 0.42 is a clear, dry day */
-  vec3 col = mix(horizon, zenith, pow(clamp(h, 0.0, 1.0), 0.42));
+  vec3 col = skyClear(h);
 
   vec3 L = normalize(uSun);
   float cosA = dot(D, L);

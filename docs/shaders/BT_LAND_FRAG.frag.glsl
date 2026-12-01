@@ -9,10 +9,7 @@ precision highp float;
  * wearing Attic phrygana and limestone because the palette lived here as constants — one
  * coast's dress hardcoded onto every coast to come.
  *
- * ⚠ ONE ATMOSPHERE. The Action's fog is FogExp2(0xa9bcc6, 0.00042) and every hull in the scene
- * fades by three.js's own squared-exponent law. The ground must fade by the SAME law to the
- * SAME colour, or a headland at two kilometres floats in front of the haze that has already
- * swallowed the fleet under it. */
+ * ⚠ ONE ATMOSPHERE. The ground fades by the water's haze to the sky's horizon (ATMO, r401). */
 varying vec3 vP;
 varying vec2 vLL;
 varying float vE;
@@ -21,8 +18,7 @@ uniform sampler2D uShore;
 uniform vec4  uB;
 uniform vec3  uSun;
 uniform vec3  uCam;
-uniform vec3  uFogC;
-uniform float uFogD;
+#include "ATMO.chunk.glsl"
 uniform vec3  uVegLo;   /* vegetation, the sparse end of the patchiness   */
 uniform vec3  uVegHi;   /* vegetation, the dense end                      */
 uniform vec3  uRock;    /* the steep-ground material — limestone, chalk   */
@@ -71,12 +67,20 @@ void main(){
      passes its own threshold, a waterline band where the ground meets the sea */
   float e0 = max(max(vE, eF), 0.0);
   float slope = 1.0 - nrm.y;                       /* 0 flat .. ~1 cliff */
-  float g1 = vnoiseB(vP.xz * 0.011);               /* vegetation patchiness, ~90 m */
-  float g2 = vnoiseB(vP.xz * 0.09);                /* ground grain, ~11 m */
+  float foot = dist * dist * 4.0e-4 / max(uCam.y - vP.y, 1.0);   /* r401: the ground one pixel covers along the line of sight */
+  float g1 = mix(vnoiseB(vP.xz * 0.011), 0.5, smoothstep(45.0, 150.0, foot));   /* vegetation patchiness, ~90 m */
+  float g2 = mix(vnoiseB(vP.xz * 0.09), 0.5, smoothstep(5.0, 18.0, foot));      /* ground grain, ~11 m */
   vec3 veg = mix(uVegLo, uVegHi, g1);
   vec3 col = mix(veg, uRock, smoothstep(uRockS.x, uRockS.y, slope));
   col = mix(col, uRock * 1.06, smoothstep(uBare.x, uBare.y, e0) * uBare.z);
-  col = mix(uShoreC, col, smoothstep(0.8, uShoreHi, e0));
+  /* r401: sand is low ground WITH THE SEA BESIDE IT. By height alone the polders, which are lower than the dunes before them,
+     were a desert of sand to the horizon. Eight looks, 150 m and 450 m off; a basin the sea does not reach is raised (closeBasins). */
+  float by = 0.0;
+  for (int i = 0; i < 8; i++) {
+    float a = 0.7853982 * float(i), r = mod(float(i), 2.0) < 0.5 ? 150.0 : 450.0;
+    by += 1.0 - step(0.0, shoreElevF(vLL + vec2(cos(a) / cl, sin(a)) * r / BTL_R) - 0.001);
+  }
+  col = mix(uShoreC, col, max(smoothstep(0.8, uShoreHi, e0), 1.0 - smoothstep(0.0, 2.0, by)));
   col *= 0.88 + 0.24 * g2;
 
   /* underwater ground: wet dark rock, so the seabed seen through a wave trough is not beige */
@@ -86,9 +90,7 @@ void main(){
   float lam = clamp(dot(nrm, normalize(uSun)), 0.0, 1.0);
   col *= (0.46 + 0.72 * lam);
 
-  /* the Action's own fog law: squared exponent, the hulls' and the background's */
-  float f = 1.0 - exp(-uFogD * uFogD * dist * dist);
-  col = mix(col, uFogC, f);
+  col = pow(mix(pow(col, vec3(2.2)), skyClear(0.0), haze(dist)), vec3(0.4545));
 
   gl_FragColor = vec4(col, 1.0);
 }

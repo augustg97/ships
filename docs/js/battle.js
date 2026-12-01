@@ -16,7 +16,7 @@ BT.renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
 BT.renderer.shadowMap.enabled=true;BT.renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 BT.scene=new THREE.Scene();
 const HORIZON=0xe1ecf7;
-BT.scene.fog=new THREE.FogExp2(HORIZON,0.00042);
+BT.scene.fog=new THREE.FogExp2(HORIZON,0.0000725);
 BT.scene.background=new THREE.Color(HORIZON);
 const SUN=new THREE.Vector3(0.5,0.72,0.42).normalize();
 const sky=new THREE.Mesh(
@@ -324,7 +324,6 @@ uShore:{value:null},uB:{value:new THREE.Vector4()},
 uDay:{value:new THREE.Vector2()},
 uSun:{value:new THREE.Vector3(0.5,0.72,0.42).normalize()},
 uCam:{value:new THREE.Vector3()},
-uFogC:{value:new THREE.Color(0xa9bcc6)},uFogD:{value:0.00042},
 uVegLo:{value:new THREE.Vector3()},uVegHi:{value:new THREE.Vector3()},
 uRock:{value:new THREE.Vector3()},uShoreC:{value:new THREE.Vector3()},
 uRockS:{value:new THREE.Vector2()},uBare:{value:new THREE.Vector3()},

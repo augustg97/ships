@@ -69,9 +69,10 @@ function btInit() {
      which is also, physically, why you lose a ship hull-down before you lose her topsails. */
   /* r395: the dome's colours were written to the screen undecoded, as linear light, so a 0x4d6f8c zenith
      came out 0x132843 and the whole sky stood as a slate over a daylit sea. It is now the sky the Shipwright
-     and the close-up have, under this scene's own sun, and the fog is that sky's horizon. */
+     and the close-up have, under this scene's own sun, and the fog is that sky's horizon.
+     r401: the water's haze (38 km) as three.js has it, equal to it at 5 km: until then the spars faded at 2.4 km and the hulls under them did not. */
   const HORIZON = 0xe1ecf7;
-  BT.scene.fog = new THREE.FogExp2(HORIZON, 0.00042);
+  BT.scene.fog = new THREE.FogExp2(HORIZON, 0.0000725);
   BT.scene.background = new THREE.Color(HORIZON);
   const SUN = new THREE.Vector3(0.5, 0.72, 0.42).normalize();
   const sky = new THREE.Mesh(
@@ -537,7 +538,7 @@ function btShoreLoad(battle) {
               uDay: { value: new THREE.Vector2() },
               uSun: { value: new THREE.Vector3(0.5, 0.72, 0.42).normalize() },
               uCam: { value: new THREE.Vector3() },
-              uFogC: { value: new THREE.Color(0xa9bcc6) }, uFogD: { value: 0.00042 },
+              
               uVegLo: { value: new THREE.Vector3() }, uVegHi: { value: new THREE.Vector3() },
               uRock: { value: new THREE.Vector3() }, uShoreC: { value: new THREE.Vector3() },
               uRockS: { value: new THREE.Vector2() }, uBare: { value: new THREE.Vector3() },

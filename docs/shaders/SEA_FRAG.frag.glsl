@@ -48,7 +48,6 @@ uniform float uRip;
    fills slot 0; JS fills the rest nearest-first. With no way on there is no wake — the
    terms all scale off speed — and with uWakeN at 0 (Shipwright, Action, yard, an empty
    sea) the loop never runs, so water without ships costs what it always cost. */
-const vec3 HORIZON_C = vec3(0.360, 0.470, 0.585);
 #ifndef WAKES
 #define WAKES 6                /* r398: the Action defines more: a fleet is forty hulls and each of them makes a wake */
 #endif
@@ -281,13 +280,14 @@ void main(){
      back of every swell, fading out with distance so the horizon does not boil. */
   /* r397: THE SWELL'S NORMAL, WAVE BY WAVE, AT EVERY PIXEL. px is the water one pixel covers across the line of sight and fr along
      it; a sea is never looked at flatter than its own slopes stand, a tenth. A wave fades as its length comes down to the pixel's,
-     and the slope that is lost with it (lost, the mean square) is not forgotten: it widens the sun's glitter and lifts the angle
-     the sky is seen at. */
+     and the slope that is lost with it is not forgotten: r401 takes what is shown (shownS, the mean square) from the measured
+     slope of the whole sea, and what remains spreads the sun's glitter and lifts the angle the sky is seen at. lost is the
+     wakes' own, over and above the sea's. */
   float px = 2.0 * length(uCam - vP) / max(uRip, 200.0);
   float fr = px / sqrt(V.y * V.y + 0.01);
   vec2 hv = normalize(V.xz + vec2(1e-5, 0.0));
   vec3 wn = vec3(0.0, 1.0, 0.0);
-  float crest = 0.0, varAll = 0.0, varSeen = 0.0, lost = 0.0;
+  float crest = 0.0, varAll = 0.0, varSeen = 0.0, shownS = 0.0, lost = 0.0;
   for (int i = 0; i < 8; i++) {
     if (uWave[i].w <= 0.0) continue;
     vec2  d = normalize(uWave[i].xy);
@@ -296,7 +296,7 @@ void main(){
     float seen = 1.0 - smoothstep(0.9, 5.0, k * length(vec2(dot(d, hv) * fr, dot(d, vec2(-hv.y, hv.x)) * px)));
     float e = 0.5 * A * A;
     varAll += e; varSeen += e * seen * seen;
-    lost += k * k * e * (1.0 - seen * seen);
+    shownS += k * k * e * seen * seen;
     if (seen <= 0.0) continue;                 // nothing of it shows: no sines
     float om = sqrt(9.81 * k), ph = k * dot(d, vRest + uDrift) - om * uTime + crestPhase(vRest + uDrift, d, k, om, uTime);
     float Q = min(0.72 / max(k * A * 4.0, 1e-4), 1.0);
@@ -370,27 +370,37 @@ void main(){
   /* ── SKY, THROUGH FRESNEL ──────────────────────────────────────────────────────────
      Water reflects almost nothing looking straight down and almost everything at a glancing
      angle, which is why the sea is dark under your feet and silver at the horizon. */
+  /* r401: HOW ROUGH THE SEA IS IS MEASURED: Cox and Munk (1954), mean square slope 0.003 + 0.00512 U, from photographs of the sun's
+     glitter. The waves and the ripple drawn above hold some of it, and s2 is the rest: what is finer than a pixel. A third
+     of it is capillary waves that no wave here stands for (class); water full of bubbles is smoother (class). */
+  float s2all = 0.003 + 0.00512 * uWind;
+  float s2 = min((max(s2all - shownS - 0.030 * rs * rs, 0.33 * s2all)) * (1.0 - 0.65 * air) + lost, 0.25);
   float nv = max(dot(N, V), 0.0);
-  float fres = 0.02 + 0.98 * pow(1.0 - min(1.0, sqrt(nv * nv + 0.5 * lost)), 5.0);
-  vec3 zenith  = vec3(0.085, 0.170, 0.290);
-  vec3 horizon = vec3(0.360, 0.470, 0.585);
+  float fres = 0.02 + 0.98 * pow(1.0 - min(1.0, sqrt(nv * nv + 0.5 * s2)), 5.0);
+  /* r401: the sky it reflects is the sky that is drawn over it (skyClear, ATMO), and all of it that Fresnel returns. Until r401 the
+     water had a sky of its own, half as bright, and gave back seven tenths of that. */
   vec3 R = reflect(-V, N);
-  vec3 sky = mix(horizon, zenith, clamp(sqrt(R.y * R.y + 2.0 * lost), 0.0, 1.0));
-  /* ⚠ 0.86 put bright sky into water you are looking straight down into, which is where
-     the sea is nearly black. Schlick already falls off steeply; the extra factor was
-     flattening the whole surface to one milky grey. */
-  vec3 col = mix(body, sky, fres * 0.70);
+  vec3 sky = skyClear(sqrt(R.y * R.y + 2.0 * s2));
+  vec3 col = mix(body, sky, fres);
 
   /* ── SUN GLITTER ───────────────────────────────────────────────────────────────────
      Not one highlight. A sun track is thousands of separate facets each catching the sun for
      an instant, and it spreads as the wind roughens the surface — narrow and mirror-like in a
      calm, a broad shivering road in a blow. */
+  /* r401: the facets are the sea's own slopes, normal about the waves that are drawn, so the radiance is
+     E F p / (4 cos(view) cos^4(tilt)) with Smith's shadowing. E is the sun that lights the foam (0.62 of white, at 48 degrees),
+     through the air mass it comes through, which reddens it as it sets. Until r401 it was a power of a cosine times the
+     view's Fresnel, 0.02 looking down, so from overhead the sun lay on no water and neither a swell nor a wake could be seen. */
   vec3 Hv = normalize(L + V);
-  float rough = mix(430.0, 38.0, clamp(uWind / 16.0, 0.0, 1.0));
-  float wide = 1.0 / (1.0 + 0.5 * lost * rough);       // the lost slopes spread the same light over a wider road
-  float spec = pow(max(dot(N, Hv), 0.0), rough * wide) * wide;
-  float glit = spec * 6.4 * fres * vis;
-  if (glit > 2e-5) col += vec3(1.0, 0.955, 0.86) * glit * (0.55 + 0.45 * fbm(vP.xz * 1.9 + vec2(drift * 2.2, 0.0)));
+  float nh = max(dot(N, Hv), 0.05), t2 = 1.0 / (nh * nh) - 1.0;
+  float ml = max(dot(N, L), 0.02), mv = max(nv, 0.02);
+  if (L.y > 0.0 && t2 < 12.0 * s2) {
+    vec2 al = vec2(ml, mv) / sqrt(s2 * max(1.0 - vec2(ml * ml, mv * mv), 1e-4));
+    vec2 g = max((1.0 - 1.259 * al + 0.396 * al * al) / (3.535 * al + 2.181 * al * al), 0.0) * step(al, vec2(1.6));
+    float F = 0.02 + 0.98 * pow(1.0 - clamp(dot(V, Hv), 0.0, 1.0), 5.0);
+    float glit = F * exp(-t2 / s2) / (3.14159 * s2 * nh * nh * nh * nh * 4.0 * mv * (1.0 + g.x + g.y));
+    col += 3.0 * exp(-vec3(0.10, 0.15, 0.24) / max(L.y, 0.04)) * smoothstep(0.0, 0.03, L.y) * glit * vis;
+  }
 
   /* ── FOAM WHERE THE CREST OUTRUNS ITSELF ───────────────────────────────────────────
      A wave breaks when its crest moves faster than the wave does. Foam therefore belongs on
@@ -428,7 +438,7 @@ void main(){
      deck: the ocean became a featureless dark plate a kilometre from the ship while the coast
      behind it stayed bright. Distance haze is a property of the AIR, not of how high you are
      standing, and 38 km is clear-air visibility over water. */
-  col = mix(col, HORIZON_C, 1.0 - exp(-dist / 38000.0));
+  col = mix(col, skyClear(0.0), haze(dist));
   /* night — one factor on the finished water, the same the sky and the ground hold, so a
      moonlit sea sits under a moonlit sky instead of keeping its noon body. The old form
      dimmed only the haze TARGET, and to 0.10 — darker than anything else in the frame kept

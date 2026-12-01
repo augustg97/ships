@@ -142,7 +142,7 @@ margin-bottom:2px}
 .era-detail .ylab{font-family:var(--serif);font-style:italic;font-size:15px;color:var(--brass);
 min-width:84px;text-align:right;font-variant-numeric:tabular-nums}
 #voyages{position:fixed;right:16px;top:calc(16px + 330px);width:252px;padding:13px 16px 15px;
-max-height:calc(100vh - 430px);overflow-y:auto}
+max-height:calc(100vh - 374px - var(--erabar-h,113px));overflow-y:auto}
 .voy{display:block;width:100%;text-align:left;background:transparent;border:0;
 border-bottom:1px dotted rgba(95,179,161,.16);padding:7px 0;cursor:pointer;color:var(--ink-dim)}
 .voy:hover{color:var(--ink)}

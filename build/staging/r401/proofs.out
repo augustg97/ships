@@ -1,0 +1,46 @@
+new []
+HEAD [
+  'SEA_FRAG | a glitter that is not as wide as the sea is rough | no measured slope',
+  'SEA_FRAG | a glitter with no slopes in it | no lobe of facets',
+  "SEA_FRAG | a glitter that is reflected at the water's angle | Fresnel is not the facet's",
+  'SEA_FRAG | a roughness that counts a wave twice or not at all | s2 is not the sea less what is drawn and the wakes lost',
+  'SEA_FRAG | water that reflects another sky | not skyClear, or not all that Fresnel returns',
+  'SKY_FRAG | a dome that is not the sky the water reflects | no skyClear',
+  "SEA_FRAG.frag | a surface with an atmosphere of its own | not the sky's horizon by haze()",
+  "LAND_FRAG.frag | a surface with an atmosphere of its own | not the sky's horizon by haze()",
+  "BT_LAND_FRAG.frag | a surface with an atmosphere of its own | not the sky's horizon by haze()",
+  'the Action | spars that fade by another air than the sea | at 5 km 0.01 is left of them, and NaN of the water',
+  'BT_LAND_FRAG | sand with no sea beside it | the beach is laid by height alone'
+]
+width [
+  'SEA_FRAG | a glitter that is not as wide as the sea is rough | s2all = 0.003 + 0.0112 * uWind'
+]
+lobe [
+  'SEA_FRAG | a glitter whose facets do not add up to the sea | 0.010 at a slope of 0.01',
+  'SEA_FRAG | a glitter whose facets do not add up to the sea | 0.040 at a slope of 0.04',
+  'SEA_FRAG | a glitter whose facets do not add up to the sea | 0.120 at a slope of 0.12'
+]
+fres [
+  "SEA_FRAG | a glitter that is reflected at the water's angle | Fresnel is not the facet's"
+]
+twice [
+  'SEA_FRAG | a roughness that counts a wave twice or not at all | s2 is not the sea less what is drawn and the wakes lost'
+]
+sky [
+  'SEA_FRAG | water that reflects another sky | not skyClear, or not all that Fresnel returns'
+]
+dome [
+  'SKY_FRAG | a dome that is not the sky the water reflects | no skyClear'
+]
+air [
+  "BT_LAND_FRAG.frag | a surface with an atmosphere of its own | not the sky's horizon by haze()"
+]
+land [
+  "LAND_FRAG.frag | a surface with an atmosphere of its own | not the sky's horizon by haze()"
+]
+sand [
+  'BT_LAND_FRAG | sand with no sea beside it | the beach is laid by height alone'
+]
+fog [
+  'the Action | spars that fade by another air than the sea | at 5 km 0.01 is left of them, and 0.88 of the water'
+]
