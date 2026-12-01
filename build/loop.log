@@ -75005,3 +75005,53 @@ The ship's hulls, decks and sails still receive no cast shadows, and the Shipwri
 ───────────────────────────────────────────────────────────────────────────
 2026-12-01 04:42:15  round starting
   starting the :8149 server
+Round 395 is live (stamp 1796132870 read back from the site), but it ended with one new visual fault in the Action and eight frames not re-checked.
+
+**What changed**
+- **Ship shadows:** hulls, decks, plating and sails now take the sun's shadows, so a jib darkens the fore course and each gun throws a spot on the side below it. At sea no shadow had been drawn before. Last round's note that the close-up already had a shadow map was wrong, and the handoff corrects it.
+- **Shipwright:** its light now stands along the sky's own sun. It was 5.8 degrees off.
+- **The Action:** it has the same blue sky as the other scenes, and its sea runs to the horizon. It had a dark slate sky over a 4.2 km square of water.
+
+**Checks**
+- **Audit:** 33 hulls, 0 problems. It ran before the last edit, which changes only the Action's camera near plane.
+- **New rule:** the shadow rule found a real miss on its first run. The 74's planked barricades took no shadow, and that is fixed.
+- **Frames:** 58 of 66 were scored. 38 moved and were accepted after I looked at them, 19 are inside the gate, and I refused one (`action-myeongnyang`).
+
+**Open for the next round**
+- **New fault:** streaks of sea show on far low land in the Action, at Gravelines and Myeongnyang. The longer sea exposed it, and my near-plane fix only thinned it. The `action-gravelines` baseline I accepted carries these streaks. It is first in the next queue.
+- **Frames to capture first:**
+  - `shipwright`, `shipwright-furled` and `shipwright-ahead` were captured before the barricade fix.
+  - `ship-dhow`, `ship-slave-ship`, `ship-wyoming` and `ship-treasure` came out as the globe. The logs I read, the dhow's and the slave ship's, show dropped connections. The app opens the slave ship correctly, so I count these as capture faults.
+  - `action-salamis` was accepted before the near-plane fix, and its re-capture failed when the disk filled.
+- **Disk:** it filled mid-round and spoiled two captures. I deleted old untracked captures and witness images, and only about 0.3 GB is free. `.git` alone is 9.3 GB, so free at least 2 GB before the next round captures.
+Error: Claude Code could not save all of this session's transcript under /Users/augustgweon/.claude because the disk is full (ENOSPC). If you resume this session, part of the conversation may be missing. Free up space on that disk before the next run.
+  round exited non-zero — the next firing picks up from HANDOFF.md
+2026-12-01 05:57:32  round finished; HEAD is d9afa3b Round 395: receipt counts (38 accepted, 19 inside the gate, 1 refused, 8 carried)
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 23310 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-01 06:07:32  round starting
+  starting the :8149 server
+Round 396 is built, pushed and live at stamp 1796136560, but only half the frame ratchet is scored. 33 of the 66 frames were not captured on the final code.
+
+**What changed**
+- **Ships float on their own water.** Every hull at sea was being placed on waves from another part of the sea. It could stand up to 2 m off its water, with pitch and roll swapped. The new shadow on the water exposed it: the dugout's shadow fell clear of her hull. She now sits within about 6 cm, and her wake starts at her stem.
+- **Shadows on the water.** In the Shipwright and the close-up at sea, the ship in view now shades the water beside her. Her consorts and the neighbouring berths do not yet.
+- **The Action's coast.** The streaks of sea across low land are gone, and the polders behind Dunkirk are no longer drawn as open sea.
+- **Whitecaps.** They now cover the share of the sea measured by Monahan and O'Muircheartaigh. At force 6 that is 2.0%, where the old drawing covered 8.9%.
+- **Decks.** I rewrote how deck seams are drawn, to remove the rows of black dots. The numbers check out, but `shipwright-decks`, the frame that shows it best, failed to capture, so I haven't seen it there.
+
+**Checks**
+- The audit read 33 hulls, 0 problems on the first build. I did not rerun it in full after the two later changes, which touch no hull.
+- I reran the new scene rules after the whitecap change. The floating rule was proved separately: it convicts each of the old faults when put back one at a time.
+- Of the 33 frames scored, 24 moved as predicted and were accepted with reasons. The other 9 were unchanged.
+- `ship-titanic` captured as a globe, from a known loading fault, and was refused. It is one of the 33 carried to the next round.
+- The machine ran at a load of 12–25 throughout, and eight captures timed out.
+
+**Disk space needs your decision.** The disk was full when the round opened, with 0.26 GB free. I tried to delete `Research/baselines/_spin`, 2.8 GB of August capture scratch that can be regenerated. The permission check refused without your approval, so I left it and deleted nothing from earlier rounds. I compressed and de-duplicated untracked files without loss, which took free space to about 1.7 GB. About 1.4 GB was left when I last checked. If you're happy for `_spin` to go, deleting it would give the next rounds real room.
+
+The next queue is in `HANDOFF.md`. The carried frames come first, then the Action's waves, which don't yet grow with the wind.
+2026-12-01 07:19:17  round finished; HEAD is 1518c98 Round 396: receipt counts (33 scored, 24 accepted, 9 inside the gate, 33 carried)
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 35182 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-01 07:29:17  round starting
+  starting the :8149 server
