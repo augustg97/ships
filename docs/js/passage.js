@@ -134,6 +134,13 @@ PSG.orbit=1.15;
 PSG.on=true;
 return true;
 }
+function rideSea(o,x,z,yaw,loa,t,wind,beam,draught){
+const D=PSG.sea?PSG.sea.material.uniforms.uDrift.value:{x:0,y:0};
+const q=SHIPS_SEA.restAt(x+D.x,z+D.y,t,wind);
+const r=SHIPS_SEA.floatShip(o,q.x,q.z,Math.PI / 2-yaw,loa,t,wind,beam,draught);
+o.rotation.x=-r.pitch;o.rotation.z=-r.roll;
+return r;
+}
 function psgShadow(){
 let h=PSG.ship,best=Infinity;
 if(!h&&PSG.fleetPool)for(const e of PSG.fleetPool.values()){
@@ -191,10 +198,7 @@ const yaw=-hdgRad;
 PSG.ship.rotation.set(0,0,0);
 PSG.ship.rotation.order='YXZ';
 PSG.ship.rotation.y=yaw;
-const fl=SHIPS_SEA.floatShip(PSG.ship,0,0,yaw,PSG.loa,t,wind,
-PSG.beam,PSG.draught);
-PSG.ship.rotation.z=fl.pitch;
-PSG.ship.rotation.x=fl.roll;
+rideSea(PSG.ship,0,0,yaw,PSG.loa,t,wind,PSG.beam,PSG.draught);
 if(SHIPS_SEA.animateOars)SHIPS_SEA.animateOars(PSG.ship,t,PSG.loa);
 if(SHIPS_SEA.animateWheels)SHIPS_SEA.animateWheels(PSG.ship,t,4.5);
 const d=PSG.loa*PSG.dist;
@@ -359,18 +363,14 @@ const cs=Math.cos(yaw),sn=Math.sin(yaw);
 const mx=-east+sx*cs+sz*sn,mz=north-sx*sn+sz*cs;
 const myaw=yaw+wob(53.0,79.0,ph*0.77)*0.045;
 mh.rotation.set(0,myaw,0);
-const mfl=SHIPS_SEA.floatShip(mh,mx,mz,yaw,e.loa,t,wind,e.beam,e.draught);
+const mfl=rideSea(mh,mx,mz,myaw,e.loa,t,wind,e.beam,e.draught);
 mh.position.set(mx,drop+mfl.y,mz);
-mh.rotation.z=mfl.pitch;mh.rotation.x=mfl.roll;
 wakes.push({x:mx,z:mz,yaw:myaw,loa:e.loa,
 beam:ves.hull.beam||ves.hull.loa*0.18,
 kn:tr.kn||0,r2:mx*mx+mz*mz});
 }
-const fl=SHIPS_SEA.floatShip(e.holder,-east,north,yaw,e.loa,t,wind,
-e.beam,e.draught);
+const fl=rideSea(e.holder,-east,north,yaw,e.loa,t,wind,e.beam,e.draught);
 e.holder.position.set(-east,drop+fl.y,north);
-e.holder.rotation.z=fl.pitch;
-e.holder.rotation.x=fl.roll;
 if(SHIPS_SEA.animateOars)SHIPS_SEA.animateOars(e.holder,t,e.loa);
 if(SHIPS_SEA.animateWheels)SHIPS_SEA.animateWheels(e.holder,t,4.5);
 wakes.push({x:-east,z:north,yaw,loa:ves.hull.loa,
@@ -416,6 +416,6 @@ e.holder.visible=false;
 if(e.mates)e.mates.forEach(m=>{m.visible=false;});
 }
 }
-window.SHIPS_PSG={psgShadow,PSG,psgInit,psgOpen,psgClose,psgStep,psgFrame,PATCH_M,SEA_R,
+window.SHIPS_PSG={rideSea,psgShadow,PSG,psgInit,psgOpen,psgClose,psgStep,psgFrame,PATCH_M,SEA_R,
 psgDescent,psgDescentActive,psgFleet,psgFleetClear,psgPrebuild,
 DESCENT_M,radialDisc};

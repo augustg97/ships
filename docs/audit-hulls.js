@@ -11154,6 +11154,14 @@ if(!/uHasDepth\s*>\s*1\.5/.test(S)||!/uHasDepth\.value\s*=\s*2/.test(bt))say('ba
 if(!/eF\s*<=\s*0\.0\s*&&\s*vE\s*</.test(L))say('battle.js','a land drawn over the sea','the Action’s ground does not read the shore');
 if(!SHIPS_BT.closeBasins)say('battle.js','a polder drawn as sea','closeBasins is missing');
 const d=SHADERS['DECK_FRAG.frag'];if((d.match(/lineCov\(d(Seam|Butt)/g)||[]).length<2)say('DECK_FRAG','a seam read at one point of the pixel','lineCov is not used on both');}
+if(!SHIPS_PSG.rideSea||!SHIPS_SEA.restAt)say('passage.js','a ship that floats on other water','rideSea is missing');
+else{const P=SHIPS_PSG.PSG,was=P.sea,D={x:1234.5,y:-777.25};let worst=0,at='';
+P.sea={material:{uniforms:{uDrift:{value:D}}}};
+try{for(const yaw of[0,0.7,2.1,-1.3,3.0])for(const t of[1,7.3,22]){const o=new THREE.Object3D();o.rotation.order='YXZ';o.rotation.y=yaw;
+const r=SHIPS_PSG.rideSea(o,31,-52,yaw,3,t,7,0.2,0.3);o.position.set(31,r.y,-52);o.updateMatrixWorld(true);
+for(const[x,z]of[[0,2],[0,-2],[1,0],[-1,0]]){const w=new THREE.Vector3(x,0,z).applyMatrix4(o.matrixWorld),q=SHIPS_SEA.restAt(w.x+D.x,w.z+D.y,t,7),e=Math.abs(SHIPS_SEA.seaAt(q.x,q.z,t,7).y-w.y);if(e>worst){worst=e;at=`yaw ${yaw}, t ${t}, ${x} across and ${z} along`;}}}}finally{P.sea=was;}
+(window.__SUN_REPORT||[]).push('ride '+worst.toFixed(3));
+if(worst>0.12)say('passage.js','a ship that floats on other water',`${worst.toFixed(2)} m from the surface at ${at}`);}
 {const s=await(await fetch('js/app.js',{cache:'no-store'})).text(),i=s.search(/NP\.sky\.visible\s*=\s*false/),j=s.search(/NP\.sky\.visible\s*=\s*true/),w=s.slice(i,j);
 const off=w.search(/scene\.background\s*=\s*null/),r=w.search(/\.render\(scene,\s*camera\)/);
 if(i<0||j<i||off<0||r<off||!/scene\.background\s*=\s*paperBg/.test(w.slice(r)))say('app.js','a sky painted out by the pass after it','the globe is drawn over the near sky with its background colour on');}

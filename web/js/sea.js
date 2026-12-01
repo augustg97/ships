@@ -118,6 +118,23 @@ function seaAt(x, z, t, wind) {
   return { y, nx: nx / n, ny: ny / n, nz: nz / n };
 }
 
+/* r396: the resting point of the water that stands at x, z now: Gerstner's motion carries each point of the surface sideways by as
+   much as it lifts it. Mirrors acc.xz in SEA_VERT; three steps bring it within a centimetre. */
+function restAt(x, z, t, wind) {
+  let a = x, b = z;
+  for (let n = 0; n < 3; n++) {
+    let ox = 0, oz = 0;
+    for (let i = 0; i < SEA_WAVES.length; i++) {
+      const W = SEA_WAVES[i], dl = Math.hypot(W[0], W[1]) || 1, dx = W[0] / dl, dz = W[1] / dl;
+      const A = seaAmp(i, wind), k = 6.2831853 / W[2], co = Math.cos(k * (dx * a + dz * b) - Math.sqrt(9.81 / k) * k * t);
+      const Q = Math.min(0.72 / Math.max(k * A * 4.0, 1e-4), 1.0);
+      ox += Q * A * dx * co; oz += Q * A * dz * co;
+    }
+    a = x - ox; b = z - oz;
+  }
+  return { x: a, z: b };
+}
+
 /* ── float a ship on it ─────────────────────────────────────────────────────────────────
  * ⚠ THE OLD VERSION SAMPLED THE SURFACE AT THREE POINTS AND A SUPERCARRIER BOBBED LIKE A
  * DINGHY. Bow, amidships, stern, mean them for heave, bow-minus-stern for pitch. The instinct
@@ -343,5 +360,5 @@ function animateWheels(root, t, speedKn) {
   });
 }
 
-window.SHIPS_SEA = { rippleRange, SEA_WAVES, seaWaveUniform, updateWaveUniform, seaAmp, seaAt, floatShip,
+window.SHIPS_SEA = { restAt, rippleRange, SEA_WAVES, seaWaveUniform, updateWaveUniform, seaAmp, seaAt, floatShip,
                      animateOars, animateWheels };

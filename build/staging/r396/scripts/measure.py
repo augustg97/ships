@@ -22,10 +22,10 @@ for U in (4,7,9,12.3,15):
     for (dx,dz,L,_),a in zip(W4,A):
         d=np.hypot(dx,dz); s=s+a*np.sin(2*np.pi/L*(dx*X+dz*Z)/d)
     sig=np.sqrt(sum(a*a for a in A)/2)
-    W=3.84e-6*U**3.41; w=np.clip(W/.55,1e-5,.4); t=np.sqrt(-2*np.log(w))
+    W=3.84e-6*U**3.41; w=np.clip(W/.485,1e-5,.4); t=np.sqrt(-2*np.log(w))
     cut=t-(2.515517+t*(.802853+t*.010328))/(1+t*(1.432788+t*(.189269+t*.001308)))
-    hi=.72*s/sig+.69*(n-.48)/.135
-    f=ss(cut-.12,cut+.30,hi)*ss(.36,.62,st)
+    cut=.823*cut+.306; hi=.60*s/sig+.80*(n-.485)/.123
+    f=ss(cut-.10,cut+.10,hi)*ss(.36,.62,st)
     old=ss(.35,.95,s/.9)*ss(6,14,U)*ss(.42,.78,st)
     print('U %.1f  Monahan %.3f%%  drawn %.3f%%  before r396 %.2f%%'%(U,100*W,100*f.mean(),100*old.mean()))
 def cov(d,hw,f,p):

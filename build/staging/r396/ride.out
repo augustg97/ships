@@ -1,0 +1,13 @@
+new tree ride 0.061 0 problems
+no drift ride 2.016 [
+  'a ship that floats on other water: 2.02 m from the surface at yaw 0, t 7.3, 0 across and 2 along'
+]
+axis as the yaw ride 0.365 [
+  'a ship that floats on other water: 0.37 m from the surface at yaw 2.1, t 22, 0 across and 2 along'
+]
+pitch and roll swapped ride 0.296 [
+  'a ship that floats on other water: 0.30 m from the surface at yaw 0, t 22, 0 across and -2 along'
+]
+no resting point ride 0.148 [
+  'a ship that floats on other water: 0.15 m from the surface at yaw 0, t 1, -1 across and 0 along'
+]

@@ -47,6 +47,20 @@ ny-=Q*k*A*s;
 const n=Math.hypot(nx,ny,nz)||1;
 return{y,nx:nx / n,ny:ny / n,nz:nz / n};
 }
+function restAt(x,z,t,wind){
+let a=x,b=z;
+for(let n=0;n<3;n++){
+let ox=0,oz=0;
+for(let i=0;i<SEA_WAVES.length;i++){
+const W=SEA_WAVES[i],dl=Math.hypot(W[0],W[1])||1,dx=W[0] / dl,dz=W[1] / dl;
+const A=seaAmp(i,wind),k=6.2831853 / W[2],co=Math.cos(k*(dx*a+dz*b)-Math.sqrt(9.81 / k)*k*t);
+const Q=Math.min(0.72 / Math.max(k*A*4.0,1e-4),1.0);
+ox+=Q*A*dx*co;oz+=Q*A*dz*co;
+}
+a=x-ox;b=z-oz;
+}
+return{x:a,z:b};
+}
 function sinc(x){
 const a=Math.abs(x);
 return a<1e-3?1-x*x / 6:Math.sin(x) / x;
@@ -139,5 +153,5 @@ const omega=(v / Math.max(1,d.R))*0.88;
 o.rotation.z=-d.sgn*omega*t;
 });
 }
-window.SHIPS_SEA={rippleRange,SEA_WAVES,seaWaveUniform,updateWaveUniform,seaAmp,seaAt,floatShip,
+window.SHIPS_SEA={restAt,rippleRange,SEA_WAVES,seaWaveUniform,updateWaveUniform,seaAmp,seaAt,floatShip,
 animateOars,animateWheels};
