@@ -11205,12 +11205,13 @@ try{for(let k=0;k<50;k++)SHIPS_BT.btFrame(0,0.1);}finally{B.renderer.render=keep
 const sw=B.ships.filter((s,i)=>Math.abs(Math.atan2(Math.sin(s.hd-h0[i]),Math.cos(s.hd-h0[i])))>0.6).length;
 if(sw)say(b.id,'a ship that leaves her course on her station',`${b.campaign[d].d}: ${sw} ships`);
 const under=B.ships.filter(s=>s.thru>0.08).length,U=B.sea.material.uniforms;
-if((b.campaign[d].way||0)>0.3&&B.way>0.15&&!under)say(b.id,'a fleet that lies stopped under sail',b.campaign[d].d);
+if((b.campaign[d].way||0)>0.3&&B.way>0.15&&B.ships.filter(q=>q.thru>0.7*B.way).length<B.ships.length / 2)say(b.id,'a fleet that lies stopped under sail',b.campaign[d].d);
 if(!U.uWakeN||U.uWakeN.value!==Math.min(under,U.uWakePose.value.length))say(b.id,'a ship with no wake',`${b.campaign[d].d}: ${under} under way`);
 else for(let i=0;i<U.uWakeN.value;i++){const P=U.uWakePose.value[i],Q=U.uWakeBody.value[i],s=B.ships.find(q=>Math.hypot(q.x-P.x,q.z-P.y)<0.01),f=s&&new THREE.Vector3(0,0,1).applyQuaternion(s.obj.quaternion);
 if(!s||f.x*P.z+f.z*P.w<0.95){say(b.id,'a wake that is not behind its ship',b.campaign[d].d);break;}
 if(Q.w<Q.x*Q.x){say(b.id,'a wake cut short',`${Math.sqrt(Math.max(0, Q.w)).toFixed(0)} m for a ship of ${Q.x}`);break;}}
 if(!B.over)say(b.id,'water that does not go by a fleet under way','no drift');else if(Math.abs(B.over.length()-B.way*5)>0.06*Math.max(1,B.way*5))say(b.id,'water that does not go by a fleet under way',`${b.campaign[d].d}: ${B.over.length().toFixed(1)} m in 5 s at ${B.way.toFixed(2)} m/s`);}}
+if(!B.sea.material.uniforms.uWakeGrid)say('action','a ship with no wake','no grid');
 SHIPS_BT.btClose();
 for(const[n,m]of[['close-up',SHIPS_PSG.PSG.sea],['action',B.sea]])if(m&&m.material.uniforms.uWakeBody&&!/wakeReach2/.test(await(await fetch('js/'+(n==='action'?'battle':'passage')+'.js',{cache:'no-store'})).text()))say(n,'a wake cut short','uWakeBody.w is not wakeReach2');
 }

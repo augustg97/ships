@@ -40,7 +40,7 @@ uniforms:{uSun:{value:new THREE.Vector3(0.5,0.72,0.42).normalize()},
 uCam:{value:new THREE.Vector3()},uTime:{value:0},
 uWind:{value:9},uScale:{value:240},uRip:{value:3000},
 uWave:{value:SHIPS_SEA.seaWaveUniform()},uMesh:{value:BT.mesh},uBack:{value:0},uDrift:{value:BT.over},
-uWakePose:{value:Array.from({length:BT_WAKES},()=>new THREE.Vector4())},uWakeBody:{value:Array.from({length:BT_WAKES},()=>new THREE.Vector4())},uWakeN:{value:0},uWakeHub:{value:new THREE.Vector3()},
+uWakePose:{value:Array.from({length:BT_WAKES},()=>new THREE.Vector4())},uWakeBody:{value:Array.from({length:BT_WAKES},()=>new THREE.Vector4())},uWakeN:{value:0},uWakeHub:{value:new THREE.Vector3()},uWakeGrid:{value:new THREE.DataTexture(new Uint8Array(64*64*4),64,64)},uWakeTab:{value:new THREE.DataTexture(new Float32Array(BT_WAKES*2*4),BT_WAKES,2,THREE.RGBAFormat,THREE.FloatType)},
 uDepth:{value:null},uAnchor:{value:new THREE.Vector2()},uSeaLevel:{value:0},
 uHasDepth:{value:0},uShoreB:{value:new THREE.Vector4()}},
 }));
@@ -443,9 +443,25 @@ const U=BT.sea.material.uniforms;
 const W=BT.ships.filter(s=>s.thru>0.08).sort((a,b)=>a.off-b.off).slice(0,BT_WAKES);
 W.forEach((s,i)=>{U.uWakePose.value[i].set(s.x,s.z,-Math.sin(s.hd),Math.cos(s.hd));U.uWakeBody.value[i].set(s.loa,s.beam,s.thru / KN,SHIPS_SEA.wakeReach2(s.loa,s.beam,s.thru / KN));});
 U.uWakeN.value=W.length;
-const hx=W.reduce((q,s)=>q+s.x,0) / (W.length||1),hz=W.reduce((q,s)=>q+s.z,0) / (W.length||1);
-const hr=W.reduce((q,s,i)=>Math.max(q,Math.hypot(s.x-hx,s.z-hz)+Math.sqrt(U.uWakeBody.value[i].w)),0);
-U.uWakeHub.value.set(hx,hz,hr*hr);
+if(W.length){
+const R2=W.map((s,i)=>Math.sqrt(U.uWakeBody.value[i].w)),lo=[1e9,1e9],hi=[-1e9,-1e9];
+W.forEach((s,i)=>{[s.x,s.z].forEach((c,k)=>{lo[k]=Math.min(lo[k],c-R2[i]);hi[k]=Math.max(hi[k],c+R2[i]);});});
+const size=Math.max(hi[0]-lo[0],hi[1]-lo[1])+1,cell=size / 64,G=U.uWakeGrid.value.image.data,T=U.uWakeTab.value.image.data;
+G.fill(0);U.uWakeHub.value.set(lo[0],lo[1],1 / size);
+W.forEach((s,i)=>{
+const P=U.uWakePose.value[i],Q=U.uWakeBody.value[i],reach=Math.sqrt(Q.w),m=cell*0.75;
+T.set([P.x,P.y,P.z,P.w],i*4);T.set([Q.x,Q.y,Q.z,0],(BT_WAKES+i)*4);
+const c0=Math.max(0,Math.floor((s.x-reach-lo[0]) / cell)),c1=Math.min(63,Math.floor((s.x+reach-lo[0]) / cell));
+const r0=Math.max(0,Math.floor((s.z-reach-lo[1]) / cell)),r1=Math.min(63,Math.floor((s.z+reach-lo[1]) / cell));
+const len=Math.max(Q.x*0.5,Q.x*6*Math.min(1.5,Math.max(0.25,Q.z / 16)));
+for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){
+const dx=lo[0]+(c+0.5)*cell-s.x,dz=lo[1]+(r+0.5)*cell-s.z,al=-(dx*P.z+dz*P.w),ac=Math.abs(-dx*P.w+dz*P.z);
+if(al>len+m||al<-Q.x / 2-Q.y-m||ac>Math.max(0,al+Q.x / 2)*0.3536+Q.y*1.7+m*1.4)continue;
+for(let k=(r*64+c)*4,e=k+4;k<e;k++)if(!G[k]){G[k]=i+1;break;}
+}
+});
+U.uWakeGrid.value.needsUpdate=U.uWakeTab.value.needsUpdate=true;
+}else U.uWakeHub.value.set(0,0,0);
 U.uRip.value=SHIPS_SEA.rippleRange(BT.cam,BT.renderer.domElement.height);
 btStepSmoke(dt,windTo);
 const nearM=Math.max(0.5,Math.min(120,(BT.cam.position.y-60)*0.25));
@@ -466,6 +482,9 @@ btSetDay();
 }
 }
 window.SHIPS_HULL.fitSun(BT.sun,BT.sunDir,new THREE.Vector3(0,12,0),Math.max(60,Math.min(1500,BT.dist*0.6)));
+const key=[BT.spec.id,BT.day,BT.t,BT.dist,BT.ships.length,BT.shoreReady,BT.ships.reduce((q,s)=>q+s.x+s.z,0)].join();
+BT.renderer.shadowMap.autoUpdate=false;
+if(key!==BT.shadowKey){BT.shadowKey=key;BT.renderer.shadowMap.needsUpdate=true;}
 window.SHIPS_HULL.setLight(BT.sunDir);
 BT.renderer.render(BT.scene,BT.cam);
 }

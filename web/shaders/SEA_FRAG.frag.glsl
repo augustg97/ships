@@ -54,7 +54,9 @@ const vec3 HORIZON_C = vec3(0.360, 0.470, 0.585);
 #endif
 const int MAX_WAKES = WAKES;
 #ifdef WAKE_HUB
-uniform vec3 uWakeHub;         // x, z, radius squared
+uniform vec3 uWakeHub;         // the grid's corner and one over its breadth
+uniform sampler2D uWakeGrid;   // 64 cells square, the four hulls whose wakes can reach each (index + 1)
+uniform sampler2D uWakeTab;    // a column to a hull: her pose, her body
 #endif
 uniform vec4 uWakePose[MAX_WAKES];
 uniform vec4 uWakeBody[MAX_WAKES];
@@ -384,9 +386,19 @@ void main(){
      sea really is brighter than one's, up to the same ceiling one ship already had. */
   float w = 0.0;
 #ifdef WAKE_HUB
-  vec2 wh = vP.xz - uWakeHub.xy;
-  if (dot(wh, wh) < uWakeHub.z)                        // r398: one circle about every hull's own, so the open sea asks one question and not forty
-#endif
+  /* r398: a fleet's forty wakes are looked up on a grid laid over it, so a pixel asks for the four that can reach it and no others */
+  vec2 wg = (vP.xz - uWakeHub.xy) * uWakeHub.z;
+  if (wg.x > 0.0 && wg.x < 1.0 && wg.y > 0.0 && wg.y < 1.0) {
+    vec4 id = texture2D(uWakeGrid, wg) * 255.0;
+    for (int k = 0; k < 4; k++) {
+      float n = k == 0 ? id.x : (k == 1 ? id.y : (k == 2 ? id.z : id.w));
+      if (n < 0.5) break;
+      float cx = (n - 0.5) / float(MAX_WAKES);
+      vec4 wp = texture2D(uWakeTab, vec2(cx, 0.25)), wb = texture2D(uWakeTab, vec2(cx, 0.75));
+      w += shipWake(vP.xz - wp.xy, wp.zw, wb.x, wb.y, wb.z, dist, drift);
+    }
+  }
+#else
   for (int i = 0; i < MAX_WAKES; i++) {
     if (i >= uWakeN) break;
     vec2 wr = vP.xz - uWakePose[i].xy;
@@ -394,6 +406,7 @@ void main(){
     w += shipWake(vP.xz - uWakePose[i].xy, uWakePose[i].zw,
                   uWakeBody[i].x, uWakeBody[i].y, uWakeBody[i].z, dist, drift);
   }
+#endif
   w = clamp(w, 0.0, 0.85);
   /* aerated water is brighter, and it scatters instead of reflecting */
   col = mix(col, vec3(0.88, 0.92, 0.94) * sunless, w);
