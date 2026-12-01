@@ -14,7 +14,7 @@ panokseon 12a7ccecc7 113228
 sekibune 0badeac196 95839
 fluyt ec03749c99 107755
 east-indiaman 164fb0abed 194426
-ship-of-the-line 9cc0808174 895030
+ship-of-the-line 25b7ba9005 586146
 slave-ship d84cb7044c 114117
 wyoming ecab1477bd 254523
 preussen 3dfb1b7e6d 174602

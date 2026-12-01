@@ -1,0 +1,102 @@
+[
+ {
+  "id": "ship-of-the-line",
+  "rule": "a stem off its sweep",
+  "detail": "the foreside at y -4.74 stands 0.179 m off Steel's arc"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "planking off the stem's after side",
+  "detail": "a hood-end 0.135 m off it"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a bowsprit off its stive",
+  "detail": "23.96 degrees, Steel's 1 ft 4 in in a yard is 26.39"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a head part missing",
+  "detail": "hairBracket: 1 drawn, 2 wanted"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a knee of the head off its reach",
+  "detail": "15.40 ft before the stem, Steel 15 ft 0 in"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a figure off its height",
+  "detail": "7.014 m, Steel's 42 ft 0 in is 7.214"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a main rail off its height at the stem",
+  "detail": "starboard: 4.867 m, Steel's 34 ft 0 in is 4.775"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a main rail off its height at the stem",
+  "detail": "port: 4.867 m, Steel's 34 ft 0 in is 4.775"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "head timbers off their stations",
+  "detail": "0.75, 4.00, 7.60 ft before the stem; Steel's foremost is 8 ft 0 in, the others at the stem and evenly between"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a boomkin off its angle",
+  "detail": "starboard: 30.0 degrees to the middle line, Steel 36"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a boomkin off its angle",
+  "detail": "port: 30.0 degrees to the middle line, Steel 36"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a ledge through the main rail",
+  "detail": "a ledge at x -27.31 stands 0.103 m outside it"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "the ship's side standing before the beakhead's bulkhead",
+  "detail": "planking: 42 vertices over the platform, to x -25.23"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "the ship's side standing before the beakhead's bulkhead",
+  "detail": "rail: 156 vertices over the platform, to x -27.18"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "the ship's side standing before the beakhead's bulkhead",
+  "detail": "forecast: 10 vertices over the platform, to x -25.23"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "the ship's side standing before the beakhead's bulkhead",
+  "detail": "forecast: 2 vertices over the platform, to x -25.23"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a beakhead's bulkhead off its station",
+  "detail": "x -25.272, Steel's 7 ft 6 in abaft the stem is -25.138"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a beakhead's planksheer off its height",
+  "detail": "1.040 m over the forecastle's deck, Folio LV 2 ft 9 in"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a beakhead's stanchions off their spacing",
+  "detail": "0.914, 0.912, 0.762, 0.762 m in the clear from the side; Steel 0.914, 0.762, then about 0.762"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a beakhead's platform off the side",
+  "detail": "its edge at x -25.23 stands 0.263 m off the planking"
+ }
+]

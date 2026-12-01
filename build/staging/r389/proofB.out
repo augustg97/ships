@@ -1,0 +1,202 @@
+[
+ {
+  "id": "ship-of-the-line",
+  "rule": "a stem off its sweep",
+  "detail": "the foreside at y -3.08 stands 4.032 m off Steel's arc"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a stem's head off its height",
+  "detail": "6.101 m over the water, Steel's 35 ft 9 in is 5.309"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "planking off the stem's after side",
+  "detail": "a hood-end 1.777 m off it"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a swept stem off the foremost perpendicular",
+  "detail": "the masts register it at x -27.379, the stem is swept from -27.0686"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a bowsprit off its stive",
+  "detail": "22.00 degrees, Steel's 1 ft 4 in in a yard is 26.39"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a bowsprit off the stem's head",
+  "detail": "its under side stands -2.261 m over it"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a bowsprit that ends at the stem",
+  "detail": "no heel inboard"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a head part missing",
+  "detail": "knee: 0 drawn, 1 wanted"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a head part missing",
+  "detail": "mainRail: 0 drawn, 2 wanted"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a head part missing",
+  "detail": "middleRail: 0 drawn, 2 wanted"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a head part missing",
+  "detail": "lowerRail: 0 drawn, 2 wanted"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a head part missing",
+  "detail": "headTimber: 0 drawn, 6 wanted"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a head part missing",
+  "detail": "hairBracket: 0 drawn, 2 wanted"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a head part missing",
+  "detail": "boomkin: 0 drawn, 2 wanted"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a head part missing",
+  "detail": "figure: 0 drawn, 1 wanted"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a head part missing",
+  "detail": "figureHead: 0 drawn, 1 wanted"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a head part missing",
+  "detail": "flat: 0 drawn, 1 wanted"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a head part missing",
+  "detail": "gammoning: 0 drawn, 2 wanted"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a head part missing",
+  "detail": "seat: 0 drawn, 4 wanted"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a beakhead not built",
+  "detail": "platform false, bulkhead false, stanchions false"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a stanchion off the deck",
+  "detail": "the starboard stanchion at x -25.56: its foot at y 5.93 stands 2.02 m from the deck's edge (3.91) at that x (0.12 allowed)"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a stanchion off the deck",
+  "detail": "the port stanchion at x -25.56: its foot at y 5.93 stands 2.02 m from the deck's edge (3.91) at that x (0.12 allowed)"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a coil on the deck",
+  "detail": "the coil of the port jeers of mast 0: its bottom at y 5.862 against the deck's edge at 5.769"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a coil on the deck",
+  "detail": "the coil of the starboard jeers of mast 0: its bottom at y 5.862 against the deck's edge at 5.769"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a coil on the deck",
+  "detail": "the coil of the port clewline of mast 0: its bottom at y 5.862 against the deck's edge at 5.769"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a coil on the deck",
+  "detail": "the coil of the starboard clewline of mast 0: its bottom at y 5.862 against the deck's edge at 5.769"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a coil on the deck",
+  "detail": "the coil of the port clewline of mast 0: its bottom at y 5.862 against the deck's edge at 5.769"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a coil on the deck",
+  "detail": "the coil of the starboard clewline of mast 0: its bottom at y 5.862 against the deck's edge at 5.769"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a coil on the deck",
+  "detail": "the coil of the port clewline of mast 0: its bottom at y 5.962 against the deck's edge at 5.887"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a coil on the deck",
+  "detail": "the coil of the starboard clewline of mast 0: its bottom at y 5.962 against the deck's edge at 5.887"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a coil on the deck",
+  "detail": "the coil of the port buntline of mast 0: its bottom at y 5.862 against the deck's edge at 5.769"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a coil on the deck",
+  "detail": "the coil of the port buntline of mast 0: its bottom at y 5.862 against the deck's edge at 5.769"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a coil on the deck",
+  "detail": "the coil of the starboard buntline of mast 0: its bottom at y 5.862 against the deck's edge at 5.769"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a coil on the deck",
+  "detail": "the coil of the starboard buntline of mast 0: its bottom at y 5.862 against the deck's edge at 5.769"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a coil on the deck",
+  "detail": "the coil of the port buntline of mast 0: its bottom at y 5.962 against the deck's edge at 5.887"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a coil on the deck",
+  "detail": "the coil of the port buntline of mast 0: its bottom at y 5.962 against the deck's edge at 5.887"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a coil on the deck",
+  "detail": "the coil of the starboard buntline of mast 0: its bottom at y 5.962 against the deck's edge at 5.887"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a coil on the deck",
+  "detail": "the coil of the starboard buntline of mast 0: its bottom at y 5.962 against the deck's edge at 5.887"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "an island cover on a closed end",
+  "detail": "Forecastle: a cover opens at -1"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "an island built off its recorded span",
+  "detail": "Forecastle: built x -27.1..-12.2 m, record u 0.02999-0.26 on the loft's deck-level line -25.1..-12.2"
+ }
+]

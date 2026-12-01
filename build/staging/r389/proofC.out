@@ -1,0 +1,17 @@
+[
+ {
+  "id": "ship-of-the-line",
+  "rule": "a hull from a table of bodies on a class stem",
+  "detail": "hull.bodies recorded, hull.stem not swept"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a hull from a table of bodies with a class head",
+  "detail": "hull.bodies recorded, hull.headTable absent"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a hull from a table of bodies with no beakhead",
+  "detail": "hull.bodies recorded, no island has a beakhead"
+ }
+]
