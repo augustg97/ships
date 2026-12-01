@@ -265,7 +265,14 @@ const E=1e-5;
 us.push(dl.breakU-E,dl.breakU+E);
 us.sort((a,b)=>a-b);
 }
+if(S.bodies){const X=bodyTable(S).foreU;for(const t of[0.02,0.06,0.14,0.4,0.75])us.push(t*X);us.sort((a,b)=>a-b);}
 return us;
+}
+function sideOver(S,H,u,y){
+const uc=Math.max(0,Math.min(1,u)),z=Math.abs(surfacePoint(S,H,uc,1.0)[2]);
+const BT=bodyTable(S);
+if(!BT||y<=H.sheer(uc))return z;
+return z+BT.half(uc,y)-BT.half(uc,H.sheer(uc));
 }
 function buildKeelGeometry(S){
 const H=hullSurface(S);
@@ -634,11 +641,15 @@ return{m:Math.max(0.01,0.018*Math.abs(p[2])),from:'class default'};
 function buildWaleGeometry(S,v0,thick,vAt){
 const H=hullSurface(S);
 const pos=[],idx=[];
-const NU=120;
+const US=S.bodies?hullStations(S,420).filter(u=>u>=0.0006&&u<=0.997):null;
+const NU=US?US.length-1:120;
 const vLo=u=>vAt?vAt(u)-vAt.halfV(u):v0-0.5*thick;
 const vHi=u=>vAt?vAt(u)+vAt.halfV(u):v0+0.5*thick;
 const PR=waleProudM(S,H,0.5*(vLo(0.5)+vHi(0.5)));
 const nrm=(u,v)=>{
+if(US){const e=Math.max(1e-5,Math.min(6e-4,u*0.2)),p=surfacePoint(S,H,u-e,v),q=surfacePoint(S,H,Math.min(1,u+e),v),c=surfacePoint(S,H,u,v-0.01),d=surfacePoint(S,H,u,Math.min(1,v+0.01));
+const A=new THREE.Vector3(q[0]-p[0],q[1]-p[1],q[2]-p[2]),N=A.cross(new THREE.Vector3(d[0]-c[0],d[1]-c[1],d[2]-c[2])).normalize();
+if(N.z<0)N.negate();return[N.y,N.z,N.x];}
 const a=surfacePoint(S,H,u,Math.max(0,v-0.01)),b=surfacePoint(S,H,u,Math.min(1,v+0.01));
 let ty=b[1]-a[1],tz=Math.abs(b[2])-Math.abs(a[2]);
 const L=Math.hypot(ty,tz)||1;ty /=L;tz /=L;
@@ -670,13 +681,13 @@ for(let sgn=-1;sgn<=1;sgn+=2){
 const Ti=[],To=[],Bo=[],Bi=[];
 let nMid=null;
 for(let i=0;i<=NU;i++){
-const u=0.012+(i / NU)*0.976;
+const u=US?US[i]:0.012+(i / NU)*0.976;
 const vh=vHi(u),vl=vLo(u);
 const pt=surfacePoint(S,H,u,vh),pb=surfacePoint(S,H,u,vl);
 const nt=nrm(u,vh),nb=nrm(u,vl);
 Ti.push([pt[0],pt[1],sgn*pt[2]]);
-To.push([pt[0],pt[1]+PR.m*nt[0],sgn*(pt[2]+PR.m*nt[1])]);
-Bo.push([pb[0],pb[1]+PR.m*nb[0],sgn*(pb[2]+PR.m*nb[1])]);
+To.push([pt[0]+PR.m*(nt[2]||0),pt[1]+PR.m*nt[0],sgn*(pt[2]+PR.m*nt[1])]);
+Bo.push([pb[0]+PR.m*(nb[2]||0),pb[1]+PR.m*nb[0],sgn*(pb[2]+PR.m*nb[1])]);
 Bi.push([pb[0],pb[1],sgn*pb[2]]);
 if(i===NU>>1)nMid=[0,0.5*(nt[0]+nb[0]),sgn*0.5*(nt[1]+nb[1])];
 }
@@ -1178,6 +1189,60 @@ tl.position.set(xEnd+len / 2,yHead,0);
 add(tl,'rudder-tiller');
 }
 }
+const BODIES=new WeakMap();
+function bodyTable(S){
+const T=S.bodies;
+if(!T)return null;
+if(BODIES.has(T))return BODIES.get(T);
+const FT=0.3048,f=v=>v[0]+v[1] / 12,lpp=f(T.lppFt),R=T.upperSweepFt,halfB=f(T.fore.mainHalfFt[0]),NH=240,HM=56;
+const secs=[];
+for(const[B,aft]of[[T.fore,0],[T.aft,1]])for(let i=0;i<B.timbers.length;i++){
+const raw=[[0,0.75]];
+B.diagonal.forEach((D,k)=>{
+const L=B.diagonalsFt[k][i];if(!L)return;
+const hu=f(D.up),dx=D.base?f(D.base):halfB,dy=D.base?-hu:f(D.side)-hu,n=Math.hypot(dx,dy);
+raw.push([hu+dy*f(L) / n,dx*f(L) / n]);
+});
+const M=f(B.mainHalfFt[i]),t=f(B.topTimberHalfFt[i]),ub=f(B.upperBreadthFt[i]),tt=f(B.topTimberFt[i]);
+const ts=B.topsideFt[i]?f(B.topsideFt[i]):tt+3,th=f(B.topsideHalfFt[i]);
+raw.push([f(B.lowerBreadthFt[i]),M],[ub,M]);
+if(M-t>1.5)raw.push([ub+5,M-(R-Math.sqrt(R*R-25))]);
+raw.push([tt,t],[ts,th]);
+const pts=raw.map(([u,r])=>({u,r})).sort((a,b)=>a.u-b.u).filter((p,k,a)=>!k||p.u-a[k-1].u>0.05);
+const p=pchip(pts),m=(th-t) / (ts-tt),hs=[];
+for(let k=0;k<=NH;k++){const h=HM*k / NH;hs.push(h>ts?th+m*(h-ts):p(h));}
+secs.push({name:B.timbers[i],u:aft?1-f(B.stationFt[i]) / lpp:f(B.stationFt[i]) / lpp,hs,pts,top:ts});
+}
+secs.sort((a,b)=>a.u-b.u);
+const n=secs.length,WING=f(T.aft.lowerBreadthFt[T.aft.timbers.length-1])+0.75,X=secs.map(s=>s.u),du=X.slice(1).map((x,i)=>x-X[i]);
+const rows=[];
+for(let k=0;k<=NH;k++){
+const y=secs.map(s=>s.hs[k]),d=du.map((w,i)=>(y[i+1]-y[i]) / w),m=[d[0]];
+for(let i=1;i<n-1;i++)m.push(d[i-1]*d[i]<=0?0:(2*du[i]+du[i-1]+du[i]+2*du[i-1]) / ((2*du[i]+du[i-1]) / d[i-1]+(du[i]+2*du[i-1]) / d[i]));
+m.push(d[n-2]);
+rows.push({y,m,p:Math.max(0.22,Math.min(1,d[0]*X[0] / Math.max(0.2,y[0])))});
+}
+const at=(k,u)=>{
+const{y,m,p}=rows[k];
+if(u<=X[0])return y[0]*Math.pow(Math.max(0,u) / X[0],p);
+if(u>=X[n-1]){
+const t=Math.min(1,(u-X[n-1]) / (1-X[n-1])),h=HM*k / NH,on=Math.max(0.4,y[n-1]+m[n-1]*(u-X[n-1]));
+const tuck=Math.sqrt(Math.max(0,Math.min(1,(h-(WING-8)) / 8))),end=0.4+(Math.max(0.4,y[n-1]+m[n-1]*(1-X[n-1]))-0.4)*tuck;
+return on+(end-Math.max(0.4,y[n-1]+m[n-1]*(1-X[n-1])))*t*t;
+}
+let i=0;while(u>X[i+1])i++;
+const t=(u-X[i]) / du[i],t2=t*t,t3=t2*t;
+return(2*t3-3*t2+1)*y[i]+(t3-2*t2+t)*du[i]*m[i]+(-2*t3+3*t2)*y[i+1]+(t3-t2)*du[i]*m[i+1];
+};
+const half=(u,h)=>{
+const q=Math.max(0,Math.min(NH-1e-6,h / HM*NH)),k=Math.floor(q),w=q-k;
+return FT*((1-w)*at(k,u)+w*at(k+1,u));
+};
+const W=S.sheerTable&&S.sheerTable.waterlineOverRabbetFt,wl=W?f(W):f(T.fore.topTimberFt[0])-S.freeboard / FT;
+const out={secs,half:(u,y)=>half(u,y>=0?wl+y / FT:wl*(1+y / S.draught)),wl,foreU:X[0]};
+BODIES.set(T,out);
+return out;
+}
 function surfacePoint(S,H,u,v){
 const L=S.lwl;
 const b=Math.max(H.halfB*H.wl(u),
@@ -1227,6 +1292,9 @@ y*=1-S.sternRound*Math.pow(t,2.0)*Math.pow(k,1.5);
 }
 }
 if(H.straightPost&&u>1-S.run&&fb>0)rakeF=z / fb;
+const BT=bodyTable(S);
+if(BT){const w=1-Math.min(1,v / 0.005);
+y=Math.hypot(BT.half(Math.max(0,Math.min(1,u)),z)*(1-w*w),v>0?0.4*0.055*S.beam / 2*Math.max(0,1-u / 0.05):0);}
 if(H.stemLine&&u<S.forefoot){
 const k=(S.forefoot-u) / S.forefoot;
 return[(u-0.5)*L+(H.stemLine.at(z)[0]+L / 2)*k*k,z,y];
@@ -5007,6 +5075,7 @@ pinRailFrom:!pinRail?'none: depicted before 1600, before belaying pins'
 :BW.pinRailM?'record: bulwark.pinRailM':'class: 0.95 m over the deck',
 pinPitchM:pinPitch,stanchionsX:[]};
 const skinAt=(u,y)=>{const fb=H.sheer(u);
+if(S.bodies&&y>fb){const p=surfacePoint(S,H,u,1);return[p[0],y,sideOver(S,H,u,y)];}
 return surfacePoint(S,H,u,fb>0?Math.max(0.62,Math.min(1,0.62+0.38*y / fb)):1);};
 const wallAt=u=>H.stepTop(u)===null&&railAtU(u)-deckAtU(u)>=0.3;
 const stations=[];
@@ -5091,6 +5160,13 @@ if(run.length<2){run=[];return;}
 const start=base;
 for(const q of run){
 const r=S.capM?S.capM / 1.6:B*0.016;
+if(S.bodies){
+const at=u=>{const c=Math.max(0,Math.min(1,u));return[(c-0.5)*L+H.rake(c),sideOver(S,H,c,railAtU(q.u))];};
+const e=Math.max(1e-5,Math.min(6e-4,q.u*0.2)),p0=at(q.u-e),p1=at(q.u+e),tl=Math.hypot(p1[0]-p0[0],p1[1]-p0[1])||1;
+const nx=-(p1[1]-p0[1]) / tl,nz=(p1[0]-p0[0]) / tl,iz=Math.max(0,q.hb-nz*r);
+pos.push(q.x-nx*r,q.y,sgn*iz,q.x-nx*r,q.y+r*1.6,sgn*iz,q.x+nx*r*0.3,q.y+r*1.6,sgn*(q.hb+nz*r*0.3),q.x+nx*r*0.3,q.y,sgn*(q.hb+nz*r*0.3));
+continue;
+}
 pos.push(q.x,q.y,sgn*(q.hb-r),q.x,q.y+r*1.6,sgn*(q.hb-r),
 q.x,q.y+r*1.6,sgn*(q.hb+r*0.3),q.x,q.y,sgn*(q.hb+r*0.3));
 }
@@ -5107,6 +5183,7 @@ run=[];
 let lastIslC;
 const Ucap=[];
 for(let i=0;i<=NU;i++)Ucap.push(0.035+(i / NU)*0.93);
+if(S.bodies)for(const u of hullStations(S,420))if(u<0.035||u>0.965)Ucap.push(u);
 if(timberIsland)for(const isl of((S.islands&&S.islands.list)||[]))for(const ue of(isl.poop?[...isl.u,H.poopU0(isl)]:isl.u))
 if(ue>0&&ue<1)Ucap.push(ue-0.08 / L,ue+0.08 / L);
 Ucap.sort((a,b)=>a-b);
@@ -5116,7 +5193,7 @@ const islC=(H.poopOf(u)||{}).P||H.islandOf(u);
 if(i&&islC!==lastIslC)flush();
 lastIslC=islC;
 if(!open(u)){flush();continue;}
-run.push({x:(u-0.5)*L+H.rake(u),y:railAtU(u),hb:railHalfAtU(u)});
+run.push({u,x:(u-0.5)*L+H.rake(u),y:railAtU(u),hb:sideOver(S,H,u,railAtU(u))});
 }
 flush();
 }
@@ -7956,7 +8033,8 @@ for(const isl of S.islands.list){
 const P=isl.ports;
 if(!P||!(P.n>0)||!P.u)continue;
 for(let i=0;i<P.n;i++){
-const u=P.n>1?P.u[0]+(P.u[1]-P.u[0])*i / (P.n-1):P.u[0];
+let u=P.n>1?P.u[0]+(P.u[1]-P.u[0])*i / (P.n-1):P.u[0];
+if(P.betweenDeadeyes)u=portBetweenDeadeyes(S,H,u,xAt);
 const sill=H.islandDeck(u)+P.sillM,want=sill+P.hM;
 const head=Math.min(want,H.islandTop(u)-(P.capM||0));
 const dxdu=(xAt(Math.min(1,u+0.002))-xAt(Math.max(0,u-0.002))) / 0.004;
@@ -7965,6 +8043,19 @@ half:Math.abs(surfacePoint(S,H,u,1.0)[2])});
 }
 }
 return out;
+}
+function portBetweenDeadeyes(S,H,u,xAt){
+const x=xAt(u);
+for(const mk of S.masts||[]){
+if(!mk.shrouds||!channelRecordOf(S,mk))continue;
+const xs=shroudFeet(S,H,mk,true).xs;
+let best=null;
+for(let k=0;k+1<xs.length;k++){const m=(xs[k]+xs[k+1]) / 2;if(best===null||Math.abs(m-x)<Math.abs(best-x))best=m;}
+if(best===null||Math.abs(best-x)>(xs[1]-xs[0]) / 2+0.01)continue;
+let a=0,b=1;for(let i=0;i<40;i++){const m=(a+b) / 2;if(xAt(m)<best)a=m;else b=m;}
+return(a+b) / 2;
+}
+return u;
 }
 function buildIslands(S,group,hullMat,mats){
 const gunMat=mats.iron||mats.woodDark;
@@ -8010,7 +8101,7 @@ const halfAt=u=>Math.abs(surfacePoint(S,H,Math.max(0,Math.min(1,u)),1.0)[2]);
 const xAt=u=>(u-0.5)*L+H.rake(u);
 const shellAt=(u,y)=>{
 const uc=Math.max(0,Math.min(1,u));
-if(y>=H.sheer(uc))return[xAt(uc),halfAt(uc)];
+if(y>=H.sheer(uc))return[xAt(uc),sideOver(S,H,uc,y)];
 let a=0,b=1;
 for(let i=0;i<24;i++){const m=(a+b) / 2;if(surfacePoint(S,H,uc,m)[1]<y)a=m;else b=m;}
 const p=surfacePoint(S,H,uc,(a+b) / 2);
@@ -8047,7 +8138,7 @@ dm.userData.poopDeck={name:P.name,u0:uP,u1,lengthM:P.lengthM};
 pg.add(dm);
 const xF=xAt(uP),hB=(P.plankM||0.064)+0.02,SET=0.5;
 const uB=(()=>{let a=uP,b=u1;for(let i=0;i<40;i++){const m=(a+b) / 2;if(xAt(m)<xF+SET)a=m;else b=m;}return(a+b) / 2;})();
-const y0=H.islandDeck(uB)-0.01,hw=halfAt(uB)-0.02,plankW=0.23,nP=Math.max(8,Math.round(2*hw / plankW));
+const y0=H.islandDeck(uB)-0.01,hw=sideOver(S,H,uB,yD(uB,0))-0.02,plankW=0.23,nP=Math.max(8,Math.round(2*hw / plankW));
 const bp=[],bi=[],bc=[];
 for(let i=0;i<nP;i++){
 const za=-hw+2*hw*i / nP+0.006,zb=-hw+2*hw*(i+1) / nP-0.006,n=bp.length / 3;
@@ -8067,7 +8158,7 @@ const back=new THREE.Mesh(new THREE.BoxGeometry(0.02,yD(uB,0.6)-hB-y0,2*hw),dark
 back.position.set(xF+SET+0.02,(y0+yD(uB,0.6)-hB) / 2,0);pg.add(back);
 const sided=P.breastBeamM?P.breastBeamM[0]:0.3,deep=P.breastBeamM?P.breastBeamM[1]:0.25;
 for(let j=0;j<NW;j++){
-const f0=-1+2*j / NW,f1=f0+2 / NW,hh=halfAt(uP)-0.03,za=f0*hh,zb=f1*hh;
+const f0=-1+2*j / NW,f1=f0+2 / NW,hh=sideOver(S,H,uP,H.poopDeck(uP+1e-5))-0.03,za=f0*hh,zb=f1*hh;
 const ya=yD(uP+1e-5,f0)-hB+0.02-deep / 2,yb=yD(uP+1e-5,f1)-hB+0.02-deep / 2;
 const bx=new THREE.Mesh(new THREE.BoxGeometry(sided,deep,Math.hypot(zb-za,yb-ya)+0.01),wood);
 bx.position.set(xF+sided / 2+0.01,(ya+yb) / 2,(za+zb) / 2);bx.rotation.x=-Math.atan2(yb-ya,zb-za);
@@ -8078,7 +8169,7 @@ const fr=new THREE.Mesh(new THREE.BoxGeometry(0.05,1.82,0.92),dark),dr=new THREE
 fr.position.set(xF+SET-0.01,y0+0.92,sg*hw*0.42);dr.position.set(xF+SET-0.02,y0+0.87,sg*hw*0.42);
 pg.add(fr,dr);
 }
-const rH=P.railM||0.914,nS=10,hr=halfAt(uP)-0.12;
+const rH=P.railM||0.914,nS=10,hr=sideOver(S,H,uP,H.poopDeck(uP+1e-5))-0.12;
 const at=f=>[xF+0.12,yD(uP+1e-5,f),f*hr];
 for(let i=0;i<=nS;i++){const f=-1+2*i / nS,[x,y,z]=at(f);
 const st=new THREE.Mesh(new THREE.BoxGeometry(0.09,rH,0.09),wood);st.position.set(x,y+rH / 2-0.02,z);pg.add(st);}
@@ -8095,8 +8186,11 @@ const u0=isl.u[0],u1=isl.u[1],closedFwd=u0<=0,closedAft=u1>=1;
 const top=u=>Math.max(H.islandTop(u),H.sheer(u)+0.05);
 const iDeck=H.islandDeck;
 const g=new THREE.Group();
-const N=Math.max(10,Math.round((u1-u0)*L / 1.6));
+const BS=S.bodies?hullStations(S,420).filter(u=>u>u0&&u<u1):null;
+if(BS){BS.unshift(u0);BS.push(u1);}
+const N=BS?BS.length-1:Math.max(10,Math.round((u1-u0)*L / 1.6));
 const stU=k=>{
+if(BS)return BS[k];
 const t=k / N;
 return u0+(u1-u0)*(closedFwd&&!closedAft?t*t:closedAft&&!closedFwd?1-(1-t)*(1-t):t);
 };
@@ -8123,7 +8217,7 @@ pathW.push({ ...p,hi:breast(p.u)},{ ...q,hi:breast(q.u)});
 }
 const wallUv=[];
 for(const p of pathW){
-wall.push(p.x,H.sheer(p.u)-0.02,p.z,p.x,p.hi,p.z);
+wall.push(p.x,H.sheer(p.u)-0.02,p.z,p.x,p.hi,Math.sign(p.z)*sideOver(S,H,p.u,p.hi));
 wallUv.push(...wallUV(p.u,H.sheer(p.u)-0.02), ...wallUV(p.u,p.hi));
 }
 g.add(strip(wall,wallMat,false,wallUv));
@@ -10714,7 +10808,7 @@ function buildQuarterGalleryBay(S,H,QG,g,mats,glass){
 const L=S.lwl;
 const xAt=u=>(u-0.5)*L+H.rake(u);
 const sideAt=(u,y)=>{
-if(y>=H.sheer(u)){const p=surfacePoint(S,H,u,1.0);return[p[0],Math.abs(p[2])];}
+if(y>=H.sheer(u)){const p=surfacePoint(S,H,u,1.0);return[p[0],sideOver(S,H,u,y)];}
 let a=0,b=1;
 for(let i=0;i<24;i++){const m=(a+b) / 2;if(surfacePoint(S,H,u,m)[1]<y)a=m;else b=m;}
 const p=surfacePoint(S,H,u,(a+b) / 2);return[p[0],Math.abs(p[2])];
@@ -10926,7 +11020,7 @@ g.add(tag(rail,'transom'));
 }
 const islT=H.islandTop(1);
 if(QG&&QG.taffrailY!==null&&islT!==null&&QG.taffrailY>islT+0.1){
-const halfT=halfAt(fb)*0.97,yC=QG.taffrailY,yL=yC-(QG.taffrailDepthM||1.0),sh=new THREE.Shape(),N=24;
+const halfT=sideOver(S,H,1,islT)*0.97,yC=QG.taffrailY,yL=yC-(QG.taffrailDepthM||1.0),sh=new THREE.Shape(),N=24;
 const crown=f=>islT+(yC-islT)*Math.pow(Math.cos(f*Math.PI / 2),0.8);
 sh.moveTo(-halfT,yL);sh.lineTo(halfT,yL);
 for(let k=N;k>=0;k--){const f=-1+2*k / N;sh.lineTo(f*halfT,Math.max(yL+0.2,crown(f)));}
@@ -11195,7 +11289,7 @@ const L=S.lwl,cl=u=>Math.max(0,Math.min(1,u));
 const xAt=u=>(u-0.5)*L+H.rake(u);
 const shellHalf=(u,y)=>{
 const uc=cl(u);
-if(y>=H.sheer(uc))return Math.abs(surfacePoint(S,H,uc,1.0)[2]);
+if(y>=H.sheer(uc))return sideOver(S,H,uc,y);
 let a=0,b=1;
 for(let i=0;i<24;i++){const m=(a+b) / 2;if(surfacePoint(S,H,uc,m)[1]<y)a=m;else b=m;}
 return Math.abs(surfacePoint(S,H,uc,(a+b) / 2)[2]);
@@ -11689,7 +11783,7 @@ if(u===null)return null;
 const p=surfacePoint(S,H,u,1),q=surfacePoint(S,H,u,0.9);
 const top=topOf(u);
 if(top<cat.y)
-return{u,v:new THREE.Vector3(x,top+f.rBill+0.02,sgn*(Math.abs(p[2])-f.rBill-0.04)),under:'gunwale',board:false,gunwale:true,sheer:p[1],top};
+return{u,v:new THREE.Vector3(x,top+f.rBill+0.02,sgn*(sideOver(S,H,u,top)-f.rBill-0.04)),under:'gunwale',board:false,gunwale:true,sheer:p[1],top};
 let y=p[1]-gap;
 let under='sheer',board=false;
 if(FC&&FC.rec&&x>=FC.x0&&x<=FC.x1){y=p[1]+FC.tIn+gap+lift;under='bill-board';board=true;}
@@ -11735,7 +11829,7 @@ const half=(x,y)=>{
 const u=uAtXV(S,H,x,0.9,Math.max(0.01,Math.min(0.99,x / L+0.5)));
 if(u===null)return 0;
 const u1=uAtXV(S,H,x,1,u)??u;
-if(surfacePoint(S,H,u1,1)[1]<y){const t=H.islandTop(u1);return t!==null&&y<=t?Math.abs(surfacePoint(S,H,u1,1)[2]):0;}
+if(surfacePoint(S,H,u1,1)[1]<y){const t=H.islandTop(u1);return t!==null&&y<=t?sideOver(S,H,u1,y):0;}
 let a=0,c=1;for(let i=0;i<24;i++){const m=(a+c) / 2;if(surfacePoint(S,H,u,m)[1]<y)a=m;else c=m;}
 return Math.abs(surfacePoint(S,H,u,(a+c) / 2)[2]);
 };
@@ -14169,4 +14263,4 @@ waterlineY:0};
 return group;
 }
 window.SHIPS_HULL={sheerTableFn,cheekLines,hawseCentres,sideBands,tierPortRows,tierPortStations,steelPerpendiculars,waleFinish,PARTS,readWaleV,buildKeelGeometry,buildFramesGeometry,buildShip,buildHullGeometry,hullSurface,exponentForCm,
-superellipseFullness,surfacePoint,landingStrip,islandSide,sideName,linerHouse,netDefenceGeom};
+superellipseFullness,surfacePoint,landingStrip,islandSide,sideOver,sideName,linerHouse,netDefenceGeom};

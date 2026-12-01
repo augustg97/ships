@@ -1,0 +1,17 @@
+[
+ {
+  "id": "ship-of-the-line",
+  "rule": "skin faces with no normal of their own",
+  "detail": "14 of 122974 triangles carry a normal lying in their own plane, at x -25.8 to -25.5, y -0.1 to 0.5"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a cheek off the bow",
+  "detail": "lower: its inner face at x -26.84, y 2.09 stands 0.072 m off the skin's half-breadth there"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a cheek off the bow",
+  "detail": "upper: its inner face at x -27.48, y 3.07 stands 0.076 m off the skin's half-breadth there"
+ }
+]

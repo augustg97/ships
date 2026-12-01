@@ -1,0 +1,42 @@
+[
+ {
+  "id": "ship-of-the-line",
+  "rule": "a cheek off the bow",
+  "detail": "lower: its inner face at x -26.84, y 2.09 stands 0.066 m off the skin's half-breadth there"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a cheek off the bow",
+  "detail": "upper: its inner face at x -27.48, y 3.07 stands 0.070 m off the skin's half-breadth there"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "rail off its deck edge",
+  "detail": "96 of 232 rail stations off the surface edge, worst -0.58 m (inboard) at u 0.934"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "stern furniture off the raked face",
+  "detail": "gallery: 56 vertices inside the stern (1 mesh(es))"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "stern furniture off the raked face",
+  "detail": "gallery: 62 vertices inside the stern (1 mesh(es))"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "stern furniture off the raked face",
+  "detail": "gallery drum 0.32 m off the corner (1 mesh(es))"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "an island's side standing inside the shell",
+  "detail": "Forecastle: a vertex at x -12.8 stands 0.20 m inside the shell's half-breadth"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "an island's side standing inside the shell",
+  "detail": "Quarterdeck: a vertex at x 23.6 stands 0.58 m inside the shell's half-breadth"
+ }
+]

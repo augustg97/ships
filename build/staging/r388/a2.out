@@ -1,0 +1,42 @@
+[
+ {
+  "id": "ship-of-the-line",
+  "rule": "a cheek off the bow",
+  "detail": "lower: its inner face at x -26.84, y 2.09 stands 0.066 m off the skin's half-breadth there"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a cheek off the bow",
+  "detail": "upper: its inner face at x -27.48, y 3.07 stands 0.070 m off the skin's half-breadth there"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the first diagonal, 16.5 ft abaft the foremost perpendicular: 0.487 m, the table 0.670"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the first diagonal, 27.5 ft abaft the foremost perpendicular: 0.508 m, the table 0.937"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the first diagonal, 38.5 ft abaft the foremost perpendicular: 0.680 m, the table 1.042"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the third diagonal, 66 ft abaft the foremost perpendicular: 2.991 m, the table 3.674"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the first diagonal, 66 ft abaft the foremost perpendicular: 0.771 m, the table 1.110"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the first diagonal, 105.3333 ft abaft the foremost perpendicular: 0.615 m, the table 1.093"
+ }
+]
