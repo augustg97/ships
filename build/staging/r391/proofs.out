@@ -1,0 +1,21 @@
+proofA 0 problems
+    
+proofB 48 problems
+    a lower mast's heel off its step | a mast off the table's diameter | a mast off the table's length | a masthead off the table's diameter | a staysail of the record not bent to its stay | a staysail on a stay too flat to set it | a yard off the table's diameter | a yard off the table's length
+proofC 45 problems
+    a lower mast's heel off its step | a mast off the table's diameter | a mast off the table's length | a masthead off the table's diameter | a ship with Steel's sheer and no table of spars | a yard off the table's diameter | a yard off the table's length
+NAMED a topmast 0.5 m short | 3 problems | a mast off the table's length
+NAMED a topgallant mast 0.2 m long | 3 problems | a mast off the table's length
+NAMED the whole mast on the deck less 3 m | 3 problems | a lower mast's heel off its step
+NAMED the fore step left out | 3 problems | a lower mast's heel off its step
+NAMED a straight taper | 9 problems | a mast off the table's diameter
+NAMED a masthead as thick as the mast | 3 problems | a masthead off the table's diameter
+NAMED a topmast's head square | 12 problems | a mast off the table's diameter ; a masthead off the table's diameter
+NAMED the lower masts at a class diameter | 6 problems | a mast off the table's diameter ; a masthead off the table's diameter
+NAMED the yards at 7/8 of the mast | 3 problems | a yard off the table's length
+NAMED the yards' girth from the rate | 1 problems | a yard off the table's diameter
+NAMED a yard's old taper | 9 problems | a yard off the table's diameter
+NAMED a staysail on a class stay | 4 problems | a staysail of the record not bent to its stay ; a staysail on a stay too flat to set it
+NAMED a staysail adrift of its stay | 2 problems | a staysail hanging off its stay
+NAMED a staysail on the wrong stay | 2 problems | a staysail hanging off its stay
+the record without staysailOn | 2 problems | a staysail on a stay too flat to set it — mast 2, staysail 0: 0.34 m in the metre

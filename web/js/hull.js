@@ -2903,7 +2903,8 @@ function gaffTopmastOf(mk, lower) {
    r322 (0y¹⁶⁴): a mast built in two pieces (`only` 2: Vasa's mizzen, and the 1590-1620 hulls' mizzens that take
    its heights) records a top and crosstrees and no truck, because no topgallant mast is built on it; its topmast
    is solved the same way and the third piece, which is never drawn, keeps Steel's half. */
-function squareStackOf(mk, lower, whole) {
+function squareStackOf(mk, lower, whole, S) {
+  { const row = sparRowOf(S, mk); if (row) return { top: FTIN(row.topmastFt), tg: FTIN(row.topgallantFt), from: 'sparTable' }; }   // r391
   const MH = mk.mastHeightsM;
   const twoPiece = mk.only === 2 && MH && MH.truck === undefined;
   if (mk.rig === 'square' && MH && MH.top > 0 && MH.crosstrees > MH.top && (MH.truck > MH.crosstrees || twoPiece)) {
@@ -2926,7 +2927,35 @@ function squareStackOf(mk, lower, whole) {
    its step. It applies only where the mast's length comes from Steel's rule; a recorded height in metres
    is a height over the deck already. A hull with no step record stands its Steel length on the deck,
    and the mast carries userData.stepFrom 'unknown (class fallback)'. */
+/* ── r391: A TABLE OF SPARS ──────────────────────────────────────────────────────────────────
+   Steel 1794, Mastmaking p. 49, gives a rate's masts and yards one by one, each with its length and its
+   diameter. `S.sparTable.masts[i]` is a mast's row: the lower mast (lengthFt, diaIn), the topmast, the
+   topgallant mast, the yards by section, and the step (the cutting-down line over the rabbet of the keel,
+   the keelson and the step on it, in inches). A hull with the record is drawn to it; the rules below are
+   for hulls without one. The profiles are p. 16's quarters. */
+function sparRowOf(S, mk) {
+  const T = S && S.sparTable, i = T && S.masts ? S.masts.indexOf(mk) : -1;
+  return i >= 0 && T.masts[i] ? T.masts[i] : null;
+}
+const FTIN = p => (p[0] * 12 + p[1]) * 0.0254;
+function alongRows(rows, t) {                       // rows of [t, k], rising in t
+  for (let i = 1; i < rows.length; i++) if (t <= rows[i][0]) { const [a, ka] = rows[i - 1], [b, kb] = rows[i]; return ka + (kb - ka) * Math.max(0, Math.min(1, (t - a) / Math.max(1e-6, b - a))); }
+  return rows[rows.length - 1][1];
+}
+/* a mast section's radius by its share of the section's own span: `from` is the partners or the cap below, `head` the foot of its head */
+function sparProfile(diaIn, from, head, topmast) {
+  const q = k => from + (head - from) * k, r = diaIn * 0.0254 / 2, hound = topmast ? head - 0.6 * (1 - head) : head;
+  const rows = [[0, 1], [from, 1], [q(0.25), 60 / 61], [q(0.5), 14 / 15], [q(0.75), 6 / 7]];
+  if (topmast) { if (hound > q(0.75)) rows.push([hound, 13 / 16]); rows.push([head, 9 / 13], [1, 6 / 11]); }
+  else rows.push([head, 3 / 4], [1, 5 / 8]);
+  return { rows, at: t => r * alongRows(rows, t) };
+}
 function mastStepOf(S, mk) {
+  const row = sparRowOf(S, mk);
+  if (row && row.step && S.sheerTable) {             // r391: the step's height is the table's, over the rabbet
+    const st = row.step;
+    return hullSurface(S).deck(mk.at) + FTIN(S.sheerTable.waterlineOverRabbetFt) - (st.cuttingDownIn + st.keelsonIn + st.stepIn) * 0.0254;
+  }
   if (!S || !S.mastStep || !(S.mastStep.belowDeckM > 0) || !mk || !isSteelLength(mk)) return 0;
   return S.mastStep.belowDeckM;
 }
@@ -2988,6 +3017,7 @@ function upperHeadsOf(S, mk, top, tg) {
            tg: { hounds: tg > 0 ? 1 - tgHead / tg : 0.95, headM: tgHead, inPerYd: 3.5, from: 'steel' } };
 }
 function mastLowerOf(mk, steelMain, footY, S) {
+  { const row = sparRowOf(S, mk); if (row) return FTIN(row.lengthFt) - mastStepOf(S, mk); }   // r391
   if (mk.rig === 'square' && mk.mastHeightsM && mk.mastHeightsM.top > 0) return mk.mastHeightsM.top / 0.90;
   /* r329 (0y¹⁷¹): a lateen mizzen that carries a top (lateenTopmast, r328) and a recorded top height is drawn to it:
      the top stands at its own topOfLower share of the lower pole, so the pole is the top's height over that share. */
@@ -3342,7 +3372,7 @@ function buildRig(S, group, mats, FINE, FURLED) {
        ships give topmast 1.05–1.22 x extreme breadth and topgallant 0.57–0.70 x breadth.
        ⚠ The first version used 0.62 and 0.42 — the topgallant was nearly half again too long,
        which is why the rig stood 72 m over a 57 m hull instead of about 62. */
-    const { top, tg } = squareStackOf(mk, lower, lower + stepM);   // r318: Steel's 0.60 and 0.50, or the record's heights
+    const { top, tg } = squareStackOf(mk, lower, lower + stepM, S), SROW = sparRowOf(S, mk);   // r318: Steel's 0.60 and 0.50, or the record's heights
     const UH = upperHeadsOf(S, mk, top, tg);   // r349: the topmast's crosstrees and the topgallant's heel and hounds
     const heelOf = si => si === 0 ? LF.heel : si === 1 ? UH.tm.heel : 0.88;   // where the NEXT section's heel stands, as a share of section si
     let y = base;
@@ -3403,7 +3433,8 @@ function buildRig(S, group, mats, FINE, FURLED) {
          length — so L/D ran 100 to 500 across the fleet where the records say 50 to 60,
          and Preussen's 26 m course yard stood 0.10 m through where the record rolls 0.53. */
       const RATE = { course: 0.700, topsail: 0.625, topgallant: 0.600, royal: 0.600 };
-      const slingsD = S.iron ? yardLen / 50
+      const yRowX = SROW && !Array.isArray(mk.yards) ? SROW.yards[hoist && typeof hoist === 'object' ? (hoist.tie >= 2 ? 'topgallant' : hoist.tie === 1 ? 'topsail' : 'course') : 'course'] : null;   // r391
+      const slingsD = yRowX ? yRowX.in * 0.0254 : S.iron ? yardLen / 50
                              : yardLen * (RATE[kind] || 0.625) / 36;
       /* A yard is not a cylinder: it is octagonal in the middle quarters and tapers to two
          fifths of its slings diameter at the arms. Murray 1754 gives the shipwrights' own
@@ -3468,7 +3499,8 @@ function buildRig(S, group, mats, FINE, FURLED) {
       /* the steel tube runs parallel through its middle half, then cones to half the
          slings diameter at the arms — which is exactly length/100 (Peking). One function
          of the station (0 slings, 1 arm), because the furled roll rests on this profile too */
-      const taperK = t => S.iron
+      const taperK = t => yRowX ? alongRows([[0, 1], [0.25, 30 / 31], [0.5, 7 / 8], [0.75, 7 / 10], [1, 3 / 7]], t)   // r391
+        : S.iron
           ? (t < 0.5 ? 1.0 : 1.0 - ((t - 0.5) / 0.5) * 0.5)
           : (t < 0.25 ? 1.0 - 0.144 * (t / 0.25)
            : t < 0.75 ? 0.856 - 0.256 * ((t - 0.25) / 0.5)
@@ -3783,6 +3815,12 @@ function buildRig(S, group, mats, FINE, FURLED) {
         const rr = (mk.diaM !== undefined && si2 === 0) ? mk.diaM / 2
                  : [B * 0.030 * dScale[0], B * 0.020 * dScale[1],
                     B * 0.013 * dScale[2]][si2];
+        if (SROW && mk.rig === 'square') {           // r391: the table's diameter and p. 16's quarters
+          const pr = si2 === 0 ? sparProfile(SROW.diaIn, 0, LF.top)
+                   : si2 === 1 ? sparProfile(SROW.topmastIn, lower * (1 - LF.heel) / top, UH.tm.cross, true)
+                               : sparProfile(SROW.topgallantIn, top * (1 - UH.tm.heel) / tg, UH.tg.hounds, true);
+          return { a: pr.at(0), b: pr.at(1), prof: pr };
+        }
         return { a: rr, b: rr * 0.7 };
       });
     }
@@ -3799,6 +3837,7 @@ function buildRig(S, group, mats, FINE, FURLED) {
       for (let si = 0; si < segs.length; si++) {
         if (h <= y0 + segs[si] || si === segs.length - 1) {
           const t = Math.max(0, Math.min(1, (h - y0) / segs[si]));
+          if (segR[si].prof) return segR[si].prof.at(t);
           return segR[si].a + (segR[si].b - segR[si].a) * t;
         }
         y0 += segs[si] * heelOf(si);
@@ -3847,6 +3886,14 @@ function buildRig(S, group, mats, FINE, FURLED) {
       const segLen = seg / Math.cos(rakeRad);
       const m = cyl(0, y + seg / 2 - segLen / 2, y + seg / 2 + segLen / 2,
                     segR[si].a, segR[si].b, mastMat, -rakeRad);
+      if (segR[si].prof) {                           // r391: one ring at every station of the profile
+        const R = segR[si].prof.rows.filter((r, k, A) => !k || r[0] > A[k - 1][0] + 1e-4), n = R.length - 1;
+        m.geometry.dispose(); m.geometry = new THREE.CylinderGeometry(1, 1, segLen, 14, n, true);
+        const a = m.geometry.attributes.position;
+        for (let i = 0; i < a.count; i++) { const k = n - Math.round((a.getY(i) / segLen + 0.5) * n), j = n - k, rr = segR[si].prof.at(R[j][0]); a.setXYZ(i, a.getX(i) * rr, (R[j][0] - 0.5) * segLen, a.getZ(i) * rr); }
+        m.geometry.computeVertexNormals();
+        m.userData.sparRow = { mi, si };
+      }
       m.position.x = mxA(y + seg / 2);
       /* the segment's own record — its ends on the axis, as built — for the audit to read the
          mesh against (D-MAST-SEGMENT): a pole whose rim centres are not at these points is a
@@ -3856,7 +3903,7 @@ function buildRig(S, group, mats, FINE, FURLED) {
       /* r347: a Steel-length lower says where its heel steps (A-MAST-STEP) */
       if (si === 0 && isSteelLength(mk))
         m.userData.step = stepM > 0
-          ? { belowDeckM: stepM, wholeM: +(lower + stepM).toFixed(3), from: 'record (hull.mastStep)' }
+          ? { belowDeckM: stepM, wholeM: +(lower + stepM).toFixed(3), from: SROW ? 'record (hull.sparTable)' : 'record (hull.mastStep)' }
           : { belowDeckM: 0, wholeM: +lower.toFixed(3), from: 'unknown (class fallback): the whole Steel length stands on the deck' };
       /* r348: the lower masthead as built, top to cap, and its rule (A-MASTHEAD-STEEL) */
       if (si === 0 && mk.rig === 'square')
@@ -3928,7 +3975,7 @@ function buildRig(S, group, mats, FINE, FURLED) {
         const n = Math.max(4, Math.round((hi - lo) / 2.6));
         for (let i = 0; i < n; i++) {
           const t = (lo + (hi - lo) * (i + 0.5) / n) / seg;
-          const rT = radii[0] * (1 - 0.3 * t);       // the mast's own taper
+          const rT = segR[0].prof ? segR[0].prof.at(t) : radii[0] * (1 - 0.3 * t);       // the mast's own taper
           const cyy = y + seg * t, cx = mxA(cyy);
           if (ironHoops)
             rings.push({ cx, cy: cyy, r: rT + 0.013, h: 0.10, tilt: -rakeRad });
@@ -4031,7 +4078,7 @@ function buildRig(S, group, mats, FINE, FURLED) {
          record names at the head instead (the semi, below). Every other square mast keeps the gate as it was. */
       const topNone = !!(mk.top && mk.top.form === 'none');
       if (FINE && mk.rig === 'square' && si === 0 && (S.year || 0) >= 1100 && !topNone) {
-        const topR = B * 0.20, headR = radii[0] * 0.7;
+        const topR = B * 0.20, headR = segR[0].prof ? segR[0].prof.at(LF.top) : radii[0] * 0.7;
         /* r235: THE RECORD MAY ATTEST THE TOP'S FORM. The class platform (round and walled
            before 1710, D-shaped after) is a great ship's fighting top, sized off the beam;
            the cog's masthead on the Elbing seal of 1350 is a battlemented BASKET on the
@@ -4277,7 +4324,9 @@ function buildRig(S, group, mats, FINE, FURLED) {
            32 m") — an attested spar beats Steel's share of a derived mast */
         /* r347: Steel's 7/8 is of the whole mast, heel to head (his table: 7/8 x 112 ft = 98 ft) */
         const courseL = mk.courseYardM !== undefined ? mk.courseYardM : (lower + stepM) * 0.875;
-        const yardLen = si === 0 ? courseL
+        const yRow = SROW ? SROW.yards[si === 0 ? 'course' : si === 1 ? 'topsail' : 'topgallant'] : null;   // r391
+        const yardLen = yRow ? FTIN(yRow.ft)
+                      : si === 0 ? courseL
                       : si === 1 ? courseL * 0.714
                       : courseL * 0.714 * 0.667;
         /* ⚠ 0.94 SLUNG EVERY YARD AT THE HEAD OF ITS OWN SEGMENT, which put the main course
@@ -6614,7 +6663,10 @@ function buildRig(S, group, mats, FINE, FURLED) {
          a raked mast the stay ended in the air: 2.2 m before the 74's mizen and up to 1.0 m abaft her fore mast. */
       const hiY = aftM.base + aftM.T * (0.55 + 0.38 * t), loY = fwdM.base + fwdM.T * (0.33 + 0.38 * t);
       const hi = [aftM.ax(hiY), hiY], lo = [fwdM.ax(loY), loY];
-      const st = ropeMesh([[new THREE.Vector3(lo[0], lo[1], 0),
+      /* r391: `staysailOn[k]` names the standing stay this sail is bent to with hanks (hull.standing); it needs no rope of its own */
+      const onStay = mk.staysailOn && S.standing ? standingLayout(S, H, mastTops, S.standing).stays.find(q => q.mi === mi && q.name === mk.staysailOn[k]) : null;
+      if (onStay) { const a = onStay.pts[0], b = onStay.pts[1], dn = onStay.rr + 0.05; hi[0] = a.x; hi[1] = a.y - dn; lo[0] = b.x; lo[1] = b.y - dn; }
+      const st = onStay && FINE ? null : ropeMesh([[new THREE.Vector3(lo[0], lo[1], 0),
                             new THREE.Vector3(hi[0], hi[1], 0)]], 0.016 + B * 0.0005, ropeMat);
       if (st) st.userData.staysail = { mi, k, aftT: aftM.T, aftBase: aftM.base, fwdT: fwdM.T, fwdBase: fwdM.base,
                                        hiY: +hi[1].toFixed(4), loY: +lo[1].toFixed(4) };   // r287 (0y96)
@@ -6634,7 +6686,8 @@ function buildRig(S, group, mats, FINE, FURLED) {
                    triA2(tack, head, clew), furlMat(mats), group, {})
         : makeTriSail(tack, head, clew, group, 0.028, 0.96);
       /* a real half-metre of z between neighbours where the suits cross, the jib rule */
-      if (ss) ss.position.z = (k - (mk.staysails - 1) / 2) * B * 0.020;
+      if (ss && onStay) ss.userData.staysailOn = { mi, k, name: onStay.name };
+      if (ss) ss.position.z = onStay ? 0 : (k - (mk.staysails - 1) / 2) * B * 0.020;
     }
   });
 
@@ -6705,7 +6758,7 @@ function buildRig(S, group, mats, FINE, FURLED) {
          fan; the real suit climbs to the fore topmast head, which is most of what makes a
          P-liner's head profile. */
       const truck = fbase + (fm.topmast ? flower * 0.88 + flower * 0.52 * 0.80
-                           : fm.rig === 'square' ? flower * lowerHeadOf(S, fm, flower).heel + squareStackOf(fm, flower, flower + mastStepOf(S, fm)).top * 0.72
+                           : fm.rig === 'square' ? flower * lowerHeadOf(S, fm, flower).heel + squareStackOf(fm, flower, flower + mastStepOf(S, fm), S).top * 0.72
                            : flower * 0.94);
       const n = S.headsails;
       for (let k = 0; k < n; k++) {
@@ -22009,7 +22062,7 @@ function buildShip(S, opts) {
                      : mk.heightM !== undefined ? 'derived: the recorded lower mast (heightM ' + mk.heightM + ' m) carried to the truck through the class fractions, ' + n + ' segments'
                      : n === 1 ? 'derived: a beam-share mast, one pole, no height recorded'
                      : 'derived: a beam-share lower mast carried to the truck through the class fractions, ' + n + ' segments'
-                       + (mastStepOf(S, mk) > 0 ? '; the lower stands its Steel length less the ' + mastStepOf(S, mk) + ' m from the deck down to its step (hull.mastStep), and its head, top to cap, is Steel\'s 5 in (4 on the mizzen) to every yard of the whole mast (r348), and the topmast head, crosstrees to cap, Steel\'s 4 in (3 1/2 on the mizzen) to every yard of the topmast (r349)' : '');
+                       + (sparRowOf(S, mk) ? '; every mast is the length in hull.sparTable (r391), the lower less the ' + mastStepOf(S, mk).toFixed(2) + ' m from the deck down to its step; the heads are Steel\'s shares (r348, r349)' : mastStepOf(S, mk) > 0 ? '; the lower stands its Steel length less the ' + mastStepOf(S, mk) + ' m from the deck down to its step (hull.mastStep), and its head, top to cap, is Steel\'s 5 in (4 on the mizzen) to every yard of the whole mast (r348), and the topmast head, crosstrees to cap, Steel\'s 4 in (3 1/2 on the mizzen) to every yard of the topmast (r349)' : '');
         /* r288 (0y99): the same derivation as a RECORD, so the card can say it on screen in its own words —
            the sentence above is one string, and a card that has to parse a string to find the number will
            print the wrong thing the first time the sentence is reworded. `from` is 'record' or 'derived';
@@ -22018,6 +22071,7 @@ function buildShip(S, opts) {
         rigTruckHow = { from: rigTruckFrom.indexOf('record') === 0 ? 'record' : 'derived', mi: topSeg.mi, n,
                         lower: (mk.heightM !== undefined || mk.truckWLM !== undefined || mk.truckM !== undefined || mk.mastHeightsM) ? 'record' : 'beam', truckM: mk.truckM, heightM: mk.heightM, truckWLM: mk.truckWLM,
                         stepM: mastStepOf(S, mk),   // r347
+                        table: sparRowOf(S, mk) ? { wholeM: FTIN(sparRowOf(S, mk).lengthFt), topM: FTIN(sparRowOf(S, mk).topmastFt), tgM: FTIN(sparRowOf(S, mk).topgallantFt) } : null,   // r391
                         /* r350: every plate read of a topmast head, mast by mast, as the build carries it, so the card
                            says what the plate agrees with and what it contests */
                         headReads: (() => { const byMi = {};

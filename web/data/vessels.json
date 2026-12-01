@@ -4846,10 +4846,6 @@
         "head": 2,
         "headProvenance": "Type-period CLASS DEFAULT, no hull-specific plate: the 74 of 1780 carried a full head under the bowsprit, the knee of the head with two rails a side, head timbers and gratings (Steel 1794; Victory's head as restored); grade 2.",
         "steeve": 22,
-        "mastStep": {
-          "belowDeckM": 7.85,
-          "provenance": "DERIVED, r347. Steel's rule (1794) gives the length of the main mast from its heel to its head: half of the lower deck's length plus the extreme breadth, 107 ft 6 in on this hull. The heel steps on the keelson, so part of that length is below the upper deck, the deck the masts are drawn on. The depth from the upper deck to the top of the step is 7.85 m: the depth in hold of a Bellona-class 74, 19 ft 9 in (6.02 m, attested), plus 2.13 m from the lower gun deck to the upper deck (7 ft, a class figure, CONTESTED), less 0.30 m for the keelson's height over the ceiling (a class figure). The same depth is taken at all three masts; on a real 74 the floors rise toward the ends, so the fore and mizzen steps stand somewhat higher, by an amount no source here gives. CHECK, on Eckersberg's Asow (1828; build/staging/r312/plates/asow.jpg, 1920 px thumb; rows in build/staging/r347/): the main top stands at row 1318, the topmast crosstrees at 848 and the quarterdeck's barricade top at the main at 1776. Taking the drawn span from the main top to the topmast crosstrees, 18.6 m, as the scale (25.3 px/m at the main), the main top stands 21.6 m over the upper deck, about 1 m either way for the deck's row, which is taken 3.5 m under the barricade top. Drawn with this step it stands 22.5 m over it; drawn with the whole length on the deck it stood 29.5 m. The mizzen's top (row 1372, about 30 px/m) reads 17.2 m over the upper deck; drawn with the step it stands 18.2 m, and without it 25.3 m."
-        },
         "masts": [
           {
             "at": 0.10148,
@@ -4876,7 +4872,8 @@
               "provenance": "PLATE READ, r350. On Eckersberg's Asow (1828) the fore topgallant yard lies lowered on the topmast cap, its lower edge at row 978, and the topmast crosstrees stand at row 1040, under the dark mass of the men and gear on them; the lower cap is at row 1340, under the lowered topsail yard (r313). The head, from the cap to the crosstrees, is 62 px +/- 6, which is 0.207 +/- 0.026 of the span from the lower cap to the crosstrees. The model draws Steel's 4 inches to every yard of the topmast, a head of 1.94 m, which is 0.182 of the same span. At the model's span the plate's head is 2.16 m, or 4.4 +/- 0.5 inches to every yard of the topmast. That agrees with Steel's rule to within the plate's precision."
             },
             "hoistProvenance": "UNREAD, r324 (0y¹⁶⁶), r349: each yard above the course is set atrip (Falconer 1769, ATRIP: 'The top-sails are said to be atrip, when they are hoisted up to the top-mast-heads'). The topsail yard rides its topmast up to the heel of the topgallant mast, which stands in the topmast's head 1.2 of Steel's topmast heads under the cap, at 0.867 of the topmast. The topgallant yard stands at 0.88 of its section, the class figure. No plate of this hull's set sails has been read for either.",
-            "atProvenance": "r389: the mast stands where it stood (x -20.88 m); its station changed from 0.115 because the stem is Steel's and the forefoot's stations moved with it."
+            "atProvenance": "r389: the mast stands where it stood (x -20.88 m); its station changed from 0.115 because the stem is Steel's and the forefoot's stations moved with it.",
+            "heightProvenance": "r391: the mast's length is hull.sparTable's. `height`, its share of the main mast, is not used for it."
           },
           {
             "at": 0.556,
@@ -4903,7 +4900,8 @@
               "verdict": "agrees",
               "provenance": "PLATE READ, r350. On Eckersberg's Asow (1828) the main topgallant yard lies lowered on the topmast cap, its lower edge at row 776 (r349), and the topmast crosstrees stand at row 848, with a man on them (r347); the lower cap is at row 1213 (r348). The head, from the cap to the crosstrees, is 72 px +/- 6, which is 0.197 +/- 0.021 of the span from the lower cap to the crosstrees. The model draws Steel's 4 inches to every yard of the topmast, a head of 2.19 m, which is 0.182 of the same span. At the model's span the plate's head is 2.34 m, or 4.3 +/- 0.4 inches to every yard of the topmast. That agrees with Steel's rule to within the plate's precision."
             },
-            "hoistProvenance": "UNREAD, r324 (0y¹⁶⁶), r349: each yard above the course is set atrip (Falconer 1769, ATRIP: 'The top-sails are said to be atrip, when they are hoisted up to the top-mast-heads'). The topsail yard rides its topmast up to the heel of the topgallant mast, which stands in the topmast's head 1.2 of Steel's topmast heads under the cap, at 0.867 of the topmast. The topgallant yard stands at 0.88 of its section, the class figure. No plate of this hull's set sails has been read for either."
+            "hoistProvenance": "UNREAD, r324 (0y¹⁶⁶), r349: each yard above the course is set atrip (Falconer 1769, ATRIP: 'The top-sails are said to be atrip, when they are hoisted up to the top-mast-heads'). The topsail yard rides its topmast up to the heel of the topgallant mast, which stands in the topmast's head 1.2 of Steel's topmast heads under the cap, at 0.867 of the topmast. The topgallant yard stands at 0.88 of its section, the class figure. No plate of this hull's set sails has been read for either.",
+            "heightProvenance": "r391: the mast's length is hull.sparTable's. `height`, its share of the main mast, is not used for it."
           },
           {
             "at": 0.85,
@@ -4960,7 +4958,13 @@
               "verdict": "contested",
               "provenance": "PLATE READ, r350, CONTESTED. On Eckersberg's Asow (1828) the mizzen topgallant yard lies lowered on the topmast cap, its lower edge at row 898, and the topmast crosstrees stand at row 962, with a man on them; the lower cap is at row 1283 (r313). The head, from the cap to the crosstrees, is 64 px +/- 6, which is 0.199 +/- 0.024 of the span from the lower cap to the crosstrees. The model draws Steel's 3 1/2 inches to every yard of the topmast, a head of 1.64 m, which is 0.143 of the same span. At the model's span the plate's head is 2.18 m, or 4.6 +/- 0.5 inches to every yard of the topmast. The plate draws this head at the same share of its topmast as the fore and main heads, so it differs from Steel's figure by 0.54 m. The model keeps Steel's rule, which was written for the British 74 this hull is. Asow was a Russian ship of 1826, painted in 1828, and a painter may draw three heads alike. The figure is contested."
             },
-            "hoistProvenance": "UNREAD, r324 (0y¹⁶⁶), r349: each yard above the course is set atrip (Falconer 1769, ATRIP: 'The top-sails are said to be atrip, when they are hoisted up to the top-mast-heads'). The topsail yard rides its topmast up to the heel of the topgallant mast, which stands in the topmast's head 1.2 of Steel's topmast heads under the cap, at 0.883 of the topmast. The topgallant yard stands at 0.88 of its section, the class figure. No plate of this hull's set sails has been read for either."
+            "hoistProvenance": "UNREAD, r324 (0y¹⁶⁶), r349: each yard above the course is set atrip (Falconer 1769, ATRIP: 'The top-sails are said to be atrip, when they are hoisted up to the top-mast-heads'). The topsail yard rides its topmast up to the heel of the topgallant mast, which stands in the topmast's head 1.2 of Steel's topmast heads under the cap, at 0.883 of the topmast. The topgallant yard stands at 0.88 of its section, the class figure. No plate of this hull's set sails has been read for either.",
+            "heightProvenance": "r391: the mast's length is hull.sparTable's. `height`, its share of the main mast, is not used for it.",
+            "staysailOn": [
+              "Mizen stay",
+              "Mizen topmast stay"
+            ],
+            "staysailOnProvenance": "RECORDED, r391: Steel, The Art of Rigging (1806), 'Progressive method of rigging', 'Rigging and bending the mizen-topmast staysail': 'This sail bends to the mizen-topmast stay, with hanks and seizings.' The mizen staysail has a stay of its own beside the mizen stay in a large ship, from the masthead to a collar round the main mast, and bends to the mizen stay itself in a small one; it is drawn on the mizen stay."
           }
         ],
         "build": "frame",
@@ -7444,6 +7448,148 @@
           "sourceYear": 1794,
           "provenance": "RECORDED, r390. SPARS: Steel, Elements and Practice of Rigging and Seamanship (1794), Mastmaking, p. 49, 'Dimensions of Masts and Yards in the Royal Navy', the 74-gun ship of 1799 tons (archive.org bim_eighteenth-century_the-elements-and-practic_steel-david_1794_1, leaf 66, build/staging/r390/dl/m66.jpg, 3405 px wide): bowsprit 67 ft 6 in by 35 in; jib-boom 50 ft 4 in by 14 1/2 in; spritsail yard 62 ft 0 in by 13 in; fore yard 85 ft 0 in by 20 in. SHAPES, the same volume: the bowsprit's bed three tenths of its length and six inches from the butt, its diameters at the quarters 60/61, 11/12, 4/5 and 5/9 and 6/7 at the heel (p. 17); the cap five jib-boom diameters long, two and half a jackstaff broad, four ninths of that thick, the round hole its thickness under the top, the tenon's 2/7 of the bowsprit's diameter under the hole; the bees 2 1/4 diameters long, rising three inches in a foot of breadth; the jib-boom's saddle one third of the boom within the outer end and the slings' one fifth of the bowsprit's length (p. 32); the jib-boom's diameters 40/41, 11/12, 5/6 and 2/3 outside the cap (p. 35). ROPES: the Table of the Dimensions of Rigging (Art of Rigging, 1806, artofriggingcont1806stee n179 to n181, build/staging/r390/dl/h179.png, h180.png, t181.png), ships of 110 to 74 guns, inches round: bobstays 8 with 14-inch hearts, collars 8 1/2, laniards 4; bowsprit shrouds 8 with four 14-inch hearts, collars 6 1/2; spritsail-yard slings 6 1/2, lifts 3 1/2, standing lifts 4 1/2; jib-boom guy pendents 4 1/2 with 13-inch blocks, falls 3. LEADS: the same book, 'Progressive method of rigging': a bobstay through a hole in the knee of the head, double, like the link of a chain; the shrouds to eye-bolts on each side of the bow; the guys through thimbles on the quarters of the spritsail yard to the side near the cathead; the martingale stay through a score in the end of an ash bar on the fore side of the cap, to an eye-bolt in the head. Lever (1808) puts the first collar and the boom's saddle about two thirds out.",
           "contested": "The table gives a ship of 110 to 74 guns three bobstays; the 74's knee has two holes (Folio L), and two are drawn. The holes' heights, the eye-bolts' places in the bow, the collars' places between the saddle and the slings, the martingale's length and its stay's size (the jib guys') are class figures. The two spars' tops are Steel's lengths, so the bowsprit's heel stands between decks, under the upper deck. The jib-boom lies parallel to the bowsprit: the cap's figures put its axis where the saddle does, to 3 cm. The fore stays' hearts stand over the jib-boom with the collar's parts on each side of it, which no source read here states. Not drawn: the spritsail, the spritsail topsail and its yard, the horses, the braces of the spritsail yard, the jackstaff, the woolding."
+        },
+        "sparTable": {
+          "masts": {
+            "0": {
+              "lengthFt": [
+                98,
+                6
+              ],
+              "diaIn": 32.75,
+              "topmastFt": [
+                58,
+                8
+              ],
+              "topmastIn": 19.75,
+              "topgallantFt": [
+                29,
+                4
+              ],
+              "topgallantIn": 9.75,
+              "yards": {
+                "course": {
+                  "ft": [
+                    85,
+                    0
+                  ],
+                  "in": 20
+                },
+                "topsail": {
+                  "ft": [
+                    62,
+                    0
+                  ],
+                  "in": 13
+                },
+                "topgallant": {
+                  "ft": [
+                    40,
+                    6
+                  ],
+                  "in": 8.25
+                }
+              },
+              "step": {
+                "cuttingDownIn": 50.2,
+                "keelsonIn": 17,
+                "stepIn": 14
+              }
+            },
+            "1": {
+              "lengthFt": [
+                111,
+                0
+              ],
+              "diaIn": 37,
+              "topmastFt": [
+                66,
+                0
+              ],
+              "topmastIn": 19.75,
+              "topgallantFt": [
+                33,
+                0
+              ],
+              "topgallantIn": 11.25,
+              "yards": {
+                "course": {
+                  "ft": [
+                    97,
+                    0
+                  ],
+                  "in": 23
+                },
+                "topsail": {
+                  "ft": [
+                    70,
+                    0
+                  ],
+                  "in": 15
+                },
+                "topgallant": {
+                  "ft": [
+                    46,
+                    6
+                  ],
+                  "in": 9.5
+                }
+              },
+              "step": {
+                "cuttingDownIn": 22.35,
+                "keelsonIn": 17,
+                "stepIn": 17
+              }
+            },
+            "2": {
+              "lengthFt": [
+                95,
+                0
+              ],
+              "diaIn": 22.25,
+              "topmastFt": [
+                49,
+                0
+              ],
+              "topmastIn": 13.5,
+              "topgallantFt": [
+                24,
+                6
+              ],
+              "topgallantIn": 8.125,
+              "yards": {
+                "course": {
+                  "ft": [
+                    62,
+                    0
+                  ],
+                  "in": 13
+                },
+                "topsail": {
+                  "ft": [
+                    47,
+                    0
+                  ],
+                  "in": 9.75
+                },
+                "topgallant": {
+                  "ft": [
+                    31,
+                    6
+                  ],
+                  "in": 6.375
+                }
+              },
+              "step": {
+                "cuttingDownIn": 54.8,
+                "keelsonIn": 17,
+                "stepIn": 17
+              }
+            }
+          },
+          "sourceYear": 1794,
+          "provenance": "RECORDED, r391. LENGTHS AND DIAMETERS: Steel, Elements and Practice of Rigging and Seamanship (1794), Mastmaking, p. 49, 'Dimensions of Masts and Yards in the Royal Navy', the 74-gun ship of 1799 tons (archive.org bim_eighteenth-century_the-elements-and-practic_steel-david_1794_1, leaf 66; build/staging/r390/dl/m66.jpg, 3405 px wide, about 22 px to a digit; crop build/staging/r391/dl/p49-74.png). The lowest yard of the mizen mast is the row 'Cross Jack'. SHAPES, the same volume, p. 16: a lower mast is the given diameter at the partners, 60/61 of it at the first quarter of the span from there to the head, 14/15 at the second, 6/7 at the third, 3/4 at the lower part of the head and 5/8 at the top; a topmast and a topgallant mast have the same quarters over the cap, 13/16 at the hounds, 9/13 at the lower part of the head and 6/11 at the top; a yard (p. 46) is 30/31, 7/8 and 7/10 at its quarters and 3/7 at the arm. STEPS: Steel, Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee). The cutting-down line over the rabbet, from the bodies of the 74 of 1828 tons (leaf 462), taken at each mast's centre (Folio XX) between the two timbers beside it: 4 ft 2 1/4 in at the fore mast, 1 ft 10 3/8 in at the main, 4 ft 6 3/4 in at the mizen. The keelson 1 ft 5 in square over it (Folio VI, leaf 497, row A). The main step 1 ft 5 in deep on the keelson (Folio XIII, leaf 511, row U). The sum is set down from the water by the 18 ft 4 in of hull.sheerTable, and the mast's height over the deck is what is left. CHECK, on Eckersberg's Asow (r347, 1 m either way): the main top reads 21.6 m over the upper deck and is drawn at 21.5 m.",
+          "contested": "The digits of the fractions are small: the fore and main topmasts' 19 3/4 and the fore topgallant mast's 9 3/4 could be read as 1/4, and Steel's rules (9/10 of an inch and one inch to the yard) decide for 3/4. CLASS, because no table read here gives a figure: the fore step's height on the keelson (14 in, the depth of its carlings, Folio XIII) and the mizen step's (17 in, the main step's). The mizen mast is stepped in the hold, on the keelson. Steel's naval tables of 1805 step it on the gun deck, but a mast of 95 ft stepped there would stand higher over the deck than the main mast. The table gives the mizen a lateen yard of 84 ft and no driver boom; the model has the gaff and boom of the later driver. The royal yards and the studding-sail booms of the same page are not drawn. The figures are for a 74 of 1799 tons, and the hull's bodies are a 74 of 1828 tons."
         }
       }
     },

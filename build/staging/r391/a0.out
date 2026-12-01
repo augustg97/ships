@@ -1,0 +1,47 @@
+[
+ {
+  "id": "ship-of-the-line",
+  "rule": "a square yard standing off its mast",
+  "detail": "the yard centred at (-21.97, 17.34) is 0.613 m from the axis of the mast at foot x -20.88, whose radius there is 0.321 m; the yard's slings radius is 0.254 m, so touching it the yard stands 0.575 m off"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a square yard standing off its mast",
+  "detail": "the yard centred at (-22.39, 36.97) is 0.349 m from the axis of the mast at foot x -21.50, whose radius there is 0.151 m; the yard's slings radius is 0.165 m, so touching it the yard stands 0.316 m off"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a square yard standing off its mast",
+  "detail": "the yard centred at (2.43, 19.13) is 0.698 m from the axis of the mast at foot x 2.86, whose radius there is 0.363 m; the yard's slings radius is 0.292 m, so touching it the yard stands 0.655 m off"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a square yard standing off its mast",
+  "detail": "the yard centred at (3.15, 41.47) is 0.374 m from the axis of the mast at foot x 3.22, whose radius there is 0.151 m; the yard's slings radius is 0.190 m, so touching it the yard stands 0.342 m off"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a square yard standing off its mast",
+  "detail": "the yard centred at (-21.97, 17.34) is 0.613 m from the axis of the mast at foot x -20.88, whose radius there is 0.321 m; the yard's slings radius is 0.254 m, so touching it the yard stands 0.575 m off (furled build)"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a square yard standing off its mast",
+  "detail": "the yard centred at (-22.10, 26.66) is 0.416 m from the axis of the mast at foot x -21.50, whose radius there is 0.217 m; the yard's slings radius is 0.165 m, so touching it the yard stands 0.382 m off (furled build)"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a square yard standing off its mast",
+  "detail": "the yard centred at (2.43, 19.13) is 0.698 m from the axis of the mast at foot x 2.86, whose radius there is 0.363 m; the yard's slings radius is 0.292 m, so touching it the yard stands 0.655 m off (furled build)"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a square yard standing off its mast",
+  "detail": "the yard centred at (2.88, 29.89) is 0.441 m from the axis of the mast at foot x 3.22, whose radius there is 0.217 m; the yard's slings radius is 0.190 m, so touching it the yard stands 0.407 m off (furled build)"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "binding on a single stick",
+  "detail": "3 masts bound for 2 past one tree \u2014 a stick one tree yields, or an iron tube, is not bound"
+ }
+]

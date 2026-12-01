@@ -1739,7 +1739,8 @@ function gaffTopmastOf(mk,lower){
 return(mk.rig==='gaff'&&mk.topmast&&mk.truckM!==undefined&&mk.capFrac!==undefined)
 ?mk.truckM-0.88*lower:lower*0.52;
 }
-function squareStackOf(mk,lower,whole){
+function squareStackOf(mk,lower,whole,S){
+{const row=sparRowOf(S,mk);if(row)return{top:FTIN(row.topmastFt),tg:FTIN(row.topgallantFt),from:'sparTable'};}
 const MH=mk.mastHeightsM;
 const twoPiece=mk.only===2&&MH&&MH.truck===undefined;
 if(mk.rig==='square'&&MH&&MH.top>0&&MH.crosstrees>MH.top&&(MH.truck>MH.crosstrees||twoPiece)){
@@ -1749,7 +1750,28 @@ return{top,tg:twoPiece?top*0.50:MH.truck-0.88*(lower+top),from:'mastHeightsM'};
 const W=whole!==undefined?whole:lower;
 return{top:W*0.60,tg:W*0.30,from:'steel'};
 }
+function sparRowOf(S,mk){
+const T=S&&S.sparTable,i=T&&S.masts?S.masts.indexOf(mk):-1;
+return i>=0&&T.masts[i]?T.masts[i]:null;
+}
+const FTIN=p=>(p[0]*12+p[1])*0.0254;
+function alongRows(rows,t){
+for(let i=1;i<rows.length;i++)if(t<=rows[i][0]){const[a,ka]=rows[i-1],[b,kb]=rows[i];return ka+(kb-ka)*Math.max(0,Math.min(1,(t-a) / Math.max(1e-6,b-a)));}
+return rows[rows.length-1][1];
+}
+function sparProfile(diaIn,from,head,topmast){
+const q=k=>from+(head-from)*k,r=diaIn*0.0254 / 2,hound=topmast?head-0.6*(1-head):head;
+const rows=[[0,1],[from,1],[q(0.25),60 / 61],[q(0.5),14 / 15],[q(0.75),6 / 7]];
+if(topmast){if(hound>q(0.75))rows.push([hound,13 / 16]);rows.push([head,9 / 13],[1,6 / 11]);}
+else rows.push([head,3 / 4],[1,5 / 8]);
+return{rows,at:t=>r*alongRows(rows,t)};
+}
 function mastStepOf(S,mk){
+const row=sparRowOf(S,mk);
+if(row&&row.step&&S.sheerTable){
+const st=row.step;
+return hullSurface(S).deck(mk.at)+FTIN(S.sheerTable.waterlineOverRabbetFt)-(st.cuttingDownIn+st.keelsonIn+st.stepIn)*0.0254;
+}
 if(!S||!S.mastStep||!(S.mastStep.belowDeckM>0)||!mk||!isSteelLength(mk))return 0;
 return S.mastStep.belowDeckM;
 }
@@ -1787,6 +1809,7 @@ return{tm:{cross:1-tmHead / top,heel:1-1.2*tmHead / top,headM:tmHead,inPerYd:tmR
 tg:{hounds:tg>0?1-tgHead / tg:0.95,headM:tgHead,inPerYd:3.5,from:'steel'}};
 }
 function mastLowerOf(mk,steelMain,footY,S){
+{const row=sparRowOf(S,mk);if(row)return FTIN(row.lengthFt)-mastStepOf(S,mk);}
 if(mk.rig==='square'&&mk.mastHeightsM&&mk.mastHeightsM.top>0)return mk.mastHeightsM.top / 0.90;
 if(mk.rig==='lateen'&&mk.lateenTopmast&&mk.lateenTopmast.topOfLower>0&&mk.mastHeightsM&&mk.mastHeightsM.top>0)
 return mk.mastHeightsM.top / mk.lateenTopmast.topOfLower;
@@ -1953,7 +1976,7 @@ const mScale=lower / mainLower;
 const dScale=[isMizzen?Math.min(mScale,0.60):mScale,
 isMizzen?Math.min(mScale,0.70):mScale,
 isMizzen?Math.min(mScale,0.70):mScale];
-const{top,tg}=squareStackOf(mk,lower,lower+stepM);
+const{top,tg}=squareStackOf(mk,lower,lower+stepM,S),SROW=sparRowOf(S,mk);
 const UH=upperHeadsOf(S,mk,top,tg);
 const heelOf=si=>si===0?LF.heel:si===1?UH.tm.heel:0.88;
 let y=base;
@@ -1971,7 +1994,8 @@ let lastYardTop=-Infinity;
 let uncrossedAbove=false;
 const crossYard=(yy,yardLen,kind,hoist,listName,fracRec,courseRec,hoistRec)=>{
 const RATE={course:0.700,topsail:0.625,topgallant:0.600,royal:0.600};
-const slingsD=S.iron?yardLen / 50
+const yRowX=SROW&&!Array.isArray(mk.yards)?SROW.yards[hoist&&typeof hoist==='object'?(hoist.tie>=2?'topgallant':hoist.tie===1?'topsail':'course'):'course']:null;
+const slingsD=yRowX?yRowX.in*0.0254:S.iron?yardLen / 50
 :yardLen*(RATE[kind]||0.625) / 36;
 if(fracRec&&typeof fracRec.onCap==='number')yy=fracRec.onCap+slingsD / 2+0.02;
 const setY=yy;
@@ -1996,7 +2020,8 @@ yy=yl;
 const yg=new THREE.CylinderGeometry(slingsD / 2,slingsD / 2,yardLen,16,8);
 const ym=new THREE.Mesh(yg,woodDark);
 const yp=yg.attributes.position;
-const taperK=t=>S.iron
+const taperK=t=>yRowX?alongRows([[0,1],[0.25,30 / 31],[0.5,7 / 8],[0.75,7 / 10],[1,3 / 7]],t)
+:S.iron
 ?(t<0.5?1.0:1.0-((t-0.5) / 0.5)*0.5)
 :(t<0.25?1.0-0.144*(t / 0.25)
 :t<0.75?0.856-0.256*((t-0.25) / 0.5)
@@ -2163,6 +2188,12 @@ segR=segs.map((s2,si2)=>{
 const rr=(mk.diaM!==undefined&&si2===0)?mk.diaM / 2
 :[B*0.030*dScale[0],B*0.020*dScale[1],
 B*0.013*dScale[2]][si2];
+if(SROW&&mk.rig==='square'){
+const pr=si2===0?sparProfile(SROW.diaIn,0,LF.top)
+:si2===1?sparProfile(SROW.topmastIn,lower*(1-LF.heel) / top,UH.tm.cross,true)
+:sparProfile(SROW.topgallantIn,top*(1-UH.tm.heel) / tg,UH.tg.hounds,true);
+return{a:pr.at(0),b:pr.at(1),prof:pr};
+}
 return{a:rr,b:rr*0.7};
 });
 }
@@ -2172,6 +2203,7 @@ let y0=base;
 for(let si=0;si<segs.length;si++){
 if(h<=y0+segs[si]||si===segs.length-1){
 const t=Math.max(0,Math.min(1,(h-y0) / segs[si]));
+if(segR[si].prof)return segR[si].prof.at(t);
 return segR[si].a+(segR[si].b-segR[si].a)*t;
 }
 y0+=segs[si]*heelOf(si);
@@ -2199,12 +2231,20 @@ const mastMat=S.mastLivery==='buff'
 const segLen=seg / Math.cos(rakeRad);
 const m=cyl(0,y+seg / 2-segLen / 2,y+seg / 2+segLen / 2,
 segR[si].a,segR[si].b,mastMat,-rakeRad);
+if(segR[si].prof){
+const R=segR[si].prof.rows.filter((r,k,A)=>!k||r[0]>A[k-1][0]+1e-4),n=R.length-1;
+m.geometry.dispose();m.geometry=new THREE.CylinderGeometry(1,1,segLen,14,n,true);
+const a=m.geometry.attributes.position;
+for(let i=0;i<a.count;i++){const k=n-Math.round((a.getY(i) / segLen+0.5)*n),j=n-k,rr=segR[si].prof.at(R[j][0]);a.setXYZ(i,a.getX(i)*rr,(R[j][0]-0.5)*segLen,a.getZ(i)*rr);}
+m.geometry.computeVertexNormals();
+m.userData.sparRow={mi,si};
+}
 m.position.x=mxA(y+seg / 2);
 m.userData.seg={mi,si,footY:y,headY:y+seg,footX:mxA(y),headX:mxA(y+seg),
 rakeDeg:mk.rake||0,lengthM:segLen};
 if(si===0&&isSteelLength(mk))
 m.userData.step=stepM>0
-?{belowDeckM:stepM,wholeM:+(lower+stepM).toFixed(3),from:'record (hull.mastStep)'}
+?{belowDeckM:stepM,wholeM:+(lower+stepM).toFixed(3),from:SROW?'record (hull.sparTable)':'record (hull.mastStep)'}
 :{belowDeckM:0,wholeM:+lower.toFixed(3),from:'unknown (class fallback): the whole Steel length stands on the deck'};
 if(si===0&&mk.rig==='square')
 m.userData.head={headM:+LF.headM.toFixed(3),topY:+(y+seg*LF.top).toFixed(3),heelY:+(y+seg*LF.heel).toFixed(3),
@@ -2252,7 +2292,7 @@ const lo=seg*0.14,hi=seg*0.76;
 const n=Math.max(4,Math.round((hi-lo) / 2.6));
 for(let i=0;i<n;i++){
 const t=(lo+(hi-lo)*(i+0.5) / n) / seg;
-const rT=radii[0]*(1-0.3*t);
+const rT=segR[0].prof?segR[0].prof.at(t):radii[0]*(1-0.3*t);
 const cyy=y+seg*t,cx=mxA(cyy);
 if(ironHoops)
 rings.push({cx,cy:cyy,r:rT+0.013,h:0.10,tilt:-rakeRad});
@@ -2320,7 +2360,7 @@ group.add(tag(nest,'mast',"Crow's nest",nestWhat));
 }
 const topNone=!!(mk.top&&mk.top.form==='none');
 if(FINE&&mk.rig==='square'&&si===0&&(S.year||0)>=1100&&!topNone){
-const topR=B*0.20,headR=radii[0]*0.7;
+const topR=B*0.20,headR=segR[0].prof?segR[0].prof.at(LF.top):radii[0]*0.7;
 const bsk=mk.top&&mk.top.form==='basket'?mk.top:null;
 if(bsk){
 const pole=bsk.poleAboveRimM!==undefined?bsk.poleAboveRimM:0.55;
@@ -2476,7 +2516,9 @@ group.add(tag(cb,'corbis'));
 }
 if(mk.rig==='square'&&!mk.yards){
 const courseL=mk.courseYardM!==undefined?mk.courseYardM:(lower+stepM)*0.875;
-const yardLen=si===0?courseL
+const yRow=SROW?SROW.yards[si===0?'course':si===1?'topsail':'topgallant']:null;
+const yardLen=yRow?FTIN(yRow.ft)
+:si===0?courseL
 :si===1?courseL*0.714
 :courseL*0.714*0.667;
 const tiers=mk.only||3;
@@ -3770,7 +3812,9 @@ for(let k=0;k<mk.staysails;k++){
 const t=mk.staysails===1?0.5:k / (mk.staysails-1);
 const hiY=aftM.base+aftM.T*(0.55+0.38*t),loY=fwdM.base+fwdM.T*(0.33+0.38*t);
 const hi=[aftM.ax(hiY),hiY],lo=[fwdM.ax(loY),loY];
-const st=ropeMesh([[new THREE.Vector3(lo[0],lo[1],0),
+const onStay=mk.staysailOn&&S.standing?standingLayout(S,H,mastTops,S.standing).stays.find(q=>q.mi===mi&&q.name===mk.staysailOn[k]):null;
+if(onStay){const a=onStay.pts[0],b=onStay.pts[1],dn=onStay.rr+0.05;hi[0]=a.x;hi[1]=a.y-dn;lo[0]=b.x;lo[1]=b.y-dn;}
+const st=onStay&&FINE?null:ropeMesh([[new THREE.Vector3(lo[0],lo[1],0),
 new THREE.Vector3(hi[0],hi[1],0)]],0.016+B*0.0005,ropeMat);
 if(st)st.userData.staysail={mi,k,aftT:aftM.T,aftBase:aftM.base,fwdT:fwdM.T,fwdBase:fwdM.base,
 hiY:+hi[1].toFixed(4),loY:+lo[1].toFixed(4)};
@@ -3783,7 +3827,8 @@ const ss=FURLED
 new THREE.Vector3(at(0.28)[0],at(0.28)[1],0),
 triA2(tack,head,clew),furlMat(mats),group,{})
 :makeTriSail(tack,head,clew,group,0.028,0.96);
-if(ss)ss.position.z=(k-(mk.staysails-1) / 2)*B*0.020;
+if(ss&&onStay)ss.userData.staysailOn={mi,k,name:onStay.name};
+if(ss)ss.position.z=onStay?0:(k-(mk.staysails-1) / 2)*B*0.020;
 }
 });
 if(S.bowsprit){
@@ -3826,7 +3871,7 @@ const flower=mastLowerOf(fm,steelMain,fbase,S);
 const fx=(fm.at-0.5)*L+H.rake(fm.at);
 const hounds=fbase+flower*0.78;
 const truck=fbase+(fm.topmast?flower*0.88+flower*0.52*0.80
-:fm.rig==='square'?flower*lowerHeadOf(S,fm,flower).heel+squareStackOf(fm,flower,flower+mastStepOf(S,fm)).top*0.72
+:fm.rig==='square'?flower*lowerHeadOf(S,fm,flower).heel+squareStackOf(fm,flower,flower+mastStepOf(S,fm),S).top*0.72
 :flower*0.94);
 const n=S.headsails;
 for(let k=0;k<n;k++){
@@ -14535,10 +14580,11 @@ rigTruckFrom=(mk.truckWLM!==undefined&&n===1)?'record: truckWLM '+mk.truckWLM+' 
 :mk.heightM!==undefined?'derived: the recorded lower mast (heightM '+mk.heightM+' m) carried to the truck through the class fractions, '+n+' segments'
 :n===1?'derived: a beam-share mast, one pole, no height recorded'
 :'derived: a beam-share lower mast carried to the truck through the class fractions, '+n+' segments'
-+(mastStepOf(S,mk)>0?'; the lower stands its Steel length less the '+mastStepOf(S,mk)+' m from the deck down to its step (hull.mastStep), and its head, top to cap, is Steel\'s 5 in (4 on the mizzen) to every yard of the whole mast (r348), and the topmast head, crosstrees to cap, Steel\'s 4 in (3 1/2 on the mizzen) to every yard of the topmast (r349)':'');
++(sparRowOf(S,mk)?'; every mast is the length in hull.sparTable (r391), the lower less the '+mastStepOf(S,mk).toFixed(2)+' m from the deck down to its step; the heads are Steel\'s shares (r348, r349)':mastStepOf(S,mk)>0?'; the lower stands its Steel length less the '+mastStepOf(S,mk)+' m from the deck down to its step (hull.mastStep), and its head, top to cap, is Steel\'s 5 in (4 on the mizzen) to every yard of the whole mast (r348), and the topmast head, crosstrees to cap, Steel\'s 4 in (3 1/2 on the mizzen) to every yard of the topmast (r349)':'');
 rigTruckHow={from:rigTruckFrom.indexOf('record')===0?'record':'derived',mi:topSeg.mi,n,
 lower:(mk.heightM!==undefined||mk.truckWLM!==undefined||mk.truckM!==undefined||mk.mastHeightsM)?'record':'beam',truckM:mk.truckM,heightM:mk.heightM,truckWLM:mk.truckWLM,
 stepM:mastStepOf(S,mk),
+table:sparRowOf(S,mk)?{wholeM:FTIN(sparRowOf(S,mk).lengthFt),topM:FTIN(sparRowOf(S,mk).topmastFt),tgM:FTIN(sparRowOf(S,mk).topgallantFt)}:null,
 headReads:(()=>{const byMi={};
 group.traverse(o=>{const ud=o.isMesh&&o.userData;
 if(ud&&ud.seg&&ud.seg.si===1&&ud.head&&ud.head.read)

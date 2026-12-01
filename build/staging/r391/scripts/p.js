@@ -1,0 +1,5 @@
+const run=require('./lib.js')(process.argv[2]);
+console.log(run(`(()=>{const V=__V.find(v=>v.id==='ship-of-the-line'),S=V.hull;const g=SHIPS_HULL.buildShip(S,{fine:true});g.updateMatrixWorld(true);const out=[];
+g.traverse(o=>{if(!o.isMesh)return;const s=o.userData.seg;const p=o.userData.part;if(s&&p&&p.key==='mast'){const a=o.geometry.attributes.position;let m=0,n=9;for(let i=0;i<a.count;i++){const r=Math.hypot(a.getX(i),a.getZ(i));m=Math.max(m,r);n=Math.min(n,r)}out.push('mast '+s.mi+'/'+s.si+' foot '+s.footY.toFixed(2)+' head '+s.headY.toFixed(2)+' dia '+(2*m).toFixed(3)+'..'+(2*n).toFixed(3)+' '+JSON.stringify(o.userData.step||'')+JSON.stringify(o.userData.head||'').slice(0,90))}
+ if(o.userData.slung&&p&&p.key==='yard'){const b=new THREE.Box3().setFromObject(o);out.push('yard y '+((b.min.y+b.max.y)/2).toFixed(2)+' len '+Math.hypot(b.max.x-b.min.x,b.max.z-b.min.z).toFixed(2)+' dia '+(2*o.userData.slung.yardR).toFixed(3)+' mx '+o.userData.slung.mastX)}});
+out.push('rigTop '+new THREE.Box3().setFromObject(g).max.y.toFixed(2)+' '+(g.userData.rigTruckFrom||''));return out.join('\\n')})()`));
