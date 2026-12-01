@@ -1,0 +1,52 @@
+[
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the lower height of breadth, 27.5 ft abaft the foremost perpendicular: 6.858 m, the table 7.010"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the upper height of breadth, 27.5 ft abaft the foremost perpendicular: 6.858 m, the table 7.010"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the third diagonal, 149.3333 ft abaft the foremost perpendicular: 1.738 m, the table 2.160"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "the stern open under the wing transom",
+  "detail": "1.69 m off the middle line at the waterline"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a raised deck's side off the table's topside",
+  "detail": "0.58 m at x 23.9"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a shroud through the side",
+  "detail": "Rail: 18 of 44 lower shrouds, the first mast 1, shroud 0"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a shroud through the side",
+  "detail": "Quarterdeck guns: 2 of 44 lower shrouds, the first mast 1, shroud 10"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a shroud through the side",
+  "detail": "Quarterdeck: 14 of 44 lower shrouds, the first mast 1, shroud 16"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a shroud through the side",
+  "detail": "Roundhouse: 14 of 44 lower shrouds, the first mast 1, shroud 16"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a shroud through the side",
+  "detail": "Bulwark stanchion: 2 of 44 lower shrouds, the first mast 2, shroud 2"
+ }
+]

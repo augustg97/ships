@@ -1,0 +1,32 @@
+[
+ {
+  "id": "ship-of-the-line",
+  "rule": "a tabled hull without its bodies",
+  "detail": "hull.sheerTable is recorded and hull.bodies is not"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a shroud through the side",
+  "detail": "Rail: 26 of 44 lower shrouds, the first mast 1, shroud 0"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a shroud through the side",
+  "detail": "Quarterdeck guns: 2 of 44 lower shrouds, the first mast 1, shroud 10"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a shroud through the side",
+  "detail": "Quarterdeck: 14 of 44 lower shrouds, the first mast 1, shroud 16"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a shroud through the side",
+  "detail": "Roundhouse: 14 of 44 lower shrouds, the first mast 1, shroud 16"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a shroud through the side",
+  "detail": "Bulwark stanchion: 2 of 44 lower shrouds, the first mast 2, shroud 2"
+ }
+]

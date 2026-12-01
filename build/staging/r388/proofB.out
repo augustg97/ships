@@ -1,0 +1,272 @@
+[
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the lower height of breadth, 5.5 ft abaft the foremost perpendicular: 1.797 m, the table 3.810"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the upper height of breadth, 5.5 ft abaft the foremost perpendicular: 1.794 m, the table 3.810"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the lower height of breadth, 11 ft abaft the foremost perpendicular: 2.667 m, the table 5.315"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the upper height of breadth, 11 ft abaft the foremost perpendicular: 2.658 m, the table 5.315"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the top-timber line, 11 ft abaft the foremost perpendicular: 2.525 m, the table 5.391"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the lower height of breadth, 16.5 ft abaft the foremost perpendicular: 3.447 m, the table 6.179"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the upper height of breadth, 16.5 ft abaft the foremost perpendicular: 3.430 m, the table 6.179"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the top-timber line, 16.5 ft abaft the foremost perpendicular: 3.236 m, the table 5.702"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the lower height of breadth, 27.5 ft abaft the foremost perpendicular: 4.749 m, the table 7.010"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the upper height of breadth, 27.5 ft abaft the foremost perpendicular: 4.711 m, the table 7.010"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the top-timber line, 27.5 ft abaft the foremost perpendicular: 4.391 m, the table 6.071"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the lower height of breadth, 38.5 ft abaft the foremost perpendicular: 5.725 m, the table 7.283"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the upper height of breadth, 38.5 ft abaft the foremost perpendicular: 5.660 m, the table 7.283"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the top-timber line, 38.5 ft abaft the foremost perpendicular: 5.230 m, the table 6.236"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the lower height of breadth, 49.5 ft abaft the foremost perpendicular: 6.401 m, the table 7.315"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the upper height of breadth, 49.5 ft abaft the foremost perpendicular: 6.309 m, the table 7.315"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the top-timber line, 49.5 ft abaft the foremost perpendicular: 5.797 m, the table 6.299"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the lower height of breadth, 66 ft abaft the foremost perpendicular: 6.946 m, the table 7.315"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the upper height of breadth, 66 ft abaft the foremost perpendicular: 6.831 m, the table 7.315"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the top-timber line, 66 ft abaft the foremost perpendicular: 6.232 m, the table 6.299"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the lower height of breadth, 82 ft abaft the foremost perpendicular: 7.095 m, the table 7.315"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the upper height of breadth, 82 ft abaft the foremost perpendicular: 6.970 m, the table 7.315"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the lower height of breadth, 94.3333 ft abaft the foremost perpendicular: 7.093 m, the table 7.302"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the upper height of breadth, 94.3333 ft abaft the foremost perpendicular: 6.967 m, the table 7.302"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the lower height of breadth, 105.3333 ft abaft the foremost perpendicular: 7.014 m, the table 7.290"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the upper height of breadth, 105.3333 ft abaft the foremost perpendicular: 6.891 m, the table 7.290"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the lower height of breadth, 116.3333 ft abaft the foremost perpendicular: 6.788 m, the table 7.233"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the upper height of breadth, 116.3333 ft abaft the foremost perpendicular: 6.677 m, the table 7.233"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the lower height of breadth, 127.3333 ft abaft the foremost perpendicular: 6.362 m, the table 7.087"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the upper height of breadth, 127.3333 ft abaft the foremost perpendicular: 6.268 m, the table 7.087"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the lower height of breadth, 138.3333 ft abaft the foremost perpendicular: 5.750 m, the table 6.858"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the upper height of breadth, 138.3333 ft abaft the foremost perpendicular: 5.700 m, the table 6.858"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the lower height of breadth, 149.3333 ft abaft the foremost perpendicular: 4.994 m, the table 6.528"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the upper height of breadth, 149.3333 ft abaft the foremost perpendicular: 5.003 m, the table 6.528"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the lower height of breadth, 160.3333 ft abaft the foremost perpendicular: 4.139 m, the table 6.071"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the upper height of breadth, 160.3333 ft abaft the foremost perpendicular: 4.188 m, the table 6.071"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the lower height of breadth, 165.8333 ft abaft the foremost perpendicular: 3.696 m, the table 5.759"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the upper height of breadth, 165.8333 ft abaft the foremost perpendicular: 3.748 m, the table 5.759"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the lower height of breadth, 171.3333 ft abaft the foremost perpendicular: 3.261 m, the table 5.372"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the upper height of breadth, 171.3333 ft abaft the foremost perpendicular: 3.295 m, the table 5.372"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the third diagonal, 16.5 ft abaft the foremost perpendicular: 2.479 m, the table 2.055"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the first diagonal, 16.5 ft abaft the foremost perpendicular: 1.156 m, the table 0.670"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the third diagonal, 27.5 ft abaft the foremost perpendicular: 3.001 m, the table 2.729"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the first diagonal, 27.5 ft abaft the foremost perpendicular: 1.295 m, the table 0.937"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the third diagonal, 66 ft abaft the foremost perpendicular: 2.540 m, the table 3.674"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the third diagonal, 105.3333 ft abaft the foremost perpendicular: 3.167 m, the table 3.503"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the third diagonal, 127.3333 ft abaft the foremost perpendicular: 3.805 m, the table 3.083"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the first diagonal, 127.3333 ft abaft the foremost perpendicular: 2.458 m, the table 0.991"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the third diagonal, 149.3333 ft abaft the foremost perpendicular: 3.620 m, the table 2.160"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the first diagonal, 149.3333 ft abaft the foremost perpendicular: 2.371 m, the table 0.710"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the third diagonal, 160.3333 ft abaft the foremost perpendicular: 2.957 m, the table 1.478"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a half-breadth off the table of bodies",
+  "detail": "the first diagonal, 160.3333 ft abaft the foremost perpendicular: 1.880 m, the table 0.486"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "the stern open under the wing transom",
+  "detail": "1.38 m off the middle line at the waterline"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a raised deck's side off the table's topside",
+  "detail": "3.21 m at x -26.8"
+ }
+]
