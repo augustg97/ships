@@ -97,15 +97,17 @@ function btInit() {
      vertices. But the haze closes the view at uScale*14, about 3.4 km, so a plane that size
      is all anyone ever sees. Tessellate 4 km at 256 and MOVE IT WITH THE CAMERA; because the
      wave field is a function of world position, sliding the mesh under it changes nothing
-     about where the crests are. */
-  BT.sea = new THREE.Mesh(new THREE.PlaneGeometry(4200, 4200, 256, 256), new THREE.ShaderMaterial({
+     about where the crests are.
+     r395: under a clear sky the haze did not close the view, and the square's corner stood on the horizon. The
+     sea is now the disc the Shipwright and the close-up have, 40 m to 26 km, as many vertices as the square. */
+  BT.sea = new THREE.Mesh(window.SHIPS_PSG.radialDisc(40, 26000, 260, 256, 6371000), new THREE.ShaderMaterial({
     vertexShader: SEA_VERT, fragmentShader: SEA_FRAG,
     uniforms: { uSun: { value: new THREE.Vector3(0.5, 0.72, 0.42).normalize() },
                 uCam: { value: new THREE.Vector3() }, uTime: { value: 0 },
                 uWind: { value: 9 }, uScale: { value: 240 }, uRip: { value: 3000 },
                 uWave: { value: SHIPS_SEA.seaWaveUniform() } },
   }));
-  BT.sea.rotation.x = -Math.PI / 2;
+  BT.sea.rotation.x = -Math.PI / 2; BT.sea.frustumCulled = false;
   /* after the open-hull depth plug (renderOrder 1), so the sea cannot render inside an
      undecked hull whose floor is below the waterline — see buildShip, round 122 */
   BT.sea.renderOrder = 2;

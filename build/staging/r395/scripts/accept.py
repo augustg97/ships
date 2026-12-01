@@ -2,10 +2,10 @@
 import sys, shutil, datetime, os, re
 R='/Users/augustgweon/Ships/'; S=R+'build/staging/r395/'
 def why(f):
-    if f.startswith(('globe','map','board')): return "the ship tokens' hulls, decks and sails are lit by the globe's own sun with the sky straight up from the surface; a sun fixed to the viewer lit them before"
-    if f.startswith(('aboard','sea','passage','wake','descent')): return "the sky dome, its clouds and its haze are seen where the page's cream paper was painted over them; the ship's hull, decks and sails are lit by the same sun as the water and the deck fittings, so she has a lit side and a shadowed side and her sails are dimmer from behind"
-    if f.startswith('action'): return "each ship's hull, decks and sails are lit by the Action's own sun, so ships on different headings show lit and shadowed sides"
-    return "hull, decks and sails are lit by the Shipwright's key light: faces turned from it are darker, upward faces brighter, and a sail's back is dimmer than its lit side"
+    if f.startswith(('globe','map','board','descent')): return "the ship materials take the scene's lights and the near field's sun is laid about the nearest ship; nothing else of this scene changed"
+    if f.startswith(('aboard','sea','passage','wake')): return "the sun's shadow map is drawn in the close-up for the first time: sails shade the sails and the deck behind them, yards and guns and houses throw shadows"
+    if f.startswith('action'): return "the Action has the sky the other scenes have, where it had an undecoded slate, with the fog at that sky's horizon, and its sea is the 26 km disc where it was a 4.2 km square"
+    return "hull, decks and sails take the key light's cast shadows; the key stands along the sky's own sun, 5.8 degrees from where it was, and its map's lifts are in texels"
 log=S+'accepted.txt'; done=open(log).read().split() if os.path.exists(log) else []
 only=set(sys.argv[2:])
 for l in open(sys.argv[1]):

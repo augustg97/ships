@@ -30,14 +30,14 @@ BT.cam=new THREE.PerspectiveCamera(38,1,0.5,90000);
 BT.scene.add(new THREE.HemisphereLight(0x9dc2d8,0x1e2a30,1.15));
 const sun=new THREE.DirectionalLight(0xfff0d6,1.5);sun.position.copy(SUN).multiplyScalar(800);
 BT.scene.add(sun);BT.sun=sun;
-BT.sea=new THREE.Mesh(new THREE.PlaneGeometry(4200,4200,256,256),new THREE.ShaderMaterial({
+BT.sea=new THREE.Mesh(window.SHIPS_PSG.radialDisc(40,26000,260,256,6371000),new THREE.ShaderMaterial({
 vertexShader:SEA_VERT,fragmentShader:SEA_FRAG,
 uniforms:{uSun:{value:new THREE.Vector3(0.5,0.72,0.42).normalize()},
 uCam:{value:new THREE.Vector3()},uTime:{value:0},
 uWind:{value:9},uScale:{value:240},uRip:{value:3000},
 uWave:{value:SHIPS_SEA.seaWaveUniform()}},
 }));
-BT.sea.rotation.x=-Math.PI / 2;
+BT.sea.rotation.x=-Math.PI / 2;BT.sea.frustumCulled=false;
 BT.sea.renderOrder=2;
 BT.scene.add(BT.sea);
 const NS=460;

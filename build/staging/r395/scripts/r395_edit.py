@@ -184,3 +184,8 @@ b=b[:i]+'''  /* r395: the dome's colours were written to the screen undecoded, a
 '''+b[j:]
 b=rep(b,"sun.position.set(400, 620, 300);","sun.position.copy(SUN).multiplyScalar(800);   // one sun for the sky, the sea, the fittings and the ships")
 open(W+'js/battle.js','w').write(b)
+# the Action's sea is the disc the other two scenes have; its 4.2 km square stood with a corner on the horizon
+b=rep(b,"new THREE.Mesh(new THREE.PlaneGeometry(4200, 4200, 256, 256), new","new THREE.Mesh(window.SHIPS_PSG.radialDisc(40, 26000, 260, 256, 6371000), new")
+b=rep(b,"     about where the crests are. */","     about where the crests are.\n     r395: under a clear sky the haze did not close the view, and the square's corner stood on the horizon. The\n     sea is now the disc the Shipwright and the close-up have, 40 m to 26 km, as many vertices as the square. */")
+b=rep(b,"  BT.sea.rotation.x = -Math.PI / 2;","  BT.sea.rotation.x = -Math.PI / 2; BT.sea.frustumCulled = false;")
+open(W+'js/battle.js','w').write(b)
