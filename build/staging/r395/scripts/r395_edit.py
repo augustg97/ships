@@ -189,3 +189,10 @@ b=rep(b,"new THREE.Mesh(new THREE.PlaneGeometry(4200, 4200, 256, 256), new","new
 b=rep(b,"     about where the crests are. */","     about where the crests are.\n     r395: under a clear sky the haze did not close the view, and the square's corner stood on the horizon. The\n     sea is now the disc the Shipwright and the close-up have, 40 m to 26 km, as many vertices as the square. */")
 b=rep(b,"  BT.sea.rotation.x = -Math.PI / 2;","  BT.sea.rotation.x = -Math.PI / 2; BT.sea.frustumCulled = false;")
 open(W+'js/battle.js','w').write(b)
+a="  BT.sky.position.set(BT.cam.position.x, 0, BT.cam.position.z);"
+b=rep(b,a,'''  /* r395: at a near plane of 0.5 m the depth buffer resolves 12 m at ten kilometres, and a low shore and the
+     water before it fought. Nothing of a fleet stands 60 m over the water, so the near plane goes out with the height. */
+  const nearM = Math.max(0.5, Math.min(120, (BT.cam.position.y - 60) * 0.25));
+  if (Math.abs(nearM - BT.cam.near) > 0.02 * BT.cam.near) { BT.cam.near = nearM; BT.cam.updateProjectionMatrix(); }
+'''+a)
+open(W+'js/battle.js','w').write(b)

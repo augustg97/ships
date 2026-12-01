@@ -366,6 +366,8 @@ BT.eye+BT.dist*Math.sin(BT.lat)+Math.sin(BT.t*0.5)*1.2,
 cz+BT.dist*Math.cos(BT.lat)*Math.cos(BT.lon));
 BT.cam.lookAt(cx,12,cz);
 BT.sea.position.set(cx,0,cz);
+const nearM=Math.max(0.5,Math.min(120,(BT.cam.position.y-60)*0.25));
+if(Math.abs(nearM-BT.cam.near)>0.02*BT.cam.near){BT.cam.near=nearM;BT.cam.updateProjectionMatrix();}
 BT.sky.position.set(BT.cam.position.x,0,BT.cam.position.z);
 BT.sea.material.uniforms.uTime.value=BT.t;
 BT.sea.material.uniforms.uCam.value.copy(BT.cam.position);
