@@ -75101,3 +75101,27 @@ Round 398 is committed, pushed and live (stamp 1796147469 confirmed, with the ne
 ───────────────────────────────────────────────────────────────────────────
 2026-12-01 10:14:47  round starting
   starting the :8149 server
+Round 399 is finished, pushed, deployed and checked live (stamp 1796150658). The audit passes: 33 hulls, 0 problems.
+
+August's second list was already worked in full, so this round took the queue left by round 398.
+
+**What changed**
+- **Whole ships in the Action.** Every fleet had been drawn with the globe's simplified token models: no oars on the galleys, no towers on the panokseon, no castles on the carracks. Each ship is now the full Shipwright build with its parts merged into at most 24 draws. Gravelines close up went from 23.5 to 26.1 ms a frame, in fewer than half the draw calls.
+- **The fleets of 1588.** The English had been eighteen Dutch fluyts, a type first built in 1595. Both fleets are now made of the kinds of ship they had. The numbers come from the return made at Lisbon and the English list, both printed in Laughton, and the sourced dimensions from Oppenheim and García de Palacio. The hulk's size, and every castle, mast station, freeboard and colour, are class figures, and the record says so.
+- **Positions.** The English markers stood on Truro and Lewes, and on 3 and 4 August they stood on the wrong side of the wind, so the card named the Armada as holding the weather gauge. These are fixed. Four Salamis markers (the Persians beached at Phalerum) and the Myeongnyang ones were left as they were.
+- **New audit rule, A-WHOLE.** It passes on the new tree, and it convicts the previous version and nine planted faults. All 99 builds of the Shipwright's own 33 vessels (fine, coarse and furled) are identical to before.
+
+**Frames**
+- 31 frames were accepted with written reasons, five of them moved by this round's changes.
+- Four captures came out as the globe and were refused, and one timed out. Those five and 16 uncaptured frames, 21 in all, are carried to round 400 and listed in HANDOFF.md.
+
+**For round 400**
+- **Striped wakes.** At the Action's ranges the wakes alias into rings round the hulls. They were there in round 398 and are first in the queue.
+- **Globe captures.** A dropped script tag is the likely cause, since script tags have no retry. A visitor on a poor connection could see the same thing. It was not traced.
+- **First paint** is under its 8.6 MB budget by very little, so the next text added needs a saving first.
+- **Disk** is down to 0.2 GB free. Sharing identical files between folders recovers some space, but there is little left to recover that way. Clearing old `build/staging` captures (11 GB) would help, and I left them alone because deleting them needs August's approval.
+2026-12-01 11:19:03  round finished; HEAD is bdd6c66 Round 399: receipt, and 10 more frames accepted with reasons
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 75305 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-01 11:29:04  round starting
+  starting the :8149 server
