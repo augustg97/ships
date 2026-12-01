@@ -722,7 +722,7 @@ function psgFleet(tracks, R, t, wind, list, heroName) {
     for (let i = 0; i < n; i++) {
       const s = wakes[i];
       u.uWakePose.value[i].set(s.x, s.z, Math.sin(s.yaw), Math.cos(s.yaw));
-      u.uWakeBody.value[i].set(s.loa, s.beam, s.kn, 0);
+      u.uWakeBody.value[i].set(s.loa, s.beam, s.kn, SHIPS_SEA.wakeReach2(s.loa, s.beam, s.kn));
     }
     u.uWakeN.value = n;
   }

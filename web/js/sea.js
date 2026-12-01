@@ -111,6 +111,11 @@ function rideWater(o, x, z, yaw, along, loa, t, sea, beam, draught, drift, r, me
 
 /* Flattened for the uniform, with the amplitude already scaled, so the shader and this file
    cannot fall out of step — there is nothing left for them to compute independently. */
+/* r398: no water farther from a hull than this (squared) is touched by her wake: shipWake's own length, and the wedge's half-breadth at the end of it */
+function wakeReach2(loa, beam, kn) {
+  const len = loa * 6 * Math.min(1.5, Math.max(0.25, kn / 16)), a = Math.max(len, loa), b = (a + loa / 2) * 0.3536 + beam * 1.7;
+  return a * a + b * b;
+}
 function seaWaveUniform(wind) {
   return Array.from({ length: 8 }, (_, i) => { const w = seaTable(wind)[i] || [1, 0, 1, 0]; return new THREE.Vector4(w[0], w[1], w[2], w[3]); });
 }
@@ -411,5 +416,5 @@ function animateWheels(root, t, speedKn) {
   });
 }
 
-window.SHIPS_SEA = { crestPhase, seaTable, windSea, meshVis, seaDrawn, rideWater, restAt, rippleRange, SEA_WAVES, seaWaveUniform, updateWaveUniform, seaAmp, seaAt, floatShip,
+window.SHIPS_SEA = { crestPhase, seaTable, windSea, meshVis, seaDrawn, rideWater, wakeReach2, restAt, rippleRange, SEA_WAVES, seaWaveUniform, updateWaveUniform, seaAmp, seaAt, floatShip,
                      animateOars, animateWheels };

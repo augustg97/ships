@@ -49,7 +49,13 @@ uniform float uRip;
    terms all scale off speed — and with uWakeN at 0 (Shipwright, Action, yard, an empty
    sea) the loop never runs, so water without ships costs what it always cost. */
 const vec3 HORIZON_C = vec3(0.360, 0.470, 0.585);
-const int MAX_WAKES = 6;
+#ifndef WAKES
+#define WAKES 6                /* r398: the Action defines more: a fleet is forty hulls and each of them makes a wake */
+#endif
+const int MAX_WAKES = WAKES;
+#ifdef WAKE_HUB
+uniform vec3 uWakeHub;         // x, z, radius squared
+#endif
 uniform vec4 uWakePose[MAX_WAKES];
 uniform vec4 uWakeBody[MAX_WAKES];
 uniform int  uWakeN;
@@ -295,11 +301,12 @@ void main(){
 
   vec2 rp = vP.xz * 0.42;
   float drift = uTime * 0.30;
-  float r1 = fbm(rp + vec2(drift, drift * 0.4));
-  float r2 = fbm(rp * 2.9 - vec2(drift * 1.7, 0.0));
   float rippleFade = 1.0 - smoothstep(uRip * 0.22, uRip, dist);
   float rs = (0.10 + 0.030 * uWind) * rippleFade;
-  vec3 N = normalize(wn + vec3((r1 - 0.5) * rs, 0.0, (r2 - 0.5) * rs));
+  /* r398: noise is taken only where something of it reaches the pixel. Each of these five was taken at every pixel and
+     multiplied by nought over most of the sea; what is drawn is the same to a level in 255. */
+  vec3 N = wn;
+  if (rs > 0.0) N = normalize(wn + vec3((fbm(rp + vec2(drift, drift * 0.4)) - 0.5) * rs, 0.0, (fbm(rp * 2.9 - vec2(drift * 1.7, 0.0)) - 0.5) * rs));
 
   /* ── WATER COLOUR IS TRANSMITTED, NOT REFLECTED ────────────────────────────────────
      Deep water is dark because almost nothing comes back. What little does is the blue-green
@@ -343,8 +350,8 @@ void main(){
   float rough = mix(430.0, 38.0, clamp(uWind / 16.0, 0.0, 1.0));
   float wide = 1.0 / (1.0 + 0.5 * lost * rough);       // the lost slopes spread the same light over a wider road
   float spec = pow(max(dot(N, Hv), 0.0), rough * wide) * wide;
-  float facet = 0.55 + 0.45 * fbm(vP.xz * 1.9 + vec2(drift * 2.2, 0.0));
-  col += vec3(1.0, 0.955, 0.86) * spec * (1.6 * facet) * fres * 4.0 * vis;
+  float glit = spec * 6.4 * fres * vis;
+  if (glit > 2e-5) col += vec3(1.0, 0.955, 0.86) * glit * (0.55 + 0.45 * fbm(vP.xz * 1.9 + vec2(drift * 2.2, 0.0)));
 
   /* ── FOAM WHERE THE CREST OUTRUNS ITSELF ───────────────────────────────────────────
      A wave breaks when its crest moves faster than the wave does. Foam therefore belongs on
@@ -357,27 +364,33 @@ void main(){
   float W = clamp(3.84e-6 * pow(max(uWind, 0.1), 3.41) / 0.485, 1e-5, 0.4);   // 0.485: the share of a breaker's patch that is white
   float tq = sqrt(-2.0 * log(W));
   float cut = tq - (2.515517 + tq * (0.802853 + tq * 0.010328)) / (1.0 + tq * (1.432788 + tq * (0.189269 + tq * 0.001308)));
-  float patchN = (fbm((vRest + uDrift) * 0.055 + vec2(drift * 0.10, 0.0)) - 0.485) / 0.123;
   /* r397: what a pixel is too wide to show of the crests and of the patches is a spread about what it does show, and the
      share of it over the cut is a normal tail (0.5 exp(-0.717x - 0.416x^2), within 2 per cent to x = 3), so the far sea
      keeps its share of white. cut is for a normal surface and 0.823 cut + 0.306 for this one, whose four waves and noise
      have thinner tails (fitted over 4-15 m/s, r396 fit.py). */
   float patchSeen = 1.0 - smoothstep(0.5, 2.0, 0.055 * fr);
+  float patchN = patchSeen > 0.0 ? (fbm((vRest + uDrift) * 0.055 + vec2(drift * 0.10, 0.0)) - 0.485) / 0.123 : 0.0;
   float shown = 0.36 * varSeen / max(varAll, 1e-6) + 0.64 * patchSeen * patchSeen;
   float high = 0.60 * crest / max(sqrt(varAll), 0.02) + 0.80 * patchN * patchSeen;
   float over = (mix(cut, 0.823 * cut + 0.306, shown) - high) / sqrt(1.0 - shown + 0.0034);
   float tail = 0.5 * exp(-0.717 * abs(over) - 0.416 * over * over);
-  float streak = fbm(vP.xz * 0.9 + vec2(drift * 1.2, 0.0));
   float streakFade = 1.0 - smoothstep(uRip * 0.35, uRip * 1.2, dist);
-  float foam = (over > 0.0 ? tail : 1.0 - tail) * mix(0.485, smoothstep(0.36, 0.62, streak), streakFade);
+  float foam = over > 0.0 ? tail : 1.0 - tail;
+  if (foam > 2e-5) foam *= streakFade > 0.0 ? mix(0.485, smoothstep(0.36, 0.62, fbm(vP.xz * 0.9 + vec2(drift * 1.2, 0.0))), streakFade) : 0.485;
   col = mix(col, vec3(0.86, 0.90, 0.92) * sunless, clamp(foam, 0.0, 0.9));
 
   /* ── THEIR WAKES — one call per hull with way on, the subject in slot 0 ─────────────
      Overlapping wakes ADD before the clamp: two hulls' aerated water in the same patch of
      sea really is brighter than one's, up to the same ceiling one ship already had. */
   float w = 0.0;
+#ifdef WAKE_HUB
+  vec2 wh = vP.xz - uWakeHub.xy;
+  if (dot(wh, wh) < uWakeHub.z)                        // r398: one circle about every hull's own, so the open sea asks one question and not forty
+#endif
   for (int i = 0; i < MAX_WAKES; i++) {
     if (i >= uWakeN) break;
+    vec2 wr = vP.xz - uWakePose[i].xy;
+    if (dot(wr, wr) > uWakeBody[i].w) continue;        // r398: w is the square of how far from her any of it can reach (SHIPS_SEA.wakeReach2)
     w += shipWake(vP.xz - uWakePose[i].xy, uWakePose[i].zw,
                   uWakeBody[i].x, uWakeBody[i].y, uWakeBody[i].z, dist, drift);
   }

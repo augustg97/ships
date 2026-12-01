@@ -40,6 +40,10 @@ o.rotation.order='YXZ';
 if(along==='z'){o.rotation.x=-f.pitch;o.rotation.z=-f.roll;}else{o.rotation.z=f.pitch;o.rotation.x=-f.roll;}
 return f;
 }
+function wakeReach2(loa,beam,kn){
+const len=loa*6*Math.min(1.5,Math.max(0.25,kn / 16)),a=Math.max(len,loa),b=(a+loa / 2)*0.3536+beam*1.7;
+return a*a+b*b;
+}
 function seaWaveUniform(wind){
 return Array.from({length:8},(_,i)=>{const w=seaTable(wind)[i]||[1,0,1,0];return new THREE.Vector4(w[0],w[1],w[2],w[3]);});
 }
@@ -184,5 +188,5 @@ const omega=(v / Math.max(1,d.R))*0.88;
 o.rotation.z=-d.sgn*omega*t;
 });
 }
-window.SHIPS_SEA={crestPhase,seaTable,windSea,meshVis,seaDrawn,rideWater,restAt,rippleRange,SEA_WAVES,seaWaveUniform,updateWaveUniform,seaAmp,seaAt,floatShip,
+window.SHIPS_SEA={crestPhase,seaTable,windSea,meshVis,seaDrawn,rideWater,wakeReach2,restAt,rippleRange,SEA_WAVES,seaWaveUniform,updateWaveUniform,seaAmp,seaAt,floatShip,
 animateOars,animateWheels};

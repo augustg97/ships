@@ -26,7 +26,7 @@ const BT = {
   spec: null, wind: 225, force: 5, smoke: null, sp: [], mats: [],
   land: null, shoreReady: false, shoreFor: null, shoreGrid: null,
   shoreW: 0, shoreH: 0, shoreB: null, dayLonR: 0, dayLatR: 0,
-  curMs: 0, curTo: 0, anc: [],
+  curMs: 0, curTo: 0, anc: [], way: 0, over: new THREE.Vector2(),
 };
 
 /* ── ⚠ THE FRAME IS (x = WEST, z = NORTH), RIGHT-HANDED — AND IT USED TO BE A MIRROR ──────
@@ -54,11 +54,13 @@ const BT = {
    function named polarSpeed: classic scripts share one global scope and the last file to
    load wins silently. That overwrite has already happened here once, the other way. */
 
+const BT_WAKES = 48;                                  // the hulls of the largest fleet staged whose wakes the water carries (two fleets: Salamis 56, the 48 nearest)
 function btInit() {
   if (BT.renderer) return;
   const cv = document.getElementById('btCanvas');
   BT.renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
   BT.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  BT.renderer.shadowMap.enabled = true; BT.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   BT.scene = new THREE.Scene();
   /* ── A SKY, AND FOG THE SAME COLOUR AS ITS HORIZON ──────────────────────────────────
      Without this the sea ends in a hard black line and the whole view reads as a diorama on a
@@ -86,6 +88,9 @@ function btInit() {
   BT.scene.add(new THREE.HemisphereLight(0x9dc2d8, 0x1e2a30, 1.15));
   const sun = new THREE.DirectionalLight(0xfff0d6, 1.5); sun.position.copy(SUN).multiplyScalar(800);   // one sun for the sky, the sea, the fittings and the ships
   BT.scene.add(sun); BT.sun = sun;
+  /* r398: the sun's shadows, over as much of the fleet as the eye is near: the map's radius is the eye's range from the fleet, so
+     one texel of it is about one pixel there (fitSun, in btFrame). They fall on the ships and on the water. */
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); BT.scene.add(sun.target); BT.sunDir = SUN;
 
   /* the sea: the same wind-driven surface as the Yard, at fleet scale */
   /* ── ⚠ A 120 km PLANE OF TWO TRIANGLES CANNOT HAVE WAVES IN IT ────────────────────
@@ -101,25 +106,26 @@ function btInit() {
      r395: under a clear sky the haze did not close the view, and the square's corner stood on the horizon. The
      sea is now the disc the Shipwright and the close-up have, 40 m to 26 km, as many vertices as the square. */
   BT.mesh = window.SHIPS_PSG.discMesh(20, 70000, 300, 288);   // r397: 2.8 per cent, so a 60 m wave stands whole in the mesh to 430 m and a 120 m swell to 860. 70 km: the horizon of an eye 380 m up; at 26 km the water stopped short of it and the sky showed between
-  BT.sea = new THREE.Mesh(window.SHIPS_PSG.radialDisc(20, 70000, 300, 288, 6371000), new THREE.ShaderMaterial({
-    vertexShader: SEA_VERT, fragmentShader: SEA_FRAG,
+  BT.sea = new THREE.Mesh(window.SHIPS_PSG.radialDisc(20, 70000, 300, 288, 6371000), new window.SHIPS_HULL.ShipMaterial({
+    vertexShader: SEA_VERT, fragmentShader: SEA_FRAG, defines: { WAKES: BT_WAKES, WAKE_HUB: 1 },
     uniforms: { uSun: { value: new THREE.Vector3(0.5, 0.72, 0.42).normalize() },
                 uCam: { value: new THREE.Vector3() }, uTime: { value: 0 },
                 uWind: { value: 9 }, uScale: { value: 240 }, uRip: { value: 3000 },
-                uWave: { value: SHIPS_SEA.seaWaveUniform() }, uMesh: { value: BT.mesh }, uBack: { value: 0 },   // the two seas share one program: a uniform one of them leaves out is the other's
+                uWave: { value: SHIPS_SEA.seaWaveUniform() }, uMesh: { value: BT.mesh }, uBack: { value: 0 }, uDrift: { value: BT.over },
+                uWakePose: { value: Array.from({ length: BT_WAKES }, () => new THREE.Vector4()) }, uWakeBody: { value: Array.from({ length: BT_WAKES }, () => new THREE.Vector4()) }, uWakeN: { value: 0 }, uWakeHub: { value: new THREE.Vector3() },   // the two seas share one program: a uniform one of them leaves out is the other's
                 uDepth: { value: null }, uAnchor: { value: new THREE.Vector2() }, uSeaLevel: { value: 0 },   // r396: the sea ends where the shore's raster is land
                 uHasDepth: { value: 0 }, uShoreB: { value: new THREE.Vector4() } },
   }));
-  BT.sea.rotation.x = -Math.PI / 2; BT.sea.frustumCulled = false;
+  BT.sea.rotation.x = -Math.PI / 2; BT.sea.frustumCulled = false; BT.sea.receiveShadow = true;
   /* after the open-hull depth plug (renderOrder 1), so the sea cannot render inside an
      undecked hull whose floor is below the waterline — see buildShip, round 122 */
   BT.sea.renderOrder = 2;
   BT.scene.add(BT.sea);
   /* r396: the whole of the water once more, behind the land and writing no depth. Where the sea stops at the shore's raster and
      the land stands a metre above or below it, a sight line passes between the two, and what it finds is water. */
-  BT.seaBack = new THREE.Mesh(BT.sea.geometry, new THREE.ShaderMaterial({ vertexShader: SEA_VERT, fragmentShader: SEA_FRAG,
+  BT.seaBack = new THREE.Mesh(BT.sea.geometry, new window.SHIPS_HULL.ShipMaterial({ vertexShader: SEA_VERT, fragmentShader: SEA_FRAG, defines: { WAKES: BT_WAKES, WAKE_HUB: 1 },
     depthWrite: false, uniforms: { ...BT.sea.material.uniforms, uHasDepth: { value: 0 }, uBack: { value: 1 } } }));
-  BT.seaBack.rotation.x = -Math.PI / 2; BT.seaBack.frustumCulled = false; BT.seaBack.renderOrder = 3; BT.seaBack.visible = false;
+  BT.seaBack.rotation.x = -Math.PI / 2; BT.seaBack.frustumCulled = false; BT.seaBack.renderOrder = 3; BT.seaBack.visible = false; BT.seaBack.receiveShadow = true;
   BT.scene.add(BT.seaBack);
 
   /* powder smoke: quads that bloom and drift down the wind */
@@ -215,6 +221,7 @@ function btOpen(battle) {
        sails struck — often with no mast aboard at all, so bare spars are themselves a
        stated simplification (Research/SALAMIS.md) */
     const proto = window.SHIPS_HULL.buildShip(ves.hull, { furled: !!F.furled });
+    window.SHIPS_HULL.castShadows(proto);              // r398: a clone keeps the flags
     /* one compiled polar per fleet, shared by every ship in it — route.js's own */
     const P = compilePolar(ves.polar);
     /* ⚠ Object3D.clone() DEEP-COPIES userData THROUGH JSON. Any live object reference held
@@ -277,6 +284,7 @@ function btSetDay() {
   BT.curMs = isFinite(d.ck) ? d.ck * KN : 0;
   BT.curTo = (isFinite(d.cs) ? d.cs : 0) * Math.PI / 180;
   BT.anc = Array.isArray(d.anc) ? d.anc : [];
+  BT.over.set(0, 0);
   BT.sea.material.uniforms.uWind.value = BT.tws;      // r396: the wind the ships sail in; it was 2.5 + 1.9 F, half a force more in a fresh breeze
   /* r397: the day's own sea: its wind over the fetch and the depth the record gives it (battles.json, seaProvenance) */
   BT.waves = SHIPS_SEA.windSea(BT.tws, d.fetch * 1000, d.depth, (d.w + 180) * Math.PI / 180);
@@ -334,6 +342,13 @@ function btSetDay() {
     const mLat = 111132, mLon = 111320 * Math.cos(p.lat * Math.PI / 180);
     BT.fleetHd = Math.atan2((n.lon - p.lon) * mLon, (n.lat - p.lat) * mLat) * 180 / Math.PI;
   }
+  /* r398: THE FLEET IS UNDER WAY. The frame goes with it at the rate the record gives (`way`, knots made good between this day's
+     position and the next, wayProvenance), along its course, or at what its slowest ship can do on that course if that is less. */
+  const hd0 = BT.fleetHd * Math.PI / 180;
+  let rw0 = (BT.fleetHd - d.w) % 360; if (rw0 > 180) rw0 -= 360; if (rw0 < -180) rw0 += 360;
+  BT.way = Math.max(0, Math.min((d.way || 0) * KN, ...BT.ships.map(s => polarSpeed(s.P, BT.tws, rw0) * KN)));
+  BT.faced = BT.spec.fleets.some(F => F.face);
+  BT.wayX = -Math.sin(hd0) * BT.way; BT.wayZ = Math.cos(hd0) * BT.way;
   document.getElementById('btGauge').textContent = BT.gauge;
   document.getElementById('btGauge').className = 'gauge ' + (gaugeFleet.chip || '');
   document.getElementById('btRange').textContent =
@@ -342,7 +357,22 @@ function btSetDay() {
 }
 
 /* put each ship on its station; `snap` teleports, otherwise they sail to it */
+/* r398: how deep two hulls, each a rectangle on its own heading, stand in one another: metres, or nothing. Ships in company keep
+   half a beam of clear water. */
+function btFoul(a, ah, b, bh) {
+  const dx = b.tx - a.tx, dz = b.tz - a.tz, gap = (a.beam + b.beam) / 4;
+  if (Math.hypot(dx, dz) > (a.loa + b.loa) / 2 + gap + 1) return 0;
+  let m = 1e9;
+  for (const h of [ah, ah + Math.PI / 2, bh, bh + Math.PI / 2]) {
+    const ux = -Math.sin(h), uz = Math.cos(h);
+    const r = (s, q) => Math.abs(ux * -Math.sin(q) + uz * Math.cos(q)) * s.loa / 2 + Math.abs(ux * Math.cos(q) + uz * Math.sin(q)) * s.beam / 2;
+    m = Math.min(m, r(a, ah) + r(b, bh) + gap - Math.abs(dx * ux + dz * uz));
+  }
+  return Math.max(0, m);
+}
+
 function btPlace(snap) {
+  const set = [];                          // the hulls that have their water already
   BT.ships.forEach(s => {
     const h = BT.fleetHd * Math.PI / 180;
     const ox = s.side === 0 ? 0 : BT.sep.x, oz = s.side === 0 ? 0 : BT.sep.z;
@@ -364,8 +394,27 @@ function btPlace(snap) {
         if (btElevLocal(px, pz) <= -2.0) { s.tx = px; s.tz = pz; break; }
       }
     }
-    if (snap) { s.x = s.tx; s.z = s.tz; s.hd = h + s.face; }
+    /* r398: TWO SHIPS DO NOT LIE IN THE SAME WATER. A line pressed back off a shore put up to a score of hulls on one point (98 pairs of
+       one hull inside another at Myeongnyang); a ship whose berth is taken has the nearest one that is afloat and clear. */
+    const lies = btLies(s, h + s.face), x0 = s.tx, z0 = s.tz;
+    const clear = () => !set.some(q => btFoul(s, lies, q.s, q.h) > 0) && (!BT.shoreGrid || btElevLocal(s.tx, s.tz) <= -2.0);
+    for (let r = 4; r <= 900 && !clear(); r += 4) {
+      const n = Math.max(8, Math.round(r * 0.8));
+      for (let k = 0; k < n; k++) { const a = h + Math.PI * (1 + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 2 / n);      // from right astern outward, either side
+        s.tx = x0 - Math.sin(a) * r; s.tz = z0 + Math.cos(a) * r; if (clear()) break; }
+      if (!clear()) { s.tx = x0; s.tz = z0; }
+    }
+    set.push({ s, h: lies });
+    if (snap) { s.x = s.tx; s.z = s.tz; s.hd = btLies(s, h + s.face); s.spd = s.thru = BT.way * Math.max(0, Math.cos(s.hd - h)); }
   });
+}
+
+/* r398: a heading she can lie on. A ship with nothing but sails, put head to the wind, falls to the nearer limb of her beat; one
+   with oars or an engine lies as she is put. */
+function btLies(s, want) {
+  let rw = (want * 180 / Math.PI - BT.wind) % 360;
+  if (rw > 180) rw -= 360; if (rw < -180) rw += 360;
+  return polarSpeed(s.P, BT.tws, rw) > 0 ? want : (BT.wind + (rw < 0 ? -1 : 1) * polarBeat(s.P, BT.tws)) * Math.PI / 180;
 }
 
 /* elevation under a LOCAL point, from the battle's own shore raster; -30 where there is no
@@ -594,6 +643,10 @@ function btFrame(now, dt) {
                       cz + BT.dist * Math.cos(BT.lat) * Math.cos(BT.lon));
   BT.cam.lookAt(cx, 12, cz);
 
+  /* the water goes by a fleet under way: the waves are the sea's, and the frame is the fleet's */
+  BT.over.x += BT.wayX * dt; BT.over.y += BT.wayZ * dt;
+  const strX = -Math.sin(BT.curTo) * BT.curMs, strZ = Math.cos(BT.curTo) * BT.curMs, hd0 = BT.fleetHd * Math.PI / 180;
+
   BT.ships.forEach(s => {
     /* the record can say a fleet lies to its anchors (`anc`, by side): the cable holds
        her against a stream her own oar floor could not, her way comes off, and she lies
@@ -605,14 +658,24 @@ function btFrame(now, dt) {
        no way (a square rig ordered dead upwind), she falls to the nearer beat limb and
        holds it, which is what a helmsman with a station to windward actually does. A hull
        with an oar floor or an engine always makes way, so her helm is never clamped. */
-    const dx = s.tx - s.x, dz = s.tz - s.z;
+    /* r398: A SHIP ON HER STATION HAS A COURSE. Until this round the helm was the bearing of a point she was already standing on,
+       and her way was multiplied by nought: forty ships under full sail lay stopped. What she wants through the water is the fleet's
+       own way, and what closes her station, less what the stream carries her. A ship ahead of her station lets the fleet come up;
+       she does not turn back for it. With nothing wanted she lies as the fleet lies. */
+    const dx = s.tx - s.x, dz = s.tz - s.z, dist = Math.hypot(dx, dz);
+    let wantKn = 0;
     if (!anchored) {
-      let want = Math.atan2(-dx, dz);      // compass bearing of a local vector: x is WEST
-      let rw = (want - fromWind) * 180 / Math.PI;
-      while (rw > 180) rw -= 360;
-      while (rw < -180) rw += 360;
-      if (polarSpeed(s.P, BT.tws, rw) <= 0)
-        want = fromWind + (rw < 0 ? -1 : 1) * polarBeat(s.P, BT.tws) * Math.PI / 180;
+      const close = dist > 1 ? polarSpeed(s.P, BT.tws, 90) * KN * Math.min(1, dist / 40) / dist : 0;
+      let vx = dx * close, vz = dz * close;
+      const ahead = -Math.sin(hd0) * vx + Math.cos(hd0) * vz;
+      if (BT.way > 0 && ahead < -0.75 * BT.way) { const cut = -0.75 * BT.way - ahead; vx += -Math.sin(hd0) * cut; vz += Math.cos(hd0) * cut; }
+      vx += BT.wayX - strX; vz += BT.wayZ - strZ;
+      wantKn = Math.hypot(vx, vz) / KN;
+      /* a fleet that meets another bow to bow keeps its bows there: with oars she backs water or rows to hold her place, at
+         six tenths of her pace astern (class), and turns only when she is sixty metres out of it */
+      const backs = BT.faced && dist < 60 && polarSpeed(s.P, BT.tws, 0) > 0;
+      if (backs) wantKn = Math.max(-0.6 * polarSpeed(s.P, BT.tws, 0), (-Math.sin(hd0 + s.face) * vx + Math.cos(hd0 + s.face) * vz) / KN);
+      const want = btLies(s, !backs && wantKn > 0.1 ? Math.atan2(-vx, vz) : hd0 + s.face);      // compass bearing of a local vector: x is WEST
       let e = want - s.hd;
       while (e > Math.PI) e -= 2 * Math.PI;
       while (e < -Math.PI) e += 2 * Math.PI;
@@ -627,17 +690,17 @@ function btFrame(now, dt) {
     while (rel < -180) rel += 360;
     if (anchored) {
       s.spd += (0 - s.spd) * Math.min(1, dt * 0.6);
+      s.thru = BT.curMs * Math.cos(s.hd - BT.curTo + Math.PI);          // the stream goes by a ship at anchor
     } else {
-      const kn = polarSpeed(s.P, BT.tws, rel);
+      const kn = Math.min(wantKn, polarSpeed(s.P, BT.tws, rel));
       s.spd += (kn * KN - s.spd) * Math.min(1, dt * 0.4);
-      const dist = Math.hypot(dx, dz);
-      const drive = dist < 40 ? dist / 40 : 1;
+      s.thru = s.spd;
       /* ── OVER THE GROUND IS THROUGH THE WATER PLUS THE STREAM (round 158) ─────────
          The day's tide advects every hull not holding to an anchor. At Myeongnyang the
          staged ebb outruns the sekibune's own oar floor, so the record's stern-first
          drift back through the strait is arithmetic here, not animation. */
-      const nx = s.x - Math.sin(s.hd) * s.spd * drive * dt - Math.sin(BT.curTo) * BT.curMs * dt;
-      const nz = s.z + Math.cos(s.hd) * s.spd * drive * dt + Math.cos(BT.curTo) * BT.curMs * dt;
+      const nx = s.x + (-Math.sin(s.hd) * s.spd + strX - BT.wayX) * dt;
+      const nz = s.z + (Math.cos(s.hd) * s.spd + strZ - BT.wayZ) * dt;
       /* a hull does not sail up a hillside: a step that would ground is refused, and she lies
          at the water's edge with her way coming off — the shore is a fact the helm obeys */
       if (!BT.shoreGrid || btElevLocal(nx, nz) <= -2.0) { s.x = nx; s.z = nz; }
@@ -649,7 +712,7 @@ function btFrame(now, dt) {
     o.rotation.set(0, -s.hd, 0);           // compass to yaw: the frame's one sign, again
     /* r397: on the water that is drawn under her, and as far down as the Earth has fallen away there */
     const off = Math.hypot(s.x - BT.cam.position.x, s.z - BT.cam.position.z);
-    const ride = SHIPS_SEA.rideWater(o, s.x, s.z, -s.hd, 'z', s.loa, BT.t, BT.waves, s.beam, s.draught, null, off, BT.mesh);
+    const ride = SHIPS_SEA.rideWater(o, s.x, s.z, -s.hd, 'z', s.loa, BT.t, BT.waves, s.beam, s.draught, BT.over, off, BT.mesh);
     o.position.y = ride.y - off * off / (2 * 6371000);
     /* she heels away from the wind by the sine of its angle off the bow, and lifts on the
        swell — scaled down to windage alone when her canvas is stowed, because most of the
@@ -657,6 +720,7 @@ function btFrame(now, dt) {
        frame, so the sign travels with the chirality fix. */
     const heel = Math.sin(rel * Math.PI / 180) * (0.035 + BT.force * 0.013) * s.heelK;
     o.rotateZ(heel);
+    s.off = off;
 
     /* gunfire, on the days the record says there was gunfire */
     /* Gunfire, on the days the record says there was gunfire — and enough of it. Nine hours
@@ -665,6 +729,16 @@ function btFrame(now, dt) {
        would be the wrong picture. */
     if (action && Math.random() < dt * 1.9) btPuff(s.x, s.z, s.hd, s.loa);
   });
+
+  /* r398: every hull's wake, nearest first; a ship's way through the water, so one lying to an anchor in a stream has one too */
+  const U = BT.sea.material.uniforms;
+  const W = BT.ships.filter(s => s.thru > 0.08).sort((a, b) => a.off - b.off).slice(0, BT_WAKES);
+  W.forEach((s, i) => { U.uWakePose.value[i].set(s.x, s.z, -Math.sin(s.hd), Math.cos(s.hd)); U.uWakeBody.value[i].set(s.loa, s.beam, s.thru / KN, SHIPS_SEA.wakeReach2(s.loa, s.beam, s.thru / KN)); });
+  U.uWakeN.value = W.length;
+  const hx = W.reduce((q, s) => q + s.x, 0) / (W.length || 1), hz = W.reduce((q, s) => q + s.z, 0) / (W.length || 1);
+  const hr = W.reduce((q, s, i) => Math.max(q, Math.hypot(s.x - hx, s.z - hz) + Math.sqrt(U.uWakeBody.value[i].w)), 0);
+  U.uWakeHub.value.set(hx, hz, hr * hr);
+  U.uRip.value = SHIPS_SEA.rippleRange(BT.cam, BT.renderer.domElement.height);   // the law every other view of the sea keeps; until r398 this one stood at 3000 m whatever the screen
 
   btStepSmoke(dt, windTo);
 
@@ -690,7 +764,8 @@ function btFrame(now, dt) {
       btSetDay();
     }
   }
-  window.SHIPS_HULL.setLight(BT.sun.position);   // r394
+  window.SHIPS_HULL.fitSun(BT.sun, BT.sunDir, new THREE.Vector3(0, 12, 0), Math.max(60, Math.min(1500, BT.dist * 0.6)));   // r398
+  window.SHIPS_HULL.setLight(BT.sunDir);   // r394
   BT.renderer.render(BT.scene, BT.cam);
 }
 

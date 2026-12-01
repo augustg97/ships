@@ -11162,6 +11162,58 @@ const r=SHIPS_PSG.rideSea(o,31,-52,yaw,3,t,7,0.2,0.3);o.position.set(31,r.y,-52)
 for(const[x,z]of[[0,2],[0,-2],[1,0],[-1,0]]){const w=new THREE.Vector3(x,0,z).applyMatrix4(o.matrixWorld),q=SHIPS_SEA.restAt(w.x+D.x,w.z+D.y,t,7),e=Math.abs(SHIPS_SEA.seaAt(q.x,q.z,t,7).y-w.y);if(e>worst){worst=e;at=`yaw ${yaw}, t ${t}, ${x} across and ${z} along`;}}}}finally{P.sea=was;}
 (window.__SUN_REPORT||[]).push('ride '+worst.toFixed(3));
 if(worst>0.12)say('passage.js','a ship that floats on other water',`${worst.toFixed(2)} m from the surface at ${at}`);}
+{const T=(()=>{
+const P=s=>{const m=s.match(/[\d.]+/g);if(!m)return[0,0,0,0];const a=m.map(Number);if(s.startsWith('color('))return[a[0]*255,a[1]*255,a[2]*255,a[3]===undefined?1:a[3]];return[a[0],a[1],a[2],a.length>3?a[3]:1];};
+const over=(a,b)=>{const k=a[3]+b[3]*(1-a[3]);return k?[0,1,2].map(i=>(a[i]*a[3]+b[i]*b[3]*(1-a[3]))/k).concat(k):[0,0,0,0];};
+const L=c=>{const f=c.slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*f[0]+.7152*f[1]+.0722*f[2];};
+const out={};
+for(const e of document.querySelectorAll('body *')){
+if(/^(SCRIPT|STYLE|CANVAS|OPTION)$/.test(e.tagName))continue;
+if(![...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))continue;
+let g=[0,0,0,0],x=e,op=1;
+while(x&&g[3]<.995){const s=getComputedStyle(x);op*=x===e?+s.opacity:1;let b=P(s.backgroundColor);
+if(s.backgroundImage.includes('gradient')){const cs=s.backgroundImage.match(/rgba?\([^)]+\)/g)||[];const ops=cs.map(P).sort((p,q)=>q[3]-p[3])[0];if(ops)b=over(b,ops);}
+g=over(g,b);if(x.tagName==='BODY'||s.position==='fixed'&&g[3]<.3)break;x=x.parentElement;}
+if(g[3]<.5)continue;
+g=over(g,[239,234,222,1]);
+const c0=P(getComputedStyle(e).color);c0[3]*=op;const c=over(c0,g),a=L(c),b=L(g),r=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+const sel=(e.parentElement&&e.parentElement.className?'.'+String(e.parentElement.className).split(' ').join('.')+'>':'')+e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(typeof e.className==='string'&&e.className?'.'+e.className.split(' ').join('.'):'');
+const px=parseFloat(getComputedStyle(e).fontSize);
+if(!out[sel]||out[sel][0]>r)out[sel]=[+r.toFixed(2),px,g.slice(0,3).map(Math.round).join(),c.slice(0,3).map(Math.round).join(),e.textContent.trim().slice(0,28)];
+}
+return out;
+})();
+for(const k in T)if(T[k][0]>1.001&&T[k][0]<4.5)say('styles.css','type that cannot be read on its ground',`${T[k][0]} to 1: ${k} "${T[k][4]}"`);
+const R=getComputedStyle(document.documentElement),tok=n=>R.getPropertyValue(n).trim();
+const lum=h=>{const f=[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16) / 255;return v<= .03928?v / 12.92:Math.pow((v+ .055) / 1.055,2.4);});return .2126*f[0]+ .7152*f[1]+ .0722*f[2];};
+for(const n of['--ink','--ink-dim','--ink-faint','--brass','--verdigris']){const r=(lum('#ece4d0')+ .05) / (lum(tok(n))+ .05);if(r<4.5)say('styles.css','type that cannot be read on its ground',`${n} ${tok(n)} is ${r.toFixed(2)} to 1 on a chosen row`);}}
+if(SHIPS_BT.btOpen&&APP.battles){
+const B=SHIPS_BT.BT;const hit=(a,b)=>{const dx=b.x-a.x,dz=b.z-a.z;if(Math.hypot(dx,dz)>(a.loa+b.loa)/2)return 0;let m=1e9;
+for(const h of[a.hd,a.hd+Math.PI/2,b.hd,b.hd+Math.PI/2]){const u=[-Math.sin(h),Math.cos(h)],r=s=>Math.abs(u[0]*-Math.sin(s.hd)+u[1]*Math.cos(s.hd))*s.loa/2+Math.abs(u[0]*Math.cos(s.hd)+u[1]*Math.sin(s.hd))*s.beam/2;
+m=Math.min(m,r(a)+r(b)-Math.abs(dx*u[0]+dz*u[1]));}return Math.max(0,m);};
+for(const b of APP.battles.battles.filter(q=>q.campaign&&q.fleets)){
+SHIPS_BT.btOpen(b);for(let i=0;i<400&&b.shore&&!(B.shoreReady&&B.shoreGrid&&B.shoreFor);i++)await new Promise(r=>setTimeout(r,25));
+await new Promise(r=>setTimeout(r,1500));
+if(!B.sun.castShadow||!B.sea.receiveShadow||!B.ships.every(s=>{let c=false;s.obj.traverse(o=>{if(o.isMesh&&o.castShadow)c=true;});return c;}))say(b.id,'a fleet with no shadows','castShadow');
+for(let d=0;d<b.campaign.length;d++){SHIPS_BT.btGoDay(d);let n=0,w=0,dry=0;
+B.ships.forEach((s,i)=>{if(SHIPS_BT.btElevLocal(s.x,s.z)>-1.9)dry++;for(let j=0;j<i;j++){const q=hit(s,B.ships[j]);if(q>0.3){n++;w=Math.max(w,q);}}});
+if(n)say(b.id,'two hulls in one water',`${b.campaign[d].d}: ${n} pairs, the worst ${w.toFixed(1)} m`);
+if(dry)say(b.id,'a ship on land',`${b.campaign[d].d}: ${dry}`);
+if(d%3&&!b.campaign[d].ck)continue;
+const h0=B.ships.map(s=>s.hd),on=B.on;B.on=true;const keep=B.renderer.render;B.renderer.render=()=>{};
+try{for(let k=0;k<50;k++)SHIPS_BT.btFrame(0,0.1);}finally{B.renderer.render=keep;B.on=on;}
+const sw=B.ships.filter((s,i)=>Math.abs(Math.atan2(Math.sin(s.hd-h0[i]),Math.cos(s.hd-h0[i])))>0.6).length;
+if(sw)say(b.id,'a ship that leaves her course on her station',`${b.campaign[d].d}: ${sw} ships`);
+const under=B.ships.filter(s=>s.thru>0.08).length,U=B.sea.material.uniforms;
+if((b.campaign[d].way||0)>0.3&&B.way>0.15&&!under)say(b.id,'a fleet that lies stopped under sail',b.campaign[d].d);
+if(!U.uWakeN||U.uWakeN.value!==Math.min(under,U.uWakePose.value.length))say(b.id,'a ship with no wake',`${b.campaign[d].d}: ${under} under way`);
+else for(let i=0;i<U.uWakeN.value;i++){const P=U.uWakePose.value[i],Q=U.uWakeBody.value[i],s=B.ships.find(q=>Math.hypot(q.x-P.x,q.z-P.y)<0.01),f=s&&new THREE.Vector3(0,0,1).applyQuaternion(s.obj.quaternion);
+if(!s||f.x*P.z+f.z*P.w<0.95){say(b.id,'a wake that is not behind its ship',b.campaign[d].d);break;}
+if(Q.w<Q.x*Q.x){say(b.id,'a wake cut short',`${Math.sqrt(Math.max(0, Q.w)).toFixed(0)} m for a ship of ${Q.x}`);break;}}
+if(!B.over)say(b.id,'water that does not go by a fleet under way','no drift');else if(Math.abs(B.over.length()-B.way*5)>0.06*Math.max(1,B.way*5))say(b.id,'water that does not go by a fleet under way',`${b.campaign[d].d}: ${B.over.length().toFixed(1)} m in 5 s at ${B.way.toFixed(2)} m/s`);}}
+SHIPS_BT.btClose();
+for(const[n,m]of[['close-up',SHIPS_PSG.PSG.sea],['action',B.sea]])if(m&&m.material.uniforms.uWakeBody&&!/wakeReach2/.test(await(await fetch('js/'+(n==='action'?'battle':'passage')+'.js',{cache:'no-store'})).text()))say(n,'a wake cut short','uWakeBody.w is not wakeReach2');
+}
 if(!SHIPS_SEA.windSea||!SHIPS_SEA.rideWater)say('sea.js','a battle on the ocean’s sea','windSea or rideWater is missing');
 else{
 const BL=(await(await fetch('data/battles.json',{cache:'no-store'})).json()).battles;
