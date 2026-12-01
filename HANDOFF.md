@@ -32612,4 +32612,5 @@ Each side of the fore mast has eight falls on the bitts and one on the pin rail;
 4. r385's items 2–5 (the ends of other timber ships' raised decks; holes and ladders; the main tack through the breast rail; the hatch search and lateen sails).
 
 **RATCHET RECEIPT (r386).** Predicted movers: the six `shipwright*` frames of the 74, and the frames of her berth neighbours. Live stamp 1796085801 was read at 16:51.
-Five movers have been accepted; the rest of the frames are being captured.
+**RECEIPT (17:33).** 66 of 66 frames captured (16:51–17:32), one process each, at a load of 6–14; none failed. **Five frames moved, all predicted, all looked at (`wit/mv1.png`, `wit/mv2.png`, baseline beside run1), all accepted with reasons in FRAME-LOG.md:** shipwright-decks 0.749%, shipwright-furled 0.606%, shipwright-hounds 0.464%, shipwright-astern 0.212%, shipwright 0.179%. The predicted `shipwright-ahead` (0.038%) did not pass the gate, though the fore bitts and their coils are in it and, in the crop, the forecastle ladderway that its baseline predates. No berth neighbour moved. The other 61 are inside the gate (`score1.out`, r277's offline scorer, written after the accepts, so those five read 0).
+**r386: 66 of 66 frames scored, 5 accepted, nothing carried.**
