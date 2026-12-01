@@ -1,0 +1,7 @@
+[
+ {
+  "id": "ship-of-the-line",
+  "rule": "the shadow map",
+  "detail": "a shader that takes no shadow: ?"
+ }
+]

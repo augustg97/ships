@@ -1,2 +1,4 @@
 r395 freed (untracked captures of closed rounds):
 build/staging/r393/run1 build/staging/r394/run1
+disk full at 05:50; also freed:
+untracked witness shots of r390-r394, r390/snap, r395/old and r395 accepted captures

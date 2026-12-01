@@ -32948,3 +32948,41 @@ A second rule, **A-SKY**, reads `app.js`: the globe's pass over the near sky tak
 **RECEIPT (04:32).** 66 of 66 frames captured (03:39-04:31) one process each, from 04:00 in two streams of two browsers at a load of 13-20; `aboard-clipper`, `ship-panokseon`, `ship-container`, `sea-dugout-floor` and `aboard-yamato` failed once and were captured again. `aboard-preussen` and `aboard-clipper` were captured before item 8 and captured again after it. Sixty frames moved, all predicted, all looked at (`wit/mv1.png` to `mv7.png`) and accepted with reasons in FRAME-LOG.md; the largest are sea-ever-given 32.962% and passage-sahul 17.468% (the sky) and shipwright-astern 15.955% (her stern is turned from the light). `aboard-off` and `aboard-yamato` are at night, and their skies and hulls are now dark with their sea. ship-azzam (3.778%): her hull had been drawn grey under a white house; both are now white. The other six (globe-era-card, globe-modern, globe-crossing, descent-high, sea-magnified, board-salamis) are inside the gate.
 
 **r394: 66 of 66 frames scored, 60 accepted, nothing carried.**
+
+## Round 395 — 2026-12-01 — Every ship now stands in her own shadows. The hull, the decks, the plating and the sails take the shadows the sun casts: a jib shades the fore course, a topsail's foot shades the course below it, and every gun throws a spot on the side under it. Until this round the shadows fell on the masts, the rails and the fittings and on nothing else, and at sea no shadow was drawn at all. The Action has a blue sky and a sea that runs to the horizon, where it had a dark slate and a square of water.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r394's items 1, 2 and 4. It opened at 04:42 with 1.2 GB free and a load of 8. r394 left no unscored frames. The untracked captures of r393 and r394 were deleted (`build/.r395-freed.txt`; 0.4 GB).
+
+**THE FAULT, and a correction.** r394 wrote that the near field's shadow map exists. It did not. The close-up's sun had `castShadow` on, but the Sea's renderer had shadow maps off, and the light's shadow camera kept three.js's ten-metre box about a point 100 km from the ship. In the Shipwright the map was drawn and fell only on the scene-lit parts, because a ShaderMaterial takes no shadow map unless it says `lights: true` and carries the light uniforms.
+
+**WHAT CHANGED** (`web/shaders`, `hull.js`, `app.js`, `passage.js`, `shipwright.js`, `battle.js`; script `r395_edit.py`, re-runnable on the saved HEAD files, every replacement asserted):
+1. `LIGHT.chunk.glsl`, `shadowOn(P, N)`: the point is lifted off its surface toward the sun, on the side the sun is on, and nine texels are read about it. All four fragment shaders use it. On a sail it dims both what the cloth sends back and what comes through. On a covered deck the darker of the cover term and the map stands.
+2. `ShipMaterial` in `hull.js`: a ShaderMaterial with `lights: true` and its own set of three.js's light uniforms. Twelve makers use it.
+3. `castShadows`, which marks a built ship in all six places that did it by hand. A depth plug (drawn in depth only) throws no shadow; it threw one over the floor of the dugout and the voyaging canoe.
+4. `fitSun(light, dir, C, r)`: the map laid about one ship, in one function for both scenes, with the lifts in texels of the map (2.5 texels off the surface, 4.5 in depth). At the old fixed 0.35 m a dugout's shadows stood off her by a third of her beam.
+5. `psgShadow` in `passage.js` lays the close-up's map about the ship the viewer is with, or the nearest one. The map is drawn once a frame, for the pass that shows her. In the descent the night's key is lifted to a grazing angle as `psgStep` already did; below the horizon it had lit her from under the water.
+6. The Shipwright's key stands along the sky's own sun; it was 5.8 degrees off.
+7. **The Action** (`battle.js`): its dome wrote its colours to the screen undecoded, as linear light, so a 0x4d6f8c zenith came out 0x132843. It has the sky the other two scenes have, the fog is that sky's horizon, and its sky, sea and key light have one sun. Under the new sky the 4.2 km square of sea stood with a corner on the horizon; the sea is the 26 km disc the other scenes have.
+
+8. The Action's near plane goes out with the height of the eye (`battle.js`). At 0.5 m the depth buffer resolves 12 m at ten kilometres, and the low shore at Gravelines fought with the water before it.
+
+**AUDIT.** One new rule, **A-SHADOW**, in three parts. In the loop: every ship shader and its clone take the map, and no undrawn part casts. After the loop it draws one material of each kind under a light with a map: it must be as bright as without one (no surface shades itself), and a square set between it and the light must dim it. Then each scene must lay its map about a ship. A-SUN's gate on the Shipwright's suns is 1 degree (it was 8).
+- `a1.out`: 33 hulls, 1 problem, and it was real: the 74's planked barricades copy the shell's uniforms into a plain ShaderMaterial and took no shadow. Fixed; they are the twelfth maker. - **Final audit: 33 hulls, 0 problems** (`a2.out`, :8149, the tree that was published but for the last change to `battle.js`, the near plane, which touches no hull).
+- **Proofs** (`proofs.out`, `scripts/node_proof.js`). New tree: 0 in the Node half (31 hulls) and 0 rendered: the wale reads 113.7 in the sun and 55.7 behind the square, the planking 132.7 and 65.6, the deck 120.8 and 59.4, a sail 200.9 and 110.4. HEAD: 128 in the Node half, and the rendered half, the 1-degree gate and both scene clauses convict it. Injected: a term that returns 1 is convicted on all four shaders, a key moved 4.7 degrees is convicted, and a plug that casts is convicted on the dugout and the canoe.
+
+**WITNESS** (`build/staging/r395/wit/`, UI hidden): `c1.png` (the 74 before and after), `c2.png` and `c5.png` (the side, the waist, the clipper at sea, the dugout, the trireme), `c4.png` (clipper, Titanic, carrier, two voyages), `m1.png`, `mv*.png`.
+
+**RULE 0** (`wit/c1.png`, `wit/c5.png`). Does this read as a rendered world rather than a chart? Yes. Three facts a viewer can read off it: (1) the sun is high on her port bow, because the shadows of the jib and the topsail fall aft and down; (2) the main staysails stand before the main course, because their shadow lies on it; (3) a gun stands well out of her side, because its shadow is a gun's length below it.
+
+**NOT DONE, and why.** The water takes no shadow in any scene: the sea's shader is not a ship's. The Action has no map; it shows up to 60 ships, and a map about all of them would put a ship inside a few texels. A voyage's consorts, 1.9 lengths off, stand outside the map laid about the lead and take no shadow. Ropes thinner than a texel (5 to 30 cm by ship) throw broken lines.
+
+**FOR r396:**
+1. **The water under a ship should take her shadow** in the Shipwright and the close-up: `SEA_FRAG` with `shadowOn`, mixed down for the sky's share, and a map box that reaches the water beside her.
+2. **A dotted deck**: on the 74's decks from above, the caulking reads as rows of black dots (`wit/c3.png`, before and after alike). It is the seam aliasing between two and four pixels a plank; the fade in `DECK_FRAG` starts too late at two device pixels per pixel.
+3. r394's item 5 (the dugout's wake) and r393's items 2 and 3 (the push over a top; the roach of a square sail's foot), and the carried list in r393's item 4.
+4. **The whitecaps of the Action** lie in level bands along the crests from any height (`run1/action.png`). Read where breakers stand on a force 6 sea before changing it.
+
+**THE DISK FILLED at 05:50** (0.1 GB left), and two captures wrote empty files. Witness shots of r390-r394 and accepted captures were deleted; 0.4 GB was free after. `.git` is 9.3 GB and the 66 baselines cost about 0.15 GB a full round. The next round opens with a nearly full disk and should free space before it captures.
+
+**RATCHET RECEIPT (r395).** Predicted movers: every frame with a ship in it but the globe's, and every Action. Live stamps 1796130228 (05:13) and 1796130878 (05:19) were read; the last build is 1796132870.
+(05:53) 38 frames accepted, 18 inside the gate; the rest are being captured. The final receipt, if there is one, replaces this line.
