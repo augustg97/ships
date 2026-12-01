@@ -15412,5 +15412,11 @@
   } else say('every ship', 'a ship lit by no scene', 'SHIPS_HULL.setLight is missing');
   for (const f of ['app', 'battle', 'shipwright', 'yard']) { const s = await (await fetch('js/' + f + '.js', { cache: 'no-store' })).text();
     if (/\.render\(/.test(s) && !/setLight\(/.test(s)) say(f + '.js', 'a scene that draws ships and sets no sun', 'no setLight before its render'); }
+  /* ── A-SKY (round 394): THE GLOBE'S PASS LEAVES THE SKY OF THE CLOSE-UP STANDING. A scene.background that is a colour makes
+     three.js clear the colour buffer even with autoClear off, so the page's paper stood over the sea in every close-up. The
+     pass that draws the globe over the near field's sky must take the background off first and put it back. */
+  { const s = await (await fetch('js/app.js', { cache: 'no-store' })).text(), i = s.search(/NP\.sky\.visible\s*=\s*false/), j = s.search(/NP\.sky\.visible\s*=\s*true/), w = s.slice(i, j);
+    const off = w.search(/scene\.background\s*=\s*null/), r = w.search(/\.render\(scene,\s*camera\)/);
+    if (i < 0 || j < i || off < 0 || r < off || !/scene\.background\s*=\s*paperBg/.test(w.slice(r))) say('app.js', 'a sky painted out by the pass after it', 'the globe is drawn over the near sky with its background colour on'); }
   return { problems, checked: rows.length, rows };
 })()
