@@ -74945,3 +74945,29 @@ Round 391 is finished: the 74's masts and yards now come from Steel's 1794 table
 ───────────────────────────────────────────────────────────────────────────
 2026-12-01 00:33:37  round starting
   starting the :8149 server
+Round 392 is finished and live: the ship of the line (the 74) now has staysails and a jib cut to Steel's 1794 figures. I read stamp 1796115031 off the live page.
+
+**What changed on the 74**
+- **Four-cornered staysails:** the five staysails between the masts have the bunt (short fore edge) Steel gives them. Each is bent to its own stay and has a sheet, tack and halyard.
+- **Jib and fore topmast staysail:** both are cut to Steel's figures. The jib's area went from 65 to 214 square metres.
+- **New stays:** two staysail stays were added, and the headsail stays now lead to the fore topmast head.
+- **Two faults seen in the frames and fixed:** the new sails were covered in ripples, and the furled jib was a ball at the end of the jib-boom.
+
+Steel prints these cuts only for a 20-gun ship. I scaled them by the two ships' spar lengths, which keep almost the same ratio throughout, and the sails then fitted the model's stays. The mizen staysail is the exception. It is drawn smaller, because at full scale its foot would be under the roundhouse rail. The record's `contested` field says so.
+
+**Checks**
+- **Audit:** all 33 hulls pass. A new rule measures each staysail against Steel, and all seventeen faults I planted to test it were caught. One clause, on a sail hung upside down, was not tested.
+- **Other ships:** every other hull that builds in the Node comparison is identical to the previous round, vertex for vertex.
+- **Frames:** all 66 were scored. Six moved, all predicted. I looked at each and accepted it with a written reason.
+- **First paint:** 8.56 MB of the 8.6 MB budget.
+
+**Next round**, in this order in `HANDOFF.md`:
+1. The mizen topgallant stay, which is drawn almost level.
+2. The stays that pass through the heads of the main and mizen topsails.
+3. The spanker's ripples.
+4. The stage card that leaves out the staysails.
+2026-12-01 01:45:05  round finished; HEAD is 4e8e644 Round 392: the accept script
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 77495 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-01 01:55:05  round starting
+  starting the :8149 server

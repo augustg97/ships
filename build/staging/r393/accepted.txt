@@ -31,3 +31,5 @@ aboard-wyoming
 action-gravelines
 ship-dreadnought
 ship-treasure
+map-floor
+sea-canoe-floor
