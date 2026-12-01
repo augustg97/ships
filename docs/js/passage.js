@@ -18,8 +18,6 @@ PSG.anchor.scale.setScalar(1 / PSG.M_PER_UNIT);
 PSG.sun=new THREE.DirectionalLight(0xfff4e2,3.0);
 PSG.sun.castShadow=true;
 PSG.sun.shadow.mapSize.set(2048,2048);
-PSG.sun.shadow.bias=-0.0016;
-PSG.sun.shadow.normalBias=0.6;
 PSG.scene.add(PSG.sun,PSG.sun.target);
 PSG.hemi=new THREE.HemisphereLight(0xcfe4ff,0x2c4756,1.55);
 PSG.scene.add(PSG.hemi);
@@ -112,7 +110,7 @@ PSG.draught=(vessel.hull&&vessel.hull.draught)||PSG.loa / 20.0;
 let obj=null;
 try{obj=window.SHIPS_HULL.buildShip(vessel.hull,{fine:true});}catch(e){obj=null;}
 if(!obj)return false;
-obj.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+window.SHIPS_HULL.castShadows(obj);
 const holder=new THREE.Group();
 obj.rotation.y=Math.PI / 2;
 obj.position.y=-(obj.userData.waterlineY||0);
@@ -134,6 +132,22 @@ PSG.elev=Math.min(0.42,Math.max(0.09,(bb.max.y*0.26) / PSG.loa));
 PSG.aim=ctr.y-PSG.dist*PSG.loa*Math.tan(vfov*0.5)*0.13;
 PSG.orbit=1.15;
 PSG.on=true;
+return true;
+}
+function psgShadow(){
+let h=PSG.ship,best=Infinity;
+if(!h&&PSG.fleetPool)for(const e of PSG.fleetPool.values()){
+if(!e.holder.visible)continue;
+const d=e.holder.position.distanceTo(PSG.cam.position);
+if(d<best){best=d;h=e.holder;}
+}
+if(!h||!h.children[0])return false;
+h.updateMatrixWorld(true);
+const U=h.children[0].userData,C=h.getWorldPosition(new THREE.Vector3());
+if(!h.userData.reach){const b=new THREE.Box3().setFromObject(h),s=b.getSize(new THREE.Vector3());h.userData.reach=Math.hypot(s.x,s.z);h.userData.top=s.y;}
+C.y+=(U.rigTop||h.userData.top)*0.3;
+window.SHIPS_HULL.fitSun(PSG.sun,PSG.sun.position.clone().sub(PSG.sun.target.position),C,
+Math.max(h.userData.reach,U.rigTop||h.userData.top)*0.60);
 return true;
 }
 function psgClearShip(){
@@ -226,6 +240,7 @@ PSG.sky.scale.setScalar(PSG.cam.far*0.5 / (PATCH_M*1.3));
 const lsun=new THREE.Vector3(sun.dot(fr.west),sun.dot(fr.up),sun.dot(fr.north)).normalize();
 PSG.sun.position.copy(lsun).multiplyScalar(hor);
 PSG.sun.target.position.set(0,0,0);
+if(lsun.y<0.06)PSG.sun.position.set(lsun.x,0.10,lsun.z).normalize().multiplyScalar(hor);
 PSG.sun.intensity=lsun.y<0.06?0.30:3.0*Math.min(1,0.35+lsun.y*1.5);
 PSG.hemi.intensity=lsun.y<0.06?0.55:1.55;
 PSG.sky.material.uniforms.uSun.value.copy(lsun);
@@ -293,7 +308,7 @@ e=null;
 if(!e){
 let obj=null;
 try{obj=window.SHIPS_HULL.buildShip(ves.hull,{fine:wantFine});}catch(x){continue;}
-obj.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+window.SHIPS_HULL.castShadows(obj);
 obj.rotation.y=Math.PI / 2;
 obj.position.y=-(obj.userData.waterlineY||0);
 const holder=new THREE.Group();
@@ -322,7 +337,7 @@ for(const tt of stations){
 n++;
 let co=null;
 try{co=window.SHIPS_HULL.buildShip(ves.hull);}catch(x){break;}
-co.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+window.SHIPS_HULL.castShadows(co);
 co.rotation.y=Math.PI / 2;
 co.position.y=-(co.userData.waterlineY||0);
 const mh=new THREE.Group();
@@ -383,7 +398,7 @@ PSG.scene.add(PSG.fleetGroup);}
 if(PSG.fleetPool.has(tr.name))return true;
 let obj=null;
 try{obj=window.SHIPS_HULL.buildShip(ves.hull,{fine:true});}catch(e){return false;}
-obj.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+window.SHIPS_HULL.castShadows(obj);
 obj.rotation.y=Math.PI / 2;
 obj.position.y=-(obj.userData.waterlineY||0);
 const holder=new THREE.Group();
@@ -401,6 +416,6 @@ e.holder.visible=false;
 if(e.mates)e.mates.forEach(m=>{m.visible=false;});
 }
 }
-window.SHIPS_PSG={PSG,psgInit,psgOpen,psgClose,psgStep,psgFrame,PATCH_M,SEA_R,
+window.SHIPS_PSG={psgShadow,PSG,psgInit,psgOpen,psgClose,psgStep,psgFrame,PATCH_M,SEA_R,
 psgDescent,psgDescentActive,psgFleet,psgFleetClear,psgPrebuild,
 DESCENT_M,radialDisc};

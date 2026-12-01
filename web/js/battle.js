@@ -65,27 +65,26 @@ function btInit() {
      table. The dome is a gradient from overcast zenith to a pale, hazy horizon; the fog is set
      to that same horizon colour, so distant ships fade INTO the sky instead of against it —
      which is also, physically, why you lose a ship hull-down before you lose her topsails. */
-  const HORIZON = 0xa9bcc6;
+  /* r395: the dome's colours were written to the screen undecoded, as linear light, so a 0x4d6f8c zenith
+     came out 0x132843 and the whole sky stood as a slate over a daylit sea. It is now the sky the Shipwright
+     and the close-up have, under this scene's own sun, and the fog is that sky's horizon. */
+  const HORIZON = 0xe1ecf7;
   BT.scene.fog = new THREE.FogExp2(HORIZON, 0.00042);
   BT.scene.background = new THREE.Color(HORIZON);
+  const SUN = new THREE.Vector3(0.5, 0.72, 0.42).normalize();
   const sky = new THREE.Mesh(
     new THREE.SphereGeometry(40000, 32, 20),
     new THREE.ShaderMaterial({
-      side: THREE.BackSide, depthWrite: false, fog: false,
-      uniforms: { uTop: { value: new THREE.Color(0x4d6f8c) },
-                  uHor: { value: new THREE.Color(HORIZON) } },
-      vertexShader: 'varying float vH; void main(){ vH = normalize(position).y;'
-                  + ' gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-      fragmentShader: 'varying float vH; uniform vec3 uTop, uHor;'
-                  + ' void main(){ float t = smoothstep(-0.04, 0.52, vH);'
-                  + ' gl_FragColor = vec4(mix(uHor, uTop, t), 1.0); }',
-    }));
+      vertexShader: SHADERS['SKY_VERT.vert'], fragmentShader: SHADERS['SKY_FRAG.frag'],
+      side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
+      uniforms: { uSun: { value: SUN }, uTime: { value: 0 } } }));
+  sky.frustumCulled = false; sky.renderOrder = -1000;
   BT.sky = sky;
   BT.scene.add(sky);
   BT.cam = new THREE.PerspectiveCamera(38, 1, 0.5, 90000);
 
   BT.scene.add(new THREE.HemisphereLight(0x9dc2d8, 0x1e2a30, 1.15));
-  const sun = new THREE.DirectionalLight(0xfff0d6, 1.5); sun.position.set(400, 620, 300);
+  const sun = new THREE.DirectionalLight(0xfff0d6, 1.5); sun.position.copy(SUN).multiplyScalar(800);   // one sun for the sky, the sea, the fittings and the ships
   BT.scene.add(sun); BT.sun = sun;
 
   /* the sea: the same wind-driven surface as the Yard, at fleet scale */

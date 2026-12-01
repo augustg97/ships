@@ -68,8 +68,6 @@ function swInit() {
   const key = new THREE.DirectionalLight(0xfff6e8, 3.1); key.position.set(90, 120, 70);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
-  key.shadow.bias = -0.0012;
-  key.shadow.normalBias = 0.35;
   SW.key = key;
   const fill = new THREE.DirectionalLight(0xa8c8e0, 0.85); fill.position.set(-80, 45, -55);
   const bounce = new THREE.DirectionalLight(0xd8c9a8, 0.40); bounce.position.set(15, -60, 25);
@@ -1004,7 +1002,7 @@ function swRebuild(e, fine) {
 /* point every piece of per-ship state at this entry's current build */
 function swAdoptShip(e) {
   SW.ship = e.obj;
-  SW.ship.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  window.SHIPS_HULL.castShadows(SW.ship);
   SW.hit = [];
   SW.ship.traverse(o => { if (o.userData && o.userData.part) SW.hit.push(o); });
   SW.sel = null;
@@ -1084,7 +1082,7 @@ function swOpen(vessel) {
      one ship rather than a second ship. Only one exists at a time: sixteen of them is two and
      a half million triangles and will not run. */
   SW.ship = swPromote(entry);
-  SW.ship.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  window.SHIPS_HULL.castShadows(SW.ship);
   SW.shipX = entry.x;
   SW.panTo = entry.x;
   SW.shipSpin = 0;                                   // a new ship faces the way she was built
@@ -1182,13 +1180,9 @@ function swOpen(vessel) {
   /* fit the shadow frustum to this ship, in her own place on the line */
   if (SW.key) {
     const r = Math.max(L, U.rigTop) * 0.85;
-    const sc = SW.key.shadow.camera;
-    sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r;
-    sc.near = 1; sc.far = r * 6;
-    SW.key.position.set(entry.x + r * 1.1, r * 1.6, r * 0.9);
-    SW.key.target.position.set(entry.x, U.rigTop * 0.3, 0);
     SW.scene.add(SW.key.target);
-    sc.updateProjectionMatrix();
+    /* r395: the key stands along the sky's own sun; it was 5.8 degrees off it */
+    window.SHIPS_HULL.fitSun(SW.key, SW.sky.material.uniforms.uSun.value, new THREE.Vector3(entry.x, U.rigTop * 0.3, 0), r);
   }
   swFillCard(vessel);
   swApplyStage();

@@ -1593,7 +1593,7 @@ const H=hullSurface(S);
 const g=new THREE.Group();
 const E=1e-5,TH=0.15;
 const capH=S.capM||0.2;
-const steel=hex=>new THREE.ShaderMaterial({
+const steel=hex=>new ShipMaterial({
 vertexShader:SHADERS['STEEL_VERT.vert'],fragmentShader:SHADERS['STEEL_FRAG.frag'],
 side:THREE.DoubleSide,
 uniforms:{ ...SHIP_LIGHT,
@@ -3997,6 +3997,22 @@ SHIP_LIGHT.uSun.value.copy(dir).normalize();
 if(up)SHIP_LIGHT.uUp.value.copy(up).normalize();else SHIP_LIGHT.uUp.value.set(0,1,0);
 SHIP_LIGHT.uLightK.value.set(sunK===undefined?1:sunK,skyK===undefined?1:skyK);
 }
+class ShipMaterial extends THREE.ShaderMaterial{
+constructor(p){super(p);this.lights=true;
+const U=THREE.UniformsUtils.clone(THREE.UniformsLib.lights);
+for(const k in U)if(!this.uniforms[k])this.uniforms[k]=U[k];}
+}
+function castShadows(obj){
+obj.traverse(o=>{if(o.isMesh){o.castShadow=![].concat(o.material).some(m=>m&&m.colorWrite===false);o.receiveShadow=true;}});
+}
+function fitSun(light,dir,C,r){
+const c=light.shadow.camera;
+if(c.right!==r){c.left=-r;c.right=r;c.top=r;c.bottom=-r;c.near=r;c.far=r*5;c.updateProjectionMatrix();}
+light.position.copy(dir).normalize().multiplyScalar(r*3).add(C);
+light.target.position.copy(C);light.target.updateMatrixWorld();
+light.shadow.bias=-0.0011;
+light.shadow.normalBias=2.5*2*r / light.shadow.mapSize.x;
+}
 const SAIL_VERT=SHADERS['SAIL_VERT.vert'];
 const SAIL_FRAG=SHADERS['SAIL_FRAG.frag'];
 function makeSail(x,yTop,width,height,mat,group,kind,trim,reef,discs){
@@ -4102,7 +4118,7 @@ g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
 g.setIndex(idx);
 g.computeVertexNormals();
 const rb=reef&&Array.isArray(reef.bands)?reef.bands.slice(0,3):[];
-const sailMat=new THREE.ShaderMaterial({
+const sailMat=new ShipMaterial({
 vertexShader:SAIL_VERT,fragmentShader:SAIL_FRAG,side:THREE.DoubleSide,
 uniforms:{uPanels:{value:Math.max(4,Math.round(width / 0.61))},
 ...SHIP_LIGHT,
@@ -4184,7 +4200,7 @@ g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
 g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
 g.setIndex(idx);
 g.computeVertexNormals();
-const m=new THREE.Mesh(g,new THREE.ShaderMaterial({
+const m=new THREE.Mesh(g,new ShipMaterial({
 vertexShader:SAIL_VERT,fragmentShader:SAIL_FRAG,side:THREE.DoubleSide,
 uniforms:{uPanels:{value:Math.max(4,Math.round((footSpar?head:distToLine(A,B,C)) / 0.61))},
 ...SHIP_LIGHT},
@@ -4233,7 +4249,7 @@ g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
 g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
 g.setIndex(idx);
 g.computeVertexNormals();
-const m=new THREE.Mesh(g,new THREE.ShaderMaterial({
+const m=new THREE.Mesh(g,new ShipMaterial({
 vertexShader:SAIL_VERT,fragmentShader:SAIL_FRAG,side:THREE.DoubleSide,
 uniforms:{uPanels:{value:Math.max(4,Math.round(chord / 0.61))},
 ...SHIP_LIGHT},
@@ -7499,7 +7515,7 @@ const cover=deckCovering(S);
 const roofsLaid=!!(S.deck&&S.deck.roofs);
 const roofsBareTop=!!(S.deck&&S.deck.roofs==='terraces');
 const roofDeckMat=(hullMat&&roofsLaid&&cover.recorded&&cover.mode===1)
-?new THREE.ShaderMaterial({
+?new ShipMaterial({
 vertexShader:SHADERS['DECK_VERT.vert'],fragmentShader:SHADERS['DECK_FRAG.frag'],
 uniforms:{ ...SHIP_LIGHT,
 uCol:{value:new THREE.Color(cover.col)},
@@ -8234,7 +8250,7 @@ const gunMat=mats.iron||mats.woodDark;
 if(!(S.islands&&S.islands.list&&S.islands.list.length&&hullMat))return;
 const H=hullSurface(S);
 const L=S.lwl,B=S.beam;
-const steel=hex=>new THREE.ShaderMaterial({
+const steel=hex=>new ShipMaterial({
 vertexShader:SHADERS['STEEL_VERT.vert'],fragmentShader:SHADERS['STEEL_FRAG.frag'],
 side:THREE.DoubleSide,
 uniforms:{ ...SHIP_LIGHT,
@@ -8256,13 +8272,13 @@ const wallCol=S.islands.finish
 ?waleFinish({wale:{finish:S.islands.finish},topside:S.topside}).color
 :new THREE.Color(S.topside||'#3a3a3c');
 const wallMat=timberWall
-?new THREE.ShaderMaterial({vertexShader:HULL_VERT,fragmentShader:HULL_FRAG,side:THREE.DoubleSide,
+?new ShipMaterial({vertexShader:HULL_VERT,fragmentShader:HULL_FRAG,side:THREE.DoubleSide,
 uniforms:{ ...hullMat.uniforms,uTopside:{value:wallCol.clone()},uChequer:{value:0},
 uHGrpN:{value:0},uCopper:{value:0}, ...qpUniforms()}})
 :(()=>{const m=steel('#000000');m.uniforms.uCol.value=wallCol;return m;})();
 const wallUV=(u,y)=>[u,wlV+(1-wlV)*y / Math.max(0.5,H.sheer(Math.max(0,Math.min(1,u))))];
 const cover=deckCovering(S);
-const deckMat=new THREE.ShaderMaterial({
+const deckMat=new ShipMaterial({
 vertexShader:SHADERS['DECK_VERT.vert'],fragmentShader:SHADERS['DECK_FRAG.frag'],
 side:THREE.DoubleSide,
 uniforms:{ ...SHIP_LIGHT,
@@ -12005,7 +12021,7 @@ const TIERS=castleTiers(S,H);
 const xAt=u=>(u-0.5)*L+H.rake(cl(u));
 const vOf=(u,y)=>0.62+0.38*(y / Math.max(0.5,H.sheer(cl(u))));
 const cover=deckCovering(S);
-const deckM=new THREE.ShaderMaterial({
+const deckM=new ShipMaterial({
 vertexShader:SHADERS['DECK_VERT.vert'],fragmentShader:SHADERS['DECK_FRAG.frag'],
 side:THREE.DoubleSide,
 uniforms:{ ...SHIP_LIGHT,
@@ -14313,7 +14329,7 @@ if(S.bottom)bottom.set(S.bottom);
 else if(yearBuilt>=1955)bottom.setRGB(0.42,0.13,0.10);
 else if(yearBuilt>=1890)bottom.setRGB(0.36,0.12,0.09);
 else bottom.setRGB(0.86,0.55,0.47);
-const hullMat=new THREE.ShaderMaterial({
+const hullMat=new ShipMaterial({
 vertexShader:HULL_VERT,fragmentShader:HULL_FRAG,side:THREE.DoubleSide,
 uniforms:{
 ...SHIP_LIGHT,
@@ -14404,7 +14420,7 @@ group.add(tag(new THREE.Mesh(buildStemGeometry(S,true),timber),'stempost','Stern
 if(S.build!=='iron'&&S.build!=='steel'&&S.build!=='dugout'){
 const WF=waleFinish(S),SB=sideBands(S);
 const waleMat=WF.from==='record'
-?new THREE.ShaderMaterial({
+?new ShipMaterial({
 vertexShader:SHADERS['STEEL_VERT.vert'],fragmentShader:SHADERS['STEEL_FRAG.frag'],
 uniforms:{ ...SHIP_LIGHT,uCol:{value:WF.color}}})
 :new THREE.MeshStandardMaterial({color:WF.color,roughness:0.9});
@@ -14474,7 +14490,7 @@ const hull=new THREE.Mesh(
 FINE?buildHullGeometry(S,420,72):buildHullGeometry(S),hullMat);
 group.add(tag(hull,'planking'));
 const cover=deckCovering(S);
-const deckShader=col=>new THREE.ShaderMaterial({
+const deckShader=col=>new ShipMaterial({
 vertexShader:SHADERS['DECK_VERT.vert'],fragmentShader:SHADERS['DECK_FRAG.frag'],
 side:THREE.DoubleSide,
 uniforms:{ ...SHIP_LIGHT,
@@ -14677,5 +14693,5 @@ extentX:bb.max.x-bb.min.x,
 waterlineY:0};
 return group;
 }
-window.SHIPS_HULL={setLight,SHIP_LIGHT,spritOf,sheerTableFn,cheekLines,hawseCentres,sideBands,tierPortRows,tierPortStations,steelPerpendiculars,waleFinish,PARTS,readWaleV,buildKeelGeometry,buildFramesGeometry,buildShip,buildHullGeometry,hullSurface,exponentForCm,
+window.SHIPS_HULL={setLight,SHIP_LIGHT,castShadows,fitSun,spritOf,sheerTableFn,cheekLines,hawseCentres,sideBands,tierPortRows,tierPortStations,steelPerpendiculars,waleFinish,PARTS,readWaleV,buildKeelGeometry,buildFramesGeometry,buildShip,buildHullGeometry,hullSurface,exponentForCm,
 superellipseFullness,surfacePoint,landingStrip,islandSide,sideOver,sideName,linerHouse,netDefenceGeom};

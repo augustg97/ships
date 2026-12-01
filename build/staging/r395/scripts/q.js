@@ -1,0 +1,2 @@
+const run=require('./lib.js')(process.argv[2]);
+console.log(run(`(()=>{const out=[];const v=__V.find(q=>q.id==='ship-of-the-line');const g=SHIPS_HULL.buildShip(v.hull,{fine:true});g.traverse(o=>{const m=o.material;if(o.isMesh&&m&&m.isShaderMaterial&&m.colorWrite!==false&&(!m.lights||!/shadowOn\\(/.test(m.fragmentShader)))out.push([o.name,o.userData.name,JSON.stringify(Object.keys(o.userData)),m.lights,m.fragmentShader.slice(0,300),Object.keys(m.uniforms)])});return JSON.stringify(out,null,1)})()`));

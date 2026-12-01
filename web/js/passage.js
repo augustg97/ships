@@ -91,8 +91,6 @@ function psgInit(R, globeCamera) {
   PSG.sun = new THREE.DirectionalLight(0xfff4e2, 3.0);
   PSG.sun.castShadow = true;
   PSG.sun.shadow.mapSize.set(2048, 2048);
-  PSG.sun.shadow.bias = -0.0016;
-  PSG.sun.shadow.normalBias = 0.6;
   PSG.scene.add(PSG.sun, PSG.sun.target);
   PSG.hemi = new THREE.HemisphereLight(0xcfe4ff, 0x2c4756, 1.55);
   PSG.scene.add(PSG.hemi);
@@ -246,7 +244,7 @@ function psgOpen(tr, vessel, R, globeCamera) {
   let obj = null;
   try { obj = window.SHIPS_HULL.buildShip(vessel.hull, { fine: true }); } catch (e) { obj = null; }
   if (!obj) return false;
-  obj.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  window.SHIPS_HULL.castShadows(obj);
   /* bow at local -X, and this view's forward is +Z — the same quarter turn the fleet uses.
      ⚠ +PI/2. At -PI/2 the bow lands dead astern; that sign has already cost this project once. */
   const holder = new THREE.Group();
@@ -302,6 +300,27 @@ function psgOpen(tr, vessel, R, globeCamera) {
   PSG.aim = ctr.y - PSG.dist * PSG.loa * Math.tan(vfov * 0.5) * 0.13;
   PSG.orbit = 1.15;
   PSG.on = true;
+  return true;
+}
+
+/* ── HER SHADOW (round 395) ───────────────────────────────────────────────────────────────
+ * The near field's sun was given a shadow map when this scene was written, and the map was never drawn: the
+ * Sea's renderer had shadows off, and the light's shadow camera kept three.js's ten-metre box a hundred
+ * kilometres from the ship. The map is laid about the ship the viewer is with, or the nearest one there is. */
+function psgShadow() {
+  let h = PSG.ship, best = Infinity;
+  if (!h && PSG.fleetPool) for (const e of PSG.fleetPool.values()) {
+    if (!e.holder.visible) continue;
+    const d = e.holder.position.distanceTo(PSG.cam.position);
+    if (d < best) { best = d; h = e.holder; }
+  }
+  if (!h || !h.children[0]) return false;
+  h.updateMatrixWorld(true);
+  const U = h.children[0].userData, C = h.getWorldPosition(new THREE.Vector3());
+  if (!h.userData.reach) { const b = new THREE.Box3().setFromObject(h), s = b.getSize(new THREE.Vector3()); h.userData.reach = Math.hypot(s.x, s.z); h.userData.top = s.y; }
+  C.y += (U.rigTop || h.userData.top) * 0.3;
+  window.SHIPS_HULL.fitSun(PSG.sun, PSG.sun.position.clone().sub(PSG.sun.target.position), C,
+    Math.max(h.userData.reach, U.rigTop || h.userData.top) * 0.60);
   return true;
 }
 
@@ -486,6 +505,9 @@ function psgDescent(t, lon, lat, R, sun, wind, globeCamera, altM) {
   const lsun = new THREE.Vector3(sun.dot(fr.west), sun.dot(fr.up), sun.dot(fr.north)).normalize();
   PSG.sun.position.copy(lsun).multiplyScalar(hor);
   PSG.sun.target.position.set(0, 0, 0);
+  /* r395: the night's key is lifted to a grazing angle here as it is in psgStep; below the horizon it lit her
+     from under the water */
+  if (lsun.y < 0.06) PSG.sun.position.set(lsun.x, 0.10, lsun.z).normalize().multiplyScalar(hor);
   PSG.sun.intensity = lsun.y < 0.06 ? 0.30 : 3.0 * Math.min(1, 0.35 + lsun.y * 1.5);
   PSG.hemi.intensity = lsun.y < 0.06 ? 0.55 : 1.55;
   PSG.sky.material.uniforms.uSun.value.copy(lsun);
@@ -587,7 +609,7 @@ function psgFleet(tracks, R, t, wind, list, heroName) {
     if (!e) {
       let obj = null;
       try { obj = window.SHIPS_HULL.buildShip(ves.hull, { fine: wantFine }); } catch (x) { continue; }
-      obj.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      window.SHIPS_HULL.castShadows(obj);
       obj.rotation.y = Math.PI / 2;                            // bow -X onto +Z
       obj.position.y = -(obj.userData.waterlineY || 0);        // her marks: local y=0, see hull.js
       const holder = new THREE.Group();
@@ -635,7 +657,7 @@ function psgFleet(tracks, R, t, wind, list, heroName) {
         n++;
         let co = null;
         try { co = window.SHIPS_HULL.buildShip(ves.hull); } catch (x) { break; }
-        co.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+        window.SHIPS_HULL.castShadows(co);
         co.rotation.y = Math.PI / 2;
         co.position.y = -(co.userData.waterlineY || 0);
         const mh = new THREE.Group();
@@ -718,7 +740,7 @@ function psgPrebuild(tr, ves) {
   if (PSG.fleetPool.has(tr.name)) return true;
   let obj = null;
   try { obj = window.SHIPS_HULL.buildShip(ves.hull, { fine: true }); } catch (e) { return false; }
-  obj.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  window.SHIPS_HULL.castShadows(obj);
   obj.rotation.y = Math.PI / 2;
   obj.position.y = -(obj.userData.waterlineY || 0);            // her marks: local y=0, see hull.js
   const holder = new THREE.Group();
@@ -738,6 +760,6 @@ function psgFleetClear() {
   }
 }
 
-window.SHIPS_PSG = { PSG, psgInit, psgOpen, psgClose, psgStep, psgFrame, PATCH_M, SEA_R,
+window.SHIPS_PSG = { psgShadow, PSG, psgInit, psgOpen, psgClose, psgStep, psgFrame, PATCH_M, SEA_R,
                      psgDescent, psgDescentActive, psgFleet, psgFleetClear, psgPrebuild,
                      DESCENT_M, radialDisc };   /* the Shipwright's sea uses this too */

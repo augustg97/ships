@@ -10606,6 +10606,19 @@
       if (!seen) say(v.id, 'a ship with no shader to judge', 'A-SUN found none');
       for (const [k, n] of bad) say(v.id, 'a part with a sun of its own', `${k}: ${n} material${n > 1 ? 's' : ''} not on SHIP_LIGHT`);
     }
+    /* ── A-SHADOW (round 395): EVERY SHADER OF THE SHIP STANDS IN THE SCENE'S SHADOWS, and what is not drawn throws none. The
+       rendered half is after the loop. Until r395 the four ship shaders took no shadow map, and the depth plug of an open
+       boat, which is not drawn, threw a shadow over her floor. */
+    {
+      const bad = new Map(); if (SHIPS_HULL.castShadows) SHIPS_HULL.castShadows(g);
+      g.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) { const k = o.userData.part ? o.userData.part.key : o.name || '?';
+        if (m && m.colorWrite === false && o.castShadow) bad.set('a part that is not drawn and throws a shadow: ' + k, 1);
+        if (!m || !m.isShaderMaterial || m.colorWrite === false) continue;
+        const c = m.clone();
+        if (!m.lights || !m.uniforms.directionalShadowMap || !c.lights || !c.uniforms.directionalShadowMap || !/shadowOn\(/.test(m.fragmentShader)) bad.set('a shader that takes no shadow: ' + k, 1); } });
+      if (!SHIPS_HULL.castShadows) say(v.id, 'a ship with no shadow rule', 'SHIPS_HULL.castShadows is missing');
+      for (const k of bad.keys()) say(v.id, 'the shadow map', k);
+    }
     /* ── A-STAYSAIL-ON (round 391): A STAYSAIL THE RECORD BENDS TO A STANDING STAY HANGS ON IT. The built cloth's nearest
        corner to the stay's lower end and its head are within 0.2 m of the built rope, and the cloth is not a sliver: its
        stay rises at least 0.35 m in each metre. At r390 the mizen's upper staysail hung on a stay that rose 0.28 and, with
@@ -15383,8 +15396,8 @@
      Each kind of ship shader is drawn on a square that faces +x, under a sun in front of it. Seen from 60 degrees to
      either side it is as bright (the light does not go round with the eye), the sun put behind it dims it, and a
      sail's back is dimmer than its face and not black. A deck that another deck covers is in shadow whatever the sun does and
-     is passed over for one that is open. Then the scene's own light is the one the ship has, within 8 degrees (the key light is 5.8 off the
-     sky's and the water's sun). */
+     is passed over for one that is open. Then the scene's own light is the one the ship has, within one degree (8 until r395, when the key was 5.8 off
+     the sky's and the water's sun). */
   if (typeof SW !== 'undefined' && SW.renderer && SHIPS_HULL.setLight) {
     const mats = new Map(), V3 = (x, y, z) => new THREE.Vector3(x, y, z), L = SHIPS_HULL.SHIP_LIGHT, keep = [L.uSun.value.x, L.uSun.value.y, L.uSun.value.z];
     for (const id of ['ship-of-the-line', 'azzam', 'titanic']) { const e = SW.layout.find(q => q.id === id); if (!e) continue;
@@ -15401,6 +15414,17 @@
       out.push(`${key} ${A.toFixed(1)} ${B.toFixed(1)} ${C.toFixed(1)} ${D.toFixed(1)}`);
       if (A < 4) { say('every ship', 'a shader that draws nothing in the test', `${key}: ${A.toFixed(1)}`); continue; }
       if (Math.abs(A - B) > 0.05 * Math.max(A, B) || Math.abs(C - D) > 0.08 * Math.max(C, D)) say('every ship', 'a light that goes round with the eye', `${key}: ${A.toFixed(0)} and ${B.toFixed(0)} from the two sides, ${C.toFixed(0)} and ${D.toFixed(0)} with the sun behind`);
+      /* A-SHADOW, rendered (round 395): the square under a light with a shadow map is as bright as without one (it does not shade
+         itself), and a square set between it and the light darkens it. The blocker is drawn in the map and not in the frame. */
+      const SH = (blocked, dir, at) => { if (!SHIPS_HULL.fitSun) return 0; const sc = new THREE.Scene(), me = new THREE.Mesh(geo, m), li = new THREE.DirectionalLight(0xffffff, 1); me.frustumCulled = false; me.receiveShadow = true; me.castShadow = true; sc.add(me, li, li.target);
+        li.castShadow = true; li.shadow.mapSize.set(1024, 1024); SHIPS_HULL.fitSun(li, dir, V3(0, 0, 0), 6); SHIPS_HULL.setLight(dir);
+        if (blocked) { const b = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, colorWrite: false, depthWrite: false })); b.position.copy(dir).normalize().multiplyScalar(4); b.castShadow = true; b.frustumCulled = false; sc.add(b); }
+        const c = new THREE.PerspectiveCamera(20, 1, 0.1, 100); c.position.copy(at); c.lookAt(0, 0, 0); const was = R.getRenderTarget(), ac = R.autoClear, au = R.shadowMap.autoUpdate; R.autoClear = true; R.shadowMap.autoUpdate = true; R.setRenderTarget(T); R.clear(); R.render(sc, c); R.readRenderTargetPixels(T, 0, 0, 64, 64, px); R.setRenderTarget(was); R.autoClear = ac; R.shadowMap.autoUpdate = au; if (li.shadow.map) li.shadow.map.dispose();
+        let s = 0, n = 0; for (let i = 0; i < px.length; i += 4) { const j = i / 4, x = j % 64, y = (j - x) / 64; if (x < 26 || x > 37 || y < 26 || y > 37) continue; s += px[i] + px[i + 1] + px[i + 2]; n++; } return s / n / 3; };
+      const P0 = SH(false, V3(1, 0.4, 0), V3(5, 0, 8.66)), P1 = SH(true, V3(1, 0.4, 0), V3(5, 0, 8.66));
+      out.push(`${key} shadow ${P0.toFixed(1)} ${P1.toFixed(1)}`);
+      if (Math.abs(P0 - A) > 0.03 * A) say('every ship', 'a surface that shades itself', `${key}: ${A.toFixed(0)} with no map, ${P0.toFixed(0)} under one`);
+      if (P1 > 0.85 * P0 || P1 < 0.1 * P0) say('every ship', 'a surface no shadow falls on', `${key}: ${P0.toFixed(0)} in the sun, ${P1.toFixed(0)} behind a square that stops it`);
       if (C > 0.90 * A || C < 0.15 * A) say('every ship', 'a surface with no shadowed side', `${key}: ${A.toFixed(0)} with the sun before it, ${C.toFixed(0)} with the sun behind it`);
     }
     if (mats.size < 4) say('every ship', 'a ship shader the test did not reach', `${mats.size} kinds`);
@@ -15408,10 +15432,14 @@
     SHIPS_HULL.setLight(V3(...keep));
     const key = SW.key.position.clone().sub(SW.key.target.position).normalize(), gu = SW.ground.material.uniforms.uSun.value.clone().normalize();
     for (const [n, d] of [["the ship's shaders", V3(...keep)], ['the water', gu], ['the sky', SW.sky.material.uniforms.uSun.value.clone().normalize()]])
-      if (d.angleTo(key) > 8 * Math.PI / 180) say('shipwright', 'two suns in one scene', `${n}: ${(d.angleTo(key) * 180 / Math.PI).toFixed(1)} degrees from the key light`);
+      if (d.angleTo(key) > 1 * Math.PI / 180) say('shipwright', 'two suns in one scene', `${n}: ${(d.angleTo(key) * 180 / Math.PI).toFixed(1)} degrees from the key light`);
   } else say('every ship', 'a ship lit by no scene', 'SHIPS_HULL.setLight is missing');
   for (const f of ['app', 'battle', 'shipwright', 'yard']) { const s = await (await fetch('js/' + f + '.js', { cache: 'no-store' })).text();
     if (/\.render\(/.test(s) && !/setLight\(/.test(s)) say(f + '.js', 'a scene that draws ships and sets no sun', 'no setLight before its render'); }
+  /* A-SHADOW, the scenes (round 395): a scene that shows ONE ship close draws the sun's map about her. */
+  { const T = async f => (await fetch('js/' + f + '.js', { cache: 'no-store' })).text(), ap = await T('app'), ps = await T('passage'), sw = await T('shipwright');
+    if (!/renderer\.shadowMap\.enabled\s*=\s*(true|!0)/.test(ap) || !/psgShadow\(\)/.test(ap) || !/fitSun\(PSG\.sun/.test(ps)) say('passage.js', 'a close-up whose sun draws no shadow', 'the map is off, or is not laid about the ship');
+    if (!/fitSun\(SW\.key/.test(sw)) say('shipwright.js', 'a key light whose map is not laid about the ship', 'no fitSun'); }
   /* ── A-SKY (round 394): THE GLOBE'S PASS LEAVES THE SKY OF THE CLOSE-UP STANDING. A scene.background that is a colour makes
      three.js clear the colour buffer even with autoClear off, so the page's paper stood over the sea in every close-up. The
      pass that draws the globe over the near field's sky must take the background off first and put it back. */

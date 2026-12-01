@@ -13,26 +13,22 @@ const cv=document.getElementById('btCanvas');
 BT.renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
 BT.renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
 BT.scene=new THREE.Scene();
-const HORIZON=0xa9bcc6;
+const HORIZON=0xe1ecf7;
 BT.scene.fog=new THREE.FogExp2(HORIZON,0.00042);
 BT.scene.background=new THREE.Color(HORIZON);
+const SUN=new THREE.Vector3(0.5,0.72,0.42).normalize();
 const sky=new THREE.Mesh(
 new THREE.SphereGeometry(40000,32,20),
 new THREE.ShaderMaterial({
-side:THREE.BackSide,depthWrite:false,fog:false,
-uniforms:{uTop:{value:new THREE.Color(0x4d6f8c)},
-uHor:{value:new THREE.Color(HORIZON)}},
-vertexShader:'varying float vH; void main(){ vH = normalize(position).y;'
-+' gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-fragmentShader:'varying float vH; uniform vec3 uTop, uHor;'
-+' void main(){ float t = smoothstep(-0.04, 0.52, vH);'
-+' gl_FragColor = vec4(mix(uHor, uTop, t), 1.0); }',
-}));
+vertexShader:SHADERS['SKY_VERT.vert'],fragmentShader:SHADERS['SKY_FRAG.frag'],
+side:THREE.BackSide,depthWrite:false,depthTest:false,fog:false,
+uniforms:{uSun:{value:SUN},uTime:{value:0}}}));
+sky.frustumCulled=false;sky.renderOrder=-1000;
 BT.sky=sky;
 BT.scene.add(sky);
 BT.cam=new THREE.PerspectiveCamera(38,1,0.5,90000);
 BT.scene.add(new THREE.HemisphereLight(0x9dc2d8,0x1e2a30,1.15));
-const sun=new THREE.DirectionalLight(0xfff0d6,1.5);sun.position.set(400,620,300);
+const sun=new THREE.DirectionalLight(0xfff0d6,1.5);sun.position.copy(SUN).multiplyScalar(800);
 BT.scene.add(sun);BT.sun=sun;
 BT.sea=new THREE.Mesh(new THREE.PlaneGeometry(4200,4200,256,256),new THREE.ShaderMaterial({
 vertexShader:SEA_VERT,fragmentShader:SEA_FRAG,

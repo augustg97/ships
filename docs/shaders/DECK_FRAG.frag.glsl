@@ -94,7 +94,7 @@ void main(){
   }
 
   vec2 cvis = coverVis(vO, vLo);   // COVER.chunk.glsl, the term every part under the cover shares
-  float sunVis = cvis.x, skyVis = cvis.y;
+  float sunVis = min(cvis.x, shadowOn(vP, N)), skyVis = cvis.y;   // r395: the cast shadow; under a cover the two say the same thing
   float lam = sunOn(N) * sunVis * uLightK.x;
   vec3 lit = shipLit(col, N, sunVis, max(skyVis, 0.08));
   vec3 Hv = normalize(L + V);

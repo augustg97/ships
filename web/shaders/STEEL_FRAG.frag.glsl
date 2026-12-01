@@ -17,8 +17,9 @@ void main(){
   if (!gl_FrontFacing) N = -N;                   // r394: the inside of a wall takes the light of its own facing, as the shell's does
   vec3 V = normalize(cameraPosition - vP);
   vec3 L = uSun;
-  float lam = sunOn(N) * uLightK.x;
-  vec3 lit = shipLit(uCol, N, 1.0, 1.0);
+  float sunVis = shadowOn(vP, N);                // r395
+  float lam = sunOn(N) * uLightK.x * sunVis;
+  vec3 lit = shipLit(uCol, N, sunVis, 1.0);
   vec3 Hv = normalize(L + V);
   float spec = pow(max(dot(N, Hv), 0.0), 22.0) * 0.16;
   lit += vec3(1.0, 0.97, 0.90) * spec * lam;

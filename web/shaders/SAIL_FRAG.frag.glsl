@@ -1,5 +1,5 @@
 precision highp float;
-varying vec2 vUv; varying vec3 vN;
+varying vec2 vUv; varying vec3 vN; varying vec3 vP;
 uniform float uPanels;      // number of 24-inch cloths across this sail
 #include "LIGHT.chunk.glsl"
 /* r284 (0y⁸⁹): the reef bands. uReefOn is 0 on every sail whose record answers nothing — a uniform a material
@@ -76,8 +76,9 @@ void main(){
   if (!gl_FrontFacing) N = -N;
   const float SAIL_TAU = 0.38;
   vec3 warm = vec3(1.06, 0.96, 0.80);                       // transmitted light runs amber
-  float E0 = SUN_K * uLightK.x * sunOn(N)  + SKY_K * uLightK.y * skyOn(N);
-  float E1 = SUN_K * uLightK.x * sunOn(-N) + SKY_K * uLightK.y * skyOn(-N);
+  float sunVis = shadowOn(vP, N);   // r395: a shadow on the sunward face shows through as one
+  float E0 = SUN_K * uLightK.x * sunOn(N) * sunVis + SKY_K * uLightK.y * skyOn(N);
+  float E1 = SUN_K * uLightK.x * sunOn(-N) * sunVis + SKY_K * uLightK.y * skyOn(-N);
   col = col * (E0 + warm * SAIL_TAU * E1);
   gl_FragColor = vec4(pow(clamp(col,0.0,1.4), vec3(0.4545)), 1.0);
 }

@@ -1,0 +1,39 @@
+8149 
+wale 113.7 113.7 55.7 55.7
+wale shadow 113.7 55.7
+planking 132.7 133.0 65.6 65.7
+planking shadow 132.7 65.6
+? 120.8 121.0 59.4 59.5
+? shadow 120.8 59.4
+sail 200.9 200.9 150.6 150.5
+sail shadow 200.9 110.4
+8150 every ship: a surface that shades itself — wale: 114 with no map, 0 under one
+every ship: a surface that shades itself — planking: 133 with no map, 0 under one
+every ship: a surface that shades itself — ?: 121 with no map, 0 under one
+every ship: a surface that shades itself — sail: 201 with no map, 0 under one
+shipwright: two suns in one scene — the water: 5.8 degrees from the key light
+shipwright: two suns in one scene — the sky: 5.8 degrees from the key light
+passage.js: a close-up whose sun draws no shadow — the map is off, or is not laid about the ship
+shipwright.js: a key light whose map is not laid about the ship — no fitSun
+wale 113.7 113.7 55.7 55.7
+wale shadow 0.0 0.0
+planking 132.7 133.0 65.6 65.7
+planking shadow 0.0 0.0
+? 120.8 121.0 59.4 59.5
+? shadow 0.0 0.0
+sail 200.9 200.9 150.6 150.5
+sail shadow 0.0 0.0
+8151 every ship: a surface no shadow falls on — wale: 114 in the sun, 114 behind a square that stops it
+every ship: a surface no shadow falls on — planking: 133 in the sun, 133 behind a square that stops it
+every ship: a surface no shadow falls on — ?: 121 in the sun, 121 behind a square that stops it
+every ship: a surface no shadow falls on — sail: 201 in the sun, 201 behind a square that stops it
+shipwright: two suns in one scene — the water: 4.7 degrees from the key light
+shipwright: two suns in one scene — the sky: 4.7 degrees from the key light
+wale 113.7 113.7 55.7 55.7
+wale shadow 113.7 113.7
+planking 132.7 133.0 65.6 65.7
+planking shadow 132.7 132.7
+? 120.8 121.0 59.4 59.5
+? shadow 120.8 120.8
+sail 200.9 200.9 150.6 150.5
+sail shadow 200.9 200.9

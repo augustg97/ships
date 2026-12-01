@@ -436,6 +436,7 @@ return new THREE.Matrix4().makeBasis(port,u,f);
 async function boot(){
 const cv=document.getElementById('gl');
 renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:false});
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
 {
 const paper=getComputedStyle(document.documentElement)
@@ -1308,7 +1309,9 @@ if(eraFleet&&!PSGV.on)eraFleet.visible=true;
 }
 if((PSGV.on&&window.SHIPS_PSG.PSG.on)||descending){
 const NP=window.SHIPS_PSG.PSG;
-const nearLight=()=>window.SHIPS_HULL.setLight(NP.sun.position,null,NP.sun.intensity / 3.0,NP.hemi.intensity / 1.55);
+const nearLight=()=>window.SHIPS_HULL.setLight(NP.sun.position.clone().sub(NP.sun.target.position),null,NP.sun.intensity / 3.0,NP.hemi.intensity / 1.55);
+window.SHIPS_PSG.psgShadow();
+renderer.shadowMap.autoUpdate=false;
 nearLight();
 renderer.autoClear=false;
 renderer.clear(true,true,true);
@@ -1329,9 +1332,11 @@ renderer.render(scene,camera);
 scene.background=paperBg;
 renderer.clearDepth();
 nearLight();
+renderer.shadowMap.needsUpdate=true;
 renderer.render(NP.scene,NP.cam);
 NP.sky.visible=true;
 renderer.autoClear=true;
+renderer.shadowMap.autoUpdate=true;
 }else{
 globeLight();
 renderer.render(scene,camera);

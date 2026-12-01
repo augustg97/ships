@@ -400,8 +400,9 @@ void main(){
 
   /* ── light. One sun, a broad sky term, and a bounce off the water so the underside of the
      hull is never black — which it never is, at sea. */
-  float lam = sunOn(N) * uLightK.x;
-  vec3 lit = shipLit(col, N, 1.0, 1.0);
+  float sunVis = shadowOn(vP, N);                // r395: what stands between this point and the sun
+  float lam = sunOn(N) * uLightK.x * sunVis;
+  vec3 lit = shipLit(col, N, sunVis, 1.0);
 
   /* wet sheen below the waterline, and a spec on the paint above it */
   vec3 Hv = normalize(L + V);

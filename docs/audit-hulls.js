@@ -7564,6 +7564,16 @@ if(!seen)say(v.id,'a ship with no shader to judge','A-SUN found none');
 for(const[k,n]of bad)say(v.id,'a part with a sun of its own',`${k}: ${n} material${n > 1 ? 's' : ''} not on SHIP_LIGHT`);
 }
 {
+const bad=new Map();if(SHIPS_HULL.castShadows)SHIPS_HULL.castShadows(g);
+g.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material)){const k=o.userData.part?o.userData.part.key:o.name||'?';
+if(m&&m.colorWrite===false&&o.castShadow)bad.set('a part that is not drawn and throws a shadow: '+k,1);
+if(!m||!m.isShaderMaterial||m.colorWrite===false)continue;
+const c=m.clone();
+if(!m.lights||!m.uniforms.directionalShadowMap||!c.lights||!c.uniforms.directionalShadowMap||!/shadowOn\(/.test(m.fragmentShader))bad.set('a shader that takes no shadow: '+k,1);}});
+if(!SHIPS_HULL.castShadows)say(v.id,'a ship with no shadow rule','SHIPS_HULL.castShadows is missing');
+for(const k of bad.keys())say(v.id,'the shadow map',k);
+}
+{
 g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),st={},cl=[],V=new THREE.Vector3();
 g.traverse(o=>{if(!o.isMesh)return;if(o.userData.standingStay)st[o.userData.standingStay.name]=o.userData.standingStay;if(o.userData.staysailStay)st[o.userData.staysailStay.name]=o.userData.staysailStay;if(o.userData.staysailOn&&!o.userData.staysailOn.head)cl.push(o);
 if(H.sparTable&&o.userData.staysail){const F=o.userData.staysail,A=o.geometry.attributes.position,b=new THREE.Box3().setFromObject(o),run=b.max.x-b.min.x;if((F.hiY-F.loY) / run<0.35)say(v.id,'a staysail on a stay too flat to set it',`mast ${F.mi}, staysail ${F.k}: ${((F.hiY - F.loY) / run).toFixed(2)} m in the metre`);}});
@@ -11102,6 +11112,15 @@ const A=shot(m,V3(1,0.4,0),V3(5,0,8.66)),B=shot(m,V3(1,0.4,0),V3(5,0,-8.66)),C=s
 out.push(`${key} ${A.toFixed(1)} ${B.toFixed(1)} ${C.toFixed(1)} ${D.toFixed(1)}`);
 if(A<4){say('every ship','a shader that draws nothing in the test',`${key}: ${A.toFixed(1)}`);continue;}
 if(Math.abs(A-B)>0.05*Math.max(A,B)||Math.abs(C-D)>0.08*Math.max(C,D))say('every ship','a light that goes round with the eye',`${key}: ${A.toFixed(0)} and ${B.toFixed(0)} from the two sides, ${C.toFixed(0)} and ${D.toFixed(0)} with the sun behind`);
+const SH=(blocked,dir,at)=>{if(!SHIPS_HULL.fitSun)return 0;const sc=new THREE.Scene(),me=new THREE.Mesh(geo,m),li=new THREE.DirectionalLight(0xffffff,1);me.frustumCulled=false;me.receiveShadow=true;me.castShadow=true;sc.add(me,li,li.target);
+li.castShadow=true;li.shadow.mapSize.set(1024,1024);SHIPS_HULL.fitSun(li,dir,V3(0,0,0),6);SHIPS_HULL.setLight(dir);
+if(blocked){const b=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({side:THREE.DoubleSide,colorWrite:false,depthWrite:false}));b.position.copy(dir).normalize().multiplyScalar(4);b.castShadow=true;b.frustumCulled=false;sc.add(b);}
+const c=new THREE.PerspectiveCamera(20,1,0.1,100);c.position.copy(at);c.lookAt(0,0,0);const was=R.getRenderTarget(),ac=R.autoClear,au=R.shadowMap.autoUpdate;R.autoClear=true;R.shadowMap.autoUpdate=true;R.setRenderTarget(T);R.clear();R.render(sc,c);R.readRenderTargetPixels(T,0,0,64,64,px);R.setRenderTarget(was);R.autoClear=ac;R.shadowMap.autoUpdate=au;if(li.shadow.map)li.shadow.map.dispose();
+let s=0,n=0;for(let i=0;i<px.length;i+=4){const j=i / 4,x=j%64,y=(j-x) / 64;if(x<26||x>37||y<26||y>37)continue;s+=px[i]+px[i+1]+px[i+2];n++;}return s / n / 3;};
+const P0=SH(false,V3(1,0.4,0),V3(5,0,8.66)),P1=SH(true,V3(1,0.4,0),V3(5,0,8.66));
+out.push(`${key} shadow ${P0.toFixed(1)} ${P1.toFixed(1)}`);
+if(Math.abs(P0-A)>0.03*A)say('every ship','a surface that shades itself',`${key}: ${A.toFixed(0)} with no map, ${P0.toFixed(0)} under one`);
+if(P1>0.85*P0||P1<0.1*P0)say('every ship','a surface no shadow falls on',`${key}: ${P0.toFixed(0)} in the sun, ${P1.toFixed(0)} behind a square that stops it`);
 if(C>0.90*A||C<0.15*A)say('every ship','a surface with no shadowed side',`${key}: ${A.toFixed(0)} with the sun before it, ${C.toFixed(0)} with the sun behind it`);
 }
 if(mats.size<4)say('every ship','a ship shader the test did not reach',`${mats.size} kinds`);
@@ -11109,10 +11128,13 @@ window.__SUN_REPORT=out;
 SHIPS_HULL.setLight(V3(...keep));
 const key=SW.key.position.clone().sub(SW.key.target.position).normalize(),gu=SW.ground.material.uniforms.uSun.value.clone().normalize();
 for(const[n,d]of[["the ship's shaders",V3(...keep)],['the water',gu],['the sky',SW.sky.material.uniforms.uSun.value.clone().normalize()]])
-if(d.angleTo(key)>8*Math.PI / 180)say('shipwright','two suns in one scene',`${n}: ${(d.angleTo(key) * 180 / Math.PI).toFixed(1)} degrees from the key light`);
+if(d.angleTo(key)>1*Math.PI / 180)say('shipwright','two suns in one scene',`${n}: ${(d.angleTo(key) * 180 / Math.PI).toFixed(1)} degrees from the key light`);
 }else say('every ship','a ship lit by no scene','SHIPS_HULL.setLight is missing');
 for(const f of['app','battle','shipwright','yard']){const s=await(await fetch('js/'+f+'.js',{cache:'no-store'})).text();
 if(/\.render\(/.test(s)&&!/setLight\(/.test(s))say(f+'.js','a scene that draws ships and sets no sun','no setLight before its render');}
+{const T=async f=>(await fetch('js/'+f+'.js',{cache:'no-store'})).text(),ap=await T('app'),ps=await T('passage'),sw=await T('shipwright');
+if(!/renderer\.shadowMap\.enabled\s*=\s*(true|!0)/.test(ap)||!/psgShadow\(\)/.test(ap)||!/fitSun\(PSG\.sun/.test(ps))say('passage.js','a close-up whose sun draws no shadow','the map is off, or is not laid about the ship');
+if(!/fitSun\(SW\.key/.test(sw))say('shipwright.js','a key light whose map is not laid about the ship','no fitSun');}
 {const s=await(await fetch('js/app.js',{cache:'no-store'})).text(),i=s.search(/NP\.sky\.visible\s*=\s*false/),j=s.search(/NP\.sky\.visible\s*=\s*true/),w=s.slice(i,j);
 const off=w.search(/scene\.background\s*=\s*null/),r=w.search(/\.render\(scene,\s*camera\)/);
 if(i<0||j<i||off<0||r<off||!/scene\.background\s*=\s*paperBg/.test(w.slice(r)))say('app.js','a sky painted out by the pass after it','the globe is drawn over the near sky with its background colour on');}

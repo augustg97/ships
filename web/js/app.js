@@ -943,6 +943,7 @@ function tangentBasis(up, fwd) {
 async function boot() {
   const cv = document.getElementById('gl');
   renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false });
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;   // r395: the near field's sun casts; the globe's does not
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   /* ⚠ THE CANVAS CLEARS ITSELF, SO THE PAGE COLOUR NEVER SHOWED THROUGH IT. With alpha:false
      the renderer clears to its own colour — black by default — and the body's background is
@@ -2440,7 +2441,9 @@ function frame(now) {
        colour is what destroyed it. */
     const NP = window.SHIPS_PSG.PSG;
     /* r394: two scenes, two frames of axes, one ship's light: each pass sets its own */
-    const nearLight = () => window.SHIPS_HULL.setLight(NP.sun.position, null, NP.sun.intensity / 3.0, NP.hemi.intensity / 1.55);
+    const nearLight = () => window.SHIPS_HULL.setLight(NP.sun.position.clone().sub(NP.sun.target.position), null, NP.sun.intensity / 3.0, NP.hemi.intensity / 1.55);
+    window.SHIPS_PSG.psgShadow();                      // r395: the sun's map, about the ship the viewer is with
+    renderer.shadowMap.autoUpdate = false;             // drawn once, for the pass that shows her
     nearLight();
     renderer.autoClear = false;
     renderer.clear(true, true, true);
@@ -2466,9 +2469,11 @@ function frame(now) {
 
     renderer.clearDepth();
     nearLight();
+    renderer.shadowMap.needsUpdate = true;
     renderer.render(NP.scene, NP.cam);                 // 3. the water she is in
     NP.sky.visible = true;
     renderer.autoClear = true;
+    renderer.shadowMap.autoUpdate = true;
 
   } else {
     globeLight();
