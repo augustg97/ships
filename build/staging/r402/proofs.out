@@ -12,7 +12,12 @@ HEAD [
   'LAND | a ridge lit on its far side | +X is west',
   'LAND_FRAG.frag | land with no cover | does not take groundCover',
   'FRAG.frag | land with no cover | does not take groundCover',
-  'LAND | land with no cover | no groundCover'
+  'LAND | land with no cover | no groundCover',
+  'SEA_FRAG | white water by no law | no capFoam',
+  'FRAG | white water by a law of its own | does not take capFoam',
+  'SEA_FRAG | white water by a law of its own | does not take capFoam',
+  'FRAG | wind marks kilometres long on water whose waves are seen | they do not go',
+  "FRAG | a sun on the map's water that is not the close-up's | no slopes, or two suns"
 ]
 bilinear [
   "LAND | ground that does not pass through the map's samples | 40 for 40",
@@ -51,6 +56,21 @@ lapse [
   'LAND | no snow where the climate has it | a hill of 5,200 m: 0.054'
 ]
 winter [ 'LAND | no snow where the climate has it | a January of -12: 0.054' ]
+caps [
+  'SEA_FRAG | a share of white water that is not the measured one | 0.00103 for 0.00191 at 5 m/s',
+  'SEA_FRAG | a share of white water that is not the measured one | 0.00411 for 0.00951 at 8 m/s',
+  'SEA_FRAG | a share of white water that is not the measured one | 0.01368 for 0.03790 at 12 m/s'
+]
+crest [
+  'SEA_FRAG | white water that does not know a crest | no more on a crest of two deviations'
+]
+map [ 'FRAG | white water by a law of its own | does not take capFoam' ]
+marks [
+  'FRAG | wind marks kilometres long on water whose waves are seen | they do not go'
+]
+suns [
+  "FRAG | a sun on the map's water that is not the close-up's | no slopes, or two suns"
+]
 desert [
   'LAND | a desert that is not bright and red | 0.167 0.161 0.098',
   'LAND | a summer-dry hill that is forest or desert | 0.133 0.139 0.059'

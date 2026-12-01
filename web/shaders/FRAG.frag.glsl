@@ -40,6 +40,7 @@ uniform float uLySeafloor, uLyWind, uLyChl, uLyIce, uLyCloud, uLyReach;
  * metres, amplitude in metres. One sea, three views. */
 uniform float uZoom;
 #include "GROUND.chunk.glsl"
+#include "CAPS.chunk.glsl"
 uniform float uMPP;            // metres of ocean per screen pixel
 uniform vec2  uRef;            // lon, lat of the camera's sub-point, radians
 uniform vec4  uWave[4];        // dirX, dirZ, wavelength m, amplitude m
@@ -443,6 +444,10 @@ void main(){
     vec3 waveN = normalize(n + (east * wn.x + north * wn.z) * 1.0);
     sn = normalize(mix(sn, normalize(sn + (waveN - n) * 1.35), seaVis));
 
+    float vAll = 0.0, aAll = 0.0, sAll = 0.0;      // r402: the sea's variance, its amplitude, and the slope its four waves hold
+    for (int i = 0; i < 4; i++) { float A = uWave[i].w, k = 6.2831853 / uWave[i].z; vAll += 0.5 * A * A; aAll += A; sAll += 0.5 * k * k * A * A; }
+    float seen = clamp(wamp / max(aAll, 1e-4), 0.0, 1.0);
+
     /* Sun glint. Blinn-Phong with a wind-broadened lobe: a glassy sea gives one hard highlight,
        a rough sea smears it wider — that difference is what the eye actually reads as "windy".
        ⚠ The exponent floor matters. At shininess 22 with a 2.6x gain the lobe covered most of
@@ -459,7 +464,15 @@ void main(){
     float fres = 0.02 + 0.98 * pow(1.0 - clamp(dot(sn, V), 0.0, 1.0), 5.0);
     float sunUp = clamp(dot(n, L), 0.0, 1.0);
     col += vec3(1.0, 0.96, 0.88) * spec * (0.40 + 0.55 * windAmp) * sunUp
-           * mix(1.0, 5.5, uZoom);
+           * mix(1.0, 5.5, uZoom) * (1.0 - seen);
+    /* r402: and where the waves are seen, the sun on them is the close-up's: Cox and Munk's slopes about the waves that are drawn (SEA_FRAG) */
+    float ml = dot(waveN, L), mv = max(dot(waveN, V), 0.02);
+    if (seen > 0.0 && ml > 0.0) {
+      float nh = max(dot(waveN, Hv), 0.05), t2 = 1.0 / (nh * nh) - 1.0, s2all = 0.003 + 0.00512 * uWind;
+      float s2 = max(s2all - seen * seen * sAll, 0.33 * s2all), F = 0.02 + 0.98 * pow(1.0 - clamp(dot(V, Hv), 0.0, 1.0), 5.0);
+      col += 3.0 * exp(-vec3(0.10, 0.15, 0.24) / max(dot(n, L), 0.04)) * smoothstep(0.0, 0.03, dot(n, L)) * seen
+             * F * exp(-t2 / s2) / (12.566 * s2 * nh * nh * nh * nh * mv);
+    }
     /* ── THE SKY IS WHAT MAKES WATER LOOK WET ────────────────────────────────────────
        A surface that only reflects the SUN is a dark mirror with a hot spot in it. Water is
        mostly reflecting the dome above it, which is why the sea is blue on a blue day and
@@ -483,28 +496,18 @@ void main(){
           5°N  3.1 m/s (the doldrums)     ·  40°N 140°W 1.9 m/s (the Pacific high) */
     float breakF = smoothstep(5.2, 10.0, wspd) * uLyWind;
     float foam = smoothstep(0.54 - breakF * 0.22, 0.80, wave2 * 0.55 + wave * 0.45);
-    col = mix(col, vec3(0.86, 0.90, 0.94), foam * breakF * 0.70);
+    col = mix(col, vec3(0.86, 0.90, 0.94), foam * breakF * 0.70 * (1.0 - smoothstep(0.0, 0.5, seen)));   // r402: the map's wind marks, which are kilometres long, go as the water comes
     /* and once the individual waves are resolved, foam belongs on the CRESTS of those waves
        rather than in a noise field — a sea breaks at its top, and putting the white anywhere
        else is the tell that the water is a texture and not a surface */
     if (wamp > 0.0001) {
-      float ct = crest / max(wamp, 0.0001);                  // -1 trough .. +1 crest
-      /* ── ⚠ AND FOAM ON EVERY CREST ADVERTISES THAT THERE ARE ONLY FOUR OF THEM ────
-         The Gerstner sum is four components. That is plenty for a sea at any distance where
-         the waves are a texture, and it is visibly PERIODIC once they are resolved — so
-         laying bright foam along every crest draws the periodicity in white. Magnified, the
-         result is a regular lattice of pale dashes over the whole ocean, which is the grid
-         August photographed; an FFT of the frame puts it at 33 px, which is one 220 m wave
-         component at that altitude.
-         The lace meant to break it ran at one cycle per 16.7 m — far below a pixel at these
-         zooms, so it averaged to a constant and let foam through everywhere. Whitecaps are
-         intermittent ALONG a crest as well as across it: a crest breaks in patches tens to
-         hundreds of metres long, and between them the same crest is unbroken water. At a
-         wavelength that survives to the screen, that patchiness is what stops four sinusoids
-         reading as four sinusoids. */
-      float lace = fbm(localMetres(vPos) * 0.0055 + vec2(uTime * 0.5, 0.0));
-      float cf = smoothstep(0.58, 0.94, ct) * smoothstep(0.46, 0.78, lace);
-      col = mix(col, vec3(0.90, 0.935, 0.95), cf * (0.20 + 0.62 * breakF) * uZoom);
+      /* r402: the close-up's own law (CAPS): the share of the sea that the wind breaks, in patches, on the crests. Until r402 every crest
+         over a limit was white, and as there are four waves and they are sines, the white lay in columns of dots. */
+      float pSeen = 1.0 - smoothstep(0.5, 2.0, 0.055 * uMPP);
+      vec2 pm = localMetres(vPos);
+      float pN = pSeen > 0.0 ? (fbm(pm * 0.055 + vec2(uTime * 0.05, 0.0)) - 0.485) / 0.123 : 0.0;
+      float white = capFoam(uWind, crest / max(sqrt(vAll), 0.02), seen * seen, pN, pSeen) * 0.485 * uLyWind;
+      col = mix(col, vec3(0.90, 0.935, 0.95), clamp(white, 0.0, 0.9) * seen);
     }
     /* and a broad haze of spray where it really blows, so the belt reads at globe scale
        rather than only close in */

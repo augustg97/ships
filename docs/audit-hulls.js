@@ -11285,6 +11285,16 @@ if(!(lum(at(1.2,12.5,0))<0.75*lum(tn)))bad('no tree line at a warmest month of 1
 for(const[n,c]of[['a warmest month of -4',ic],['a hill of 5,200 m',hi],['a January of -12',wi]])if(!(lum(c)>0.4))bad('no snow where the climate has it',`${n}: ${lum(c).toFixed(3)}`);
 if(!(lum(at(1.2,18,-12))<0.2))bad('snow in July','a July of 18 degrees');}}
 }
+{const F=SHADERS['FRAG.frag'],SE=SHADERS['SEA_FRAG.frag'],bad=(k,d)=>say('FRAG',k,d),G= /float capFoam\(float wind, float crestN, float seenC, float patchN, float seenP\)\s*\{([\s\S]*?)\n\}/.exec(SE);
+if(!G)say('SEA_FRAG','white water by no law','no capFoam');
+else{const cl=(x,a,b)=>Math.min(b,Math.max(a,x)),mx=(a,b,t)=>a+(b-a)*t;
+const f=new Function('wind','crestN','seenC','patchN','seenP','clamp','mix','pow','sqrt','log','exp','abs','max',G[1].replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/.*$/gm,'').replace(/\bfloat (\w+)\s*=/g,'let $1 ='));
+const at=(u,c,s)=>f(u,c,s,0,0,cl,mx,Math.pow,Math.sqrt,Math.log,Math.exp,Math.abs,Math.max);
+for(const u of[5,8,12]){const w=3.84e-6*u**3.41 / 0.485,g=at(u,0,0);if(Math.abs(g / w-1)>0.1)say('SEA_FRAG','a share of white water that is not the measured one',`${g.toFixed(5)} for ${w.toFixed(5)} at ${u} m/s`);}
+if(!(at(8,2,1)>2*at(8,0,1)))say('SEA_FRAG','white water that does not know a crest','no more on a crest of two deviations');}
+for(const[k,q]of[['FRAG',F],['SEA_FRAG',SE]])if(!/capFoam\(uWind,\s*crest/.test(q))say(k,'white water by a law of its own','does not take capFoam');
+if(!/foam \* breakF \* 0\.70 \* \(1\.0 - smoothstep\(0\.0, 0\.5, seen\)\)/.test(F))bad('wind marks kilometres long on water whose waves are seen','they do not go');
+if(!/uZoom\)\s*\*\s*\(1\.0 - seen\)/.test(F)||!/exp\(-t2 \/ s2\) \/ \(12\.566 \* s2 \* nh \* nh \* nh \* nh \* mv\)/.test(F))bad("a sun on the map's water that is not the close-up's",'no slopes, or two suns');}
 if(SHIPS_BT.btOpen&&APP.battles){
 const B=SHIPS_BT.BT,LEFT=new Set(['frames','grating','capstan','logtop','planking','-']);
 const tris=o=>(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count) / 3,full={};

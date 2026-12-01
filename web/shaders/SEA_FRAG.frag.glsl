@@ -69,6 +69,7 @@ uniform float uSeaLevel;       // metres relative to today, for deep time
 uniform float uHasDepth;       // 0 in the Shipwright, where there is no globe behind the water
 
 #include "RASTER.chunk.glsl"
+#include "CAPS.chunk.glsl"
 const float SEA_R_EARTH = 6371000.0;
 const float SEA_ELEV_MIN = -11000.0;
 const float SEA_ELEV_SPAN = 20000.0;
@@ -412,21 +413,10 @@ void main(){
      waves AND in a patch some tens of metres long, so the two together, at unit variance, are cut at the height that a share
      W of a normal surface stands above (Abramowitz and Stegun 26.2.23). Until r396 the crest was in metres against a
      fixed 0.9, so in a force 6 every crest broke along its whole length and the whitecaps lay in level bands. */
-  float W = clamp(3.84e-6 * pow(max(uWind, 0.1), 3.41) / 0.485, 1e-5, 0.4);   // 0.485: the share of a breaker's patch that is white
-  float tq = sqrt(-2.0 * log(W));
-  float cut = tq - (2.515517 + tq * (0.802853 + tq * 0.010328)) / (1.0 + tq * (1.432788 + tq * (0.189269 + tq * 0.001308)));
-  /* r397: what a pixel is too wide to show of the crests and of the patches is a spread about what it does show, and the
-     share of it over the cut is a normal tail (0.5 exp(-0.717x - 0.416x^2), within 2 per cent to x = 3), so the far sea
-     keeps its share of white. cut is for a normal surface and 0.823 cut + 0.306 for this one, whose four waves and noise
-     have thinner tails (fitted over 4-15 m/s, r396 fit.py). */
   float patchSeen = 1.0 - smoothstep(0.5, 2.0, 0.055 * fr);
   float patchN = patchSeen > 0.0 ? (fbm((vRest + uDrift) * 0.055 + vec2(drift * 0.10, 0.0)) - 0.485) / 0.123 : 0.0;
-  float shown = 0.36 * varSeen / max(varAll, 1e-6) + 0.64 * patchSeen * patchSeen;
-  float high = 0.60 * crest / max(sqrt(varAll), 0.02) + 0.80 * patchN * patchSeen;
-  float over = (mix(cut, 0.823 * cut + 0.306, shown) - high) / sqrt(1.0 - shown + 0.0034);
-  float tail = 0.5 * exp(-0.717 * abs(over) - 0.416 * over * over);
   float streakFade = 1.0 - smoothstep(uRip * 0.35, uRip * 1.2, dist);
-  float foam = over > 0.0 ? tail : 1.0 - tail;
+  float foam = capFoam(uWind, crest / max(sqrt(varAll), 0.02), varSeen / max(varAll, 1e-6), patchN, patchSeen);
   if (foam > 2e-5) foam *= streakFade > 0.0 ? mix(0.485, smoothstep(0.36, 0.62, fbm(vP.xz * 0.9 + vec2(drift * 1.2, 0.0))), streakFade) : 0.485;
   col = mix(col, vec3(0.86, 0.90, 0.92) * sunless, clamp(foam, 0.0, 0.9));
 

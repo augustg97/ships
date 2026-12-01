@@ -15625,6 +15625,20 @@
         for (const [n, c] of [['a warmest month of -4', ic], ['a hill of 5,200 m', hi], ['a January of -12', wi]]) if (!(lum(c) > 0.4)) bad('no snow where the climate has it', `${n}: ${lum(c).toFixed(3)}`);
         if (!(lum(at(1.2, 18, -12)) < 0.2)) bad('snow in July', 'a July of 18 degrees'); } }
   }
+  /* ── A-CAPS (round 402): THE SEA IS ONE SEA FROM THE MAP DOWN. The share of white water is run from the shader's text: with nothing seen of the
+     crests or the patches it is the share Monahan's law gives the wind, within a tenth, and a crest raises it. The map takes that law, and the
+     close-up's glitter, where its waves are seen, and its own kilometre-long wind marks go there. Until r402 the map's crests were white over
+     a fixed height, and the sea at 10 km was columns of dots. */
+  { const F = SHADERS['FRAG.frag'], SE = SHADERS['SEA_FRAG.frag'], bad = (k, d) => say('FRAG', k, d), G = /float capFoam\(float wind, float crestN, float seenC, float patchN, float seenP\)\s*\{([\s\S]*?)\n\}/.exec(SE);
+    if (!G) say('SEA_FRAG', 'white water by no law', 'no capFoam');
+    else { const cl = (x, a, b) => Math.min(b, Math.max(a, x)), mx = (a, b, t) => a + (b - a) * t;
+      const f = new Function('wind', 'crestN', 'seenC', 'patchN', 'seenP', 'clamp', 'mix', 'pow', 'sqrt', 'log', 'exp', 'abs', 'max', G[1].replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').replace(/\bfloat (\w+)\s*=/g, 'let $1 ='));
+      const at = (u, c, s) => f(u, c, s, 0, 0, cl, mx, Math.pow, Math.sqrt, Math.log, Math.exp, Math.abs, Math.max);
+      for (const u of [5, 8, 12]) { const w = 3.84e-6 * u ** 3.41 / 0.485, g = at(u, 0, 0); if (Math.abs(g / w - 1) > 0.1) say('SEA_FRAG', 'a share of white water that is not the measured one', `${g.toFixed(5)} for ${w.toFixed(5)} at ${u} m/s`); }
+      if (!(at(8, 2, 1) > 2 * at(8, 0, 1))) say('SEA_FRAG', 'white water that does not know a crest', 'no more on a crest of two deviations'); }
+    for (const [k, q] of [['FRAG', F], ['SEA_FRAG', SE]]) if (!/capFoam\(uWind,\s*crest/.test(q)) say(k, 'white water by a law of its own', 'does not take capFoam');
+    if (!/foam \* breakF \* 0\.70 \* \(1\.0 - smoothstep\(0\.0, 0\.5, seen\)\)/.test(F)) bad('wind marks kilometres long on water whose waves are seen', 'they do not go');
+    if (!/uZoom\)\s*\*\s*\(1\.0 - seen\)/.test(F) || !/exp\(-t2 \/ s2\) \/ \(12\.566 \* s2 \* nh \* nh \* nh \* nh \* mv\)/.test(F)) bad("a sun on the map's water that is not the close-up's", 'no slopes, or two suns'); }
   /* ── A-WHOLE (round 399): A SHIP IN A FLEET IS THE WHOLE SHIP, AND SHE HAD BEEN BUILT. Every model the Action draws has, welded, the part the
      Shipwright's build has, triangle for triangle, but for what is inside her or cut in her decks (frames, gratings, capstan) and the coarser
      skin (a boat's skids are two boxes fewer where no hatch is under them: one part in a hundred is let go); she is at most 24 draws; her oars and all, she keeps her own water (A-FLEET's breadth). A fleet drawn of several models says where
