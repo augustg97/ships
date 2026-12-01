@@ -74971,3 +74971,37 @@ Steel prints these cuts only for a 20-gun ship. I scaled them by the two ships' 
 ───────────────────────────────────────────────────────────────────────────
 2026-12-01 01:55:05  round starting
   starting the :8149 server
+Round 393 is finished, pushed and live; the site's data stamp reads 1796120363, matching the build. August's second list was already worked in full, so I took three faults left over from rounds 391 and 392 that run across the whole fleet.
+
+**What changed** (all in `web/js/hull.js`)
+- **Creases:** they now run out of each sail's corners. Before, a wave crossed the whole sail, and it showed as stripes on every gaff sail, settee, lateen, staysail and junk sail.
+- **Seams:** the strips of a jib or lateen run parallel to its after edge, where they used to fan out from the tack. Four-cornered sails no longer look grained like wood.
+- **Square sails:** the head lies along its yard; on the 74's main topsail it stood 1.1 m before it. The side edges are carried forward by the wind, where they used to lie flat and scalloped.
+- **Yards:** every wooden yard has Steel's taper. 47 were too thin between the middle and the arm, by up to 17 per cent.
+
+**Checks**
+- **Audit:** 33 hulls, 0 problems. A new rule, A-CLOTH, reads the creases, seams, heads, side edges and tapers off the built ships. It finds 608 faults in the previous version, and all nine faults I planted to test it. It cannot see the old, fainter stripes on square sails.
+- **Frames:** all 66 were captured and scored. 35 moved, all of them predicted, looked at and accepted with written reasons. Nothing is carried over.
+- **Unchanged ships:** nine hulls with no sails or yards are identical to the previous version, vertex for vertex.
+
+Some figures are estimates because no source was read for them: the number and steepness of the creases, the angle at which a square sail leaves its yard, and how far its side edges are carried forward.
+
+`HANDOFF.md` has the queue for round 394. First is the light on the sails: it is fixed to the camera, so a sail is lit the same from every side.
+2026-12-01 03:07:46  round finished; HEAD is 27e846a Round 393 receipt: 66 of 66 frames scored, 35 accepted
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 88505 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-01 03:17:46  round starting
+  starting the :8149 server
+Round 394 is published and live. I read the new data stamp, 1796126516, off the site.
+
+- **The ships' light.** The hulls, decks, plating and sails were lit by a sun fixed to the viewer. They now take the sun of the scene they are in, from one shared light that the Shipwright, the Action, the Yard, the globe and the close-up each set. A ship at sea has a lit side and a shadowed side, and a sail is dimmer from behind.
+- **The Sea's sky.** Every close-up at sea had a flat cream background, because the pass that draws the globe wiped out the sky drawn before it. The blue sky, its clouds and its night are now visible.
+- **Audit.** 33 hulls, 0 problems, with two new rules. A-SUN checks the light partly by rendering test squares, and it convicts the old code. A-SKY checks that the globe's pass leaves the sky standing, and it convicts the code before the fix. The full audit ran just before the sky fix, which touches no hull; on the final code I re-ran only A-SKY and the rendered part of A-SUN, and both were clean.
+- **Frames.** All 66 were captured and scored. Sixty moved, all expected; I looked at each of them and accepted it with a written reason. The other six are within tolerance. Five captures failed the first time and were taken again.
+
+The ship's hulls, decks and sails still receive no cast shadows, and the Shipwright's main light is 5.8° away from the sun its sky and water use. HANDOFF.md queues both for round 395. It also queues the Action's slate-coloured sky, the dugout that seems to float too high, and the items carried from round 393.
+2026-12-01 04:32:15  round finished; HEAD is 36b4983 Round 394 receipt: 66 of 66 frames scored, 60 accepted
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 99296 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-01 04:42:15  round starting
+  starting the :8149 server
