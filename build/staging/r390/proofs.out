@@ -1,0 +1,67 @@
+== new tree
+0 problems
+
+== proof B: HEAD hull.js, new record (its topgallant stay put back on the bees, which HEAD can build)
+20 problems
+a bowsprit off its length — from -3.50 to 13.18 m along its line from the stem's head; Steel's 67 ft 6 in is -6.32 to 14.25
+a bowsprit off its diameter — 0.0 in at 0.0 m, Steel's 35.0
+a bowsprit off its diameter — 0.0 in at 3.6 m, Steel's 34.4
+a bowsprit off its diameter — 0.0 in at 7.1 m, Steel's 32.1
+a bowsprit off its diameter — 0.0 in at 10.7 m, Steel's 28.0
+a bowsprit off its diameter — 0.0 in at 14.2 m, Steel's 19.4
+a piece of the bowsprit's gear missing — jibBoom: 0 drawn, 1 wanted
+a piece of the bowsprit's gear missing — saddle: 0 drawn, 1 wanted
+a piece of the bowsprit's gear missing — cap: 0 drawn, 1 wanted
+a piece of the bowsprit's gear missing — bee: 0 drawn, 2 wanted
+a piece of the bowsprit's gear missing — spritsailYard: 0 drawn, 1 wanted
+a piece of the bowsprit's gear missing — bobstay: 0 drawn, 2 wanted
+a piece of the bowsprit's gear missing — shroud: 0 drawn, 4 wanted
+a piece of the bowsprit's gear missing — guy: 0 drawn, 2 wanted
+a piece of the bowsprit's gear missing — guyFall: 0 drawn, 2 wanted
+a piece of the bowsprit's gear missing — martingale: 0 drawn, 1 wanted
+a piece of the bowsprit's gear missing — martingaleStay: 0 drawn, 1 wanted
+a piece of the bowsprit's gear missing — lift: 0 drawn, 2 wanted
+a piece of the bowsprit's gear missing — standingLift: 0 drawn, 2 wanted
+a piece of the bowsprit's gear missing — 0 hearts, 12 wanted
+== proof C: new hull.js, HEAD record
+1 problems
+a bowsprit with no table — hull.stem swept, hull.bowspritStiveIn, and no hull.spritGear
+== proof D: new hull.js and injections
+35 problems
+a bowsprit off its diameter — 31.5 in at 0.0 m, Steel's 35.0
+a bowsprit off its diameter — 31.0 in at 3.6 m, Steel's 34.4
+a bowsprit off its diameter — 28.9 in at 7.1 m, Steel's 32.1
+a bowsprit off its diameter — 25.2 in at 10.7 m, Steel's 28.0
+a bowsprit off its diameter — 17.5 in at 14.2 m, Steel's 19.4
+a heart off its size — 12.0 in, the table's 14
+a jib-boom off its length — 47.00 ft, Steel's 50 ft 4 in
+a jib-boom off its place — its heel is 4.79 m within the bowsprit's end, a third of its length is 5.11
+a jib-boom with its heel on nothing — 0.223 m over the bowsprit
+a bowsprit cap off its spars — from y 10.84 to 12.68; the boom passes at 12.91 and the bowsprit ends at 12.05
+a spritsail yard off its size — 58.0 ft by 12.7 in, Steel's 62 ft 0 in by 13
+a spritsail yard off its place — 5.16 m within the end, a fifth of the bowsprit's length is 4.11
+a bobstay that is not double — 1 parts
+a rope of the bowsprit's off its size — bobstay: 7.00 in round, the table's 8
+a bobstay that is not double — 1 parts
+a rope of the bowsprit's off its size — bobstay: 7.00 in round, the table's 8
+a bobstay off the knee of the head — its lower end is not beside it
+a rope of the bowsprit's off its size — bowsprit shroud: 7.00 in round, the table's 8
+a bowsprit shroud with no bolt in the side — its lower end is 0.15 m off it
+a bowsprit shroud off the bends — its bolt is at y 2.60; the wale runs from 1.26 to 1.90
+a rope of the bowsprit's off its size — bowsprit shroud: 7.00 in round, the table's 8
+a bowsprit shroud with no bolt in the side — its lower end is 0.15 m off it
+a bowsprit shroud off the bends — its bolt is at y 2.60; the wale runs from 1.26 to 1.90
+a rope of the bowsprit's off its size — bowsprit shroud: 7.00 in round, the table's 8
+a rope of the bowsprit's off its size — bowsprit shroud: 7.00 in round, the table's 8
+a rope of the bowsprit's off its size — jib-boom guy: 4.00 in round, the table's 4.5
+a jib-boom guy off the spritsail yard — 0.22 m off it, 2.65 m out
+a rope of the bowsprit's through something solid — jib-boom guy: head at [-25.6,5.8,4.9]
+a rope of the bowsprit's off its size — jib-boom guy: 4.00 in round, the table's 4.5
+a jib-boom guy off the spritsail yard — 0.22 m off it, 2.65 m out
+a rope of the bowsprit's through something solid — jib-boom guy: head at [-25.6,5.8,-4.9]
+a jib tacked off the jib-boom's end — 4.30 m within it, 0.23 off its line
+a boomkin off the fore yard's length — half the yard is 12.82 m, the record has 12
+a fore tack that misses its boomkin — 7.17 m from the starboard boomkin's end
+a fore tack that misses its boomkin — 7.17 m from the port boomkin's end
+berths as at HEAD: cog: a berth that cannot be measured — Cannot set properties of null (setting 'fillStyle') | ship-of-the-line: a ship that reaches into the next berth — -3.2 m clear of east-indiaman | ever-given: a berth that cannot be measured — Cannot set properties of null (setting 'fillStyle')
+berths as published: cog: a berth that cannot be measured — Cannot set properties of null (setting 'fillStyle') | ever-given: a berth that cannot be measured — Cannot set properties of null (setting 'fillStyle')
