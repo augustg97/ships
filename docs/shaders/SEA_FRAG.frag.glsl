@@ -278,16 +278,18 @@ void main(){
     vec2  d = normalize(uWave[i].xy);
     float A = uWave[i].w;
     float k = 6.2831853 / max(uWave[i].z, 0.1);
+    float seen = 1.0 - smoothstep(0.9, 5.0, k * length(vec2(dot(d, hv) * fr, dot(d, vec2(-hv.y, hv.x)) * px)));
+    float e = 0.5 * A * A;
+    varAll += e; varSeen += e * seen * seen;
+    lost += k * k * e * (1.0 - seen * seen);
+    if (seen <= 0.0) continue;                 // nothing of it shows: no sines
     float om = sqrt(9.81 * k), ph = k * dot(d, vRest + uDrift) - om * uTime + crestPhase(vRest + uDrift, d, k, om, uTime);
     float Q = min(0.72 / max(k * A * 4.0, 1e-4), 1.0);
-    float seen = 1.0 - smoothstep(0.9, 5.0, k * length(vec2(dot(d, hv) * fr, dot(d, vec2(-hv.y, hv.x)) * px)));
     float s = sin(ph), co = cos(ph);
     wn.x -= d.x * k * A * co * seen;
     wn.z -= d.y * k * A * co * seen;
     wn.y -= Q * k * A * s * seen;
     crest += A * s * seen;
-    varAll += 0.5 * A * A; varSeen += 0.5 * A * A * seen * seen;
-    lost += 0.5 * k * k * A * A * (1.0 - seen * seen);
   }
   wn = normalize(wn);
 
