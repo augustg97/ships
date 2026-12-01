@@ -32697,7 +32697,7 @@ Each side of the fore mast has eight falls on the bitts and one on the pin rail;
 
 ## Round 389 — 2026-11-30 — The 74's bow is now Steel's. Her stem is swept from his centre and stands nearly upright, and her bowsprit lies on the stem's head at his stive, 26.4 degrees. Before the stem she has his head: the knee, three rails a side, head timbers, gratings, seats of ease, boomkins and a figure. Her forecastle ends in his flat beakhead bulkhead, 7 ft 6 in abaft the stem, with a planked platform before it. Until this round the stem leaned 4.0 m forward between the water and the sheer, the head was two short rails on a small knee, and the round bow was closed up to the forecastle's rail.
 
-**Queue check: August's second list stands worked in full (r57).** The round took r388's item 1. It opened at 20:31 with 1.2 GB free and a load of 4. r388 left no unscored frames. The `run1` directories of r332, r333 and r388 were deleted.
+**Queue check: August's second list stands worked in full (r57).** The round took r388's item 1. It opened at 20:31 with 1.2 GB free and a load of 4. r388 left no unscored frames. r388's `run1` was deleted. (Those of r332 and r333 were deleted too, and restored at the end: they are tracked in git.)
 
 **THE SOURCES** (Steel 1805; 1822 edition, `elementspractice00stee`; page scans at 3013 px, the 74's column):
 - **Folio II** (leaf 489): the stem's sweep (23 ft 9 in over the rabbet, 24 ft 0 in abaft the perpendicular), its moulding and siding, its head at 35 ft 9 in.
