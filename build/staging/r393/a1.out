@@ -1,0 +1,27 @@
+[
+ {
+  "id": "preussen",
+  "rule": "a sail cut over a top and standing off it",
+  "detail": "the sail on masts[0] from the yard at y 34.94: cut over the Top, the cloth stands 0.444 m before its nearest point; it bears within 0.30 m"
+ },
+ {
+  "id": "preussen",
+  "rule": "a sail cut over a top and standing off it",
+  "detail": "the sail on masts[1] from the yard at y 35.67: cut over the Top, the cloth stands 0.425 m before its nearest point; it bears within 0.30 m"
+ },
+ {
+  "id": "preussen",
+  "rule": "a sail cut over a top and standing off it",
+  "detail": "the sail on masts[2] from the yard at y 35.09: cut over the Top, the cloth stands 0.423 m before its nearest point; it bears within 0.30 m"
+ },
+ {
+  "id": "preussen",
+  "rule": "a sail cut over a top and standing off it",
+  "detail": "the sail on masts[3] from the yard at y 32.94: cut over the Top, the cloth stands 0.477 m before its nearest point; it bears within 0.30 m"
+ },
+ {
+  "id": "preussen",
+  "rule": "a sail cut over a top and standing off it",
+  "detail": "the sail on masts[4] from the yard at y 29.62: cut over the Top, the cloth stands 0.441 m before its nearest point; it bears within 0.30 m"
+ }
+]

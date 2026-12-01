@@ -1,0 +1,31 @@
+
+## Round 393 — 2026-12-01 — Every sail in the fleet is now shaded and seamed as cloth lies. The stripes that ran from edge to edge of every gaff, settee, lateen, staysail and junk sail are gone, and the creases run out of the sail's corners. A jib's and a lateen's cloths run parallel to its leech. A square sail's head lies along its yard, and its leeches are carried forward between the yardarm and the clew; until this round the head stood five per cent of the sail's width before the yard (1.1 m on the 74's main topsail) and the leeches lay flat and scalloped. Every wooden yard has Steel's taper; 47 were up to 17 per cent too thin between the slings and the arm.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r391's item 2 (a yard's taper on every other ship), r392's item 3 (the spanker's ripples) as a class, and the half of r392's item 2 that is the sail's head. It opened at 01:55 with 0.9 GB free and a load of 7. r392 left no unscored frames. `run1` of r390 and r391 was deleted (untracked captures; `build/.r393-freed.txt`).
+
+**THE SOURCES:** Steel 1794, Mastmaking p. 46 (a yard's quarters, read in r391) and The Practice of Sail-making, pp. 107 to 116 (the cloths of every jib and staysail are parallel to its leech, read in r392). Nothing new was fetched.
+
+**WHAT CHANGED** (`web/js/hull.js` only; script `r393_edit.py`, re-runnable on the saved HEAD file, every replacement asserted):
+1. `cornerFan`: a crease is a wave in the angle about its corner, zero at the corner and on both edges, greatest a fifth of the shorter edge out. It replaces the plane waves in `makeTriSail`, `makeQuadSail` and `makeSail`. The lacing scallops went too: they were one to two metres long where a lacing is half a metre, and the grid cannot draw half a metre.
+2. The texture coordinates. A three-cornered sail's seams were lines that all met at the tack; they are now parallel to the leech, and the cloths are counted across (tack to leech). A four-cornered sail's two coordinates were the same number, so the shader's stains and weave had one dimension and the cloth was grained like wood.
+3. A square sail: `heldBySpar` carries its head (`SQ_HEAD`, the cloth leaves the yard at up to 24 degrees), and `leechBow` carries its leeches forward, 2.2 per cent of the width. `sailPt`, which places the buntlines and the clewlines, reads the same two.
+4. `YARD_QUARTERS`: every wooden yard is drawn at 30/31, 7/8, 7/10 and 3/7 of its slings. The code gave 0.856, 0.728, 0.600 and 0.400 under a note that claimed 0.964, 0.900, 0.700 and 0.400.
+
+**Eleven hulls are identical to HEAD, vertex for vertex** (the ships with no sail or yard: azzam, carrier, container, dreadnought, dugout, queen-mary-2, titanic, usv, yamato; and the two that do not build in Node, cog and ever-given, are not compared). First paint is 8.56 MB of 8.6.
+
+**AUDIT.** One new rule, **A-CLOTH**, read off every built sail and every wooden yard: the bends on the two middle lines of the cloth's grid (five at most; a sail bearing on a top is not judged), the area its texture coordinates cover, where a three-cornered sail's cloths are counted from, a square sail's head on its yard and its leech forward, and the yard's quarters. A crab claw's seams are not judged.
+- **Final audit: 33 hulls, 0 problems** (`a3.out`, :8150, the tree that was published). `a0.out` and `a1.out` convicted Preussen's five lower topsails: the push that carries a cloth over a top is added to the sail's own belly, and a head that leaves its yard steeply makes the sum too large. At 24 degrees the cloth bears within 0.30 m. `a2.out` is a run on unchanged code and shows nothing.
+- **Proofs** (`proofs.out`; the rule runs in Node by `node_proof.js` on 31 hulls). New tree: 0. Proof B (HEAD's `hull.js`): 608, under all six clauses (141 striped, 95 heads, 184 leeches, 78 one coordinate, 63 seams, 47 yards). Proof D: nine injections, results in the file. The rule does not see the old stripes on a square sail (four bends; the gate is five); it sees a plane wave put there at the fore-and-aft sails' size.
+
+**WITNESS** (`build/staging/r393/wit/`, UI hidden): `sb.png` (Preussen, the 74, the carrack, the junk, final tree), `sa.png` (the dhow, the 74, the galley, the steamer, before item 3), `before.png` (r392's captures).
+
+**RULE 0** (`wit/preussen-b.png`, `wit/sol-b.png`, `wit/carrack-b.png`). Does this read as a rendered world rather than a chart? Yes: ships on wind-marked water under a hazed coast, with cloth that catches the light where it curves. Three facts a viewer can read off it: (1) the wind is behind the sails, because each is carried forward between its yards and its edges curve with it; (2) a sail is sewn of narrow strips, and on the dhow and the galley the strips run down the after edge; (3) a yard is thickest at the middle and keeps most of its thickness half way out.
+
+**NOT DONE, and why.** Class figures: the count and steepness of the creases, the 24 degrees, the leech's 2.2 per cent. No source read here says which way a crab claw's strips run. The sail shader lights a sail by a sun fixed to the camera (`normalMatrix` gives a normal in the eye's frame and `uSun` is a constant), so a sail is lit the same from every bearing.
+
+**FOR r394:**
+1. **The sail's sun is fixed to the camera** (above). Give `SAIL_VERT` the normal in the world's frame and `uSun` the sea's own sun, per frame. It moves every frame with a sail in it; look at a sail from its lit and its shadowed side.
+2. **The push over a top** (`drapeAt`) is the greatest need of any row, laid on every row of the top's band. A push figured row by row would let the cloth bear on the rim alone, and the 24 degrees could then be read off a plate.
+3. The roach of a square sail's foot is class, 8.5 per cent of the drop on every sail of every ship, and it leaves a gap over the yard below (`wit/carrack-b.png`). Read Steel's roach for each sail (Sail-making) and give it to the record.
+4. r392's items 1 (the mizen topgallant stay is level), 2 (the topmast stays through their own topsails, again after this round's heads), 4 (the stage card does not name the staysails), 5 and 6 (the other ships' staysails, the topmast before the masthead, royals and the driver, the other rates), 7.
+

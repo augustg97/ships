@@ -1755,6 +1755,7 @@ const T=S&&S.sparTable,i=T&&S.masts?S.masts.indexOf(mk):-1;
 return i>=0&&T.masts[i]?T.masts[i]:null;
 }
 const FTIN=p=>(p[0]*12+p[1])*0.0254;
+const YARD_QUARTERS=[[0,1],[0.25,30 / 31],[0.5,7 / 8],[0.75,7 / 10],[1,3 / 7]];
 function alongRows(rows,t){
 for(let i=1;i<rows.length;i++)if(t<=rows[i][0]){const[a,ka]=rows[i-1],[b,kb]=rows[i];return ka+(kb-ka)*Math.max(0,Math.min(1,(t-a) / Math.max(1e-6,b-a)));}
 return rows[rows.length-1][1];
@@ -2020,12 +2021,9 @@ yy=yl;
 const yg=new THREE.CylinderGeometry(slingsD / 2,slingsD / 2,yardLen,16,8);
 const ym=new THREE.Mesh(yg,woodDark);
 const yp=yg.attributes.position;
-const taperK=t=>yRowX?alongRows([[0,1],[0.25,30 / 31],[0.5,7 / 8],[0.75,7 / 10],[1,3 / 7]],t)
-:S.iron
+const taperK=t=>S.iron&&!yRowX
 ?(t<0.5?1.0:1.0-((t-0.5) / 0.5)*0.5)
-:(t<0.25?1.0-0.144*(t / 0.25)
-:t<0.75?0.856-0.256*((t-0.25) / 0.5)
-:0.600-0.200*((t-0.75) / 0.25));
+:alongRows(YARD_QUARTERS,t);
 for(let i=0;i<yp.count;i++){
 const t=Math.abs(yp.getY(i)) / (yardLen / 2);
 const k=taperK(Math.min(1,t));
@@ -2657,7 +2655,7 @@ const xw=(uu-0.5)*width*(1-0.022*arch*0.55);
 const footY=-height+0.085*height*arch,y=footY*v;
 const chord=Math.pow(arch,0.72)*(1.0+0.30*Math.cos(Math.PI*(uu-0.40)));
 const depth=width*0.115*(0.35+0.65*Math.pow(v,0.75));
-const zb=Math.max(0,chord)*depth+proud
+const zb=heldBySpar(Math.max(0,chord)*depth+leechBow(uu,v,width),height*v*SQ_HEAD)+proud
 +(yd.sail&&yd.sail.userData.drapeAt?yd.sail.userData.drapeAt(uu,v):0);
 return V3(yd.cx-xw*sT-zb*cT,yd.yy+y,-xw*cT+zb*sT);
 };
@@ -4004,15 +4002,11 @@ const footY=-height+roach*height*arch;
 const y=footY*v;
 const chord=Math.pow(arch,0.72)*(1.0+0.30*Math.cos(Math.PI*(u-0.40)));
 const depth=width*0.115*(0.35+0.65*Math.pow(v,0.75));
-let z=Math.max(0,chord)*depth;
-const cx=Math.min(u,1-u)*2.0;
-const cy=v;
-const corner=Math.exp(-cx*3.4)*Math.exp(-Math.abs(cy-1.0)*2.2)
-+Math.exp(-cx*3.4)*Math.exp(-cy*3.0);
-const crease=Math.sin((u*9.0+v*5.0)*Math.PI)*corner*width*0.016;
-const roband=Math.sin(u*Math.PI*(NW / 3))*Math.exp(-v*14.0)*width*0.008;
-const slack=Math.sin(u*Math.PI*5.0+v*7.0)*Math.pow(v,2.0)*width*0.010;
-z+=crease+roband+slack;
+let z=Math.max(0,chord)*depth+leechBow(u,v,width);
+const p=[xw,y],hw=width / 2,K=[[-hw,0],[hw,0],[hw,-height],[-hw,-height]];
+const crease=cornerFan(p,K[0],K[1],K[3])+cornerFan(p,K[1],K[2],K[0])+cornerFan(p,K[2],K[3],K[1])+cornerFan(p,K[3],K[0],K[2]);
+const slack=Math.sin(u*Math.PI*2.0+v*4.0)*arch*Math.pow(v,2.0)*width*0.005;
+z=heldBySpar(z+crease+slack,height*v*SQ_HEAD);
 return[xw,y,z];
 };
 const drapes=[];
@@ -4128,6 +4122,17 @@ function heldBySpar(z,d){
 const cap=d*0.58;
 return cap>1e-9?z / Math.pow(1+Math.pow(Math.abs(z) / cap,4),0.25):0;
 }
+const SQ_HEAD=0.78;
+function leechBow(u,v,width){return width*0.022*Math.sin(Math.PI*v)*(1-Math.sin(Math.PI*u));}
+const CREASES=5,CREASE_STEEP=36;
+function cornerFan(P,C,E1,E2){
+const a=[E1[0]-C[0],E1[1]-C[1]],b=[E2[0]-C[0],E2[1]-C[1]],r=[P[0]-C[0],P[1]-C[1]];
+const d=Math.hypot(r[0],r[1]),s=0.2*Math.min(Math.hypot(a[0],a[1]),Math.hypot(b[0],b[1]));
+if(d<1e-6||s<1e-6)return 0;
+const ang=(p,q)=>Math.atan2(p[0]*q[1]-p[1]*q[0],p[0]*q[0]+p[1]*q[1]);
+const whole=ang(a,b),f=Math.min(1,Math.max(0,ang(a,r) / whole)),q=d / s;
+return Math.sin(Math.PI*CREASES*f)*q*q*Math.exp(2*(1-q))*(2*Math.abs(whole)*s / CREASES) / CREASE_STEEP;
+}
 function makeTriSail(A,B,C,group,belly,leechPull,footSpar){
 const N=30,pos=[],uvs=[],idx=[];
 const lerp=(P,Q,t)=>[P[0]+(Q[0]-P[0])*t,P[1]+(Q[1]-P[1])*t];
@@ -4150,17 +4155,13 @@ const sag=Math.pow(t,2.2)*(0.55+0.80*Math.pow(1-sA,1.4));
 const prof=draft*0.82+sag*0.40;
 let z=prof*span*head*belly*DEPTH;
 const slack=Math.min(1.0,belly / 0.055);
-const dA=t,dB=Math.hypot(sA,1-t),dC=Math.hypot(1-sA,1-t);
-const corner=Math.exp(-dA*3.0)+Math.exp(-dB*3.4)+Math.exp(-dC*3.4);
-z+=Math.sin((sA*7.0+t*11.0)*Math.PI)*corner*head*0.016*slack;
-z+=Math.sin(t*Math.PI*9.0)*Math.exp(-sA*14.0)*head*0.011*slack;
-z+=Math.sin(t*Math.PI*5.0)*Math.exp(-(1-sA)*10.0)*head*0.009*slack;
-z+=Math.sin(sA*9.0+t*6.0)*span*Math.pow(t,1.5)*head*0.011*slack;
+z+=(cornerFan(P,A,B,C)+cornerFan(P,B,C,A)+cornerFan(P,C,A,B))*slack;
+z+=Math.sin(sA*5.0+t*4.0)*span*Math.pow(t,1.5)*head*0.005*slack;
 let dSpar=distToLine(P,A,B);
 if(footSpar)dSpar=Math.min(dSpar,distToLine(P,A,C));
 z=heldBySpar(z,dSpar);
 pos.push(P[0],P[1],z);
-uvs.push(sA,t);
+if(footSpar)uvs.push(sA,t);else uvs.push(t,sA);
 }
 }
 const row=N+1;
@@ -4176,7 +4177,7 @@ g.setIndex(idx);
 g.computeVertexNormals();
 const m=new THREE.Mesh(g,new THREE.ShaderMaterial({
 vertexShader:SAIL_VERT,fragmentShader:SAIL_FRAG,side:THREE.DoubleSide,
-uniforms:{uPanels:{value:Math.max(4,Math.round(head / 0.61))},
+uniforms:{uPanels:{value:Math.max(4,Math.round((footSpar?head:distToLine(A,B,C)) / 0.61))},
 uSun:{value:new THREE.Vector3(0.5,0.72,0.42).normalize()}},
 }));
 m.userData.kind='tri';
@@ -4201,22 +4202,15 @@ const vert=Math.sin(Math.PI*Math.pow(sv,0.62));
 const sag=Math.pow(su,2.2)*(0.50+0.70*Math.pow(sv,1.4))*
 Math.sin(Math.PI*Math.pow(sv,0.75));
 let z=(draft*vert*0.82+sag*0.40)*chord*belly*DEPTH;
-const dA=Math.hypot(su,sv),dB=Math.hypot(su,1-sv),
-dC=Math.hypot(1-su,1-sv),dD=Math.hypot(1-su,sv);
-const corner=Math.exp(-dA*3.0)+Math.exp(-dB*3.4)+
-Math.exp(-dC*3.4)+Math.exp(-dD*3.0);
-z+=Math.sin((su*7.0+sv*11.0)*Math.PI)*corner*chord*0.014*slack;
-z+=Math.sin(sv*Math.PI*9.0)*Math.exp(-su*14.0)*chord*0.010*slack;
-z+=Math.sin(su*Math.PI*7.0)*Math.exp(-(1-sv)*12.0)*chord*0.008*slack;
-z+=Math.sin(su*Math.PI*5.0)*Math.exp(-sv*10.0)*chord*0.008*slack;
-z+=Math.sin(su*9.0+sv*6.0)*draft*vert*chord*0.010*slack;
+z+=(cornerFan(P,A,B,D)+cornerFan(P,B,C,A)+cornerFan(P,C,D,B)+cornerFan(P,D,A,C))*slack;
+z+=Math.sin(su*5.0+sv*4.0)*draft*vert*chord*0.005*slack;
 let dSpar=Infinity;
 if(HELD.includes('head'))dSpar=Math.min(dSpar,distToLine(P,B,C));
 if(HELD.includes('luff'))dSpar=Math.min(dSpar,distToLine(P,A,B));
 if(HELD.includes('foot'))dSpar=Math.min(dSpar,distToLine(P,A,D));
 z=heldBySpar(z,dSpar);
 pos.push(P[0],P[1],z);
-uvs.push(su,su);
+uvs.push(su,1-sv);
 }
 }
 const row=N+1;

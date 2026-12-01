@@ -1,0 +1,9 @@
+NEW
+31 hulls, 2 problems {"ERR cog Cannot set properties of null (setting 'fillStyle')":1,"ERR ever-given Cannot set properties of null (setting 'fillStyle')":1}
+B (HEAD's builder)
+31 hulls, 610 problems {"a sail striped with creases":141,"a square sail whose head is off its yard":95,"a square sail with its leech in the plane of its yard":184,"a yard off Steel's quarters":47,"a sail whose cloth has one coordinate":78,"ERR cog Cannot set properties of null (setting 'fillStyle')":1,"a sail seamed across its leech":63,"ERR ever-given Cannot set properties of null (setting 'fillStyle')":1}
+tri: the plane wave again -> 31 hulls, 65 problems {"a sail striped with creases":63,"ERR cog Cannot set properties of null (setting 'fillStyle')":1,"ERR ever-given Cannot set properties of null (setting 'fillStyle')":1}
+quad: the plane wave again -> 31 hulls, 80 problems {"a sail striped with creases":78,"ERR cog Cannot set properties of null (setting 'fillStyle')":1,"ERR ever-given Cannot set properties of null (setting 'fillStyle')":1}
+square: a plane wave -> 31 hulls, 154 problems {"a sail striped with creases":61,"a square sail with its leech in the plane of its yard":91,"ERR cog Cannot set properties of null (setting 'fillStyle')":1,"ERR ever-given Cannot set properties of null (set
+tri: seams from the tack -> 31 hulls, 65 problems {"ERR cog Cannot set properties of null (setting 'fillStyle')":1,"a sail seamed across its leech":63,"ERR ever-given Cannot set properties of null (setting 'fillStyle')":1}
+quad: one coordinate -> 31 hulls, 80 problems {"a sail whose cloth has one coordinate":78,"ERR cog Cannot set properties of null (setting 'fillStyle')":1,"ERR ever-given Cannot set properties of null (setting 'fillStyle')":1}
