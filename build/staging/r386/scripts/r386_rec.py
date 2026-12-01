@@ -1,0 +1,25 @@
+import json,os
+R=os.path.expanduser('~/Ships/'); t=open(R+'build/staging/r386/vessels.head.json').read(); d=json.loads(t)
+ind = 1 if t.startswith('{\n "') else 2 if t.startswith('{\n  "') else None
+ft=lambda f,i=0: round((f+i/12)*0.3048,4)
+h=[v for v in d['vessels'] if v['id']=='ship-of-the-line'][0]['hull']
+h['mastBitts']={
+ "masts":{
+  "0":{"deck":"forecastle","squareM":ft(1),"headM":ft(3,10),"crossBroadM":ft(0,9),"crossDeepM":ft(0,7),"scoredM":ft(0,1.25),
+       "crossTopM":ft(2),"crossEndsM":ft(2),"clearM":1.22,"foreM":0.95,"aftM":0.95,"pinPitchM":0.20,
+       "classNote":"the height of the cross-pieces, how far their ends stand out, and where the posts stand round the mast are class figures"},
+  "1":{"deck":"upper","squareM":ft(1,1),"crossBroadM":ft(0,10),"crossDeepM":ft(0,8.5),"scoredM":ft(0,1.5),
+       "crossTopM":ft(1,10),"crossEndsM":ft(2),"clearM":1.36,"foreM":1.22,"aftM":0.95,"pinPitchM":0.20,
+       "scuttle":{"lenM":1.2,"widM":0.44,"zM":0.95,"coamHM":0.12},
+       "classNote":"how far apart the posts stand is a class figure"}},
+ "sourceYear":1805,
+ "provenance":"RECORDED, r386. Steel, The Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee, page scans at 3013 px, about 30 px to an inch of type), the 74-gun column. Folio XLVII (leaf 579): fore jeer and topsail-sheet bitts 1 ft 0 in square, their heads 3 ft 10 in over the deck; cross-pieces 7 in deep and 9 in broad, one to each pair, scored 1 1/4 in on the bitts. Folio XXXIV (leaf 553): main jeer and topsail-sheet bitts 1 ft 1 in square, the heads tenoned into the quarterdeck's beams; cross-pieces 10 in broad and 8 1/2 in deep, their upper side 1 ft 10 in over the deck, their ends 2 ft 0 in without the bitts, scored 1 1/2 in. WHERE (Book II, djvu 17538-17555 and 17592-17594): the main topsail-sheet bitts against the beam abaft the main hatchway, the main jeer bitts against the beam abaft the mast, the cross-pieces on the fore side of the foremost and abaft the after ones; of the fore bitts one pair on the fore side of the mast and one on the after side; a flat scuttle on each side of the main mast on the quarterdeck (17931). WHAT BELAYS THERE (Steel, The Art of Rigging, 1806 edition, archive.org artofriggingcont1806stee, djvu 7560-7563 and 9098-9105): the clew garnet's leading part 'comes upon deck, and reeves through the sheave-hole in the topsail-sheet bitts, and there belays'; the main's 'as for the fore-sail'; the topsail sheets are belayed at the bitts. Iron pins 'are driven through the bitts to belay ropes to' (Elements, djvu 3973).",
+ "contested":"CLASS, because Steel gives no figure: the spread of each pair (0.25 m clear of the mast on each side; his text puts the main bitts' insides, and his table their outsides, in line with the centres of the pumps), the fore pairs' distance from the mast, the fore cross-pieces' height (2 ft 0 in, the brace bitts' of Folio XLIII) and ends (2 ft 0 in, the main's), the number of iron pins, and the scuttles' size. The main bitts stand under the quarterdeck, so the ropes that belay to them must pass through it; this model leads them through the scuttles beside the mast, which Steel describes only as the way the pumps are lifted out. The course's buntlines and the topsail's are made fast to the bitts here. Steel takes the course buntlines to the breast rail or the brace bitts and the topsail's to the shrouds. Not drawn: the sheaves and cheek blocks in the bitts, and the topsail sheets' own falls."}
+h['fifeRail']={"provenance":"The fife rail is drawn at the foot of the mizen mast only (r386): the fore and main masts have the bitts of hull.mastBitts. Steel gives the mizen two knees on the roundhouse, one on each side of the mast, sided 7 1/2 in, 3 ft 0 in over the deck, with an iron pin through each and no cross-piece (Folio XLV, leaf 575; Book II, djvu 17616). Two pins are too few for the ten ropes that come down this mast in the model. Steel belays topsail buntlines to the shrouds, where the model has no place for them yet, so the class fife rail stays: the rail 0.10 m over the pin rail, 0.55 m before the mast and 0.85 m abaft it, 0.70 m off each side, a pin every 0.25 m, a U open aft. No plate shows the foot of this mast."}
+D=h['deckWorks']
+a="Not drawn: the scuttles beside and abaft the main mast, the ladders, the gangways, the steering wheel under the roundhouse, the bitts round the fore mast (Folio XLVII: 1 ft 0 in square, 3 ft 10 in over the deck) and the knee bitts of the mizen, where the class fife rail stands."
+k=[k for k in D if isinstance(D[k],str) and a in D[k]]; assert len(k)==1,k
+D[k[0]]=D[k[0]].replace(a,"Not drawn: the scuttles abaft the main mast, the ladders, the gangways, the steering wheel under the roundhouse, and the knee bitts of the mizen, where the class fife rail stands. The bitts round the fore and main masts are in mastBitts.")
+s=json.dumps(d,ensure_ascii=False,indent=ind)+('\n' if t.endswith('\n') else '')
+import difflib; open(R+'web/data/vessels.json','w').write(s)
+print(len(t),len(s), sum(1 for l in difflib.unified_diff(t.splitlines(),s.splitlines(),n=0)))

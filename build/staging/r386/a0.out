@@ -1,0 +1,72 @@
+[
+ {
+  "id": "ship-of-the-line",
+  "rule": "a coil on the deck",
+  "detail": "the coil of the port jeers of mast 0: its bottom at y 5.814 against the deck's edge at 5.714"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a coil on the deck",
+  "detail": "the coil of the starboard jeers of mast 0: its bottom at y 5.814 against the deck's edge at 5.714"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a coil on the deck",
+  "detail": "the coil of the port clewline of mast 0: its bottom at y 5.814 against the deck's edge at 5.714"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a coil on the deck",
+  "detail": "the coil of the starboard clewline of mast 0: its bottom at y 5.814 against the deck's edge at 5.714"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a coil on the deck",
+  "detail": "the coil of the port clewline of mast 0: its bottom at y 5.814 against the deck's edge at 5.714"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a coil on the deck",
+  "detail": "the coil of the starboard clewline of mast 0: its bottom at y 5.814 against the deck's edge at 5.714"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a coil on the deck",
+  "detail": "the coil of the port buntline of mast 0: its bottom at y 5.814 against the deck's edge at 5.714"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a coil on the deck",
+  "detail": "the coil of the port buntline of mast 0: its bottom at y 5.814 against the deck's edge at 5.714"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a coil on the deck",
+  "detail": "the coil of the starboard buntline of mast 0: its bottom at y 5.814 against the deck's edge at 5.714"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a coil on the deck",
+  "detail": "the coil of the starboard buntline of mast 0: its bottom at y 5.814 against the deck's edge at 5.714"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a fall through an island deck",
+  "detail": "jeers: a vertex at x 1.44, y 4.18, |z| 1.55 lies 1.28 m under the island's deck (5.46)"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a fall through an island deck",
+  "detail": "clewline: a vertex at x 4.09, y 4.19, |z| 1.52 lies 1.29 m under the island's deck (5.48)"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a fall through an island deck",
+  "detail": "buntline: a vertex at x 4.09, y 4.19, |z| 1.12 lies 1.29 m under the island's deck (5.48)"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "jeers short of their tackle",
+  "detail": "10 jeer legs for 2 coursed mast(s) \u2014 each pair is four: block to slings and fall to the deck, both sides"
+ }
+]

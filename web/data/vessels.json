@@ -1750,7 +1750,10 @@
           "whelps": 6,
           "bars": 6
         },
-        "hatchways": {"capstanFirst": true, "provenance": "CLASS, r384. No plate has been read for this hull's hatches. The capstan is seated first and the hatches move clear of it, because with the hatches cut first no station along her 17 m is clear for the capstan's bars."},
+        "hatchways": {
+          "capstanFirst": true,
+          "provenance": "CLASS, r384. No plate has been read for this hull's hatches. The capstan is seated first and the hatches move clear of it, because with the hatches cut first no station along her 17 m is clear for the capstan's bars."
+        },
         "capstanProvenance": "Bar capstan of the European tradition, a type-period CLASS DEFAULT — no hull-specific plate; counts are class defaults (whelps 6: Falconer 1769 pl. II figs 11-12 resolve six, period range 6-8). Form and proportions from Falconer 1769 CAPSTERN (whelps drumhead-to-deck like buttresses, chocks, two iron pawls, bars heaved at the breast) and pl. II fig 11 (engraving, widths ~±10%: height ≈ 0.86 of drumhead dia, neck sweep 0.82 flaring to 1.0 at the deck). Sized to the men at its bars. STATION: no plate of this hull has been read for where her capstan stood. The builder starts at u 0.62, the class station, and draws the machine at the nearest station along the centreline where nothing stands in its drum or in the sweep of its bars, with a hatch's coaming 0.3 m clear of the drumhead's rim (r346). Drawn at u 0.265, between the fore and main masts, forward of the fore hatch, which moves clear of it (hatchways, r384). At u 0.62 the main mast stood about 1.1 m from the drum's axis, inside the 2.28 m sweep, and the lateen mainsail's foot crossed the bars' height."
       }
     },
@@ -1890,7 +1893,9 @@
           "bars": 8
         },
         "capstanProvenance": "Bar capstan of the European tradition, a type-period CLASS DEFAULT — no hull-specific plate; counts are class defaults (whelps 6: Falconer 1769 pl. II figs 11-12 resolve six, period range 6-8). Form and proportions from Falconer 1769 CAPSTERN (whelps drumhead-to-deck like buttresses, chocks, two iron pawls, bars heaved at the breast) and pl. II fig 11 (engraving, widths ~±10%: height ≈ 0.86 of drumhead dia, neck sweep 0.82 flaring to 1.0 at the deck). Sized to the men at its bars. STATION: no plate of this hull has been read for where her capstan stood. The builder starts at u 0.62, the class station, and draws the machine at the nearest station along the centreline where nothing stands in its drum or in the sweep of its bars, with a hatch's coaming 0.3 m clear of the drumhead's rim (r346). Since r384, when the hatches took Steel's sizes, it is drawn at u 0.65; from r351 to r383 it was at u 0.76, on the main deck under the aftcastle: the nearest station to u 0.62 where nothing stands in its drum or in the sweep of its bars. From r346 to r350 no station was clear and none was drawn, because the lateen mizzen's yard came down through both of the aftcastle's decks and its heel stood 0.6 m over the main deck at u 0.76. Since r351 the heel is bowsed down onto the poop, and the main deck under the quarterdeck is clear. Since r352 the aftcastle's forward end is drawn open on the waist below the quarterdeck, as the Mataró model shows it (castles.openToWaistProvenance), so the capstan can be seen from the waist. UNREAD: where under the half deck the capstan stood. No plate of its station has been read.",
-        "side": {"provenance": "NOT RECORDED, r356. No source read for this model gives the carrack's side at her main deck or at her half deck. The parts under her half deck stop 0.25 m inside the skin, the builder's class default (COVER_SIDE_M in hull.js), at every height and at her stern. That is a fallback, not a reading; a figure would come from the Mataro model's scantlings or an excavated carrack's frames."},
+        "side": {
+          "provenance": "NOT RECORDED, r356. No source read for this model gives the carrack's side at her main deck or at her half deck. The parts under her half deck stop 0.25 m inside the skin, the builder's class default (COVER_SIDE_M in hull.js), at every height and at her stern. That is a fallback, not a reading; a figure would come from the Mataro model's scantlings or an excavated carrack's frames."
+        },
         "castles": {
           "fore": [
             0.01,
@@ -4635,12 +4640,102 @@
         "sternLightPierFrac": 0.26,
         "sternLightPitchM": 1.25,
         "sternLightProvenance": "CLASS DEFAULTS, not a read of this hull: the small-pane grid is the period's glazing technology — crown glass casts no metre pane — and the one plate in hand is English (SLR0338, see ship-of-the-line). Dutch retourschip practice ran leaded lights with smaller panes if anything, so 3×3 is a floor, not a count of this stern; pier share and pitch are carried from the same plate as class figures.",
-        "hawse": {"diaM": 0.381, "pipeThickM": 0.03175, "clearM": 0.4318, "sidingsM": {"apron": 0.4064, "knightHead": 0.381, "pieces": [0.4318, 0.4318, 0.4318, 0.4318]}, "sourceYear": 1805, "height": "betweenCheeks", "era": "EXTENDED: Steel's table is of about 1805 and this hull is of 1620. Hawse-holes are attested on ships of her century (Vasa, 1628, has them), but their size on a 1620 Indiaman is not recorded here; these are Steel's figures carried back about 185 years.", "contested": "Steel's joint rule and his table disagree by 2 in for this column. The holes centred on the joints stand 2 ft 10 in apart, which leaves 1 ft 7 in between them; the table's distance from each other on a square is 1 ft 5 in (clearM). The model follows the joint rule, which is the method Book II gives; on the 74 the two agree exactly.", "provenance": "RECORDED from Steel, r376, ERA-EXTENDED (see era). Steel, Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee), the East India Ships column of 1257 tons, the largest East India ship he tables (this vessel's card gives the British EIC ships 1,100 to 1,400 tons burden). Folio III (BookReader leaf 492, build/staging/r375/dl/leaf492.jpg; crops build/staging/r376/dl/l492-AD-ei.png and l492-EH-ei.png, about 40 px to an inch of type): hawse pieces sided 1 ft 5 in, 1 ft 5 in, 1 ft 5 in, 1 ft 5 in (rows A-D); holes in diameter, on a square, after the pipes are let in, 1 ft 3 in (E); to be in distance from each other on a square 1 ft 5 in (F); hawse pipes thick at the bottom 1 1/4 in (G); each to weigh about 4 cwt 2 qrs (H). Folio II (leaf 490, build/staging/r376/dl/leaf490.jpg): the stem sided at the head 1 ft 4 in (row P); the apron broad 1 ft 4 in (row Z); the knight-head timbers square at the head 1 ft 3 in (second row B); hawse pieces four on each side (second row F). By Book II's half-breadth procedure (djvu line 16513) the centres stand 8 in + 1 ft 3 in + 1 ft 5 in = 3 ft 4 in (1.016 m) and 3 ft 4 in + 2 ft 10 in = 6 ft 2 in (1.880 m) off the middle line. The HEIGHT is CLASS, the lower tier's port line at the hole's own station, as on the 74. Since r379 the cheeks are drawn (hull.cheeks) and each hole stands in the middle of the gap between them at its own station (cheekLines), as on the 74."}, "cheeks": {"stemGapM": 0.762, "armSideM": 3.2004, "armKneeM": 2.0574, "lower": {"sidedM": [0.254, 0.1524], "mouldedM": [0.3048, 0.1143]}, "upper": {"sidedM": [0.2667, 0.1397], "mouldedM": [0.2921, 0.108]}, "number": "two or three", "boltsEach": 9, "boltDiaM": 0.0318, "laidFrom": "hawse", "sourceYear": 1805, "kneeRisePerM": 0.12, "kneeCurve": 0.06, "kneeRiseFrom": "CLASS, as on the 74: the rise of the arms on the knee of the head (kneeRisePerM, kneeCurve) continues the bow's sheer, 0.12 m per m, and adds a lift of 0.06 m per m squared. Steel's Plan of the Head (Plate 38) would give it, and it is not online (r375).", "era": "EXTENDED: Steel's table is of about 1805 and this hull is of 1620. Her hawse record is carried back the same way (hawse.era). The cheeks' lengths and sections are Steel's East India figures; whether a 1620 Indiaman's head was bound to her bow by cheeks of these proportions is not recorded here.", "provenance": "RECORDED, r379, ERA-EXTENDED (see era). Steel, Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee), Folio XLIX, the East India Ships column of 1257 tons, the column her hawse record uses (BookReader leaf 584, build/staging/r379/dl/leaf584.jpg, 3013 px across, about 60 px to a table row; crop l584-HX-ei.png). The row letters are leaf 583's (r377): CHEEKS in number on each side 'two or three', printed across the 1257- and 1000-ton columns (H); distance between the cheeks on a square at stem 2 ft 6 in (I); arms of the cheeks, length on the side 10 ft 6 in (K), length on the knee at least 6 ft 9 in (L); lower cheek sided at the after end 0 ft 10 in (M), fore end 0 ft 6 in (N), moulded along the side 1 ft 0 in (O), fore end 0 ft 4 1/2 in (P); upper cheek sided at the after end 0 ft 10 1/2 in (Q), fore end 0 ft 5 1/2 in (R), moulded along the side 0 ft 11 1/2 in (S), at fore end 0 ft 4 1/4 in (T); bolted each with nine bolts (U), 1 1/4 in (X). Row Y gives this column one pair of iron cheeks of 4 cwt 1 qr; they are not drawn. The model draws two cheeks a side, the lower figure of Steel's 'two or three'. As on the 74, the gap is centred at the stem on the lower tier's port line (the holes' CLASS line) and each hawse-hole stands in the middle of the gap at its own station (cheekLines). Steel's East India heights over the rabbet (Folio XLVIII, leaf 582) were not read, so heightsFt is absent.", "contested": "The arms on the knee are far short of Steel's 'at least' 6 ft 9 in (2.057 m): the lower cheek's is 0.24 m and the upper's 0.49 m. Her knee of the head is CLASS and stands high, under the beakhead; at the hawse line, which is itself CLASS (the lower tier's port line, hawse.height), it reaches only a few tenths of a metre forward of the stem, so each arm stops 5 cm inside its fore edge. On a ship of 1620 the hawse-holes may have stood higher, nearer the head; this column of Steel cannot say, and the hole height is not recorded for her."}, "steering": "stern",
+        "hawse": {
+          "diaM": 0.381,
+          "pipeThickM": 0.03175,
+          "clearM": 0.4318,
+          "sidingsM": {
+            "apron": 0.4064,
+            "knightHead": 0.381,
+            "pieces": [
+              0.4318,
+              0.4318,
+              0.4318,
+              0.4318
+            ]
+          },
+          "sourceYear": 1805,
+          "height": "betweenCheeks",
+          "era": "EXTENDED: Steel's table is of about 1805 and this hull is of 1620. Hawse-holes are attested on ships of her century (Vasa, 1628, has them), but their size on a 1620 Indiaman is not recorded here; these are Steel's figures carried back about 185 years.",
+          "contested": "Steel's joint rule and his table disagree by 2 in for this column. The holes centred on the joints stand 2 ft 10 in apart, which leaves 1 ft 7 in between them; the table's distance from each other on a square is 1 ft 5 in (clearM). The model follows the joint rule, which is the method Book II gives; on the 74 the two agree exactly.",
+          "provenance": "RECORDED from Steel, r376, ERA-EXTENDED (see era). Steel, Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee), the East India Ships column of 1257 tons, the largest East India ship he tables (this vessel's card gives the British EIC ships 1,100 to 1,400 tons burden). Folio III (BookReader leaf 492, build/staging/r375/dl/leaf492.jpg; crops build/staging/r376/dl/l492-AD-ei.png and l492-EH-ei.png, about 40 px to an inch of type): hawse pieces sided 1 ft 5 in, 1 ft 5 in, 1 ft 5 in, 1 ft 5 in (rows A-D); holes in diameter, on a square, after the pipes are let in, 1 ft 3 in (E); to be in distance from each other on a square 1 ft 5 in (F); hawse pipes thick at the bottom 1 1/4 in (G); each to weigh about 4 cwt 2 qrs (H). Folio II (leaf 490, build/staging/r376/dl/leaf490.jpg): the stem sided at the head 1 ft 4 in (row P); the apron broad 1 ft 4 in (row Z); the knight-head timbers square at the head 1 ft 3 in (second row B); hawse pieces four on each side (second row F). By Book II's half-breadth procedure (djvu line 16513) the centres stand 8 in + 1 ft 3 in + 1 ft 5 in = 3 ft 4 in (1.016 m) and 3 ft 4 in + 2 ft 10 in = 6 ft 2 in (1.880 m) off the middle line. The HEIGHT is CLASS, the lower tier's port line at the hole's own station, as on the 74. Since r379 the cheeks are drawn (hull.cheeks) and each hole stands in the middle of the gap between them at its own station (cheekLines), as on the 74."
+        },
+        "cheeks": {
+          "stemGapM": 0.762,
+          "armSideM": 3.2004,
+          "armKneeM": 2.0574,
+          "lower": {
+            "sidedM": [
+              0.254,
+              0.1524
+            ],
+            "mouldedM": [
+              0.3048,
+              0.1143
+            ]
+          },
+          "upper": {
+            "sidedM": [
+              0.2667,
+              0.1397
+            ],
+            "mouldedM": [
+              0.2921,
+              0.108
+            ]
+          },
+          "number": "two or three",
+          "boltsEach": 9,
+          "boltDiaM": 0.0318,
+          "laidFrom": "hawse",
+          "sourceYear": 1805,
+          "kneeRisePerM": 0.12,
+          "kneeCurve": 0.06,
+          "kneeRiseFrom": "CLASS, as on the 74: the rise of the arms on the knee of the head (kneeRisePerM, kneeCurve) continues the bow's sheer, 0.12 m per m, and adds a lift of 0.06 m per m squared. Steel's Plan of the Head (Plate 38) would give it, and it is not online (r375).",
+          "era": "EXTENDED: Steel's table is of about 1805 and this hull is of 1620. Her hawse record is carried back the same way (hawse.era). The cheeks' lengths and sections are Steel's East India figures; whether a 1620 Indiaman's head was bound to her bow by cheeks of these proportions is not recorded here.",
+          "provenance": "RECORDED, r379, ERA-EXTENDED (see era). Steel, Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee), Folio XLIX, the East India Ships column of 1257 tons, the column her hawse record uses (BookReader leaf 584, build/staging/r379/dl/leaf584.jpg, 3013 px across, about 60 px to a table row; crop l584-HX-ei.png). The row letters are leaf 583's (r377): CHEEKS in number on each side 'two or three', printed across the 1257- and 1000-ton columns (H); distance between the cheeks on a square at stem 2 ft 6 in (I); arms of the cheeks, length on the side 10 ft 6 in (K), length on the knee at least 6 ft 9 in (L); lower cheek sided at the after end 0 ft 10 in (M), fore end 0 ft 6 in (N), moulded along the side 1 ft 0 in (O), fore end 0 ft 4 1/2 in (P); upper cheek sided at the after end 0 ft 10 1/2 in (Q), fore end 0 ft 5 1/2 in (R), moulded along the side 0 ft 11 1/2 in (S), at fore end 0 ft 4 1/4 in (T); bolted each with nine bolts (U), 1 1/4 in (X). Row Y gives this column one pair of iron cheeks of 4 cwt 1 qr; they are not drawn. The model draws two cheeks a side, the lower figure of Steel's 'two or three'. As on the 74, the gap is centred at the stem on the lower tier's port line (the holes' CLASS line) and each hawse-hole stands in the middle of the gap at its own station (cheekLines). Steel's East India heights over the rabbet (Folio XLVIII, leaf 582) were not read, so heightsFt is absent.",
+          "contested": "The arms on the knee are far short of Steel's 'at least' 6 ft 9 in (2.057 m): the lower cheek's is 0.24 m and the upper's 0.49 m. Her knee of the head is CLASS and stands high, under the beakhead; at the hawse line, which is itself CLASS (the lower tier's port line, hawse.height), it reaches only a few tenths of a metre forward of the stem, so each arm stops 5 cm inside its fore edge. On a ship of 1620 the hawse-holes may have stood higher, nearer the head; this column of Steel cannot say, and the hole height is not recorded for her."
+        },
+        "steering": "stern",
         "capstan": {
           "whelps": 6,
           "bars": 12
         },
-        "hatchways": {"list": [{"name": "Main hatch", "lenM": 2.1336, "widM": 1.6764, "aftAforeMainM": 1.3208}, {"name": "Fore hatch", "lenM": 1.3716, "widM": 1.3208, "foreAbaftForeM": 6.2484}, {"name": "After hatch", "lenM": 1.3716, "widM": 1.3208, "foreAbaftMainM": 4.3688}], "coamingM": {"above": 0.0762, "thick": 0.1524, "headLedge": 0.127}, "barM": [0.0635, 0.0635], "card": " Its size and its distance from the mast are Steel's for an East India ship of 1,257 tons (1805), carried back to a ship of 1620.", "sourceYear": 1805, "era": "EXTENDED: Steel's table is of about 1805 and this hull is of 1620. Her hawse and cheeks records are carried back the same way.", "provenance": "RECORDED, r384, ERA-EXTENDED (see era). Steel, The Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee, page scans at 3013 px, about 30 px to an inch of type; build/staging/r384/steel/). The East India Ships column of 1257 tons, the column her hawse and cheeks records use. Folio XXI (leaf 528, rows S to B; the row names are leaf 527's): the main hatchway 7 ft 0 in fore and aft, 5 ft 6 in thwartships, its aftside 4 ft 4 in afore the centre of the main-mast; the fore hatchway 4 ft 6 in by 4 ft 4 in, its foreside 20 ft 6 in abaft the centre of the foremast; the after hatchway 4 ft 6 in by 4 ft 4 in. Folio XXII (leaf 530, row A): its fore side 14 ft 4 in abaft the centre of the main mast. Folio XXXIV (leaf 554): coamings 7 in thick on the underside, 6 in on the upper, standing 3 in above the deck. Folio XXXV (leaf 556): head-ledges 5 in; gratings' ledges and battens 2 1/2 in broad."},
+        "hatchways": {
+          "list": [
+            {
+              "name": "Main hatch",
+              "lenM": 2.1336,
+              "widM": 1.6764,
+              "aftAforeMainM": 1.3208
+            },
+            {
+              "name": "Fore hatch",
+              "lenM": 1.3716,
+              "widM": 1.3208,
+              "foreAbaftForeM": 6.2484
+            },
+            {
+              "name": "After hatch",
+              "lenM": 1.3716,
+              "widM": 1.3208,
+              "foreAbaftMainM": 4.3688
+            }
+          ],
+          "coamingM": {
+            "above": 0.0762,
+            "thick": 0.1524,
+            "headLedge": 0.127
+          },
+          "barM": [
+            0.0635,
+            0.0635
+          ],
+          "card": " Its size and its distance from the mast are Steel's for an East India ship of 1,257 tons (1805), carried back to a ship of 1620.",
+          "sourceYear": 1805,
+          "era": "EXTENDED: Steel's table is of about 1805 and this hull is of 1620. Her hawse and cheeks records are carried back the same way.",
+          "provenance": "RECORDED, r384, ERA-EXTENDED (see era). Steel, The Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee, page scans at 3013 px, about 30 px to an inch of type; build/staging/r384/steel/). The East India Ships column of 1257 tons, the column her hawse and cheeks records use. Folio XXI (leaf 528, rows S to B; the row names are leaf 527's): the main hatchway 7 ft 0 in fore and aft, 5 ft 6 in thwartships, its aftside 4 ft 4 in afore the centre of the main-mast; the fore hatchway 4 ft 6 in by 4 ft 4 in, its foreside 20 ft 6 in abaft the centre of the foremast; the after hatchway 4 ft 6 in by 4 ft 4 in. Folio XXII (leaf 530, row A): its fore side 14 ft 4 in abaft the centre of the main mast. Folio XXXIV (leaf 554): coamings 7 in thick on the underside, 6 in on the upper, standing 3 in above the deck. Folio XXXV (leaf 556): head-ledges 5 in; gratings' ledges and battens 2 1/2 in broad."
+        },
         "capstanProvenance": "Bar capstan of the European tradition, a type-period CLASS DEFAULT — no hull-specific plate; counts are class defaults (whelps 6: Falconer 1769 pl. II figs 11-12 resolve six, period range 6-8). Form and proportions from Falconer 1769 CAPSTERN (whelps drumhead-to-deck like buttresses, chocks, two iron pawls, bars heaved at the breast) and pl. II fig 11 (engraving, widths ~±10%: height ≈ 0.86 of drumhead dia, neck sweep 0.82 flaring to 1.0 at the deck). Sized to the men at its bars. STATION: no plate of this hull has been read for where her capstan stood. The builder starts at u 0.62, the class station, and draws the machine at the nearest station along the centreline where nothing stands in its drum or in the sweep of its bars, with a hatch's coaming 0.3 m clear of the drumhead's rim (r346). Drawn at u 0.295, between the fore and main masts, abaft the fore hatch, which stands at Steel's station (hatchways, r384). Until r384 it was at u 0.245, forward of a class hatch; from u 0.25 to 0.62 the fore hatch's grating, the boat or the main mast stands within the drum's clearance or the 3.27 m sweep, and from u 0.62 to 0.80 the lateen mizzen's yard and sail come down through the bars' height."
       }
     },
@@ -4751,7 +4846,10 @@
         "head": 2,
         "headProvenance": "Type-period CLASS DEFAULT, no hull-specific plate: the 74 of 1780 carried a full head under the bowsprit, the knee of the head with two rails a side, head timbers and gratings (Steel 1794; Victory's head as restored); grade 2.",
         "steeve": 22,
-        "mastStep": {"belowDeckM": 7.85, "provenance": "DERIVED, r347. Steel's rule (1794) gives the length of the main mast from its heel to its head: half of the lower deck's length plus the extreme breadth, 107 ft 6 in on this hull. The heel steps on the keelson, so part of that length is below the upper deck, the deck the masts are drawn on. The depth from the upper deck to the top of the step is 7.85 m: the depth in hold of a Bellona-class 74, 19 ft 9 in (6.02 m, attested), plus 2.13 m from the lower gun deck to the upper deck (7 ft, a class figure, CONTESTED), less 0.30 m for the keelson's height over the ceiling (a class figure). The same depth is taken at all three masts; on a real 74 the floors rise toward the ends, so the fore and mizzen steps stand somewhat higher, by an amount no source here gives. CHECK, on Eckersberg's Asow (1828; build/staging/r312/plates/asow.jpg, 1920 px thumb; rows in build/staging/r347/): the main top stands at row 1318, the topmast crosstrees at 848 and the quarterdeck's barricade top at the main at 1776. Taking the drawn span from the main top to the topmast crosstrees, 18.6 m, as the scale (25.3 px/m at the main), the main top stands 21.6 m over the upper deck, about 1 m either way for the deck's row, which is taken 3.5 m under the barricade top. Drawn with this step it stands 22.5 m over it; drawn with the whole length on the deck it stood 29.5 m. The mizzen's top (row 1372, about 30 px/m) reads 17.2 m over the upper deck; drawn with the step it stands 18.2 m, and without it 25.3 m."},
+        "mastStep": {
+          "belowDeckM": 7.85,
+          "provenance": "DERIVED, r347. Steel's rule (1794) gives the length of the main mast from its heel to its head: half of the lower deck's length plus the extreme breadth, 107 ft 6 in on this hull. The heel steps on the keelson, so part of that length is below the upper deck, the deck the masts are drawn on. The depth from the upper deck to the top of the step is 7.85 m: the depth in hold of a Bellona-class 74, 19 ft 9 in (6.02 m, attested), plus 2.13 m from the lower gun deck to the upper deck (7 ft, a class figure, CONTESTED), less 0.30 m for the keelson's height over the ceiling (a class figure). The same depth is taken at all three masts; on a real 74 the floors rise toward the ends, so the fore and mizzen steps stand somewhat higher, by an amount no source here gives. CHECK, on Eckersberg's Asow (1828; build/staging/r312/plates/asow.jpg, 1920 px thumb; rows in build/staging/r347/): the main top stands at row 1318, the topmast crosstrees at 848 and the quarterdeck's barricade top at the main at 1776. Taking the drawn span from the main top to the topmast crosstrees, 18.6 m, as the scale (25.3 px/m at the main), the main top stands 21.6 m over the upper deck, about 1 m either way for the deck's row, which is taken 3.5 m under the barricade top. Drawn with this step it stands 22.5 m over it; drawn with the whole length on the deck it stood 29.5 m. The mizzen's top (row 1372, about 30 px/m) reads 17.2 m over the upper deck; drawn with the step it stands 18.2 m, and without it 25.3 m."
+        },
         "masts": [
           {
             "at": 0.115,
@@ -4761,7 +4859,22 @@
             "shrouds": 7,
             "only": 3,
             "courseAtProvenance": "UNREAD, r313: the class figure stands, the course yard at 0.60 of the lower mast from the deck. The Asow plate (r313) shows this mast's course yard close under its top too, but the stern hides this mast's deck, so its height over the deck is not read; a broadside of a working 74 would read it.",
-            "topmastHeadRead": {"mast": "fore", "plate": "build/staging/r312/plates/asow.jpg (Commons Google Art Project file, 1920 px thumb, about 26-30 px/m aloft)", "plateName": "Eckersberg's *Asow* (1828)", "rows": {"lowerCap": 1340, "cap": 978, "crosstrees": 1040}, "share": 0.207, "bound": 0.026, "inPerYd": 4.4, "inPerYdBound": 0.5, "verdict": "agrees", "provenance": "PLATE READ, r350. On Eckersberg's Asow (1828) the fore topgallant yard lies lowered on the topmast cap, its lower edge at row 978, and the topmast crosstrees stand at row 1040, under the dark mass of the men and gear on them; the lower cap is at row 1340, under the lowered topsail yard (r313). The head, from the cap to the crosstrees, is 62 px +/- 6, which is 0.207 +/- 0.026 of the span from the lower cap to the crosstrees. The model draws Steel's 4 inches to every yard of the topmast, a head of 1.94 m, which is 0.182 of the same span. At the model's span the plate's head is 2.16 m, or 4.4 +/- 0.5 inches to every yard of the topmast. That agrees with Steel's rule to within the plate's precision."},
+            "topmastHeadRead": {
+              "mast": "fore",
+              "plate": "build/staging/r312/plates/asow.jpg (Commons Google Art Project file, 1920 px thumb, about 26-30 px/m aloft)",
+              "plateName": "Eckersberg's *Asow* (1828)",
+              "rows": {
+                "lowerCap": 1340,
+                "cap": 978,
+                "crosstrees": 1040
+              },
+              "share": 0.207,
+              "bound": 0.026,
+              "inPerYd": 4.4,
+              "inPerYdBound": 0.5,
+              "verdict": "agrees",
+              "provenance": "PLATE READ, r350. On Eckersberg's Asow (1828) the fore topgallant yard lies lowered on the topmast cap, its lower edge at row 978, and the topmast crosstrees stand at row 1040, under the dark mass of the men and gear on them; the lower cap is at row 1340, under the lowered topsail yard (r313). The head, from the cap to the crosstrees, is 62 px +/- 6, which is 0.207 +/- 0.026 of the span from the lower cap to the crosstrees. The model draws Steel's 4 inches to every yard of the topmast, a head of 1.94 m, which is 0.182 of the same span. At the model's span the plate's head is 2.16 m, or 4.4 +/- 0.5 inches to every yard of the topmast. That agrees with Steel's rule to within the plate's precision."
+            },
             "hoistProvenance": "UNREAD, r324 (0y¹⁶⁶), r349: each yard above the course is set atrip (Falconer 1769, ATRIP: 'The top-sails are said to be atrip, when they are hoisted up to the top-mast-heads'). The topsail yard rides its topmast up to the heel of the topgallant mast, which stands in the topmast's head 1.2 of Steel's topmast heads under the cap, at 0.867 of the topmast. The topgallant yard stands at 0.88 of its section, the class figure. No plate of this hull's set sails has been read for either."
           },
           {
@@ -4773,7 +4886,22 @@
             "only": 3,
             "staysails": 3,
             "courseAtProvenance": "UNREAD, r313: the class figure stands, the course yard at 0.60 of the lower mast from the deck. The Asow plate (r313) shows this mast's course yard close under its top too, but the stern hides this mast's deck, so its height over the deck is not read; a broadside of a working 74 would read it.",
-            "topmastHeadRead": {"mast": "main", "plate": "build/staging/r312/plates/asow.jpg (Commons Google Art Project file, 1920 px thumb, about 26-30 px/m aloft)", "plateName": "Eckersberg's *Asow* (1828)", "rows": {"lowerCap": 1213, "cap": 776, "crosstrees": 848}, "share": 0.197, "bound": 0.021, "inPerYd": 4.3, "inPerYdBound": 0.4, "verdict": "agrees", "provenance": "PLATE READ, r350. On Eckersberg's Asow (1828) the main topgallant yard lies lowered on the topmast cap, its lower edge at row 776 (r349), and the topmast crosstrees stand at row 848, with a man on them (r347); the lower cap is at row 1213 (r348). The head, from the cap to the crosstrees, is 72 px +/- 6, which is 0.197 +/- 0.021 of the span from the lower cap to the crosstrees. The model draws Steel's 4 inches to every yard of the topmast, a head of 2.19 m, which is 0.182 of the same span. At the model's span the plate's head is 2.34 m, or 4.3 +/- 0.4 inches to every yard of the topmast. That agrees with Steel's rule to within the plate's precision."},
+            "topmastHeadRead": {
+              "mast": "main",
+              "plate": "build/staging/r312/plates/asow.jpg (Commons Google Art Project file, 1920 px thumb, about 26-30 px/m aloft)",
+              "plateName": "Eckersberg's *Asow* (1828)",
+              "rows": {
+                "lowerCap": 1213,
+                "cap": 776,
+                "crosstrees": 848
+              },
+              "share": 0.197,
+              "bound": 0.021,
+              "inPerYd": 4.3,
+              "inPerYdBound": 0.4,
+              "verdict": "agrees",
+              "provenance": "PLATE READ, r350. On Eckersberg's Asow (1828) the main topgallant yard lies lowered on the topmast cap, its lower edge at row 776 (r349), and the topmast crosstrees stand at row 848, with a man on them (r347); the lower cap is at row 1213 (r348). The head, from the cap to the crosstrees, is 72 px +/- 6, which is 0.197 +/- 0.021 of the span from the lower cap to the crosstrees. The model draws Steel's 4 inches to every yard of the topmast, a head of 2.19 m, which is 0.182 of the same span. At the model's span the plate's head is 2.34 m, or 4.3 +/- 0.4 inches to every yard of the topmast. That agrees with Steel's rule to within the plate's precision."
+            },
             "hoistProvenance": "UNREAD, r324 (0y¹⁶⁶), r349: each yard above the course is set atrip (Falconer 1769, ATRIP: 'The top-sails are said to be atrip, when they are hoisted up to the top-mast-heads'). The topsail yard rides its topmast up to the heel of the topgallant mast, which stands in the topmast's head 1.2 of Steel's topmast heads under the cap, at 0.867 of the topmast. The topgallant yard stands at 0.88 of its section, the class figure. No plate of this hull's set sails has been read for either."
           },
           {
@@ -4815,7 +4943,22 @@
             "courseAtProvenance": "PLATE READ, r313 (0y¹⁴³): the crossjack hangs at 0.845 of the height from the deck to the mizzen top (bound +/-0.025). Plate: C. W. Eckersberg, 'The Russian Ship of the Line Asow and a Frigate at Anchor in the Roads of Elsinore', 1828 (Commons, Google Art Project copy, read off the 1920 px derivative, build/staging/r312/plates/asow.jpg; the mizzen lower rig at about 30 px/m, from the main yard's length). She is seen from abaft her starboard quarter with the eye near the water, so the masts stand upright on the canvas and heights along one mast keep their ratios. Rows on the derivative, read as brightness profiles in columns 330-370 and 600-640, either side of the mizzen and clear of the ensign: the crossjack, a pale yard, rows 1430-1449, centre 1438; the main yard, dark, crosses just above it at 1416-1428; the front edge of the mizzen top 1372 (+/-6); the mizzen cap 1283; the taffrail's top at the mast 1782. The poop deck at the mast is hidden behind the taffrail, so its row lies between 1782 and about 1815 (a 1 m rail at 30 px/m); the two datums give 0.839 and 0.851, and the record takes their mean. Until r348 the builder stood the top's centre at 0.90 of the lower mast; since r348 it stands under Steel's masthead (4 inches to every yard of the whole mizzen mast, 3.12 m), at 0.846 of the lower, and the crossjack hangs at 0.845 of the deck-to-top height under it, so the yard came down with the top; the class figure it replaces was 0.60 of the lower mast, which put the yard at 0.665 of the deck-to-top height. CONTESTED: one painting of one ship, a Russian 74 launched in 1826, 46 years after this hull's 1780. The plate also shows the mizzen's proportions differ from the model's: its masthead, cap to top, is 0.18 of the deck-to-cap height and the model's is 0.12, so the read is taken against the top, where the yard's slings hang, and not against the cap.",
             "crossjackSail": false,
             "crossjackProvenance": "PLATE READ, r315 (0y¹⁴⁹): the crossjack is crossed bare, with no sail set from it and none rolled on it. Plate: C. W. Eckersberg, 'The Russian Ship of the Line Asow and a Frigate at Anchor in the Roads of Elsinore', 1828 (Commons, Google Art Project copy, read off the 1920 px derivative, about 30 px/m at the mizzen, the eye near the water): the crossjack is a pale spar, rows 1430-1449, lit on its upper face, with no roll on it, while every other yard on the three masts carries its furled sail. Class source in agreement: Falconer, An Universal Dictionary of the Marine (1769), CROSS-JACK: 'a sail extended on the lower yard of the mizen-mast, which is hence called the cross-jack yard ... This sail, however, has generally been found of little service, and is therefore very seldom used.' Contested: the plate shows her at anchor; it cannot show whether she ever set a crossjack at sea, and Falconer says it was very seldom done.",
-            "topmastHeadRead": {"mast": "mizzen", "plate": "build/staging/r312/plates/asow.jpg (Commons Google Art Project file, 1920 px thumb, about 26-30 px/m aloft)", "plateName": "Eckersberg's *Asow* (1828)", "rows": {"lowerCap": 1283, "cap": 898, "crosstrees": 962}, "share": 0.199, "bound": 0.024, "inPerYd": 4.6, "inPerYdBound": 0.5, "verdict": "contested", "provenance": "PLATE READ, r350, CONTESTED. On Eckersberg's Asow (1828) the mizzen topgallant yard lies lowered on the topmast cap, its lower edge at row 898, and the topmast crosstrees stand at row 962, with a man on them; the lower cap is at row 1283 (r313). The head, from the cap to the crosstrees, is 64 px +/- 6, which is 0.199 +/- 0.024 of the span from the lower cap to the crosstrees. The model draws Steel's 3 1/2 inches to every yard of the topmast, a head of 1.64 m, which is 0.143 of the same span. At the model's span the plate's head is 2.18 m, or 4.6 +/- 0.5 inches to every yard of the topmast. The plate draws this head at the same share of its topmast as the fore and main heads, so it differs from Steel's figure by 0.54 m. The model keeps Steel's rule, which was written for the British 74 this hull is. Asow was a Russian ship of 1826, painted in 1828, and a painter may draw three heads alike. The figure is contested."},
+            "topmastHeadRead": {
+              "mast": "mizzen",
+              "plate": "build/staging/r312/plates/asow.jpg (Commons Google Art Project file, 1920 px thumb, about 26-30 px/m aloft)",
+              "plateName": "Eckersberg's *Asow* (1828)",
+              "rows": {
+                "lowerCap": 1283,
+                "cap": 898,
+                "crosstrees": 962
+              },
+              "share": 0.199,
+              "bound": 0.024,
+              "inPerYd": 4.6,
+              "inPerYdBound": 0.5,
+              "verdict": "contested",
+              "provenance": "PLATE READ, r350, CONTESTED. On Eckersberg's Asow (1828) the mizzen topgallant yard lies lowered on the topmast cap, its lower edge at row 898, and the topmast crosstrees stand at row 962, with a man on them; the lower cap is at row 1283 (r313). The head, from the cap to the crosstrees, is 64 px +/- 6, which is 0.199 +/- 0.024 of the span from the lower cap to the crosstrees. The model draws Steel's 3 1/2 inches to every yard of the topmast, a head of 1.64 m, which is 0.143 of the same span. At the model's span the plate's head is 2.18 m, or 4.6 +/- 0.5 inches to every yard of the topmast. The plate draws this head at the same share of its topmast as the fore and main heads, so it differs from Steel's figure by 0.54 m. The model keeps Steel's rule, which was written for the British 74 this hull is. Asow was a Russian ship of 1826, painted in 1828, and a painter may draw three heads alike. The figure is contested."
+            },
             "hoistProvenance": "UNREAD, r324 (0y¹⁶⁶), r349: each yard above the course is set atrip (Falconer 1769, ATRIP: 'The top-sails are said to be atrip, when they are hoisted up to the top-mast-heads'). The topsail yard rides its topmast up to the heel of the topgallant mast, which stands in the topmast's head 1.2 of Steel's topmast heads under the cap, at 0.883 of the topmast. The topgallant yard stands at 0.88 of its section, the class figure. No plate of this hull's set sails has been read for either."
           }
         ],
@@ -4856,8 +4999,142 @@
             }
           ]
         },
-        "deckWorks": {"plankM": 0.0762, "breasts": {"Quarterdeck": {"beamSidedM": 0.381, "beamDeepM": 0.3302, "heelM": 0.1778, "headM": 0.1524, "railThickM": 0.0762, "railTopOverBeamM": 1.0668, "lowerTopOverBeamM": 0.2794, "railBroadM": 0.2, "lowerBroadM": 0.1, "stanchions": 9}, "Forecastle": {"beamSidedM": 0.3556, "beamDeepM": 0.3302, "heelM": 0.1524, "headM": 0.1524, "headOverBeamM": 0.5588, "railThickM": 0.0762, "railBroadM": 0.2794, "railUnderOverBeamM": 0.2794, "stanchions": 9}}, "belfry": {"broadM": 0.635, "thickM": 0.1524, "clearM": 0.635, "overBeamM": 0.8636, "topM": 0.1524, "bellDiaM": 0.38}, "coaming": {"broadM": 0.2286, "deepM": 0.2032, "scoredM": 0.0254, "headM": 0.1238}, "gratingBarM": [0.0762, 0.0635], "capstanPartnersM": 2.1336, "quarterLadder": {"lenM": 0.9144, "widM": 1.5748}, "quarterGratings": {"widM": 1.524, "spaces": 4, "beams": 26, "deckLenM": 27.432, "beamSidedM": 0.254}, "ladderRail": {"newelM": 0.1016, "headM": 1.0668, "railM": 0.0762, "upperTopM": 0.9144, "lowerOverCoamM": 0.1778}, "braceBitts": {"heelAthwartM": 0.3556, "headM": 0.254, "overDeckM": 1.143, "crossBroadM": 0.2032, "crossDeepM": 0.1524, "crossTopM": 0.6096, "crossEndsM": 0.508, "scoredM": 0.02, "abaftMastM": 1.45, "halfSpreadM": 0.45}, "galley": {"gratingWidM": 1.7018, "coamM": [0.1524, 0.1778], "funnelThickM": 0.1143, "funnelClearM": 0.762, "funnelTopOverUpperM": 2.3622, "beams": 13, "deckLenM": 15.24, "beamSidedM": 0.2413, "atFrac": 0.55, "flueM": 0.5, "flueHighM": 1.15}, "foreLadder": {"lenM": 0.6096, "widM": 1.7018, "aforeMastM": 2.6}, "sourceYear": 1805, "provenance": "RECORDED, r385. Steel, The Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee, page scans at 3013 px, about 30 px to an inch of type; build/staging/r385/steel/), the 74-gun column. Folio XLII (leaf 569): the quarterdeck 90 ft 0 in long with 26 beams sided 10 in; the breast beam sided 1 ft 3 in and deep 1 ft 1 in; the ladderway before the capstan 3 ft 0 in fore and aft and 5 ft 2 in thwartships; the gratings 5 ft 0 in athwart; the brace bitts 1 ft 2 in athwartships, the head 10 in square, the heads 3 ft 9 in over the deck. Folio XLIII (leaf 571): their cross-piece 8 in broad and 6 in deep, its upper side 2 ft 0 in over the deck, its ends 1 ft 8 in without the bitts; the coamings 9 in broad, 8 in deep, scored down 1 in upon the beams; the breastwork's stanchions 7 in square at the heel and 6 in at the head, its rails 3 in thick, the upper side of the upper rail 3 ft 6 in and of the lower 11 in over the beam; the ladderways' newels 4 in square, 3 ft 6 in over the deck, their rails 3 in. Folio XLIV (leaf 573): their upper rail 3 ft 0 in over the deck and the lower 7 in over the coamings. Folio XXXIV (leaf 553): the capstan's partners 7 ft 0 in broad. Folio XLVI (leaf 577): the forecastle 50 ft 0 in long with thirteen beams sided 9 1/2 in, the breast beam sided 1 ft 2 in and deep 1 ft 1 in, the ladderway at its fore part 2 ft 0 in by 5 ft 7 in. Folio XLVII (leaf 579): the steam gratings 5 ft 7 in thwartships with coamings 6 in by 7 in; the chimney funnel's coaming 4 1/2 in thick, 2 ft 6 in square in the clear, its upper side 7 ft 9 in over the upper deck; the breast stanchions 6 in square, 1 ft 10 in over the beam, the rail 3 in by 11 in with its under side 11 in over the beam; the belfry's stanchions 2 ft 1 in broad, 6 in thick, 2 ft 1 in asunder, 2 ft 10 in over the beams, the top 6 in thick. Heights over a beam are less by the plank (3 in, Folio XLIII row Y and Folio XLVI row C) over the deck. WHERE (Book II): the ladderway near the fore part of the great cabin, with 'all the beams from the ladder way to the four beams before it ... open, with gratings'; the brace bitts abaft the main mast; the steam gratings 'over the galley amidships ... and, between them, coamings for the chimney funnel'; the belfry 'at the aft part of the forecastle'; a ladderway 'at the fore part of the forecastle'.", "contested": "CLASS, because Steel does not give them: the number of stanchions in each breast rail (nine), the breadth of the quarterdeck's rails, the spread of the brace bitts (0.90 m between centres) and their distance from the mast (1.45 m abaft its axis, clear of the fife rail), the head-ledges on the two decks (4 7/8 in, so that two of them meet on a 10 in beam), the bell, the funnel's flue and its height, the hearth's station, and the fore ladderway's distance before the mast. The ladderway's station follows the main capstan, whose station is Bellona's (1760). Folio XLII's gratings run 'abaft the capstan to the cabin bulkhead'; 0.7 m of deck is left there on this model and none is drawn. A grating is drawn in as many of the four beam spaces before the ladderway as lie abaft the brace bitts. Not drawn: the scuttles beside and abaft the main mast, the ladders, the gangways, the steering wheel under the roundhouse, the bitts round the fore mast (Folio XLVII: 1 ft 0 in square, 3 ft 10 in over the deck) and the knee bitts of the mizen, where the class fife rail stands."},
-        "hatchways": {"list": [{"name": "Main hatch", "lenM": 2.5908, "widM": 1.9304, "aftAforeMainM": 1.8288}, {"name": "Fore hatch", "lenM": 1.4478, "widM": 1.4478, "foreAbaftForeM": 9.8298}, {"name": "After hatch", "lenM": 1.4224, "widM": 1.4224, "foreAbaftMainM": 1.9812}], "coamingM": {"above": 0.0889, "thick": 0.254, "headLedge": 0.1397}, "barM": [0.0762, 0.0635], "card": " Its size and its distance from the mast are Steel's for a 74 (1805). He puts the upper deck's hatchways over the gun deck's.", "sourceYear": 1805, "provenance": "RECORDED, r384. Steel, The Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee, page scans at 3013 px, about 30 px to an inch of type; build/staging/r384/steel/). The 74-gun column. Folio XXI (leaf 527, rows S to B): the main hatchway 8 ft 6 in fore and aft, 6 ft 4 in thwartships, its aftside 6 ft 0 in afore the centre of the main-mast; the fore hatchway 4 ft 9 in by 4 ft 9 in, its foreside 32 ft 3 in abaft the centre of the foremast; the after hatchway 4 ft 8 in by 4 ft 8 in. Folio XXII (leaf 529, row A): the after hatchway's fore side 6 ft 6 in abaft the centre of the main mast. Folio XXXIII (leaf 551): the upper deck's hatchways 'to be over those on the Lower-deck, viz. the Main, Fore, and After Hatchways, and to be of the same dimensions'. Folio XXXIV (leaf 553, rows X to Z): the upper deck's coamings thick 11 in on the underside and 10 in on the upper, standing 3 1/2 in above the deck. Folio XXXV (leaf 555): head-ledges 5 1/2 in; grating ledges and battens 3 in broad. The opening, 2 1/2 in square, is Folio XXIII's for the gun deck.", "contested": "The quarterdeck covers the main and the after hatch on this model, and the forecastle half of the fore hatch. Steel gives the quarterdeck its own ladderways and gratings (Folio XLII), which are not drawn. The fore hatch stands 1.2 m forward of its tabled station, where its fore side falls under the jeer capstan: that capstan's station is Bellona's (1760) and the hatch's is Steel's (1805), and Steel puts his own capstan abaft the fore hatch and its ladderway (djvu line 17514). His text puts the hatch's fore side in line with the forecastle's after end (line 17439)."},
+        "deckWorks": {
+          "plankM": 0.0762,
+          "breasts": {
+            "Quarterdeck": {
+              "beamSidedM": 0.381,
+              "beamDeepM": 0.3302,
+              "heelM": 0.1778,
+              "headM": 0.1524,
+              "railThickM": 0.0762,
+              "railTopOverBeamM": 1.0668,
+              "lowerTopOverBeamM": 0.2794,
+              "railBroadM": 0.2,
+              "lowerBroadM": 0.1,
+              "stanchions": 9
+            },
+            "Forecastle": {
+              "beamSidedM": 0.3556,
+              "beamDeepM": 0.3302,
+              "heelM": 0.1524,
+              "headM": 0.1524,
+              "headOverBeamM": 0.5588,
+              "railThickM": 0.0762,
+              "railBroadM": 0.2794,
+              "railUnderOverBeamM": 0.2794,
+              "stanchions": 9
+            }
+          },
+          "belfry": {
+            "broadM": 0.635,
+            "thickM": 0.1524,
+            "clearM": 0.635,
+            "overBeamM": 0.8636,
+            "topM": 0.1524,
+            "bellDiaM": 0.38
+          },
+          "coaming": {
+            "broadM": 0.2286,
+            "deepM": 0.2032,
+            "scoredM": 0.0254,
+            "headM": 0.1238
+          },
+          "gratingBarM": [
+            0.0762,
+            0.0635
+          ],
+          "capstanPartnersM": 2.1336,
+          "quarterLadder": {
+            "lenM": 0.9144,
+            "widM": 1.5748
+          },
+          "quarterGratings": {
+            "widM": 1.524,
+            "spaces": 4,
+            "beams": 26,
+            "deckLenM": 27.432,
+            "beamSidedM": 0.254
+          },
+          "ladderRail": {
+            "newelM": 0.1016,
+            "headM": 1.0668,
+            "railM": 0.0762,
+            "upperTopM": 0.9144,
+            "lowerOverCoamM": 0.1778
+          },
+          "braceBitts": {
+            "heelAthwartM": 0.3556,
+            "headM": 0.254,
+            "overDeckM": 1.143,
+            "crossBroadM": 0.2032,
+            "crossDeepM": 0.1524,
+            "crossTopM": 0.6096,
+            "crossEndsM": 0.508,
+            "scoredM": 0.02,
+            "abaftMastM": 1.45,
+            "halfSpreadM": 0.45
+          },
+          "galley": {
+            "gratingWidM": 1.7018,
+            "coamM": [
+              0.1524,
+              0.1778
+            ],
+            "funnelThickM": 0.1143,
+            "funnelClearM": 0.762,
+            "funnelTopOverUpperM": 2.3622,
+            "beams": 13,
+            "deckLenM": 15.24,
+            "beamSidedM": 0.2413,
+            "atFrac": 0.55,
+            "flueM": 0.5,
+            "flueHighM": 1.15
+          },
+          "foreLadder": {
+            "lenM": 0.6096,
+            "widM": 1.7018,
+            "aforeMastM": 2.6
+          },
+          "sourceYear": 1805,
+          "provenance": "RECORDED, r385. Steel, The Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee, page scans at 3013 px, about 30 px to an inch of type; build/staging/r385/steel/), the 74-gun column. Folio XLII (leaf 569): the quarterdeck 90 ft 0 in long with 26 beams sided 10 in; the breast beam sided 1 ft 3 in and deep 1 ft 1 in; the ladderway before the capstan 3 ft 0 in fore and aft and 5 ft 2 in thwartships; the gratings 5 ft 0 in athwart; the brace bitts 1 ft 2 in athwartships, the head 10 in square, the heads 3 ft 9 in over the deck. Folio XLIII (leaf 571): their cross-piece 8 in broad and 6 in deep, its upper side 2 ft 0 in over the deck, its ends 1 ft 8 in without the bitts; the coamings 9 in broad, 8 in deep, scored down 1 in upon the beams; the breastwork's stanchions 7 in square at the heel and 6 in at the head, its rails 3 in thick, the upper side of the upper rail 3 ft 6 in and of the lower 11 in over the beam; the ladderways' newels 4 in square, 3 ft 6 in over the deck, their rails 3 in. Folio XLIV (leaf 573): their upper rail 3 ft 0 in over the deck and the lower 7 in over the coamings. Folio XXXIV (leaf 553): the capstan's partners 7 ft 0 in broad. Folio XLVI (leaf 577): the forecastle 50 ft 0 in long with thirteen beams sided 9 1/2 in, the breast beam sided 1 ft 2 in and deep 1 ft 1 in, the ladderway at its fore part 2 ft 0 in by 5 ft 7 in. Folio XLVII (leaf 579): the steam gratings 5 ft 7 in thwartships with coamings 6 in by 7 in; the chimney funnel's coaming 4 1/2 in thick, 2 ft 6 in square in the clear, its upper side 7 ft 9 in over the upper deck; the breast stanchions 6 in square, 1 ft 10 in over the beam, the rail 3 in by 11 in with its under side 11 in over the beam; the belfry's stanchions 2 ft 1 in broad, 6 in thick, 2 ft 1 in asunder, 2 ft 10 in over the beams, the top 6 in thick. Heights over a beam are less by the plank (3 in, Folio XLIII row Y and Folio XLVI row C) over the deck. WHERE (Book II): the ladderway near the fore part of the great cabin, with 'all the beams from the ladder way to the four beams before it ... open, with gratings'; the brace bitts abaft the main mast; the steam gratings 'over the galley amidships ... and, between them, coamings for the chimney funnel'; the belfry 'at the aft part of the forecastle'; a ladderway 'at the fore part of the forecastle'.",
+          "contested": "CLASS, because Steel does not give them: the number of stanchions in each breast rail (nine), the breadth of the quarterdeck's rails, the spread of the brace bitts (0.90 m between centres) and their distance from the mast (1.45 m abaft its axis, clear of the fife rail), the head-ledges on the two decks (4 7/8 in, so that two of them meet on a 10 in beam), the bell, the funnel's flue and its height, the hearth's station, and the fore ladderway's distance before the mast. The ladderway's station follows the main capstan, whose station is Bellona's (1760). Folio XLII's gratings run 'abaft the capstan to the cabin bulkhead'; 0.7 m of deck is left there on this model and none is drawn. A grating is drawn in as many of the four beam spaces before the ladderway as lie abaft the brace bitts. Not drawn: the scuttles abaft the main mast, the ladders, the gangways, the steering wheel under the roundhouse, and the knee bitts of the mizen, where the class fife rail stands. The bitts round the fore and main masts are in mastBitts."
+        },
+        "hatchways": {
+          "list": [
+            {
+              "name": "Main hatch",
+              "lenM": 2.5908,
+              "widM": 1.9304,
+              "aftAforeMainM": 1.8288
+            },
+            {
+              "name": "Fore hatch",
+              "lenM": 1.4478,
+              "widM": 1.4478,
+              "foreAbaftForeM": 9.8298
+            },
+            {
+              "name": "After hatch",
+              "lenM": 1.4224,
+              "widM": 1.4224,
+              "foreAbaftMainM": 1.9812
+            }
+          ],
+          "coamingM": {
+            "above": 0.0889,
+            "thick": 0.254,
+            "headLedge": 0.1397
+          },
+          "barM": [
+            0.0762,
+            0.0635
+          ],
+          "card": " Its size and its distance from the mast are Steel's for a 74 (1805). He puts the upper deck's hatchways over the gun deck's.",
+          "sourceYear": 1805,
+          "provenance": "RECORDED, r384. Steel, The Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee, page scans at 3013 px, about 30 px to an inch of type; build/staging/r384/steel/). The 74-gun column. Folio XXI (leaf 527, rows S to B): the main hatchway 8 ft 6 in fore and aft, 6 ft 4 in thwartships, its aftside 6 ft 0 in afore the centre of the main-mast; the fore hatchway 4 ft 9 in by 4 ft 9 in, its foreside 32 ft 3 in abaft the centre of the foremast; the after hatchway 4 ft 8 in by 4 ft 8 in. Folio XXII (leaf 529, row A): the after hatchway's fore side 6 ft 6 in abaft the centre of the main mast. Folio XXXIII (leaf 551): the upper deck's hatchways 'to be over those on the Lower-deck, viz. the Main, Fore, and After Hatchways, and to be of the same dimensions'. Folio XXXIV (leaf 553, rows X to Z): the upper deck's coamings thick 11 in on the underside and 10 in on the upper, standing 3 1/2 in above the deck. Folio XXXV (leaf 555): head-ledges 5 1/2 in; grating ledges and battens 3 in broad. The opening, 2 1/2 in square, is Folio XXIII's for the gun deck.",
+          "contested": "The quarterdeck covers the main and the after hatch on this model, and the forecastle half of the fore hatch. Steel gives the quarterdeck its own ladderways and gratings (Folio XLII), which are not drawn. The fore hatch stands 1.2 m forward of its tabled station, where its fore side falls under the jeer capstan: that capstan's station is Bellona's (1760) and the hatch's is Steel's (1805), and Steel puts his own capstan abaft the fore hatch and its ladderway (djvu line 17514). His text puts the hatch's fore side in line with the forecastle's after end (line 17439)."
+        },
         "capstanProvenance": "PLATE READS off RMG SLR0338, the contemporary Bellona model, quarter plate l5785_003 (~16 px/m at the waist — counts solid ±1, widths ±15%): bars SHIPPED, 12-14 rays so bars=14 is a read ±1; drumhead ≈1.5 m (read at that px/m, ±10%); bar tips ≈2.7 drumhead-dias out, agreeing with the period's 12-14 ft bars; the machine painted red-ochre like the inner works (paint field). whelps 6 is a CLASS DEFAULT (Falconer pl. II resolves six; period range 6-8). Form per Falconer 1769 CAPSTERN: whelps drumhead-to-deck, chocks between, two iron pawls on deck, men heaving breast-high. A 74 carried two capstans, and the record draws both (stations, r345). The JEER capstan stands at u 0.30, a READ off the same plate: its drumhead's centre at plate (480, 217), set between the centreline crossings of the forecastle's breastwork (436, 193) and the quarterdeck's breast rail (609, 226), measured along the ship's axis on the plate and corrected for the drumhead standing about 1.7 m lower than the rails, is 0.24 of the way from the one to the other. With the islands' read ends at u 0.26 and 0.43 that gives u 0.30, contested by about 0.02 (1 m) as those ends are. The bars and drumhead above are read off this machine. The MAIN capstan stands at u 0.70, midway between the main mast (u 0.556) and the mizzen (u 0.85), a CLASS station; the plate hides it under the quarterdeck. At u 0.62, the station every bar capstan had until r345, its bars swept through the main mast (A-CAPSTAN-CLEAR). It is drawn with the jeer capstan's dimensions, a CLASS DEFAULT: a 74's main capstan was the larger machine, and no plate of its drumhead has been read. Its lower drumhead, on the lower gun deck, is not drawn.",
         "guns": {
           "tiers": [
@@ -4877,7 +5154,8 @@
           "provenance": "RECORDED, r382: William Falconer, An Universal Dictionary of the Marine (1769; build/staging/r172/falconer.txt). RATE: 'Ships of the third rate carry from 64 to 80 cannon, which are 32, 18, and 9 pounders', and of those of 74 and 70 guns, 'their quarter-deck and fore-castle' carry 9 pounders. CANNON, 'Length and weight of iron guns used in the sea-service, according to the mensuration in 1753': 32-pounder 9 ft 6 in, 53 cwt 3 qr 23 lb; 18-pounder 9 ft 0 in, 41 cwt 1 qr 8 lb; 9-pounder 8 ft 5 in, 23 cwt 2 qr 2 lb. The bore is derived: Muller (1768) gives a 9 lb ball as 4 in across, weights as the cubes of diameters, and the bore as 21/20 of the shot, which makes the bores 6.41, 5.29 and 4.20 in. CHECK by weight: the barrel turned to Armstrong's rule, bored, with its trunnions, in cast iron of 7,425 oz to the cubic foot (Muller's table), weighs 2,067 kg against Falconer's 2,099 for the 18-pounder and 1,197 against 1,195 for the 9-pounder.",
           "contested": "The 32-pounder drawn by the same rule weighs 3,254 kg against Falconer's 2,741: its metal is thicker than the gun's by about a tenth. Robins, whom Falconer quotes in the same article, says that the 32-pounders had less metal in proportion to their shot than the smaller guns; the rule has one proportion for all. The quarterdeck's 9-pounder: 8 ft 5 in is Falconer's one length; Muller gives Armstrong's 9-pounder as 7 ft, and the Navy had 9-pounders of several lengths. Steel (1822, Folio XIX, leaf 523) gives a 74's gun deck 'Weight of metal intended to carry, pounders, 36', where Falconer gives 32 for the ships of the rate; 32 is drawn. Carronades are not drawn."
         },
-        "tierPorts": [{
+        "tierPorts": [
+          {
             "deckBelowM": 2.2098,
             "sillM": 0.7112,
             "hM": 0.8382,
@@ -4888,15 +5166,312 @@
             "pitchM": 3.3274,
             "nSide": 14,
             "aftOpen": true,
-            "lid": {"liningM": 0.0286, "stopM": 0.0889, "plankM": 0.0762, "hingeBroadM": 0.1016, "hingeThickM": 0.0286, "ringClearM": 0.0762, "pipeUpM": 0.46, "paint": "band", "provenance": "RECORDED, r381: Steel (1822), Folio XXV (leaf 535, build/staging/r381/dl/leaf535.jpg), Port Lids, the 74's column: every gun-deck port has a lid of English oak; stops of the ports not less than 3.5 in. Folio XXVI (leaf 537): linings fitted into the stops 1 1/8 in thick; two iron hinges 4 in broad and 1 1/8 in thick at the shoulder; shackle bolts 1 in, their rings 3 in in the clear; a lead pipe 1 3/8 in through the side over each hinge. The lids open level with the underside clear of the upper sill; the foremost and the after one are hung with the sheer. PLATE READ: Eckersberg's Asow (1828; build/staging/r312/plates/asow.jpg, about 30 px/m) shows a lid raised level over each lower port, its outer face in the ochre of the band.", "contested": "The plank of the lid (3 in) and the height of the pipe over the lid (0.46 m) are CLASS figures: Steel puts the holes 'as high up as possible, on the inside'. The lid is drawn as the opening plus a stop's breadth at its sides and foot, a reading of 'stops not less than 3.5 in'. Asow's lids are at the plate's limit: their outer faces are ochre, and the inner faces and the ironwork cannot be read. The inner face is drawn in the same ochre. The scuttles of 9 in by 6 in, which Steel gives only to ports hung with horseshoe hinges, are not drawn. Upper-deck ports: Asow shows half-ports there; none is drawn."},
+            "lid": {
+              "liningM": 0.0286,
+              "stopM": 0.0889,
+              "plankM": 0.0762,
+              "hingeBroadM": 0.1016,
+              "hingeThickM": 0.0286,
+              "ringClearM": 0.0762,
+              "pipeUpM": 0.46,
+              "paint": "band",
+              "provenance": "RECORDED, r381: Steel (1822), Folio XXV (leaf 535, build/staging/r381/dl/leaf535.jpg), Port Lids, the 74's column: every gun-deck port has a lid of English oak; stops of the ports not less than 3.5 in. Folio XXVI (leaf 537): linings fitted into the stops 1 1/8 in thick; two iron hinges 4 in broad and 1 1/8 in thick at the shoulder; shackle bolts 1 in, their rings 3 in in the clear; a lead pipe 1 3/8 in through the side over each hinge. The lids open level with the underside clear of the upper sill; the foremost and the after one are hung with the sheer. PLATE READ: Eckersberg's Asow (1828; build/staging/r312/plates/asow.jpg, about 30 px/m) shows a lid raised level over each lower port, its outer face in the ochre of the band.",
+              "contested": "The plank of the lid (3 in) and the height of the pipe over the lid (0.46 m) are CLASS figures: Steel puts the holes 'as high up as possible, on the inside'. The lid is drawn as the opening plus a stop's breadth at its sides and foot, a reading of 'stops not less than 3.5 in'. Asow's lids are at the plate's limit: their outer faces are ochre, and the inner faces and the ironwork cannot be read. The inner face is drawn in the same ochre. The scuttles of 9 in by 6 in, which Steel gives only to ports hung with horseshoe hinges, are not drawn. Upper-deck ports: Asow shows half-ports there; none is drawn."
+            },
             "provenance": "RECORDED, r381: Steel, Elements and Practice of Naval Architecture (1822), Folio XIX (archive.org elementspractice00stee leaf 523; build/staging/r378/dl/leaf523.jpg, 3013 px across the page), the 74's column. The gun deck's ports, between rows R and S: the upperside of the lower sills 2 ft 4 in over the deck's plank; lower sills 7.5 in and upper sills 6 in deep; ports 2 ft 9 in deep and 3 ft 5 in fore and aft; the foreside of the foremost port 18 ft 3 in abaft the foremost perpendicular; 7 ft 6 in 'from port to port', which is the clear space; 28 in number (14 a side). deckBelowM, 7 ft 3 in, is the gun deck under the upper deck at the side: 7 ft 2 in from the gun deck's plank to the underside of the upper deck's plank (rows O-Q) and 3 in of plank at the middle line, the gun deck's beams rounding up 6 in and the upper deck's 8 in. CHECK on the stations: 3 ft 5 in and 7 ft 6 in make 10 ft 11 in from centre to centre, which is the upper deck's pitch (Folio XXXII: 2 ft 10 in and 8 ft 1 in). The foremost gun-deck port's centre stands 18 ft 3 in + 1 ft 8.5 in = 19 ft 11.5 in abaft the perpendicular, and the first two upper-deck ports' centres 14 ft 6 in and 25 ft 5 in, whose middle is 19 ft 11.5 in: every gun-deck port stands midway between two upper-deck ports. CHECK on the height: Folio I puts the lower ports 6 ft 0 in over the water in midships, and these figures put the sill there at 1.83 m.",
             "contested": "THE AFTER PORT. Folio XIX puts the aftside of the after port 10 ft 8 in afore the after perpendicular, and the row then adds up to 174 ft 3 in, where the upper deck's row adds up to 175 ft 6 in and Folio I gives the gun deck 176 ft 0 in. The stations are laid off from the foremost port, on the pitch the two decks share, which puts the after port's aftside 11 ft 11 in afore the after perpendicular (aftOpen: this tier does not supply the length). The gun-deck rows of the other rates do not close on Folio I's lengths either: the 110 is 1 ft 3 in over, the 98 1 ft 2 in short, the 80 2 ft 7 in over, the 64 5 ft 6 in short and the 50 1 ft 2 in short. THE METAL. Folio XIX says 36-pounders; a British 74 of the class carried 32-pounders on the gun deck, and the model draws every gun of both tiers at one class size."
-          }, {"sillM": 0.61, "hM": 0.813, "wM": 0.864, "pitchM": 3.3274, "nSide": 15, "provenance": "RECORDED, r363: Steel, Elements and Practice of Naval Architecture (1822), Folio XXXII (archive.org elementspractice00stee leaf 550; build/staging/r358/steel/leaf0550.jpg, about 1500 px across the table), the 74's column. Row Q, the height from the upper deck's plank to the port sills, 2 ft 0 in. Row S, ports deep, 2 ft 8 in. Row T, fore and aft, 2 ft 10 in. Row U, distance from each other, 8 ft 1 in. Row X, number, 30 (15 a side). Rows B and C give the lower and upper sills 6.5 in and 5.5 in deep. r364: rows Z and A of the same column. Row Z, foreside of the foremost port abaft the foremost perpendicular, 13 ft 1 in. Row A (the next block), aftside of the after port afore the after perpendicular, 6 ft 9 in. Row U, 'distance from each other', is the CLEAR space between two ports: 13 ft 1 in + 15 x 2 ft 10 in + 14 x 8 ft 1 in + 6 ft 9 in = 175 ft 6 in, the length between the perpendiculars of a 74 of this period; read as centre to centre the row would close at 129 ft. So the centres stand 10 ft 11 in (3.327 m) apart. r363 had recorded 8 ft 1 in as the pitch.", "contested": "The ports' stations are registered on the model through her drawn masts (hull.perpendiculars), whose three estimates of the foremost perpendicular spread 0.65 m. The AFTER PORT lies under the quarter gallery: its aftside stands 1.19 m (along the side) abaft the fore end of the lower storey as drawn from Steel's Folio LI, whose 13 ft rim is laid forward from the model's stern corner. Bellona's contemporary model (RMG SLR0338) has the after port immediately forward of the gallery, so both of Steel's figures stand only if the side counter timber stood about 1 m further aft at that height than the model's stern does. The model's stern is already contested as broader than Steel's (quarterGallery). The after port is cut but covered, and no gun is run out of it (coveredAft). r381: each port's sill and head are laid off from the deck at the port's own station, so the tier runs parallel to the deck. The lower tier's ports are index 0, from Folio XIX.", "clearM": 2.4638, "foreM": 3.9878, "aftM": 2.0574, "coveredAft": 1}],
-        "perpendiculars": {"foreMastM": 5.9436, "mainMastM": 30.3276, "mizzenAftM": 8.3058, "provenance": "RECORDED, r364: Steel, Elements and Practice of Naval Architecture (1822), Folio XX (archive.org elementspractice00stee leaf 526, build/staging/r364/steel/leaf0526.jpg, about 1500 px across the table, about 12 px to an inch of type), the 74's column, 'Centres of Masts': the foremast 19 ft 6 in abaft the foremost perpendicular, the main mast 99 ft 6 in abaft it, the mizzen 27 ft 3 in afore the after perpendicular. The model registers Steel's perpendiculars on its own drawn masts (steelPerpendiculars in hull.js), so any Steel station along the length can be drawn. Steel's fore-to-main is 80 ft 0 in (24.38 m); the model's masts stand 23.74 m apart, CLASS stations read off Bellona's plate (r343), so the registration carries their 0.65 m disagreement."},
-        "hawse": {"diaM": 0.4318, "pipeThickM": 0.0381, "clearM": 0.4572, "sidingsM": {"apron": 0.7112, "knightHead": 0.3937, "pieces": [0.4572, 0.4445, 0.4445, 0.4572]}, "sourceYear": 1805, "height": "betweenCheeks", "provenance": "RECORDED, r375; the centres corrected in r376; the height set between the cheeks in r377. Steel, Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee), the 74-gun column. Folio III (BookReader leaf 491, build/staging/r375/dl/leaf491.jpg, 2954 px across the folio): HAWSE PIECES sided 1 ft 6 in, 1 ft 5 1/2 in, 1 ft 5 1/2 in, 1 ft 6 in; holes in diameter, on a square, after the pipes are let in, 1 ft 5 in; to be in distance from each other on a square 1 ft 6 in; hawse pipes thick at the bottom 1 1/2 in; each to weigh about 8 cwt. Folio II (leaf 489): the stem sided at the head 2 ft 0 in; the bollard or knight-head timbers square at the head 1 ft 3 1/2 in; hawse pieces four on each side. Book II, the half-breadth plan (djvu text line 16533): 'set off the foremost one, or that next to the middle line on the joint between the first and second hawse piece, then set off the other on the joint between the third and fourth hawse piece'. Book II sets off the knight-head from the APRON, not the stem (djvu line 16513): 'Take the siding of the apron, from the dimensions ... set off one-half of it parallel from the middle line ... which will represent the foremost edge of the knight head; from that set off the siding of the knight head ... the hawse pieces, which are four in number, may then be drawn, by setting off their sidings'. Folio II gives the 74's apron 'broad as the Stem, if the Rabbet is in the middle; otherwise' 2 ft 4 in (leaf 489, row Z). So the hole centres stand 1 ft 2 in + 1 ft 3 1/2 in + 1 ft 6 in = 3 ft 11 1/2 in (1.207 m) and 3 ft 11 1/2 in + 2 ft 11 in = 6 ft 10 1/2 in (2.096 m) off the middle line. r375 set off half the stem's 2 ft 0 in and stood both holes 2 in (5 cm) inboard of these. sidingsM records the tabled sidings; the model derives the centres from them (hawseCentres). The check: 2 ft 11 in between centres less one 1 ft 5 in hole is 1 ft 6 in clear, the table's 'distance from each other'. The HEIGHT: Steel's 74 has the holes 'between the cheeks' (Book II, line 15879), set off in the sheer draught with 'lines parallel to the cheeks for their upper and lower part' (line 16546). Since r377 the model draws the cheeks (hull.cheeks) and stands each hole in the middle of the gap between them at its own station (cheekLines). The cheeks' own height is still CLASS: their 2 ft 6 in gap is centred at the stem on the lower tier's port line, because Steel's heights over the keel do not fit the model's bow (cheeks.contested) and his sheer draught (Plate 1) is not online (r374, r375). At sea the holes were closed from inside by blind bucklers (Steel's glossary, BUCKLERS), so the hole is drawn dark and closed."},        "sheerTable": {"gunDeckOverRabbetFt": {"afore": [24, 6], "midships": [22, 6], "abaft": [24, 6]}, "betweenDecksFt": {"afore": [7, 2], "midships": [7, 2], "abaft": [7, 2]}, "upperPlankFt": [0, 3], "upperRoundUpFt": [0, 8], "gunRoundUpFt": [0, 6], "gunPlankFt": [0, 4], "deadFlatAbaftFpFt": [66, 0], "lowerSillOverPlankFt": [2, 4], "lowerPortsOverWaterFt": [6, 0], "loadDraughtFt": [20, 3], "keelDeepFt": [1, 6], "falseKeelFt": [0, 6], "waistFt": [6, 9], "stemHeadOverRabbetFt": [35, 9], "sourceYear": 1805, "provenance": "RECORDED, r378. Steel, The Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee, page scans at 3013 px), the 74-gun column. Folio XIX (leaf 523; build/staging/r378/dl/leaf523.jpg, crop l523-KQ.png), Beams: the height of the upper side of the gun deck's plank at the middle line over the upper edge of the rabbet of the keel, 24 ft 6 in afore, 22 ft 6 in in midships, 24 ft 6 in abaft (rows K, L, M); the gun deck's plank 4 in (row N); from the upper side of the gun deck's plank to the underside of the upper deck's plank, 7 ft 2 in afore, in midships and abaft (rows O, P, Q); the gun deck's beams round up 6 in (row R); the lower sills 2 ft 4 in over the deck plank. Folio XXXI (leaf 547, crop l547-roundup.png): the upper deck's beams round up 8 in (row X). Folio XXXII (leaf 550): the upper deck's plank 3 in (row A); the waist 6 ft 9 in deep from the plank at its lowest place (row H). Folio I (leaf 487): dead-flat 66 ft 0 in abaft the foremost perpendicular (row E); the load draught 20 ft 3 in afore and abaft (rows O, P); the lower ports 6 ft 0 in over the water in midships (row Q); the keel 1 ft 6 in deep (row W) and one false keel of 6 in (row E). Folio II (leaf 489, crop build/staging/r378/dl/l489-stem.png): the head of the stem 35 ft 9 in over the rabbet (row N). Book II, ch. III (build/staging/r356/dl/steel1822.txt line 15581): the gun deck is drawn through its three heights 'by moulds which are portions of circles, (termed sweeps,)', and the upper deck the same way through heights set up from it, so both decks have one sweep. sheerTableFn draws that circle in the frame of the perpendiculars (steelPerpendiculars) and sets the model's sheer parallel to it. r380: the LEVEL is Steel's (waterlineOverRabbetFt, derived in levelProvenance), so the upper deck at the side stands 3.33 m over the water at dead-flat. RAILS AND DRIFTS, Folio LV (leaf 595; build/staging/r380/dl/leaf595.jpg, 3013 px, crop l595-rails.png): the upper edge of the sheer rail, 'to sheer agreeable to the top timber line', 38 ft 0 in afore, 35 ft 4 in midship and 41 ft 3 in abaft over the rabbet (rows L-N); the drift rail 1 ft 9 in forward and 2 ft 4 in aft over it (Q, R); the main drift 1 ft 9 in (S); the fife rail 1 ft 6 in over the drift rail aft (T); the underside of the planksheer 0 ft 9 in forward and 2 ft 6 in aft over the drift rail or fife rail (U); the planksheer 3 in (Folio LVI row P).", "levelProvenance": "The LEVEL is Steel's (r380). Until r380 the model's upper deck at u 0.5 stood at 3.90 m, from Eckersberg's Asow (r342). Steel's tables give their own level, through two independent routes that agree within an inch: (1) the gun deck's plank at the side in midships is 22 ft 6 in less the 6 in round-up, 22 ft 0 in; the lower sills stand 2 ft 4 in over it, at 24 ft 4 in; Folio I puts those sills 6 ft 0 in over the water, so the load waterline stands 18 ft 4 in over the rabbet; (2) the draught of 20 ft 3 in, less the keel's 1 ft 6 in and the false keel's 6 in, puts the rabbet's upper edge about 2 ft 0 in over the keel's underside, so the waterline stands about 18 ft 3 in over it. On that datum Steel's upper deck at the side in midships is 22 ft 6 in + 7 ft 2 in + 3 in - 8 in - 18 ft 4 in = 10 ft 11 in, 3.33 m over the water.", "contested": "SHEER LINE: Steel's sheer rail is not parallel to his decks. On his waterline it stands 19 ft 8 in (5.99 m) afore, 17 ft 0 in (5.18 m) midship and 22 ft 11 in (6.99 m) abaft, and the model's sheer, parallel to the deck 6 ft 9 in over it, stands 6.00, 5.39 and 6.00 m: 0.2 m high midship and 1.0 m low at the after perpendicular. The model's side above the sheer is the islands' wall, whose tops are Steel's (islands.list[].poop), so the shape of the ship is his; the line where the shell ends and the wall begins, and the paint that rides it, are not. STEM: Steel's stem head is 35 ft 9 in over the rabbet, 17 ft 5 in (5.31 m) over his waterline; the model's head of the bow stands at the sheer at u 0. LOWER TIER: his lower sills stand 1.83 m over the water; the model's lower tier is a class row in its ochre band, about 2.0 m.", "waterlineOverRabbetFt": [18, 4], "sheerRailOverRabbetFt": {"afore": [38, 0], "midships": [35, 4], "abaft": [41, 3]}, "driftsFt": {"driftRailForward": [1, 9], "driftRailAft": [2, 4], "mainDrift": [1, 9], "fifeRailAft": [1, 6], "planksheerForward": [0, 9], "planksheerAft": [2, 6], "planksheerThick": [0, 3]}}, "cheeks": {"stemGapM": 0.762, "armSideM": 3.581, "armKneeM": 1.905, "lower": {"sidedM": [0.3048, 0.1778], "mouldedM": [0.3556, 0.127]}, "upper": {"sidedM": [0.2794, 0.1524], "mouldedM": [0.3302, 0.1207]}, "boltsEach": 12, "boltDiaM": 0.0318, "heightsFt": {"lowerCheekLowerSideAtStem": [26, 3], "mainRailUpperSideAtStem": [34, 0]}, "laidFrom": "hawse", "sourceYear": 1805, "kneeRisePerM": 0.12, "kneeCurve": 0.06, "kneeRiseFrom": "CLASS: the rise of the arms on the knee of the head (kneeRisePerM, kneeCurve) continues the bow's sheer, 0.12 m per m, and adds a lift of 0.06 m per m squared. Steel's Plan of the Head (Plate 38) would give it, and it is not online (r375).", "provenance": "RECORDED, r377. Steel, Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee), the 74-gun column. Folio XLIX (BookReader leaf 583, build/staging/r377/dl/leaf583.jpg, 3013 px across; crop l583-cheeks.png): CHEEKS in number on each side two; distance between the cheeks on a square at stem 2 ft 6 in; arms of the cheeks, length on the side 11 ft 9 in, length on the knee at least 6 ft 3 in; lower cheek sided at the after end 1 ft 0 in, fore end 0 ft 7 in, moulded along the side 1 ft 2 in, fore end 0 ft 5 in; upper cheek sided at the after end 0 ft 11 in, fore end 0 ft 6 in, moulded along the side 1 ft 1 in, at fore end 0 ft 4 3/4 in; cheeks to be bolted each with twelve bolts, 1 1/4 in. Folio XLVIII (leaf 581, crop l581-head.png), height from the upper edge of the rabbet of the keel to the lower side of the lower cheek at the stem 26 ft 3 in, to the upper side of the main rail at the stem 34 ft 0 in. A cheek is a knee whose two arms lie in one nearly level plane, so its siding is its depth and its moulding its standing-off from the side: Book II's sheer draught sets off 'the siding or depth of the cheek' on the sheer plan (djvu line 15826). Book II (line 15309), for the 80 and the 74: 'the situation of the hawse-holes may here determine the position of the upper edge of the lower cheek'; and (line 16546) the holes' 'diameter between the cheeks, leaving sufficient substance for the bolster'. The model centres the 2 ft 6 in gap on the holes' line at the stem. A 17 in hole in a 1 1/2 in pipe then has 5 in of bolster above and below it, the figure Steel gives for the bolster under the hawse-holes of a 64 (line 15332).", "contested": "The heights over the keel's rabbet are not used to place the cheeks, because they do not fit the model's bow. Steel's lower cheek stands 7 ft 9 in (2.362 m) under his main rail's upper side at the stem. The model's head rails are CLASS, and its main rail's top stands 3.39 m over the lower cheek's lower side at the stem, 1.03 m more than Steel's (userData.headRead). The cheeks are laid from the hawse-holes, whose height is itself CLASS (hawse.height). Registered on the taffrail (the r357 anchor), Steel's 26 ft 3 in puts the lower cheek's lower side 0.91 m above the waterline; the model's stands at 2.82 m, 1.91 m higher. The arms on the knee are short of Steel's 'at least' 6 ft 3 in (1.905 m): the lower cheek's is 1.08 m and the upper's 1.81 m. The model's knee of the head is CLASS and narrows toward the stem at those heights, so each arm stops 5 cm inside its fore edge, and its depth and moulding there are what the taper of its recorded length gives at that point. Steel's sheer is higher aft and lower forward than the model's, and only his sheer draught (Plate 1, not online) would settle the bow."},
-
-        "cathead": {"sidedM": 0.4445, "deepM": 0.4191, "stivePerFt": 0.5, "outM": 2.5908, "inM": 2.5908, "plan": "square", "seat": "islandDeck", "sheaves": 3, "sheaveDiaM": 0.381, "sheaveThickM": 0.0571, "provenance": "RECORDED, r373. Steel, Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee), Folio XLVI, Forecastle continued, the 74-gun column, read off the page scan (BookReader leaf 577, build/staging/r373/dl/leaf577.jpg, 3013 px across the folio, about 60 px to a table row): CATHEADS fore and aft 1 ft 5 1/2 in, deep 1 ft 4 1/2 in (rows U, X); 'to stand square with the bow, and to stive upwards in every foot' 0 ft 6 in (row Y); length without board ('or sufficient to swing the anchor clear of the bow') 8 ft 6 in, and within board from the outside of the timber 8 ft 6 in (rows Z, A); three sheaves in the outer end, 1 ft 3 in diameter and 2 1/4 in thick (rows C-E). The seat is Steel's Book II, the sheer draught (djvu text line 15874): the cathead 'to stive upwards ... observing that the lower part comes on the plank of the deck at the side', the forecastle deck, Steel's glossary placing the catheads 'at the fore part of the forecastle'. The model seats the beam's underside on the forecastle deck (islandDeck) where its axis crosses the side at the sheer, and turns it square to the side's plan tangent there. NOT DRAWN: the knee at the aftside of the cathead (rows F-H, sided 7 1/4 in, arms 4 ft 9 in and 3 ft 6 in), which lies inboard under the forecastle; the supporter under the beam is drawn as a CLASS block, Steel gives no table row for it."}, "channels": {"masts": [{"mast": "fore", "lenM": 9.296, "foreM": 0.229, "breadthM": 0.508, "thickInM": 0.152, "thickOutM": 0.114, "tPlates": 5}, {"mast": "main", "lenM": 11.43, "foreM": 0.254, "breadthM": 0.508, "thickInM": 0.152, "thickOutM": 0.114, "tPlates": 6}, {"mast": "mizzen", "lenM": 5.944, "foreM": 0.152, "breadthM": 0.508, "thickInM": 0.127, "thickOutM": 0.102, "tPlates": 4}], "upperEdge": "topTimberLine", "provenance": "READ, r365, from Steel, The Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee), Folio LIII, 'Outboard', leaf 592 (build/staging/r365/steel/leaf0592.jpg, 3013 x 3946 px), the 74-gun column. Main channel: 37 ft 6 in long; 6 in thick at the inner edge and 4 1/2 in at the outer; 1 ft 8 in broad, 'or sufficient to clear the shrouds of the roughtree rail'; its foremost end 10 in afore the centre of the main mast; its upper edge 'well' with the upper edge of the sheer rail, or top-timber line (the three-deckers' columns put it 5 ft 3 in and 4 ft 5 in below); 9 bolts; six iron T-plates under it. Fore channel: 30 ft 6 in; 6 and 4 1/2 in; 1 ft 8 in; its upper edge 'in the same range as the main channel'; its foremost end 9 in afore the fore mast; five T-plates. Mizzen channel: 19 ft 6 in; 5 and 4 in; 1 ft 8 in; its foremost end 6 in afore the mizzen mast; four T-plates. Steel's sheer-draught instructions (Book II, the 1822 text) say the same of every channel: 'placing their upper edges, next the side, in a line with the upper edge of the sheer-rail'. Eckersberg's Asow (1828; build/staging/r312/plates/asow.jpg, crop r365/asow-778-6x.png) draws the channels so: a dark timber at the top of the upper ochre band, over the upper-deck ports, with the chains running down across the band between the ports. ON THIS MODEL the top of that band is the hull's sheer (paintBands, freeboard 5.4 m, r340), and Asow's channel stands on it, so each channel's underside at the side is laid on the sheer and its upper edge, the top-timber line, a channel's depth over it. r340 read the band's top as the rail cap at the top of the side; the plate at 6x shows the channel there instead.", "contested": "The mizzen channel's height is blank in Steel's 74 column (the 80's and 50's columns read 'well' with the main channel's range); the model lays it in the main channel's range. The shrouds' deadeyes are spread at an even pitch over each whole channel. On the ship the after part of each channel also took the backstays' deadeyes, which the model sets up at the side 0.2 L abaft the mast, so the shrouds stand further apart than they did. The chains and Steel's T-plates under each channel are not drawn. The model's waist is 1.5 m deep under its sheer (deck.belowSheerM), and its top-timber line therefore 1.65 m, where Steel's Folio XXXII gives 6 ft 9 in (2.06 m); Steel's stern heights, registered on the taffrail, agree with the model's deck (A-GALLERY-AS-RECORDED (e)), so the 0.41 m is in the side above the band, which the model does not draw. Not reconciled."},
-        "paintBands": {"bands": [["black", 0.0, 0.315], ["ochre", 0.315, 0.565], ["black", 0.565, 0.722], ["ochre", 0.722, 0.926], ["black", 0.926, 1.0]], "of": "the freeboard over the load waterline", "provenance": "PLATE READ, r340-r341: C. W. Eckersberg, 'The Russian Ship of the Line Asow and a Frigate at Anchor in the Roads of Elsinore' (1828, SMK), the Commons Google Art Project file at the 1920 px thumb (build/staging/r312/plates/asow.jpg, about 30 px/m at the mizzen). Read up two columns (x 800-830 and x 880-910), an ochre pixel being one where R - B > 28, the bands agree to 0.01 as fractions of the height from the waterline to the top of the upper ochre band: black 0-0.34, ochre 0.34-0.61, black 0.61-0.78, ochre 0.78-1.0. The upper ochre band runs up to the black rail cap at the top of the side, so that height is taken as the record's freeboard. BOUNDS: the ratios are scale-free and good to about 0.01; the plate's metres carry about 20% (the top of the band reads 4.8-5.1 m against the record's 5.4 m). Asow is a Russian 74 of 1826; the class's British dark is Crick-Smith's grey, and the shader keeps that colour. r380: THE TOP OF THE UPPER OCHRE BAND IS TAKEN AT ASOW'S OWN HEIGHT, 4.95 m over the water (the plate reads 4.8-5.1 m), and no longer at the record's freeboard. The fractions above are the plate's, multiplied by 4.95/5.345, with the black rail cap over them. CHECK, on Steel's waterline: his upper ports stand from 3.90 m (the deck plus 2 ft 0 in) to 4.71 m, and the plate's upper ochre band then runs from 3.86 to 4.95 m; his lower sills stand at 1.83 m (6 ft 0 in), and the lower band runs from 1.68 to 3.02 m. With the band's top at the freeboard (5.4 m) the same ports' sills would have stood 0.3 m down in the black between the bands.", "bandTopM": 4.95},
+          },
+          {
+            "sillM": 0.61,
+            "hM": 0.813,
+            "wM": 0.864,
+            "pitchM": 3.3274,
+            "nSide": 15,
+            "provenance": "RECORDED, r363: Steel, Elements and Practice of Naval Architecture (1822), Folio XXXII (archive.org elementspractice00stee leaf 550; build/staging/r358/steel/leaf0550.jpg, about 1500 px across the table), the 74's column. Row Q, the height from the upper deck's plank to the port sills, 2 ft 0 in. Row S, ports deep, 2 ft 8 in. Row T, fore and aft, 2 ft 10 in. Row U, distance from each other, 8 ft 1 in. Row X, number, 30 (15 a side). Rows B and C give the lower and upper sills 6.5 in and 5.5 in deep. r364: rows Z and A of the same column. Row Z, foreside of the foremost port abaft the foremost perpendicular, 13 ft 1 in. Row A (the next block), aftside of the after port afore the after perpendicular, 6 ft 9 in. Row U, 'distance from each other', is the CLEAR space between two ports: 13 ft 1 in + 15 x 2 ft 10 in + 14 x 8 ft 1 in + 6 ft 9 in = 175 ft 6 in, the length between the perpendiculars of a 74 of this period; read as centre to centre the row would close at 129 ft. So the centres stand 10 ft 11 in (3.327 m) apart. r363 had recorded 8 ft 1 in as the pitch.",
+            "contested": "The ports' stations are registered on the model through her drawn masts (hull.perpendiculars), whose three estimates of the foremost perpendicular spread 0.65 m. The AFTER PORT lies under the quarter gallery: its aftside stands 1.19 m (along the side) abaft the fore end of the lower storey as drawn from Steel's Folio LI, whose 13 ft rim is laid forward from the model's stern corner. Bellona's contemporary model (RMG SLR0338) has the after port immediately forward of the gallery, so both of Steel's figures stand only if the side counter timber stood about 1 m further aft at that height than the model's stern does. The model's stern is already contested as broader than Steel's (quarterGallery). The after port is cut but covered, and no gun is run out of it (coveredAft). r381: each port's sill and head are laid off from the deck at the port's own station, so the tier runs parallel to the deck. The lower tier's ports are index 0, from Folio XIX.",
+            "clearM": 2.4638,
+            "foreM": 3.9878,
+            "aftM": 2.0574,
+            "coveredAft": 1
+          }
+        ],
+        "perpendiculars": {
+          "foreMastM": 5.9436,
+          "mainMastM": 30.3276,
+          "mizzenAftM": 8.3058,
+          "provenance": "RECORDED, r364: Steel, Elements and Practice of Naval Architecture (1822), Folio XX (archive.org elementspractice00stee leaf 526, build/staging/r364/steel/leaf0526.jpg, about 1500 px across the table, about 12 px to an inch of type), the 74's column, 'Centres of Masts': the foremast 19 ft 6 in abaft the foremost perpendicular, the main mast 99 ft 6 in abaft it, the mizzen 27 ft 3 in afore the after perpendicular. The model registers Steel's perpendiculars on its own drawn masts (steelPerpendiculars in hull.js), so any Steel station along the length can be drawn. Steel's fore-to-main is 80 ft 0 in (24.38 m); the model's masts stand 23.74 m apart, CLASS stations read off Bellona's plate (r343), so the registration carries their 0.65 m disagreement."
+        },
+        "hawse": {
+          "diaM": 0.4318,
+          "pipeThickM": 0.0381,
+          "clearM": 0.4572,
+          "sidingsM": {
+            "apron": 0.7112,
+            "knightHead": 0.3937,
+            "pieces": [
+              0.4572,
+              0.4445,
+              0.4445,
+              0.4572
+            ]
+          },
+          "sourceYear": 1805,
+          "height": "betweenCheeks",
+          "provenance": "RECORDED, r375; the centres corrected in r376; the height set between the cheeks in r377. Steel, Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee), the 74-gun column. Folio III (BookReader leaf 491, build/staging/r375/dl/leaf491.jpg, 2954 px across the folio): HAWSE PIECES sided 1 ft 6 in, 1 ft 5 1/2 in, 1 ft 5 1/2 in, 1 ft 6 in; holes in diameter, on a square, after the pipes are let in, 1 ft 5 in; to be in distance from each other on a square 1 ft 6 in; hawse pipes thick at the bottom 1 1/2 in; each to weigh about 8 cwt. Folio II (leaf 489): the stem sided at the head 2 ft 0 in; the bollard or knight-head timbers square at the head 1 ft 3 1/2 in; hawse pieces four on each side. Book II, the half-breadth plan (djvu text line 16533): 'set off the foremost one, or that next to the middle line on the joint between the first and second hawse piece, then set off the other on the joint between the third and fourth hawse piece'. Book II sets off the knight-head from the APRON, not the stem (djvu line 16513): 'Take the siding of the apron, from the dimensions ... set off one-half of it parallel from the middle line ... which will represent the foremost edge of the knight head; from that set off the siding of the knight head ... the hawse pieces, which are four in number, may then be drawn, by setting off their sidings'. Folio II gives the 74's apron 'broad as the Stem, if the Rabbet is in the middle; otherwise' 2 ft 4 in (leaf 489, row Z). So the hole centres stand 1 ft 2 in + 1 ft 3 1/2 in + 1 ft 6 in = 3 ft 11 1/2 in (1.207 m) and 3 ft 11 1/2 in + 2 ft 11 in = 6 ft 10 1/2 in (2.096 m) off the middle line. r375 set off half the stem's 2 ft 0 in and stood both holes 2 in (5 cm) inboard of these. sidingsM records the tabled sidings; the model derives the centres from them (hawseCentres). The check: 2 ft 11 in between centres less one 1 ft 5 in hole is 1 ft 6 in clear, the table's 'distance from each other'. The HEIGHT: Steel's 74 has the holes 'between the cheeks' (Book II, line 15879), set off in the sheer draught with 'lines parallel to the cheeks for their upper and lower part' (line 16546). Since r377 the model draws the cheeks (hull.cheeks) and stands each hole in the middle of the gap between them at its own station (cheekLines). The cheeks' own height is still CLASS: their 2 ft 6 in gap is centred at the stem on the lower tier's port line, because Steel's heights over the keel do not fit the model's bow (cheeks.contested) and his sheer draught (Plate 1) is not online (r374, r375). At sea the holes were closed from inside by blind bucklers (Steel's glossary, BUCKLERS), so the hole is drawn dark and closed."
+        },
+        "sheerTable": {
+          "gunDeckOverRabbetFt": {
+            "afore": [
+              24,
+              6
+            ],
+            "midships": [
+              22,
+              6
+            ],
+            "abaft": [
+              24,
+              6
+            ]
+          },
+          "betweenDecksFt": {
+            "afore": [
+              7,
+              2
+            ],
+            "midships": [
+              7,
+              2
+            ],
+            "abaft": [
+              7,
+              2
+            ]
+          },
+          "upperPlankFt": [
+            0,
+            3
+          ],
+          "upperRoundUpFt": [
+            0,
+            8
+          ],
+          "gunRoundUpFt": [
+            0,
+            6
+          ],
+          "gunPlankFt": [
+            0,
+            4
+          ],
+          "deadFlatAbaftFpFt": [
+            66,
+            0
+          ],
+          "lowerSillOverPlankFt": [
+            2,
+            4
+          ],
+          "lowerPortsOverWaterFt": [
+            6,
+            0
+          ],
+          "loadDraughtFt": [
+            20,
+            3
+          ],
+          "keelDeepFt": [
+            1,
+            6
+          ],
+          "falseKeelFt": [
+            0,
+            6
+          ],
+          "waistFt": [
+            6,
+            9
+          ],
+          "stemHeadOverRabbetFt": [
+            35,
+            9
+          ],
+          "sourceYear": 1805,
+          "provenance": "RECORDED, r378. Steel, The Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee, page scans at 3013 px), the 74-gun column. Folio XIX (leaf 523; build/staging/r378/dl/leaf523.jpg, crop l523-KQ.png), Beams: the height of the upper side of the gun deck's plank at the middle line over the upper edge of the rabbet of the keel, 24 ft 6 in afore, 22 ft 6 in in midships, 24 ft 6 in abaft (rows K, L, M); the gun deck's plank 4 in (row N); from the upper side of the gun deck's plank to the underside of the upper deck's plank, 7 ft 2 in afore, in midships and abaft (rows O, P, Q); the gun deck's beams round up 6 in (row R); the lower sills 2 ft 4 in over the deck plank. Folio XXXI (leaf 547, crop l547-roundup.png): the upper deck's beams round up 8 in (row X). Folio XXXII (leaf 550): the upper deck's plank 3 in (row A); the waist 6 ft 9 in deep from the plank at its lowest place (row H). Folio I (leaf 487): dead-flat 66 ft 0 in abaft the foremost perpendicular (row E); the load draught 20 ft 3 in afore and abaft (rows O, P); the lower ports 6 ft 0 in over the water in midships (row Q); the keel 1 ft 6 in deep (row W) and one false keel of 6 in (row E). Folio II (leaf 489, crop build/staging/r378/dl/l489-stem.png): the head of the stem 35 ft 9 in over the rabbet (row N). Book II, ch. III (build/staging/r356/dl/steel1822.txt line 15581): the gun deck is drawn through its three heights 'by moulds which are portions of circles, (termed sweeps,)', and the upper deck the same way through heights set up from it, so both decks have one sweep. sheerTableFn draws that circle in the frame of the perpendiculars (steelPerpendiculars) and sets the model's sheer parallel to it. r380: the LEVEL is Steel's (waterlineOverRabbetFt, derived in levelProvenance), so the upper deck at the side stands 3.33 m over the water at dead-flat. RAILS AND DRIFTS, Folio LV (leaf 595; build/staging/r380/dl/leaf595.jpg, 3013 px, crop l595-rails.png): the upper edge of the sheer rail, 'to sheer agreeable to the top timber line', 38 ft 0 in afore, 35 ft 4 in midship and 41 ft 3 in abaft over the rabbet (rows L-N); the drift rail 1 ft 9 in forward and 2 ft 4 in aft over it (Q, R); the main drift 1 ft 9 in (S); the fife rail 1 ft 6 in over the drift rail aft (T); the underside of the planksheer 0 ft 9 in forward and 2 ft 6 in aft over the drift rail or fife rail (U); the planksheer 3 in (Folio LVI row P).",
+          "levelProvenance": "The LEVEL is Steel's (r380). Until r380 the model's upper deck at u 0.5 stood at 3.90 m, from Eckersberg's Asow (r342). Steel's tables give their own level, through two independent routes that agree within an inch: (1) the gun deck's plank at the side in midships is 22 ft 6 in less the 6 in round-up, 22 ft 0 in; the lower sills stand 2 ft 4 in over it, at 24 ft 4 in; Folio I puts those sills 6 ft 0 in over the water, so the load waterline stands 18 ft 4 in over the rabbet; (2) the draught of 20 ft 3 in, less the keel's 1 ft 6 in and the false keel's 6 in, puts the rabbet's upper edge about 2 ft 0 in over the keel's underside, so the waterline stands about 18 ft 3 in over it. On that datum Steel's upper deck at the side in midships is 22 ft 6 in + 7 ft 2 in + 3 in - 8 in - 18 ft 4 in = 10 ft 11 in, 3.33 m over the water.",
+          "contested": "SHEER LINE: Steel's sheer rail is not parallel to his decks. On his waterline it stands 19 ft 8 in (5.99 m) afore, 17 ft 0 in (5.18 m) midship and 22 ft 11 in (6.99 m) abaft, and the model's sheer, parallel to the deck 6 ft 9 in over it, stands 6.00, 5.39 and 6.00 m: 0.2 m high midship and 1.0 m low at the after perpendicular. The model's side above the sheer is the islands' wall, whose tops are Steel's (islands.list[].poop), so the shape of the ship is his; the line where the shell ends and the wall begins, and the paint that rides it, are not. STEM: Steel's stem head is 35 ft 9 in over the rabbet, 17 ft 5 in (5.31 m) over his waterline; the model's head of the bow stands at the sheer at u 0. LOWER TIER: his lower sills stand 1.83 m over the water; the model's lower tier is a class row in its ochre band, about 2.0 m.",
+          "waterlineOverRabbetFt": [
+            18,
+            4
+          ],
+          "sheerRailOverRabbetFt": {
+            "afore": [
+              38,
+              0
+            ],
+            "midships": [
+              35,
+              4
+            ],
+            "abaft": [
+              41,
+              3
+            ]
+          },
+          "driftsFt": {
+            "driftRailForward": [
+              1,
+              9
+            ],
+            "driftRailAft": [
+              2,
+              4
+            ],
+            "mainDrift": [
+              1,
+              9
+            ],
+            "fifeRailAft": [
+              1,
+              6
+            ],
+            "planksheerForward": [
+              0,
+              9
+            ],
+            "planksheerAft": [
+              2,
+              6
+            ],
+            "planksheerThick": [
+              0,
+              3
+            ]
+          }
+        },
+        "cheeks": {
+          "stemGapM": 0.762,
+          "armSideM": 3.581,
+          "armKneeM": 1.905,
+          "lower": {
+            "sidedM": [
+              0.3048,
+              0.1778
+            ],
+            "mouldedM": [
+              0.3556,
+              0.127
+            ]
+          },
+          "upper": {
+            "sidedM": [
+              0.2794,
+              0.1524
+            ],
+            "mouldedM": [
+              0.3302,
+              0.1207
+            ]
+          },
+          "boltsEach": 12,
+          "boltDiaM": 0.0318,
+          "heightsFt": {
+            "lowerCheekLowerSideAtStem": [
+              26,
+              3
+            ],
+            "mainRailUpperSideAtStem": [
+              34,
+              0
+            ]
+          },
+          "laidFrom": "hawse",
+          "sourceYear": 1805,
+          "kneeRisePerM": 0.12,
+          "kneeCurve": 0.06,
+          "kneeRiseFrom": "CLASS: the rise of the arms on the knee of the head (kneeRisePerM, kneeCurve) continues the bow's sheer, 0.12 m per m, and adds a lift of 0.06 m per m squared. Steel's Plan of the Head (Plate 38) would give it, and it is not online (r375).",
+          "provenance": "RECORDED, r377. Steel, Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee), the 74-gun column. Folio XLIX (BookReader leaf 583, build/staging/r377/dl/leaf583.jpg, 3013 px across; crop l583-cheeks.png): CHEEKS in number on each side two; distance between the cheeks on a square at stem 2 ft 6 in; arms of the cheeks, length on the side 11 ft 9 in, length on the knee at least 6 ft 3 in; lower cheek sided at the after end 1 ft 0 in, fore end 0 ft 7 in, moulded along the side 1 ft 2 in, fore end 0 ft 5 in; upper cheek sided at the after end 0 ft 11 in, fore end 0 ft 6 in, moulded along the side 1 ft 1 in, at fore end 0 ft 4 3/4 in; cheeks to be bolted each with twelve bolts, 1 1/4 in. Folio XLVIII (leaf 581, crop l581-head.png), height from the upper edge of the rabbet of the keel to the lower side of the lower cheek at the stem 26 ft 3 in, to the upper side of the main rail at the stem 34 ft 0 in. A cheek is a knee whose two arms lie in one nearly level plane, so its siding is its depth and its moulding its standing-off from the side: Book II's sheer draught sets off 'the siding or depth of the cheek' on the sheer plan (djvu line 15826). Book II (line 15309), for the 80 and the 74: 'the situation of the hawse-holes may here determine the position of the upper edge of the lower cheek'; and (line 16546) the holes' 'diameter between the cheeks, leaving sufficient substance for the bolster'. The model centres the 2 ft 6 in gap on the holes' line at the stem. A 17 in hole in a 1 1/2 in pipe then has 5 in of bolster above and below it, the figure Steel gives for the bolster under the hawse-holes of a 64 (line 15332).",
+          "contested": "The heights over the keel's rabbet are not used to place the cheeks, because they do not fit the model's bow. Steel's lower cheek stands 7 ft 9 in (2.362 m) under his main rail's upper side at the stem. The model's head rails are CLASS, and its main rail's top stands 3.39 m over the lower cheek's lower side at the stem, 1.03 m more than Steel's (userData.headRead). The cheeks are laid from the hawse-holes, whose height is itself CLASS (hawse.height). Registered on the taffrail (the r357 anchor), Steel's 26 ft 3 in puts the lower cheek's lower side 0.91 m above the waterline; the model's stands at 2.82 m, 1.91 m higher. The arms on the knee are short of Steel's 'at least' 6 ft 3 in (1.905 m): the lower cheek's is 1.08 m and the upper's 1.81 m. The model's knee of the head is CLASS and narrows toward the stem at those heights, so each arm stops 5 cm inside its fore edge, and its depth and moulding there are what the taper of its recorded length gives at that point. Steel's sheer is higher aft and lower forward than the model's, and only his sheer draught (Plate 1, not online) would settle the bow."
+        },
+        "cathead": {
+          "sidedM": 0.4445,
+          "deepM": 0.4191,
+          "stivePerFt": 0.5,
+          "outM": 2.5908,
+          "inM": 2.5908,
+          "plan": "square",
+          "seat": "islandDeck",
+          "sheaves": 3,
+          "sheaveDiaM": 0.381,
+          "sheaveThickM": 0.0571,
+          "provenance": "RECORDED, r373. Steel, Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee), Folio XLVI, Forecastle continued, the 74-gun column, read off the page scan (BookReader leaf 577, build/staging/r373/dl/leaf577.jpg, 3013 px across the folio, about 60 px to a table row): CATHEADS fore and aft 1 ft 5 1/2 in, deep 1 ft 4 1/2 in (rows U, X); 'to stand square with the bow, and to stive upwards in every foot' 0 ft 6 in (row Y); length without board ('or sufficient to swing the anchor clear of the bow') 8 ft 6 in, and within board from the outside of the timber 8 ft 6 in (rows Z, A); three sheaves in the outer end, 1 ft 3 in diameter and 2 1/4 in thick (rows C-E). The seat is Steel's Book II, the sheer draught (djvu text line 15874): the cathead 'to stive upwards ... observing that the lower part comes on the plank of the deck at the side', the forecastle deck, Steel's glossary placing the catheads 'at the fore part of the forecastle'. The model seats the beam's underside on the forecastle deck (islandDeck) where its axis crosses the side at the sheer, and turns it square to the side's plan tangent there. NOT DRAWN: the knee at the aftside of the cathead (rows F-H, sided 7 1/4 in, arms 4 ft 9 in and 3 ft 6 in), which lies inboard under the forecastle; the supporter under the beam is drawn as a CLASS block, Steel gives no table row for it."
+        },
+        "channels": {
+          "masts": [
+            {
+              "mast": "fore",
+              "lenM": 9.296,
+              "foreM": 0.229,
+              "breadthM": 0.508,
+              "thickInM": 0.152,
+              "thickOutM": 0.114,
+              "tPlates": 5
+            },
+            {
+              "mast": "main",
+              "lenM": 11.43,
+              "foreM": 0.254,
+              "breadthM": 0.508,
+              "thickInM": 0.152,
+              "thickOutM": 0.114,
+              "tPlates": 6
+            },
+            {
+              "mast": "mizzen",
+              "lenM": 5.944,
+              "foreM": 0.152,
+              "breadthM": 0.508,
+              "thickInM": 0.127,
+              "thickOutM": 0.102,
+              "tPlates": 4
+            }
+          ],
+          "upperEdge": "topTimberLine",
+          "provenance": "READ, r365, from Steel, The Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee), Folio LIII, 'Outboard', leaf 592 (build/staging/r365/steel/leaf0592.jpg, 3013 x 3946 px), the 74-gun column. Main channel: 37 ft 6 in long; 6 in thick at the inner edge and 4 1/2 in at the outer; 1 ft 8 in broad, 'or sufficient to clear the shrouds of the roughtree rail'; its foremost end 10 in afore the centre of the main mast; its upper edge 'well' with the upper edge of the sheer rail, or top-timber line (the three-deckers' columns put it 5 ft 3 in and 4 ft 5 in below); 9 bolts; six iron T-plates under it. Fore channel: 30 ft 6 in; 6 and 4 1/2 in; 1 ft 8 in; its upper edge 'in the same range as the main channel'; its foremost end 9 in afore the fore mast; five T-plates. Mizzen channel: 19 ft 6 in; 5 and 4 in; 1 ft 8 in; its foremost end 6 in afore the mizzen mast; four T-plates. Steel's sheer-draught instructions (Book II, the 1822 text) say the same of every channel: 'placing their upper edges, next the side, in a line with the upper edge of the sheer-rail'. Eckersberg's Asow (1828; build/staging/r312/plates/asow.jpg, crop r365/asow-778-6x.png) draws the channels so: a dark timber at the top of the upper ochre band, over the upper-deck ports, with the chains running down across the band between the ports. ON THIS MODEL the top of that band is the hull's sheer (paintBands, freeboard 5.4 m, r340), and Asow's channel stands on it, so each channel's underside at the side is laid on the sheer and its upper edge, the top-timber line, a channel's depth over it. r340 read the band's top as the rail cap at the top of the side; the plate at 6x shows the channel there instead.",
+          "contested": "The mizzen channel's height is blank in Steel's 74 column (the 80's and 50's columns read 'well' with the main channel's range); the model lays it in the main channel's range. The shrouds' deadeyes are spread at an even pitch over each whole channel. On the ship the after part of each channel also took the backstays' deadeyes, which the model sets up at the side 0.2 L abaft the mast, so the shrouds stand further apart than they did. The chains and Steel's T-plates under each channel are not drawn. The model's waist is 1.5 m deep under its sheer (deck.belowSheerM), and its top-timber line therefore 1.65 m, where Steel's Folio XXXII gives 6 ft 9 in (2.06 m); Steel's stern heights, registered on the taffrail, agree with the model's deck (A-GALLERY-AS-RECORDED (e)), so the 0.41 m is in the side above the band, which the model does not draw. Not reconciled."
+        },
+        "paintBands": {
+          "bands": [
+            [
+              "black",
+              0.0,
+              0.315
+            ],
+            [
+              "ochre",
+              0.315,
+              0.565
+            ],
+            [
+              "black",
+              0.565,
+              0.722
+            ],
+            [
+              "ochre",
+              0.722,
+              0.926
+            ],
+            [
+              "black",
+              0.926,
+              1.0
+            ]
+          ],
+          "of": "the freeboard over the load waterline",
+          "provenance": "PLATE READ, r340-r341: C. W. Eckersberg, 'The Russian Ship of the Line Asow and a Frigate at Anchor in the Roads of Elsinore' (1828, SMK), the Commons Google Art Project file at the 1920 px thumb (build/staging/r312/plates/asow.jpg, about 30 px/m at the mizzen). Read up two columns (x 800-830 and x 880-910), an ochre pixel being one where R - B > 28, the bands agree to 0.01 as fractions of the height from the waterline to the top of the upper ochre band: black 0-0.34, ochre 0.34-0.61, black 0.61-0.78, ochre 0.78-1.0. The upper ochre band runs up to the black rail cap at the top of the side, so that height is taken as the record's freeboard. BOUNDS: the ratios are scale-free and good to about 0.01; the plate's metres carry about 20% (the top of the band reads 4.8-5.1 m against the record's 5.4 m). Asow is a Russian 74 of 1826; the class's British dark is Crick-Smith's grey, and the shader keeps that colour. r380: THE TOP OF THE UPPER OCHRE BAND IS TAKEN AT ASOW'S OWN HEIGHT, 4.95 m over the water (the plate reads 4.8-5.1 m), and no longer at the record's freeboard. The fractions above are the plate's, multiplied by 4.95/5.345, with the black rail cap over them. CHECK, on Steel's waterline: his upper ports stand from 3.90 m (the deck plus 2 ft 0 in) to 4.71 m, and the plate's upper ochre band then runs from 3.86 to 4.95 m; his lower sills stand at 1.83 m (6 ft 0 in), and the lower band runs from 1.68 to 3.02 m. With the band's top at the freeboard (5.4 m) the same ports' sills would have stood 0.3 m down in the black between the bands.",
+          "bandTopM": 4.95
+        },
         "wale": {
           "finish": "tarred",
           "finishProvenance": "PLATE READ, r340: Eckersberg's Asow (see paintBands) paints the side black from the waterline to the lower ports and between the tiers, where the wales run; no wale shows a lighter tone than the band it runs in. Research/WALE-FINISH.md."
@@ -4907,11 +5482,212 @@
           "provenance": "RECORDED, r380: Steel (1805), Folio XXXII row H, the 74's column (leaf 550): the waist 6 ft 9 in (2.057 m) deep from the upper side of the plank at the lowest place. The deck's own level is Steel's, on his waterline (sheerTable.waterlineOverRabbetFt): 3.33 m over the water at the side in midships. r342 had derived 1.5 m from Eckersberg's Asow, as follows; its ports were placed as fractions of a freeboard that r380 found the plate does not give (paintBands.provenance). The wood's species is not read. r342: DERIVED, r342, from the upper tier of ports, which r341 placed off Eckersberg's Asow (1828; Commons GAP 1920 px thumb, build/staging/r312/plates/asow.jpg, about 30 px/m at the mizzen, 44 px/m on the side near the quarter). On a two-decker the deck in the waist is the UPPER GUN DECK, and the upper tier's ports open over it. The model's upper port is centred at 0.89 of the freeboard (4.81 m over the load waterline amidships) and stands 0.65 m tall, so its sill is at 4.48 m. The plate's sills, read up the upper ochre band at plate column 778 (band rows 1900-1950, sill about row 1933), stand about 4.6 m. A port's sill stood about two feet (0.61 m) over the deck it served: that is a CLASS figure, not read off Asow. 4.48 - 0.61 = 3.87 m and 4.6 - 0.61 = 4.0 m; the record takes 3.9 m, 1.5 m under the rail at the top of the side (5.4 m), contested by about 0.1 m. The side above the deck is the waist's bulwark, open to the sky on the plate between the forecastle and quarterdeck barricades. The deck is wood: a ship of this date was laid with fir or oak plank; the species is not read. NOT MODELLED: the forecastle and the quarterdeck, which Asow draws as barricades standing above the waist rail at the bow and the quarter. The deck here follows the sheer 1.5 m under it the whole length, so at the bow and the stern it lies where those decks' barricades should be, not at those decks' own height."
         },
         "fifeRail": {
-          "provenance": "NO PLATE SHOWS THE FOOT OF ANY OF HER MASTS; the fife rails are drawn to CLASS figures (the rail 0.10 m over the pin rail; 0.55 m before the mast and 0.85 m abaft it; 0.70 m off each side; a pin every 0.25 m; a U open aft), and the card says so. Asow (1828) is seen from the starboard quarter and her waist bulwark hides the deck; no deck plan or model plate of a 74's upper deck has been read."
+          "provenance": "The fife rail is drawn at the foot of the mizen mast only (r386): the fore and main masts have the bitts of hull.mastBitts. Steel gives the mizen two knees on the roundhouse, one on each side of the mast, sided 7 1/2 in, 3 ft 0 in over the deck, with an iron pin through each and no cross-piece (Folio XLV, leaf 575; Book II, djvu 17616). Two pins are too few for the ten ropes that come down this mast in the model. Steel belays topsail buntlines to the shrouds, where the model has no place for them yet, so the class fife rail stays: the rail 0.10 m over the pin rail, 0.55 m before the mast and 0.85 m abaft it, 0.70 m off each side, a pin every 0.25 m, a U open aft. No plate shows the foot of this mast."
         },
-        "quarterGallery": {"heightsFt": {"lowerCounter": [30, 9], "upperCounter": [34, 3], "lowerBreastrail": [42, 6], "breastrailOverDeck": [3, 4], "taffrailTop": [50, 6], "taffrailDepth": [3, 4]}, "storeys": [{"name": "lower", "rimFt": [13, 0], "lightsFt": [[3, 6], [2, 10]]}, {"name": "upper", "rimFt": [10, 3], "lightsFt": [[3, 2], [2, 5]]}], "projectionM": 0.76, "projectionFromProvenance": "class: Steel's table gives the balconies' projection aft of the side counter timber (3 ft 3 in) and not the gallery's off the side; 2 ft 6 in is taken", "pierM": 0.25, "registerOn": "waterline", "provenance": "RECORDED, r357, from David Steel, The Elements and Practice of Naval Architecture (1805), 1822 edition, Folio LI, the 74-gun column, read off the page scan (archive.org elementspractice00stee, BookReader leaf 588, saved at 2/3 scale as build/staging/r356/steel/folioLI-stern.jpg, about 2000 px for the page; the figures are printed type and read without ambiguity). Heights over the upper side of the rabbet of the keel: touch of the lower counter at the middle line 30 ft 9 in, of the upper counter 34 ft 3 in, upper part of the lower balcony breastrail 42 ft 6 in (3 ft 4 in over the plank of the deck), upper part of the taffarel 50 ft 6 in. Length of the lower gallery rim from the aft part of the side counter timber 13 ft 0 in, of the upper 10 ft 3 in. Lower gallery lights 3 ft 6 in on the rake by 2 ft 10 in on the square; upper 3 ft 2 in by 2 ft 5 in. r380: the heights are laid off from Steel's load waterline, 18 ft 4 in over the rabbet (sheerTable.levelProvenance). The taffrail's top then stands 9.80 m over the water and the balcony's deck (42 ft 6 in less 3 ft 4 in) at 6.35 m, the quarterdeck's plank at the middle line: the model's quarterdeck at the stern plus Steel's 8 1/2 in round-up. r357 had hung them from the island's top at the stern, 1.5 m too low, and took the upper deck for the balcony's. STOREYS, Book II (djvu lines 15935-15980): the lower gallery stands between the lower rim, at the second counter, and the middle stool, which 'answers to the footspace rail' of the balcony on the end of the quarterdeck; the upper gallery's rim rail ranges 'aft to the balcony breast-rail', and the finishing runs up to the top of the side. So the lower storey stands from the upper counter (34 ft 3 in) to the quarterdeck, and the upper from the quarterdeck to the roundhouse, its lights on the breastrail's line. The taffarel is 3 ft 4 in deep (row G). The projection off the side, the pier between lights and each light's sill over its floor are class figures; the table does not give them.", "contested": "Steel's stern is narrower than the model's.", "contestedProvenance": "MEASURED, r357, on the built hull: Steel gives the breadth of the stern at the height of the top timber line as 25 ft 0 in (7.62 m); the model's stern at the sheer is 8.50 m across (half-breadth 4.25 m at u 1). The stern's breadth was not changed. r380: the upper lights' sills stand 5 mm under the breastrail's 3 ft 4 in, which leaves 0.12 m between their heads and the roundhouse's deck. Steel draws three lights to a gallery with munions about twelve inches broad; the model fits as many as the rim holds at 0.25 m. The balcony itself (3 ft 3 in aft of the counter timber) is not drawn.", "quarterDeckRoundUpM": 0.216}, "side": {"atDeckM": 0.514, "atCoverM": 0.356, "sternM": 0.25, "waterwayFromSkinM": 0.387, "waterwayBroadM": 0.279, "provenance": "READ, r356, from Steel, The Elements and Practice of Naval Architecture (1805; the 1822 edition, archive.org elementspractice00stee, page scans at 2954-3013 x 3946 px, the 74-gun column of each table). AT THE UPPER DECK, 20 1/4 in (0.514 m): outside, the channel wale, 5 in thick (Folio VIII; its lower edge works down to the stops of the lower-deck ports, so the wale's 3 ft breadth spans the upper deck's height); the frame, the upper futtock moulded 10 1/4 in at the upper deck (Folio VI); inside, the upper deck's spirketting, 5 in at its lower edge (Folio XXXV). AT THE QUARTERDECK AND FORECASTLE, 14 in (0.356 m): outside, the sheer strake, 4 in (Folio VIII); the top timber moulded 7 in 'in the range of the Quarter Deck' and of the Forecastle (Folio VI); inside, the stuff between the ports or quickwork, 3 in (Folio XXXV). Steel tables no separate inside stuff for the quarterdeck, so the upper deck's quickwork is taken for it. THE STERN, 0.25 m: the right after counter timbers that form the stern lights, moulded 1 ft 1 in at their heels and 8 in at their heads (Folio LI); between the upper deck (39 ft 2 in over the rabbet of the keel, 3 ft 4 in under the lower balcony's breastrail at 42 ft 6 in) and the quarterdeck they are about 10 in, read on a straight taper between the lower counter (30 ft 9 in) and the taffrail (50 ft 6 in); that taper is an assumption, and Steel gives no plank for the stern. THE BOW at the forecastle takes the side's figure at the cover (the top timber in the range of the forecastle). Each figure is one 74 of Steel's tables, not read off Bellona or Asow. THE WATERWAY: 5 in thick and 11 in broad at the upper deck (Folio XXXV). Steel's spirketting is 'wrought within side upon the ends of the beams or waterways' (his glossary), so the waterway runs under the spirketting to the frame: its outboard edge stands 15 1/4 in (0.387 m, the wale and the futtock) inside the outer plank, and its inboard edge 26 1/4 in (0.667 m).", "contested": "The model draws this side as a skin with no thickness; its waterway lies 0.00-0.36 m inside it, not 0.39-0.67 m.", "contestedProvenance": "The model does not draw this side. It draws the 74's side as one skin with no thickness. Measured on the built hull in r356 (r356_inset.js): the waterway lies 0.00-0.36 m inside the skin, where Steel puts it 0.39-0.67 m in; the bulwark stanchions reach 0.21 m in; the pin rail stands 0.20-0.36 m in. The parts under the forecastle and quarterdeck are lit as covered from 0.25 m inside the skin (COVER_SIDE_M, a tolerance for the drawn skin), not from Steel's 0.514 m: taken at 0.514 m, the drawn waterway under the quarterdeck would be lit as open sky (292 of its 728 vertices counted under a cover fall to 4). Drawing the side at Steel's thickness, with the waterway, spirketting and port linings at their places, is not done."},
-        "gunCarriage": {"paint": "red", "provenance": "FORM per Falconer 1769 (CANNON, pl. VII figs. 16-17; build/staging/r172/falconer.txt): two cheeks joined by a transom and two axletrees on four solid trucks. The transom is two shot diameters high and one broad, over the fore axletree at the middle of the cheeks' height. The trucks are as broad as the cheeks. The cheeks' height and the trucks' diameter are set by the port's height over the deck. The model takes the gun's axis at the port's centre and builds the carriage down from it to the deck it stands on. It is drawn for every gun whose axis stands over the weather deck: the quarterdeck's fourteen and the upper tier's, which stand 0.9 m over the upper deck and are seen inboard in the waist and under the islands' edges. The lower tier is under the upper deck and takes none. The shot's diameter is taken as the breech's outer radius over 1.75. CLASS figures: the cheeks' three steps, the trucks' diameters (0.22 of the axis's height over the deck, the hind trucks 0.9 of the fore) and the carriage's length (from 0.06 m inside the barricade to 0.05 of the barrel's length short of the breech). PAINT red, CLASS: the capstan's reading off Bellona's model (capstanProvenance, red-ochre like the inner works); the plate does not resolve the quarterdeck's carriages. DRAWN in r382: the breechings, the gun tackles with their blocks, bolts and falls, and the cap-squares (Steel 1794, GUN-TACKLES; Falconer, BREECHING and CANNON pl. VII). NOT DRAWN: the train tackles, the quoin's handle, the muzzle lashing."},
-        "islands": {"finish": "tarred", "railM": 1.5, "provenance": "PLATE READS, r343. SPANS off SLR0338, the RMG contemporary model of Bellona (1760), a Slade 74 and the record's sub-type: quarter plate l5785_003 (1280 px; build/staging/r171/bellona-qtr-l5785_003.jpg). On the deck-level line the stem head stands at plate x 185 and the taffrail at x 1090. The forecastle's breastwork stands at x 405 and the quarterdeck's breast rail at x 555. The upper tier's port pitch grows from about 45 px at the bow to 55 px at the stern, so the plate is foreshortened about 20% along her length; x was corrected for that as a linear growth of scale, which puts the forecastle's end at u 0.26 and the quarterdeck's breast at u 0.43, each contested by about 0.02 u (1 m) for the correction. The model shows the waist open between them, with the jeer capstan in it. HEIGHTS: Bellona lays both decks about level with the top of the side. C. W. Eckersberg's Asow (1828, SMK; Commons GAP 1920 px thumb, build/staging/r312/plates/asow.jpg) shows the quarterdeck's black barricade standing about 2.2 m over the waist rail at plate column 640-700 (rows 1800 to 1898 at about 44 px/m), and the forecastle's panelled barricade about 1.3 m over it at columns 840-900 (rows 1865-1900, at a scale this far forward that the plate does not give; contested). HEIGHTS ON STEEL'S WATERLINE (r380): the upper deck came down 0.57 m and the waist rail 0.05 m, so each raised deck now stands 0.03-0.10 m over the waist rail, as Bellona lays them. The forecastle's barricade is still 1.12 m over its deck, 1.15 m over the rail (Asow reads about 1.3 m; Steel's planksheer, Folio LV, is 2 ft 9 in, 0.84 m, over the sheer rail, with timber-heads over it, so this height is contested). The quarterdeck's is carried to its ports' heads (1.32 m) and a 3 in planksheer, 1.40 m over its deck; Asow's 2.2 m over the waist rail is at the quarter, where Steel's roundhouse side stands 2.0 m over the sheer rail. What follows is r343's and r358's account of the older heights. Each top follows the sheer (overSheerM): the quarterdeck's 2.0 m over the waist rail is Asow's 2.2 m rounded down for the reading error, and the forecastle's 1.7 m is a CLASS figure (a deck 0.5 m over the rail and a 1.2 m barricade), because Asow's 1.3 m would leave a barricade lower than a man's waist and the plate does not give the scale there. DECKS (r358, overDeckM): Steel, Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee), Folio XXXII, Upper Deck continued, 74-gun column, read off the page scan (leaf 550, build/staging/r358/steel/leaf0550.jpg): the height from the upper side of the upper deck's plank to the upper side of the quarterdeck's beam in midships is 6 ft 10 in afore and 7 ft 0 in abaft; to the forecastle's beam 6 ft 7 in afore and abaft. Each deck is that height plus its plank, 3 in, which is the upper deck's plank in the same table (row A). For the quarterdeck the 3 in is RECORDED (r359): Folio XLI row L gives its plank 3 in thick under the beams' round-up (8 1/2 in), and Folio XLIII row Y gives the flat of the quarterdeck, of Prussian deal, 3 in thick (leaves 568 and 572, build/staging/r359/steel/). The forecastle's plank is still the upper deck's 3 in, ASSUMED. Folio XLII also gives a 74 a roundhouse (a poop): its beam 6 ft 6 in afore and 6 ft 8 in abaft over the quarterdeck's plank. r358 read Folio XXXII's blank roundhouse rows (D, E) as 'no roundhouse'. Those rows are blank in every column, the three-deckers' included: Folio XLII measures the roundhouse from the quarterdeck instead. Afore and abaft are put at the island's two ends. The barricade is what stands between that deck and the top: 1.34 m at the quarterdeck's fore end, 1.29 m at the stern, 1.12 m on the forecastle. Until r358 each deck was laid at the top less a recorded railM, 2.0 m over the upper deck, the class's figure (6 ft 6 in to 7 ft, Steel 1794). The same table gives the depth of the waist as 6 ft 9 in (2.06 m), which is deck.belowSheerM from r380. Bellona shows the poop from about u 0.63; Steel's length puts the roundhouse's fore end at about u 0.73. The breast rail at each end facing the waist stands 1.0 m over its deck, a CLASS figure. FINISH: tarred black, as Asow paints both barricades; Bellona's open rails are the 1760 fashion, and the record's paint is Asow's. NOT DRAWN: the gangways along each side of the waist joining the two decks (both plates show them), and the forecastle's guns. The quarterdeck's ports and guns are drawn from r359 (Quarterdeck.ports). ENDS (r345): each deck's end facing the waist is open below it, as on a two-decker of the 1760s: the half deck under the quarterdeck and the galley's space under the forecastle open on the waist. Bellona's model shows the jeer capstan's bars reaching in under the forecastle's edge. This is a CLASS reading; the plate does not show the space under the forecastle at a scale that settles it. The beam under each deck's end is not drawn.", "list": [{"name": "Forecastle", "what": "Forecastle: a deck over the bow, 2.1 m over the upper deck, behind a 1.1 m barricade", "u": [0.0, 0.26], "overSheerM": [1.146, 1.146], "breastM": 1.0, "spritHeel": "main", "overDeckM": [2.083, 2.083]}, {"name": "Quarterdeck", "what": "Quarterdeck: a deck over the after part of the ship, 2.2 m over the upper deck, behind a 1.4 m barricade. Its after half runs on under the roundhouse", "u": [0.43, 1.0], "overSheerM": [1.5, 1.55], "breastM": 1.0, "overDeckM": [2.159, 2.21], "ports": {"n": 7, "wM": 0.838, "hM": 0.762, "sillM": 0.559, "u": [0.458, 0.914], "capM": 0.05, "contested": "Steel's planksheer along the quarterdeck stands 3 ft 4 in (1.02 m) over the sheer rail; the model's barricade is carried to the ports' heads, 1.50 m over its sheer."}, "portsProvenance": "RECORDED, r359. Steel, Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee), Folio XLII, Quarter Deck continued, 74-gun column, read off the page scan (leaf 570, build/staging/r359/steel/leaf0570.jpg): gun ports, seven on each side, 2 ft 9 in fore and aft and 2 ft 6 in deep (rows C-E); the height from the upper side of the plank to the port sills, 1 ft 10 in (row A). Row F gives no number for a 74's carronade ports on the quarterdeck, though row B gives their sill, 0 ft 11 in; none are drawn. STATIONS: Steel gives the number and the size, not where the ports stand. The model spaces the seven centres evenly from u 0.458 to u 0.914: the first port's fore edge 1.0 m abaft the breast (u 0.43), the last port's after edge 0.6 m before the quarter gallery's lower storey (x 23.13 m). This is a CLASS spacing; Bellona's model (SLR0338) shows open rails at this height and Asow's plate does not resolve the barricade's ports. HEAD (contested): the sill plus the depth puts the head 1.32 m over the quarterdeck; the barricade's top is Asow's reading (overSheerM), which leaves it 1.30-1.34 m over the deck at the ports. Each port is cut no higher than 0.05 m under the top (capM), the capping's depth, so the head stands 0.03-0.08 m lower than Steel's figure; the build reports the cut per port (clipM). GUNS: one in each port, the tier guns' barrel at three quarters of their length and bore. From r360 each stands a third of its length outboard of the barricade, on a truck carriage (hull.gunCarriage). Steel's table does not name the quarterdeck's guns.", "poop": {"name": "Roundhouse", "what": "Roundhouse: a deck over the after half of the quarterdeck, 2.05 m over it, with the cabins under it. It runs 15.5 m forward from the stern (Steel, 1805)", "lengthM": 15.545, "overDeckM": [2.045, 2.096], "overSheerM": [2.247, 3.06], "roundUpM": 0.229, "plankM": 0.0635, "breastBeamM": [0.305, 0.254], "railM": 0.914, "provenance": "RECORDED, r380. Steel, Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee), the 74-gun column. Folio XLII (leaf 570): height from the upper side of the quarterdeck's plank to the upper side of the roundhouse's beam at the middle line, 6 ft 6 in afore and 6 ft 8 in abaft. Folio XLIV (leaf 573; build/staging/r380/dl/leaf573.jpg, crop l573-roundhouse.png): length from the aftside of the stern timber to the foreside of the foremost beam 51 ft 0 in (row X); beams to round up 9 in (Y); plank 2 1/2 in (Z); the breast beam sided 1 ft 0 in and 10 in deep (I, K). Each deck height is the beam's plus the plank. THE TOP OF THE SIDE (overSheerM), Folio LV (leaf 595, crop l595-rails.png): the drift rail aft 2 ft 4 in over the sheer rail, the fife rail 1 ft 6 in over it, the planksheer's underside 2 ft 6 in over that, and the planksheer 3 in: 6 ft 7 in over the sheer rail. CHECK: Book II (djvu line 15708) says the line of the top of the side 'shall touch the round-house deck at the side, at the fore part', with the planksheer over it. At the roundhouse's fore end (128 ft abaft the foremost perpendicular) Steel's roundhouse deck at the side stands 6 ft 4 in over his sheer rail, and 3 in of planksheer makes 6 ft 7 in. The two routes agree to the inch. overSheerM is that line less the model's own sheer, which is parallel to the deck (sheerTable.contested): 2.247 m at the fore end and 3.06 m at the stern, 9.1 m over the water. Eckersberg's Asow reads the quarter's barricade 2.2 m over the waist rail. CLASS: the bulkhead's two doors, its set-back of 0.5 m from the beam, and the breast rail's height, taken from the quarterdeck's 3 ft 0 in (Folio XLIV row A). NOT DRAWN: Steel's eight or six carronade ports, 3 ft 2 in by 2 ft 9 in (the folio gives their number, 'eight or six', and not their stations; their depth exceeds the side's height over the deck at the fore end), the cabins behind the bulkhead, the ladders, and the hance, 2 ft 0 in afore the foremost beam (Folio LVI)."}}]}
+        "quarterGallery": {
+          "heightsFt": {
+            "lowerCounter": [
+              30,
+              9
+            ],
+            "upperCounter": [
+              34,
+              3
+            ],
+            "lowerBreastrail": [
+              42,
+              6
+            ],
+            "breastrailOverDeck": [
+              3,
+              4
+            ],
+            "taffrailTop": [
+              50,
+              6
+            ],
+            "taffrailDepth": [
+              3,
+              4
+            ]
+          },
+          "storeys": [
+            {
+              "name": "lower",
+              "rimFt": [
+                13,
+                0
+              ],
+              "lightsFt": [
+                [
+                  3,
+                  6
+                ],
+                [
+                  2,
+                  10
+                ]
+              ]
+            },
+            {
+              "name": "upper",
+              "rimFt": [
+                10,
+                3
+              ],
+              "lightsFt": [
+                [
+                  3,
+                  2
+                ],
+                [
+                  2,
+                  5
+                ]
+              ]
+            }
+          ],
+          "projectionM": 0.76,
+          "projectionFromProvenance": "class: Steel's table gives the balconies' projection aft of the side counter timber (3 ft 3 in) and not the gallery's off the side; 2 ft 6 in is taken",
+          "pierM": 0.25,
+          "registerOn": "waterline",
+          "provenance": "RECORDED, r357, from David Steel, The Elements and Practice of Naval Architecture (1805), 1822 edition, Folio LI, the 74-gun column, read off the page scan (archive.org elementspractice00stee, BookReader leaf 588, saved at 2/3 scale as build/staging/r356/steel/folioLI-stern.jpg, about 2000 px for the page; the figures are printed type and read without ambiguity). Heights over the upper side of the rabbet of the keel: touch of the lower counter at the middle line 30 ft 9 in, of the upper counter 34 ft 3 in, upper part of the lower balcony breastrail 42 ft 6 in (3 ft 4 in over the plank of the deck), upper part of the taffarel 50 ft 6 in. Length of the lower gallery rim from the aft part of the side counter timber 13 ft 0 in, of the upper 10 ft 3 in. Lower gallery lights 3 ft 6 in on the rake by 2 ft 10 in on the square; upper 3 ft 2 in by 2 ft 5 in. r380: the heights are laid off from Steel's load waterline, 18 ft 4 in over the rabbet (sheerTable.levelProvenance). The taffrail's top then stands 9.80 m over the water and the balcony's deck (42 ft 6 in less 3 ft 4 in) at 6.35 m, the quarterdeck's plank at the middle line: the model's quarterdeck at the stern plus Steel's 8 1/2 in round-up. r357 had hung them from the island's top at the stern, 1.5 m too low, and took the upper deck for the balcony's. STOREYS, Book II (djvu lines 15935-15980): the lower gallery stands between the lower rim, at the second counter, and the middle stool, which 'answers to the footspace rail' of the balcony on the end of the quarterdeck; the upper gallery's rim rail ranges 'aft to the balcony breast-rail', and the finishing runs up to the top of the side. So the lower storey stands from the upper counter (34 ft 3 in) to the quarterdeck, and the upper from the quarterdeck to the roundhouse, its lights on the breastrail's line. The taffarel is 3 ft 4 in deep (row G). The projection off the side, the pier between lights and each light's sill over its floor are class figures; the table does not give them.",
+          "contested": "Steel's stern is narrower than the model's.",
+          "contestedProvenance": "MEASURED, r357, on the built hull: Steel gives the breadth of the stern at the height of the top timber line as 25 ft 0 in (7.62 m); the model's stern at the sheer is 8.50 m across (half-breadth 4.25 m at u 1). The stern's breadth was not changed. r380: the upper lights' sills stand 5 mm under the breastrail's 3 ft 4 in, which leaves 0.12 m between their heads and the roundhouse's deck. Steel draws three lights to a gallery with munions about twelve inches broad; the model fits as many as the rim holds at 0.25 m. The balcony itself (3 ft 3 in aft of the counter timber) is not drawn.",
+          "quarterDeckRoundUpM": 0.216
+        },
+        "side": {
+          "atDeckM": 0.514,
+          "atCoverM": 0.356,
+          "sternM": 0.25,
+          "waterwayFromSkinM": 0.387,
+          "waterwayBroadM": 0.279,
+          "provenance": "READ, r356, from Steel, The Elements and Practice of Naval Architecture (1805; the 1822 edition, archive.org elementspractice00stee, page scans at 2954-3013 x 3946 px, the 74-gun column of each table). AT THE UPPER DECK, 20 1/4 in (0.514 m): outside, the channel wale, 5 in thick (Folio VIII; its lower edge works down to the stops of the lower-deck ports, so the wale's 3 ft breadth spans the upper deck's height); the frame, the upper futtock moulded 10 1/4 in at the upper deck (Folio VI); inside, the upper deck's spirketting, 5 in at its lower edge (Folio XXXV). AT THE QUARTERDECK AND FORECASTLE, 14 in (0.356 m): outside, the sheer strake, 4 in (Folio VIII); the top timber moulded 7 in 'in the range of the Quarter Deck' and of the Forecastle (Folio VI); inside, the stuff between the ports or quickwork, 3 in (Folio XXXV). Steel tables no separate inside stuff for the quarterdeck, so the upper deck's quickwork is taken for it. THE STERN, 0.25 m: the right after counter timbers that form the stern lights, moulded 1 ft 1 in at their heels and 8 in at their heads (Folio LI); between the upper deck (39 ft 2 in over the rabbet of the keel, 3 ft 4 in under the lower balcony's breastrail at 42 ft 6 in) and the quarterdeck they are about 10 in, read on a straight taper between the lower counter (30 ft 9 in) and the taffrail (50 ft 6 in); that taper is an assumption, and Steel gives no plank for the stern. THE BOW at the forecastle takes the side's figure at the cover (the top timber in the range of the forecastle). Each figure is one 74 of Steel's tables, not read off Bellona or Asow. THE WATERWAY: 5 in thick and 11 in broad at the upper deck (Folio XXXV). Steel's spirketting is 'wrought within side upon the ends of the beams or waterways' (his glossary), so the waterway runs under the spirketting to the frame: its outboard edge stands 15 1/4 in (0.387 m, the wale and the futtock) inside the outer plank, and its inboard edge 26 1/4 in (0.667 m).",
+          "contested": "The model draws this side as a skin with no thickness; its waterway lies 0.00-0.36 m inside it, not 0.39-0.67 m.",
+          "contestedProvenance": "The model does not draw this side. It draws the 74's side as one skin with no thickness. Measured on the built hull in r356 (r356_inset.js): the waterway lies 0.00-0.36 m inside the skin, where Steel puts it 0.39-0.67 m in; the bulwark stanchions reach 0.21 m in; the pin rail stands 0.20-0.36 m in. The parts under the forecastle and quarterdeck are lit as covered from 0.25 m inside the skin (COVER_SIDE_M, a tolerance for the drawn skin), not from Steel's 0.514 m: taken at 0.514 m, the drawn waterway under the quarterdeck would be lit as open sky (292 of its 728 vertices counted under a cover fall to 4). Drawing the side at Steel's thickness, with the waterway, spirketting and port linings at their places, is not done."
+        },
+        "gunCarriage": {
+          "paint": "red",
+          "provenance": "FORM per Falconer 1769 (CANNON, pl. VII figs. 16-17; build/staging/r172/falconer.txt): two cheeks joined by a transom and two axletrees on four solid trucks. The transom is two shot diameters high and one broad, over the fore axletree at the middle of the cheeks' height. The trucks are as broad as the cheeks. The cheeks' height and the trucks' diameter are set by the port's height over the deck. The model takes the gun's axis at the port's centre and builds the carriage down from it to the deck it stands on. It is drawn for every gun whose axis stands over the weather deck: the quarterdeck's fourteen and the upper tier's, which stand 0.9 m over the upper deck and are seen inboard in the waist and under the islands' edges. The lower tier is under the upper deck and takes none. The shot's diameter is taken as the breech's outer radius over 1.75. CLASS figures: the cheeks' three steps, the trucks' diameters (0.22 of the axis's height over the deck, the hind trucks 0.9 of the fore) and the carriage's length (from 0.06 m inside the barricade to 0.05 of the barrel's length short of the breech). PAINT red, CLASS: the capstan's reading off Bellona's model (capstanProvenance, red-ochre like the inner works); the plate does not resolve the quarterdeck's carriages. DRAWN in r382: the breechings, the gun tackles with their blocks, bolts and falls, and the cap-squares (Steel 1794, GUN-TACKLES; Falconer, BREECHING and CANNON pl. VII). NOT DRAWN: the train tackles, the quoin's handle, the muzzle lashing."
+        },
+        "islands": {
+          "finish": "tarred",
+          "railM": 1.5,
+          "provenance": "PLATE READS, r343. SPANS off SLR0338, the RMG contemporary model of Bellona (1760), a Slade 74 and the record's sub-type: quarter plate l5785_003 (1280 px; build/staging/r171/bellona-qtr-l5785_003.jpg). On the deck-level line the stem head stands at plate x 185 and the taffrail at x 1090. The forecastle's breastwork stands at x 405 and the quarterdeck's breast rail at x 555. The upper tier's port pitch grows from about 45 px at the bow to 55 px at the stern, so the plate is foreshortened about 20% along her length; x was corrected for that as a linear growth of scale, which puts the forecastle's end at u 0.26 and the quarterdeck's breast at u 0.43, each contested by about 0.02 u (1 m) for the correction. The model shows the waist open between them, with the jeer capstan in it. HEIGHTS: Bellona lays both decks about level with the top of the side. C. W. Eckersberg's Asow (1828, SMK; Commons GAP 1920 px thumb, build/staging/r312/plates/asow.jpg) shows the quarterdeck's black barricade standing about 2.2 m over the waist rail at plate column 640-700 (rows 1800 to 1898 at about 44 px/m), and the forecastle's panelled barricade about 1.3 m over it at columns 840-900 (rows 1865-1900, at a scale this far forward that the plate does not give; contested). HEIGHTS ON STEEL'S WATERLINE (r380): the upper deck came down 0.57 m and the waist rail 0.05 m, so each raised deck now stands 0.03-0.10 m over the waist rail, as Bellona lays them. The forecastle's barricade is still 1.12 m over its deck, 1.15 m over the rail (Asow reads about 1.3 m; Steel's planksheer, Folio LV, is 2 ft 9 in, 0.84 m, over the sheer rail, with timber-heads over it, so this height is contested). The quarterdeck's is carried to its ports' heads (1.32 m) and a 3 in planksheer, 1.40 m over its deck; Asow's 2.2 m over the waist rail is at the quarter, where Steel's roundhouse side stands 2.0 m over the sheer rail. What follows is r343's and r358's account of the older heights. Each top follows the sheer (overSheerM): the quarterdeck's 2.0 m over the waist rail is Asow's 2.2 m rounded down for the reading error, and the forecastle's 1.7 m is a CLASS figure (a deck 0.5 m over the rail and a 1.2 m barricade), because Asow's 1.3 m would leave a barricade lower than a man's waist and the plate does not give the scale there. DECKS (r358, overDeckM): Steel, Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee), Folio XXXII, Upper Deck continued, 74-gun column, read off the page scan (leaf 550, build/staging/r358/steel/leaf0550.jpg): the height from the upper side of the upper deck's plank to the upper side of the quarterdeck's beam in midships is 6 ft 10 in afore and 7 ft 0 in abaft; to the forecastle's beam 6 ft 7 in afore and abaft. Each deck is that height plus its plank, 3 in, which is the upper deck's plank in the same table (row A). For the quarterdeck the 3 in is RECORDED (r359): Folio XLI row L gives its plank 3 in thick under the beams' round-up (8 1/2 in), and Folio XLIII row Y gives the flat of the quarterdeck, of Prussian deal, 3 in thick (leaves 568 and 572, build/staging/r359/steel/). The forecastle's plank is still the upper deck's 3 in, ASSUMED. Folio XLII also gives a 74 a roundhouse (a poop): its beam 6 ft 6 in afore and 6 ft 8 in abaft over the quarterdeck's plank. r358 read Folio XXXII's blank roundhouse rows (D, E) as 'no roundhouse'. Those rows are blank in every column, the three-deckers' included: Folio XLII measures the roundhouse from the quarterdeck instead. Afore and abaft are put at the island's two ends. The barricade is what stands between that deck and the top: 1.34 m at the quarterdeck's fore end, 1.29 m at the stern, 1.12 m on the forecastle. Until r358 each deck was laid at the top less a recorded railM, 2.0 m over the upper deck, the class's figure (6 ft 6 in to 7 ft, Steel 1794). The same table gives the depth of the waist as 6 ft 9 in (2.06 m), which is deck.belowSheerM from r380. Bellona shows the poop from about u 0.63; Steel's length puts the roundhouse's fore end at about u 0.73. The breast rail at each end facing the waist stands 1.0 m over its deck, a CLASS figure. FINISH: tarred black, as Asow paints both barricades; Bellona's open rails are the 1760 fashion, and the record's paint is Asow's. NOT DRAWN: the gangways along each side of the waist joining the two decks (both plates show them), and the forecastle's guns. The quarterdeck's ports and guns are drawn from r359 (Quarterdeck.ports). ENDS (r345): each deck's end facing the waist is open below it, as on a two-decker of the 1760s: the half deck under the quarterdeck and the galley's space under the forecastle open on the waist. Bellona's model shows the jeer capstan's bars reaching in under the forecastle's edge. This is a CLASS reading; the plate does not show the space under the forecastle at a scale that settles it. The beam under each deck's end is not drawn.",
+          "list": [
+            {
+              "name": "Forecastle",
+              "what": "Forecastle: a deck over the bow, 2.1 m over the upper deck, behind a 1.1 m barricade",
+              "u": [
+                0.0,
+                0.26
+              ],
+              "overSheerM": [
+                1.146,
+                1.146
+              ],
+              "breastM": 1.0,
+              "spritHeel": "main",
+              "overDeckM": [
+                2.083,
+                2.083
+              ]
+            },
+            {
+              "name": "Quarterdeck",
+              "what": "Quarterdeck: a deck over the after part of the ship, 2.2 m over the upper deck, behind a 1.4 m barricade. Its after half runs on under the roundhouse",
+              "u": [
+                0.43,
+                1.0
+              ],
+              "overSheerM": [
+                1.5,
+                1.55
+              ],
+              "breastM": 1.0,
+              "overDeckM": [
+                2.159,
+                2.21
+              ],
+              "ports": {
+                "n": 7,
+                "wM": 0.838,
+                "hM": 0.762,
+                "sillM": 0.559,
+                "u": [
+                  0.458,
+                  0.914
+                ],
+                "capM": 0.05,
+                "contested": "Steel's planksheer along the quarterdeck stands 3 ft 4 in (1.02 m) over the sheer rail; the model's barricade is carried to the ports' heads, 1.50 m over its sheer."
+              },
+              "portsProvenance": "RECORDED, r359. Steel, Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee), Folio XLII, Quarter Deck continued, 74-gun column, read off the page scan (leaf 570, build/staging/r359/steel/leaf0570.jpg): gun ports, seven on each side, 2 ft 9 in fore and aft and 2 ft 6 in deep (rows C-E); the height from the upper side of the plank to the port sills, 1 ft 10 in (row A). Row F gives no number for a 74's carronade ports on the quarterdeck, though row B gives their sill, 0 ft 11 in; none are drawn. STATIONS: Steel gives the number and the size, not where the ports stand. The model spaces the seven centres evenly from u 0.458 to u 0.914: the first port's fore edge 1.0 m abaft the breast (u 0.43), the last port's after edge 0.6 m before the quarter gallery's lower storey (x 23.13 m). This is a CLASS spacing; Bellona's model (SLR0338) shows open rails at this height and Asow's plate does not resolve the barricade's ports. HEAD (contested): the sill plus the depth puts the head 1.32 m over the quarterdeck; the barricade's top is Asow's reading (overSheerM), which leaves it 1.30-1.34 m over the deck at the ports. Each port is cut no higher than 0.05 m under the top (capM), the capping's depth, so the head stands 0.03-0.08 m lower than Steel's figure; the build reports the cut per port (clipM). GUNS: one in each port, the tier guns' barrel at three quarters of their length and bore. From r360 each stands a third of its length outboard of the barricade, on a truck carriage (hull.gunCarriage). Steel's table does not name the quarterdeck's guns.",
+              "poop": {
+                "name": "Roundhouse",
+                "what": "Roundhouse: a deck over the after half of the quarterdeck, 2.05 m over it, with the cabins under it. It runs 15.5 m forward from the stern (Steel, 1805)",
+                "lengthM": 15.545,
+                "overDeckM": [
+                  2.045,
+                  2.096
+                ],
+                "overSheerM": [
+                  2.247,
+                  3.06
+                ],
+                "roundUpM": 0.229,
+                "plankM": 0.0635,
+                "breastBeamM": [
+                  0.305,
+                  0.254
+                ],
+                "railM": 0.914,
+                "provenance": "RECORDED, r380. Steel, Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee), the 74-gun column. Folio XLII (leaf 570): height from the upper side of the quarterdeck's plank to the upper side of the roundhouse's beam at the middle line, 6 ft 6 in afore and 6 ft 8 in abaft. Folio XLIV (leaf 573; build/staging/r380/dl/leaf573.jpg, crop l573-roundhouse.png): length from the aftside of the stern timber to the foreside of the foremost beam 51 ft 0 in (row X); beams to round up 9 in (Y); plank 2 1/2 in (Z); the breast beam sided 1 ft 0 in and 10 in deep (I, K). Each deck height is the beam's plus the plank. THE TOP OF THE SIDE (overSheerM), Folio LV (leaf 595, crop l595-rails.png): the drift rail aft 2 ft 4 in over the sheer rail, the fife rail 1 ft 6 in over it, the planksheer's underside 2 ft 6 in over that, and the planksheer 3 in: 6 ft 7 in over the sheer rail. CHECK: Book II (djvu line 15708) says the line of the top of the side 'shall touch the round-house deck at the side, at the fore part', with the planksheer over it. At the roundhouse's fore end (128 ft abaft the foremost perpendicular) Steel's roundhouse deck at the side stands 6 ft 4 in over his sheer rail, and 3 in of planksheer makes 6 ft 7 in. The two routes agree to the inch. overSheerM is that line less the model's own sheer, which is parallel to the deck (sheerTable.contested): 2.247 m at the fore end and 3.06 m at the stern, 9.1 m over the water. Eckersberg's Asow reads the quarter's barricade 2.2 m over the waist rail. CLASS: the bulkhead's two doors, its set-back of 0.5 m from the beam, and the breast rail's height, taken from the quarterdeck's 3 ft 0 in (Folio XLIV row A). NOT DRAWN: Steel's eight or six carronade ports, 3 ft 2 in by 2 ft 9 in (the folio gives their number, 'eight or six', and not their stations; their depth exceeds the side's height over the deck at the fore end), the cabins behind the bulkhead, the ladders, and the hance, 2 ft 0 in afore the foremost beam (Folio LVI)."
+              }
+            }
+          ]
+        },
+        "mastBitts": {
+          "masts": {
+            "0": {
+              "deck": "forecastle",
+              "squareM": 0.3048,
+              "headM": 1.1684,
+              "crossBroadM": 0.2286,
+              "crossDeepM": 0.1778,
+              "scoredM": 0.0318,
+              "crossTopM": 0.6096,
+              "crossEndsM": 0.6096,
+              "clearM": 1.22,
+              "foreM": 0.95,
+              "aftM": 0.95,
+              "pinPitchM": 0.2,
+              "classNote": "the height of the cross-pieces, how far their ends stand out, and where the posts stand round the mast are class figures"
+            },
+            "1": {
+              "deck": "upper",
+              "squareM": 0.3302,
+              "crossBroadM": 0.254,
+              "crossDeepM": 0.2159,
+              "scoredM": 0.0381,
+              "crossTopM": 0.5588,
+              "crossEndsM": 0.6096,
+              "clearM": 1.36,
+              "foreM": 1.22,
+              "aftM": 0.95,
+              "pinPitchM": 0.2,
+              "scuttle": {
+                "lenM": 1.2,
+                "widM": 0.44,
+                "zM": 0.95,
+                "coamHM": 0.12
+              },
+              "classNote": "how far apart the posts stand is a class figure"
+            }
+          },
+          "sourceYear": 1805,
+          "provenance": "RECORDED, r386. Steel, The Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee, page scans at 3013 px, about 30 px to an inch of type), the 74-gun column. Folio XLVII (leaf 579): fore jeer and topsail-sheet bitts 1 ft 0 in square, their heads 3 ft 10 in over the deck; cross-pieces 7 in deep and 9 in broad, one to each pair, scored 1 1/4 in on the bitts. Folio XXXIV (leaf 553): main jeer and topsail-sheet bitts 1 ft 1 in square, the heads tenoned into the quarterdeck's beams; cross-pieces 10 in broad and 8 1/2 in deep, their upper side 1 ft 10 in over the deck, their ends 2 ft 0 in without the bitts, scored 1 1/2 in. WHERE (Book II, djvu 17538-17555 and 17592-17594): the main topsail-sheet bitts against the beam abaft the main hatchway, the main jeer bitts against the beam abaft the mast, the cross-pieces on the fore side of the foremost and abaft the after ones; of the fore bitts one pair on the fore side of the mast and one on the after side; a flat scuttle on each side of the main mast on the quarterdeck (17931). WHAT BELAYS THERE (Steel, The Art of Rigging, 1806 edition, archive.org artofriggingcont1806stee, djvu 7560-7563 and 9098-9105): the clew garnet's leading part 'comes upon deck, and reeves through the sheave-hole in the topsail-sheet bitts, and there belays'; the main's 'as for the fore-sail'; the topsail sheets are belayed at the bitts. Iron pins 'are driven through the bitts to belay ropes to' (Elements, djvu 3973).",
+          "contested": "CLASS, because Steel gives no figure: the spread of each pair (0.25 m clear of the mast on each side; his text puts the main bitts' insides, and his table their outsides, in line with the centres of the pumps), the fore pairs' distance from the mast, the fore cross-pieces' height (2 ft 0 in, the brace bitts' of Folio XLIII) and ends (2 ft 0 in, the main's), the number of iron pins, and the scuttles' size. The main bitts stand under the quarterdeck, so the ropes that belay to them must pass through it; this model leads them through the scuttles beside the mast, which Steel describes only as the way the pumps are lifted out. The course's buntlines and the topsail's are made fast to the bitts here. Steel takes the course buntlines to the breast rail or the brace bitts and the topsail's to the shrouds. Not drawn: the sheaves and cheek blocks in the bitts, and the topsail sheets' own falls."
+        }
       }
     },
     {
@@ -5399,7 +6175,10 @@
           "whelps": 6,
           "bars": 8
         },
-        "hatchways": {"capstanFirst": true, "provenance": "CLASS, r384. No plate has been read for this hull's hatches. The capstan is seated first and the hatches move clear of it, because with the hatches cut first no station along her 26 m is clear for the capstan's bars."},
+        "hatchways": {
+          "capstanFirst": true,
+          "provenance": "CLASS, r384. No plate has been read for this hull's hatches. The capstan is seated first and the hatches move clear of it, because with the hatches cut first no station along her 26 m is clear for the capstan's bars."
+        },
         "capstanProvenance": "Bar capstan of the European tradition, a type-period CLASS DEFAULT — no hull-specific plate; counts are class defaults (whelps 6: Falconer 1769 pl. II figs 11-12 resolve six, period range 6-8). Form and proportions from Falconer 1769 CAPSTERN (whelps drumhead-to-deck like buttresses, chocks, two iron pawls, bars heaved at the breast) and pl. II fig 11 (engraving, widths ~±10%: height ≈ 0.86 of drumhead dia, neck sweep 0.82 flaring to 1.0 at the deck). Sized to the men at its bars. STATION: no plate of this hull has been read for where her capstan stood. The builder starts at u 0.62, the class station, and draws the machine at the nearest station along the centreline where nothing stands in its drum or in the sweep of its bars, with a hatch's coaming 0.3 m clear of the drumhead's rim (r346). Drawn at u 0.20, between the fore and main masts, forward of the fore hatch, which moves clear of it (hatchways, r384). From u 0.245 to 0.62 the fore hatch's grating, the boat or the main mast stands within the drum's clearance or the sweep, and from u 0.62 to 0.80 the lateen mizzen's yard and sail come down through the bars' height."
       }
     },
@@ -5578,7 +6357,12 @@
           "whelps": 6,
           "bars": 10
         },
-        "hatchways": {"count": 5, "capstanFirst": true, "card": " The Wyoming newspapers of December 1909 and March 1910 gave the schooner five discharging hatches. Their sizes and stations are not recorded, so one stands between each two masts, and the size is a class figure.", "provenance": "COUNT RECORDED, r384. The Lusk Herald, 3 March 1910: 'She has three decks with five discharging hatches.' The Wyoming Tribune (Cheyenne), 21 December 1909, after the Boston Globe: 'There are five deck hatches and the distance to the bottom of the hold is 30 feet.' Both quoted in Sheridan Media, 'Wyoming on the High Seas' (4 November 2023). Their sizes and stations are CLASS: six masts leave five spaces, and one hatch is put in each, and the fourth moves clear of the capstan."},
+        "hatchways": {
+          "count": 5,
+          "capstanFirst": true,
+          "card": " The Wyoming newspapers of December 1909 and March 1910 gave the schooner five discharging hatches. Their sizes and stations are not recorded, so one stands between each two masts, and the size is a class figure.",
+          "provenance": "COUNT RECORDED, r384. The Lusk Herald, 3 March 1910: 'She has three decks with five discharging hatches.' The Wyoming Tribune (Cheyenne), 21 December 1909, after the Boston Globe: 'There are five deck hatches and the distance to the bottom of the hold is 30 feet.' Both quoted in Sheridan Media, 'Wyoming on the High Seas' (4 November 2023). Their sizes and stations are CLASS: six masts leave five spaces, and one hatch is put in each, and the fourth moves clear of the capstan."
+        },
         "capstanProvenance": "Bar capstan of the European tradition, a type-period CLASS DEFAULT — no hull-specific plate; counts are class defaults (whelps 6: Falconer 1769 pl. II figs 11-12 resolve six, period range 6-8). Form and proportions from Falconer 1769 CAPSTERN (whelps drumhead-to-deck like buttresses, chocks, two iron pawls, bars heaved at the breast) and pl. II fig 11 (engraving, widths ~±10%: height ≈ 0.86 of drumhead dia, neck sweep 0.82 flaring to 1.0 at the deck). Sized to the men at its bars. By 1909 heaving was the donkey engine's; the bar capstan stands aft. STATION: no plate of this hull has been read for where her capstan stood. The builder starts at u 0.62, the class station, and draws the machine at the nearest station along the centreline where nothing stands in its drum or in the sweep of its bars, with a hatch's coaming 0.3 m clear of the drumhead's rim (r346). Drawn at u 0.625. At u 0.62 the fourth mast, stepped at u 0.58, stood 3.65 m from the drum's axis at the bars' height, just inside the 3.72 m sweep."
       }
     },

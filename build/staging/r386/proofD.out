@@ -1,0 +1,152 @@
+[
+ {
+  "id": "ship-of-the-line",
+  "rule": "jeers made fast off the fife rail",
+  "detail": "the port jeers of mast 0: belayed on rail 'pin', its pin [-18.677,6.676,3.97] 2.782 m from the nearest fife rail pin"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "jeers made fast off the fife rail",
+  "detail": "the starboard jeers of mast 0: belayed on rail 'pin', its pin [-18.677,6.676,-3.97] 2.782 m from the nearest fife rail pin"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "jeers made fast off the fife rail",
+  "detail": "the port jeers of mast 1: belayed on rail 'pin', its pin [3.841,6.475,5.989] 5.094 m from the nearest fife rail pin"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "jeers made fast off the fife rail",
+  "detail": "the starboard jeers of mast 1: belayed on rail 'pin', its pin [3.841,6.475,-5.989] 5.094 m from the nearest fife rail pin"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a part standing in a hatch",
+  "detail": "Main hatch at x -0.27: mastBitts/Bitts of mast 1"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "bitts off their figure",
+  "detail": "mast 0: cross-piece deep 0.308 m against 0.178"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "bitts off their figure",
+  "detail": "mast 0: cross-piece over the deck 0.719 m against 0.610"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "bitts off their figure",
+  "detail": "mast 0: heads over the deck 1.278 m against 1.168"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a pair of bitts out of place",
+  "detail": "mast 0: 2 posts stand after of the mast (its foot spans x -21.25 to -20.51), or the two are not level and equal"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a bitt pin in no cross-piece",
+  "detail": "mast 0: [-22.437,6.354,-1.244]"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "heavy gear made fast off the bitts",
+  "detail": "mast 0: the port jeers at [-18.677,6.676,3.97]"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "heavy gear made fast off the bitts",
+  "detail": "mast 0: the starboard jeers at [-18.677,6.676,-3.97]"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "bitts off the deck",
+  "detail": "mast 1, the fore pair: the feet 0.078 m over it"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "bitts not let into the deck over them",
+  "detail": "mast 1, the fore pair: heads at 4.78, the deck over them at 5.46"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a cross-piece on the wrong side",
+  "detail": "mast 1, the after pair"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "something standing in the bitts",
+  "detail": "mast 1: grating / Main hatch"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "heavy gear made fast off the bitts",
+  "detail": "mast 1: the port jeers at [3.841,6.475,5.989]"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "heavy gear made fast off the bitts",
+  "detail": "mast 1: the starboard jeers at [3.841,6.475,-5.989]"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a fall through the planks",
+  "detail": "the port clewline of mast 1 at [3.394,5.507,1.09]"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a fall through the planks",
+  "detail": "the starboard clewline of mast 1 at [3.394,5.507,-1.09]"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a fall through the planks",
+  "detail": "the port clewline of mast 1 at [2.394,5.507,1.09]"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a fall through the planks",
+  "detail": "the starboard clewline of mast 1 at [2.394,5.507,-1.09]"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a fall through the planks",
+  "detail": "the port buntline of mast 1 at [3.244,5.507,1.06]"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a fall through the planks",
+  "detail": "the port buntline of mast 1 at [3.094,5.507,1.03]"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a fall through the planks",
+  "detail": "the starboard buntline of mast 1 at [3.244,5.507,-1.06]"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a fall through the planks",
+  "detail": "the starboard buntline of mast 1 at [3.094,5.507,-1.03]"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a fall through the planks",
+  "detail": "the port buntline of mast 1 at [2.544,5.507,1.06]"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a fall through the planks",
+  "detail": "the port buntline of mast 1 at [2.694,5.507,1.03]"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a fall through the planks",
+  "detail": "the starboard buntline of mast 1 at [2.544,5.507,-1.06]"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a fall through the planks",
+  "detail": "the starboard buntline of mast 1 at [2.694,5.507,-1.03]"
+ }
+]

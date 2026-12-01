@@ -1,0 +1,7 @@
+[
+ {
+  "id": "ship-of-the-line",
+  "rule": "a ship with raised decks and no bitts recorded",
+  "detail": "hull.islands and no hull.mastBitts"
+ }
+]
