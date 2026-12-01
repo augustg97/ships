@@ -33,12 +33,15 @@ function yardInit() {
   dir.position.set(60, 90, 50);
   YARD.scene.add(dir); YARD.sun = dir;
 
-  const seaG = new THREE.PlaneGeometry(1, 1, 1, 1);
+  /* r397: the disc, the waves and the rider the other scenes have; it was two triangles with no wave table, under a ship that rose and
+     fell by a sine of her own and heeled by the bow */
+  YARD.mesh = window.SHIPS_PSG.discMesh(2, 26000, 240, 192);
+  const seaG = window.SHIPS_PSG.radialDisc(2, 26000, 240, 192, 6371000);
   YARD.sea = new THREE.Mesh(seaG, new THREE.ShaderMaterial({
     vertexShader: SEA_VERT, fragmentShader: SEA_FRAG,
     uniforms: { uSun: { value: new THREE.Vector3(0.5, 0.72, 0.42).normalize() },
                 uCam: { value: new THREE.Vector3() }, uTime: { value: 0 },
-                uWind: { value: 8 }, uScale: { value: 60 } },
+                uWind: { value: 8 }, uScale: { value: 60 }, uRip: { value: 3000 }, uMesh: { value: YARD.mesh }, uWave: { value: SHIPS_SEA.seaWaveUniform(8.5) } },
   }));
   YARD.sea.rotation.x = -Math.PI / 2;
   YARD.scene.add(YARD.sea);
@@ -75,7 +78,6 @@ function yardOpen(vessel) {
   /* the sea plane and the camera scale with the ship, so a canoe and a container ship are both
      framed properly and the water keeps a believable wavelength beside each */
   const L = H.loa;
-  YARD.sea.scale.set(L * 60, L * 60, 1);
   YARD.sea.material.uniforms.uScale.value = L * 0.9;
 
   /* Frame to the whole SHIP, rig included. A ship of the line is taller than it is long once
@@ -158,13 +160,13 @@ function yardFrame(now) {
   const t = (now - YARD.t0) / 1000;
   const wind = 8.5;
   const heel = H.masts.length ? -0.055 * Math.min(1, wind / 10) : -0.012;
-  YARD.ship.rotation.z = heel + Math.sin(t * 0.62) * 0.012;
-  YARD.ship.rotation.x = Math.sin(t * 0.47 + 1.1) * 0.010;
-  YARD.ship.position.y = Math.sin(t * 0.55) * L * 0.004;
+  SHIPS_SEA.rideWater(YARD.ship, 0, 0, 0, 'x', L, t, wind, H.beam, H.draught, null, 0, YARD.mesh);
+  YARD.ship.rotation.x += heel;
 
   YARD.sea.material.uniforms.uTime.value = t;
   YARD.sea.material.uniforms.uWind.value = wind;
   YARD.sea.material.uniforms.uCam.value.copy(YARD.cam.position);
+  YARD.sea.material.uniforms.uRip.value = SHIPS_SEA.rippleRange(YARD.cam, YARD.renderer.domElement.height);
 
   window.SHIPS_HULL.setLight(YARD.sun.position);   // r394
   YARD.renderer.render(YARD.scene, YARD.cam);

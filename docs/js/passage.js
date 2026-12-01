@@ -31,11 +31,13 @@ PSG.sky.frustumCulled=false;
 PSG.sky.renderOrder=-1000;
 PSG.scene.add(PSG.sky);
 const g=radialDisc(2.0,SEA_R,340,256,6371000.0);
+PSG.mesh=discMesh(2.0,SEA_R,340,256);
 PSG.sea=new THREE.Mesh(g,new window.SHIPS_HULL.ShipMaterial({
 vertexShader:SHADERS['SEA_VERT.vert'],fragmentShader:SHADERS['SEA_FRAG.frag'],
 uniforms:{
 uSun:{value:new THREE.Vector3(0.4,0.7,0.5)},
 uCam:{value:new THREE.Vector3()},uTime:{value:0},
+uMesh:{value:PSG.mesh},
 uWind:{value:7.0},uScale:{value:60},uRip:{value:3000},
 uDrift:{value:new THREE.Vector2()},
 uWakePose:{value:Array.from({length:6},()=>new THREE.Vector4())},
@@ -63,6 +65,7 @@ uLandLift:{value:1.8},
 PSG.land.rotation.x=-Math.PI / 2;
 PSG.scene.add(PSG.land);
 }
+function discMesh(r0,r1,rings,seg){return Math.max(Math.pow(r1 / r0,1 / (rings-1))-1,2*Math.PI / seg);}
 function radialDisc(r0,r1,rings,seg,curveR){
 const pos=[],idx=[],uv=[];
 pos.push(0,0,0);uv.push(0.5,0.5);
@@ -136,10 +139,7 @@ return true;
 }
 function rideSea(o,x,z,yaw,loa,t,wind,beam,draught){
 const D=PSG.sea?PSG.sea.material.uniforms.uDrift.value:{x:0,y:0};
-const q=SHIPS_SEA.restAt(x+D.x,z+D.y,t,wind);
-const r=SHIPS_SEA.floatShip(o,q.x,q.z,Math.PI / 2-yaw,loa,t,wind,beam,draught);
-o.rotation.x=-r.pitch;o.rotation.z=-r.roll;
-return r;
+return SHIPS_SEA.rideWater(o,x,z,yaw,'z',loa,t,wind,beam,draught,D,Math.hypot(x,z),PSG.mesh);
 }
 function psgShadow(){
 let h=PSG.ship,best=Infinity;
@@ -416,6 +416,6 @@ e.holder.visible=false;
 if(e.mates)e.mates.forEach(m=>{m.visible=false;});
 }
 }
-window.SHIPS_PSG={rideSea,psgShadow,PSG,psgInit,psgOpen,psgClose,psgStep,psgFrame,PATCH_M,SEA_R,
+window.SHIPS_PSG={rideSea,discMesh,psgShadow,PSG,psgInit,psgOpen,psgClose,psgStep,psgFrame,PATCH_M,SEA_R,
 psgDescent,psgDescentActive,psgFleet,psgFleetClear,psgPrebuild,
 DESCENT_M,radialDisc};

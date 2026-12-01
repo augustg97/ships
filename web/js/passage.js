@@ -123,6 +123,7 @@ function psgInit(R, globeCamera) {
      cover at 3.5 per cent growth apiece: 4 m between rings at 100 m out, 400 m at 10 km,
      8 km at the far edge. One mesh, every altitude. */
   const g = radialDisc(2.0, SEA_R, 340, 256, 6371000.0);
+  PSG.mesh = discMesh(2.0, SEA_R, 340, 256);
   PSG.sea = new THREE.Mesh(g, new window.SHIPS_HULL.ShipMaterial({
     vertexShader: SHADERS['SEA_VERT.vert'], fragmentShader: SHADERS['SEA_FRAG.frag'],
     uniforms: {
@@ -132,6 +133,7 @@ function psgInit(R, globeCamera) {
          toward deep. It is the SHIP'S OWN LENGTH, set on open: what counts as near water
          depends entirely on how big the thing in the middle of it is, and 260 m of near field
          around a 9 m canoe is the same mistake as 260 m around a 400 m box boat. */
+      uMesh: { value: PSG.mesh },
       uWind: { value: 7.0 }, uScale: { value: 60 }, uRip: { value: 3000 },
       /* how far the anchor has moved over the ground since the passage opened, so the wave
          field belongs to the sea rather than to the ship — see SEA_VERT */
@@ -181,6 +183,8 @@ function psgInit(R, globeCamera) {
 /* A disc whose rings grow geometrically from r0 to r1: constant angular resolution as seen
    from a camera near the middle, which is the only place this is ever viewed from. Built in
    the XY plane so the mesh can be laid flat by the same -PI/2 rotation a PlaneGeometry needs. */
+/* r397: how far apart that disc's points stand, as a share of their distance from its middle: the larger of its two spacings */
+function discMesh(r0, r1, rings, seg) { return Math.max(Math.pow(r1 / r0, 1 / (rings - 1)) - 1, 2 * Math.PI / seg); }
 function radialDisc(r0, r1, rings, seg, curveR) {
   const pos = [], idx = [], uv = [];
   pos.push(0, 0, 0); uv.push(0.5, 0.5);
@@ -313,10 +317,7 @@ function psgOpen(tr, vessel, R, globeCamera) {
    along the holder's z, so she lies along (sin yaw, cos yaw)), and the pitch came back as a roll and the roll as a pitch. */
 function rideSea(o, x, z, yaw, loa, t, wind, beam, draught) {
   const D = PSG.sea ? PSG.sea.material.uniforms.uDrift.value : { x: 0, y: 0 };
-  const q = SHIPS_SEA.restAt(x + D.x, z + D.y, t, wind);
-  const r = SHIPS_SEA.floatShip(o, q.x, q.z, Math.PI / 2 - yaw, loa, t, wind, beam, draught);
-  o.rotation.x = -r.pitch; o.rotation.z = -r.roll;
-  return r;
+  return SHIPS_SEA.rideWater(o, x, z, yaw, 'z', loa, t, wind, beam, draught, D, Math.hypot(x, z), PSG.mesh);
 }
 
 function psgShadow() {
@@ -765,6 +766,6 @@ function psgFleetClear() {
   }
 }
 
-window.SHIPS_PSG = { rideSea, psgShadow, PSG, psgInit, psgOpen, psgClose, psgStep, psgFrame, PATCH_M, SEA_R,
+window.SHIPS_PSG = { rideSea, discMesh, psgShadow, PSG, psgInit, psgOpen, psgClose, psgStep, psgFrame, PATCH_M, SEA_R,
                      psgDescent, psgDescentActive, psgFleet, psgFleetClear, psgPrebuild,
                      DESCENT_M, radialDisc };   /* the Shipwright's sea uses this too */

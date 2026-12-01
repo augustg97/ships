@@ -40,13 +40,14 @@ uTime:{value:0}},
 skyM.frustumCulled=false;
 skyM.renderOrder=-1000;
 SW.sky=skyM;SW.scene.add(skyM);
-const gg=window.SHIPS_PSG.radialDisc(40,26000,150,192,6371000);
+SW.mesh=window.SHIPS_PSG.discMesh(2,26000,240,192);
+const gg=window.SHIPS_PSG.radialDisc(2,26000,240,192,6371000);
 const gm=new THREE.Mesh(gg,new window.SHIPS_HULL.ShipMaterial({
 vertexShader:SEA_VERT,fragmentShader:SEA_FRAG,
 uniforms:{uSun:{value:new THREE.Vector3(0.5,0.72,0.42).normalize()},
 uCam:{value:new THREE.Vector3()},uTime:{value:0},
 uWind:{value:6.5},uScale:{value:150},uRip:{value:3000},
-uWave:{value:SHIPS_SEA.seaWaveUniform(6.5)}},
+uWave:{value:SHIPS_SEA.seaWaveUniform(6.5)},uMesh:{value:SW.mesh}},
 }));
 gm.rotation.x=-Math.PI / 2;
 gm.receiveShadow=true;
@@ -928,11 +929,8 @@ SW.layout.forEach(e=>{
 if(!e.obj)return;
 const h=(e.v&&e.v.hull)||{};
 const len=h.loa||30;
-const r=SHIPS_SEA.floatShip(e.obj,e.obj.position.x,0,0,len,t,6.5,
-h.beam,h.draught);
-e.obj.position.y=r.y;
-e.obj.rotation.z=r.pitch;
-e.obj.rotation.x=r.roll;
+SHIPS_SEA.rideWater(e.obj,e.obj.position.x,0,e.obj.rotation.y,'x',len,t,6.5,h.beam,h.draught,null,
+Math.abs(e.obj.position.x-SW.ground.position.x),SW.mesh);
 });
 }else if(SW.layout){
 SW.layout.forEach(e=>{if(!e.obj)return;e.obj.position.y=0;e.obj.rotation.z=0;e.obj.rotation.x=0;});

@@ -30,12 +30,13 @@ BT.cam=new THREE.PerspectiveCamera(38,1,0.5,90000);
 BT.scene.add(new THREE.HemisphereLight(0x9dc2d8,0x1e2a30,1.15));
 const sun=new THREE.DirectionalLight(0xfff0d6,1.5);sun.position.copy(SUN).multiplyScalar(800);
 BT.scene.add(sun);BT.sun=sun;
-BT.sea=new THREE.Mesh(window.SHIPS_PSG.radialDisc(40,26000,260,256,6371000),new THREE.ShaderMaterial({
+BT.mesh=window.SHIPS_PSG.discMesh(20,70000,300,288);
+BT.sea=new THREE.Mesh(window.SHIPS_PSG.radialDisc(20,70000,300,288,6371000),new THREE.ShaderMaterial({
 vertexShader:SEA_VERT,fragmentShader:SEA_FRAG,
 uniforms:{uSun:{value:new THREE.Vector3(0.5,0.72,0.42).normalize()},
 uCam:{value:new THREE.Vector3()},uTime:{value:0},
 uWind:{value:9},uScale:{value:240},uRip:{value:3000},
-uWave:{value:SHIPS_SEA.seaWaveUniform()},
+uWave:{value:SHIPS_SEA.seaWaveUniform()},uMesh:{value:BT.mesh},uBack:{value:0},
 uDepth:{value:null},uAnchor:{value:new THREE.Vector2()},uSeaLevel:{value:0},
 uHasDepth:{value:0},uShoreB:{value:new THREE.Vector4()}},
 }));
@@ -43,8 +44,8 @@ BT.sea.rotation.x=-Math.PI / 2;BT.sea.frustumCulled=false;
 BT.sea.renderOrder=2;
 BT.scene.add(BT.sea);
 BT.seaBack=new THREE.Mesh(BT.sea.geometry,new THREE.ShaderMaterial({vertexShader:SEA_VERT,fragmentShader:SEA_FRAG,
-depthWrite:false,uniforms:{ ...BT.sea.material.uniforms,uHasDepth:{value:0}}}));
-BT.seaBack.rotation.x=-Math.PI / 2;BT.seaBack.frustumCulled=false;BT.seaBack.renderOrder=-500;BT.seaBack.visible=false;
+depthWrite:false,uniforms:{ ...BT.sea.material.uniforms,uHasDepth:{value:0},uBack:{value:1}}}));
+BT.seaBack.rotation.x=-Math.PI / 2;BT.seaBack.frustumCulled=false;BT.seaBack.renderOrder=3;BT.seaBack.visible=false;
 BT.scene.add(BT.seaBack);
 const NS=460;
 const sg=new THREE.BufferGeometry();
@@ -115,12 +116,13 @@ for(let i=0;i<F.n;i++){
 const o=i===0?proto:proto.clone();
 const holder=new THREE.Group();
 o.rotation.y=Math.PI / 2;
+o.position.y=-(proto.userData.waterlineY||0);
 holder.add(o);
 BT.scene.add(holder);
 const t=(i-(F.n-1) / 2) / ((F.n-1) / 2);
 const st=formStation(F.form,t,i);
 BT.ships.push({
-obj:holder,side,P,loa:ves.hull.loa,
+obj:holder,side,P,loa:ves.hull.loa,beam:ves.hull.beam,draught:ves.hull.draught,
 t,x:0,z:0,hd:0,spd:0,phase:i*1.7,
 face:(F.face||0)*Math.PI / 180,
 heelK:F.furled?0.2:1,
@@ -148,6 +150,8 @@ BT.curMs=isFinite(d.ck)?d.ck*KN:0;
 BT.curTo=(isFinite(d.cs)?d.cs:0)*Math.PI / 180;
 BT.anc=Array.isArray(d.anc)?d.anc:[];
 BT.sea.material.uniforms.uWind.value=BT.tws;
+BT.waves=SHIPS_SEA.windSea(BT.tws,d.fetch*1000,d.depth,(d.w+180)*Math.PI / 180);
+SHIPS_SEA.updateWaveUniform(BT.sea.material.uniforms.uWave.value,BT.waves);
 const CARD=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
 document.getElementById('btDate').textContent=d.d+' '+btYear(BT.spec.year);
 document.getElementById('btWind').innerHTML=
@@ -346,6 +350,11 @@ BT.t+=dt;
 const windTo=(BT.wind+180)*Math.PI / 180;
 const fromWind=windTo+Math.PI;
 const action=!!BT.spec.campaign[BT.day].a&&!!BT.spec.powder;
+const cx=0,cz=0;
+BT.cam.position.set(cx+BT.dist*Math.cos(BT.lat)*Math.sin(BT.lon),
+BT.eye+BT.dist*Math.sin(BT.lat)+Math.sin(BT.t*0.5)*1.2,
+cz+BT.dist*Math.cos(BT.lat)*Math.cos(BT.lon));
+BT.cam.lookAt(cx,12,cz);
 BT.ships.forEach(s=>{
 const anchored=BT.anc.length>0&&BT.anc.indexOf(s.side)>=0;
 const dx=s.tx-s.x,dz=s.tz-s.z;
@@ -379,19 +388,14 @@ else s.spd*=0.85;
 const o=s.obj;
 o.position.set(s.x,0,s.z);
 o.rotation.set(0,-s.hd,0);
+const off=Math.hypot(s.x-BT.cam.position.x,s.z-BT.cam.position.z);
+const ride=SHIPS_SEA.rideWater(o,s.x,s.z,-s.hd,'z',s.loa,BT.t,BT.waves,s.beam,s.draught,null,off,BT.mesh);
+o.position.y=ride.y-off*off / (2*6371000);
 const heel=Math.sin(rel*Math.PI / 180)*(0.035+BT.force*0.013)*s.heelK;
 o.rotateZ(heel);
-o.rotateX(Math.sin(BT.t*0.7+s.phase)*0.016);
-o.position.y=Math.sin(BT.t*0.62+s.phase)*0.45-0.2;
 if(action&&Math.random()<dt*1.9)btPuff(s.x,s.z,s.hd,s.loa);
 });
 btStepSmoke(dt,windTo);
-const cx=0,cz=0;
-BT.cam.position.set(cx+BT.dist*Math.cos(BT.lat)*Math.sin(BT.lon),
-BT.eye+BT.dist*Math.sin(BT.lat)+Math.sin(BT.t*0.5)*1.2,
-cz+BT.dist*Math.cos(BT.lat)*Math.cos(BT.lon));
-BT.cam.lookAt(cx,12,cz);
-BT.sea.position.set(cx,0,cz);
 const nearM=Math.max(0.5,Math.min(120,(BT.cam.position.y-60)*0.25));
 if(Math.abs(nearM-BT.cam.near)>0.02*BT.cam.near){BT.cam.near=nearM;BT.cam.updateProjectionMatrix();}
 BT.sky.position.set(BT.cam.position.x,0,BT.cam.position.z);

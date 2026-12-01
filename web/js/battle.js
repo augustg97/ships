@@ -100,12 +100,13 @@ function btInit() {
      about where the crests are.
      r395: under a clear sky the haze did not close the view, and the square's corner stood on the horizon. The
      sea is now the disc the Shipwright and the close-up have, 40 m to 26 km, as many vertices as the square. */
-  BT.sea = new THREE.Mesh(window.SHIPS_PSG.radialDisc(40, 26000, 260, 256, 6371000), new THREE.ShaderMaterial({
+  BT.mesh = window.SHIPS_PSG.discMesh(20, 70000, 300, 288);   // r397: 2.8 per cent, so a 60 m wave stands whole in the mesh to 430 m and a 120 m swell to 860. 70 km: the horizon of an eye 380 m up; at 26 km the water stopped short of it and the sky showed between
+  BT.sea = new THREE.Mesh(window.SHIPS_PSG.radialDisc(20, 70000, 300, 288, 6371000), new THREE.ShaderMaterial({
     vertexShader: SEA_VERT, fragmentShader: SEA_FRAG,
     uniforms: { uSun: { value: new THREE.Vector3(0.5, 0.72, 0.42).normalize() },
                 uCam: { value: new THREE.Vector3() }, uTime: { value: 0 },
                 uWind: { value: 9 }, uScale: { value: 240 }, uRip: { value: 3000 },
-                uWave: { value: SHIPS_SEA.seaWaveUniform() },
+                uWave: { value: SHIPS_SEA.seaWaveUniform() }, uMesh: { value: BT.mesh }, uBack: { value: 0 },   // the two seas share one program: a uniform one of them leaves out is the other's
                 uDepth: { value: null }, uAnchor: { value: new THREE.Vector2() }, uSeaLevel: { value: 0 },   // r396: the sea ends where the shore's raster is land
                 uHasDepth: { value: 0 }, uShoreB: { value: new THREE.Vector4() } },
   }));
@@ -117,8 +118,8 @@ function btInit() {
   /* r396: the whole of the water once more, behind the land and writing no depth. Where the sea stops at the shore's raster and
      the land stands a metre above or below it, a sight line passes between the two, and what it finds is water. */
   BT.seaBack = new THREE.Mesh(BT.sea.geometry, new THREE.ShaderMaterial({ vertexShader: SEA_VERT, fragmentShader: SEA_FRAG,
-    depthWrite: false, uniforms: { ...BT.sea.material.uniforms, uHasDepth: { value: 0 } } }));
-  BT.seaBack.rotation.x = -Math.PI / 2; BT.seaBack.frustumCulled = false; BT.seaBack.renderOrder = -500; BT.seaBack.visible = false;
+    depthWrite: false, uniforms: { ...BT.sea.material.uniforms, uHasDepth: { value: 0 }, uBack: { value: 1 } } }));
+  BT.seaBack.rotation.x = -Math.PI / 2; BT.seaBack.frustumCulled = false; BT.seaBack.renderOrder = 3; BT.seaBack.visible = false;
   BT.scene.add(BT.seaBack);
 
   /* powder smoke: quads that bloom and drift down the wind */
@@ -228,12 +229,13 @@ function btOpen(battle) {
       /* the hull's bow is at local -X; a quarter turn puts it on local +Z, which is this
          view's forward, so heading is a plain rotation about Y from here on */
       o.rotation.y = Math.PI / 2;
+      o.position.y = -(proto.userData.waterlineY || 0);   // r397: she floats on her marks, as she does at sea; the Action set the hull's own zero on the water
       holder.add(o);
       BT.scene.add(holder);
       const t = (i - (F.n - 1) / 2) / ((F.n - 1) / 2);
       const st = formStation(F.form, t, i);
       BT.ships.push({
-        obj: holder, side, P, loa: ves.hull.loa,
+        obj: holder, side, P, loa: ves.hull.loa, beam: ves.hull.beam, draught: ves.hull.draught,
         t, x: 0, z: 0, hd: 0, spd: 0, phase: i * 1.7,
         /* `face` turns the fleet on its snap heading: 1588's fleets ran the same course
            in line ahead, but at Salamis the column met the line BOW TO BOW, and a line
@@ -276,6 +278,9 @@ function btSetDay() {
   BT.curTo = (isFinite(d.cs) ? d.cs : 0) * Math.PI / 180;
   BT.anc = Array.isArray(d.anc) ? d.anc : [];
   BT.sea.material.uniforms.uWind.value = BT.tws;      // r396: the wind the ships sail in; it was 2.5 + 1.9 F, half a force more in a fresh breeze
+  /* r397: the day's own sea: its wind over the fetch and the depth the record gives it (battles.json, seaProvenance) */
+  BT.waves = SHIPS_SEA.windSea(BT.tws, d.fetch * 1000, d.depth, (d.w + 180) * Math.PI / 180);
+  SHIPS_SEA.updateWaveUniform(BT.sea.material.uniforms.uWave.value, BT.waves);
   const CARD = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
   document.getElementById('btDate').textContent = d.d + ' ' + btYear(BT.spec.year);
   document.getElementById('btWind').innerHTML =
@@ -577,6 +582,18 @@ function btFrame(now, dt) {
      is a fact of the battle record (`powder`), not of the prose. */
   const action = !!BT.spec.campaign[BT.day].a && !!BT.spec.powder;
 
+  /* The camera floats above the water, off the title fleet's flank — fleet 0's own
+     center, the local origin. It orbited the MIDPOINT of the two fleets until round 84,
+     which was indistinguishable at Gravelines' 110 m and staged pure empty sea at the
+     Armada sighting's 7 km: both fleets 3.5 km away at right angles to a view centred
+     on the water between them. A fleet is the subject; the range to the other one is
+     the card's number and the background's business. */
+  const cx = 0, cz = 0;
+  BT.cam.position.set(cx + BT.dist * Math.cos(BT.lat) * Math.sin(BT.lon),
+                      BT.eye + BT.dist * Math.sin(BT.lat) + Math.sin(BT.t * 0.5) * 1.2,
+                      cz + BT.dist * Math.cos(BT.lat) * Math.cos(BT.lon));
+  BT.cam.lookAt(cx, 12, cz);
+
   BT.ships.forEach(s => {
     /* the record can say a fleet lies to its anchors (`anc`, by side): the cable holds
        her against a stream her own oar floor could not, her way comes off, and she lies
@@ -630,14 +647,16 @@ function btFrame(now, dt) {
     const o = s.obj;
     o.position.set(s.x, 0, s.z);
     o.rotation.set(0, -s.hd, 0);           // compass to yaw: the frame's one sign, again
+    /* r397: on the water that is drawn under her, and as far down as the Earth has fallen away there */
+    const off = Math.hypot(s.x - BT.cam.position.x, s.z - BT.cam.position.z);
+    const ride = SHIPS_SEA.rideWater(o, s.x, s.z, -s.hd, 'z', s.loa, BT.t, BT.waves, s.beam, s.draught, null, off, BT.mesh);
+    o.position.y = ride.y - off * off / (2 * 6371000);
     /* she heels away from the wind by the sine of its angle off the bow, and lifts on the
        swell — scaled down to windage alone when her canvas is stowed, because most of the
        heeling moment IS the canvas. Positive rotateZ rolls the +x (PORT) side down in this
        frame, so the sign travels with the chirality fix. */
     const heel = Math.sin(rel * Math.PI / 180) * (0.035 + BT.force * 0.013) * s.heelK;
     o.rotateZ(heel);
-    o.rotateX(Math.sin(BT.t * 0.7 + s.phase) * 0.016);
-    o.position.y = Math.sin(BT.t * 0.62 + s.phase) * 0.45 - 0.2;
 
     /* gunfire, on the days the record says there was gunfire */
     /* Gunfire, on the days the record says there was gunfire — and enough of it. Nine hours
@@ -649,18 +668,6 @@ function btFrame(now, dt) {
 
   btStepSmoke(dt, windTo);
 
-  /* The camera floats above the water, off the title fleet's flank — fleet 0's own
-     center, the local origin. It orbited the MIDPOINT of the two fleets until round 84,
-     which was indistinguishable at Gravelines' 110 m and staged pure empty sea at the
-     Armada sighting's 7 km: both fleets 3.5 km away at right angles to a view centred
-     on the water between them. A fleet is the subject; the range to the other one is
-     the card's number and the background's business. */
-  const cx = 0, cz = 0;
-  BT.cam.position.set(cx + BT.dist * Math.cos(BT.lat) * Math.sin(BT.lon),
-                      BT.eye + BT.dist * Math.sin(BT.lat) + Math.sin(BT.t * 0.5) * 1.2,
-                      cz + BT.dist * Math.cos(BT.lat) * Math.cos(BT.lon));
-  BT.cam.lookAt(cx, 12, cz);
-  BT.sea.position.set(cx, 0, cz);
   /* r395: at a near plane of 0.5 m the depth buffer resolves 12 m at ten kilometres, and a low shore and the
      water before it fought. Nothing of a fleet stands 60 m over the water, so the near plane goes out with the height. */
   const nearM = Math.max(0.5, Math.min(120, (BT.cam.position.y - 60) * 0.25));

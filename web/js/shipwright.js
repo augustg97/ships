@@ -111,7 +111,9 @@ function swInit() {
      hull to 26 km, carrying the sagitta so the far edge DROPS below eye level and reads as a
      horizon rather than as an edge. Same helper, exported rather than copied: two discs would
      be two models of one sea and they would drift. */
-  const gg = window.SHIPS_PSG.radialDisc(40, 26000, 150, 192, 6371000);
+  /* r397: from 2 m, as the close-up's. From 40 the water about a ship was a fan of flat triangles 40 m long. */
+  SW.mesh = window.SHIPS_PSG.discMesh(2, 26000, 240, 192);
+  const gg = window.SHIPS_PSG.radialDisc(2, 26000, 240, 192, 6371000);
   const gm = new THREE.Mesh(gg, new window.SHIPS_HULL.ShipMaterial({
     vertexShader: SEA_VERT, fragmentShader: SEA_FRAG,
     uniforms: { uSun: { value: new THREE.Vector3(0.5, 0.72, 0.42).normalize() },
@@ -119,7 +121,7 @@ function swInit() {
                 uWind: { value: 6.5 }, uScale: { value: 150 }, uRip: { value: 3000 },
                 /* ⚠ the same wind as the floatShip call below, or the hulls ride a sea 14%
                    smaller than the one drawn under them — the two-models-of-one-number class */
-                uWave: { value: SHIPS_SEA.seaWaveUniform(6.5) } },
+                uWave: { value: SHIPS_SEA.seaWaveUniform(6.5) }, uMesh: { value: SW.mesh } },
   }));
   gm.rotation.x = -Math.PI / 2;
   gm.receiveShadow = true;       // r396: the ship's shadow lies on the water
@@ -1451,11 +1453,8 @@ function swFrame(now) {
       if (!e.obj) return;                       // a berth still waiting on its hull
       const h = (e.v && e.v.hull) || {};
       const len = h.loa || 30;
-      const r = SHIPS_SEA.floatShip(e.obj, e.obj.position.x, 0, 0, len, t, 6.5,
-                                    h.beam, h.draught);
-      e.obj.position.y = r.y;                      // relative to her own floating datum
-      e.obj.rotation.z = r.pitch;
-      e.obj.rotation.x = r.roll;
+      SHIPS_SEA.rideWater(e.obj, e.obj.position.x, 0, e.obj.rotation.y, 'x', len, t, 6.5, h.beam, h.draught, null,
+        Math.abs(e.obj.position.x - SW.ground.position.x), SW.mesh);
     });
   } else if (SW.layout) {
     SW.layout.forEach(e => { if (!e.obj) return; e.obj.position.y = 0; e.obj.rotation.z = 0; e.obj.rotation.x = 0; });

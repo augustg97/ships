@@ -1,7 +1,7 @@
 precision highp float;
-varying vec3 vP; varying vec2 vUv; varying vec3 vN; varying float vCrest;
+varying vec3 vP; varying vec2 vUv;
+uniform vec4 uWave[8];        /* the same table the mesh was displaced by */
 uniform vec2 uDrift;         /* the ground under the patch, see SEA_VERT: a breaker stays where it broke */
-varying float vSig;          /* this sea's own standard deviation, metres */
 varying vec2 vRest;          /* pre-Gerstner ground position — see SEA_VERT */
 uniform vec3 uSun, uCam; uniform float uTime, uWind, uScale;
 /* ── ⚠ HOW FAR THE FINE RIPPLE IS STILL WORTH DRAWING ─────────────────────────────────────
@@ -263,13 +263,40 @@ void main(){
      resolve. Everything finer than a vertex spacing has to arrive as normal detail, and it
      is what makes water read as water rather than as vinyl: capillary ripple riding on the
      back of every swell, fading out with distance so the horizon does not boil. */
+  /* r397: THE SWELL'S NORMAL, WAVE BY WAVE, AT EVERY PIXEL. px is the water one pixel covers across the line of sight and fr along
+     it; a sea is never looked at flatter than its own slopes stand, a tenth. A wave fades as its length comes down to the pixel's,
+     and the slope that is lost with it (lost, the mean square) is not forgotten: it widens the sun's glitter and lifts the angle
+     the sky is seen at. */
+  float px = 2.0 * length(uCam - vP) / max(uRip, 200.0);
+  float fr = px / sqrt(V.y * V.y + 0.01);
+  vec2 hv = normalize(V.xz + vec2(1e-5, 0.0));
+  vec3 wn = vec3(0.0, 1.0, 0.0);
+  float crest = 0.0, varAll = 0.0, varSeen = 0.0, lost = 0.0;
+  for (int i = 0; i < 8; i++) {
+    if (uWave[i].w <= 0.0) continue;
+    vec2  d = normalize(uWave[i].xy);
+    float A = uWave[i].w;
+    float k = 6.2831853 / max(uWave[i].z, 0.1);
+    float ph = k * dot(d, vRest + uDrift) - sqrt(9.81 * k) * uTime;
+    float Q = min(0.72 / max(k * A * 4.0, 1e-4), 1.0);
+    float seen = 1.0 - smoothstep(0.9, 5.0, k * length(vec2(dot(d, hv) * fr, dot(d, vec2(-hv.y, hv.x)) * px)));
+    float s = sin(ph), co = cos(ph);
+    wn.x -= d.x * k * A * co * seen;
+    wn.z -= d.y * k * A * co * seen;
+    wn.y -= Q * k * A * s * seen;
+    crest += A * s * seen;
+    varAll += 0.5 * A * A; varSeen += 0.5 * A * A * seen * seen;
+    lost += 0.5 * k * k * A * A * (1.0 - seen * seen);
+  }
+  wn = normalize(wn);
+
   vec2 rp = vP.xz * 0.42;
   float drift = uTime * 0.30;
   float r1 = fbm(rp + vec2(drift, drift * 0.4));
   float r2 = fbm(rp * 2.9 - vec2(drift * 1.7, 0.0));
   float rippleFade = 1.0 - smoothstep(uRip * 0.22, uRip, dist);
   float rs = (0.10 + 0.030 * uWind) * rippleFade;
-  vec3 N = normalize(vN + vec3((r1 - 0.5) * rs, 0.0, (r2 - 0.5) * rs));
+  vec3 N = normalize(wn + vec3((r1 - 0.5) * rs, 0.0, (r2 - 0.5) * rs));
 
   /* ── WATER COLOUR IS TRANSMITTED, NOT REFLECTED ────────────────────────────────────
      Deep water is dark because almost nothing comes back. What little does is the blue-green
@@ -288,17 +315,18 @@ void main(){
      and lit from the far side. It is the single most recognisable thing about a real sea and
      no amount of reflection substitutes for it. Strongest where the face is steep and rising. */
   float back = max(0.0, dot(-N, L));
-  float rise = smoothstep(0.0, 0.9, vCrest);
+  float rise = smoothstep(0.0, 0.9, crest);
   body += vec3(0.055, 0.185, 0.130) * pow(back, 1.6) * rise * 1.5;
 
   /* ── SKY, THROUGH FRESNEL ──────────────────────────────────────────────────────────
      Water reflects almost nothing looking straight down and almost everything at a glancing
      angle, which is why the sea is dark under your feet and silver at the horizon. */
-  float fres = 0.02 + 0.98 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
+  float nv = max(dot(N, V), 0.0);
+  float fres = 0.02 + 0.98 * pow(1.0 - min(1.0, sqrt(nv * nv + 0.5 * lost)), 5.0);
   vec3 zenith  = vec3(0.085, 0.170, 0.290);
   vec3 horizon = vec3(0.360, 0.470, 0.585);
   vec3 R = reflect(-V, N);
-  vec3 sky = mix(horizon, zenith, clamp(R.y, 0.0, 1.0));
+  vec3 sky = mix(horizon, zenith, clamp(sqrt(R.y * R.y + 2.0 * lost), 0.0, 1.0));
   /* ⚠ 0.86 put bright sky into water you are looking straight down into, which is where
      the sea is nearly black. Schlick already falls off steeply; the extra factor was
      flattening the whole surface to one milky grey. */
@@ -310,7 +338,8 @@ void main(){
      calm, a broad shivering road in a blow. */
   vec3 Hv = normalize(L + V);
   float rough = mix(430.0, 38.0, clamp(uWind / 16.0, 0.0, 1.0));
-  float spec = pow(max(dot(N, Hv), 0.0), rough);
+  float wide = 1.0 / (1.0 + 0.5 * lost * rough);       // the lost slopes spread the same light over a wider road
+  float spec = pow(max(dot(N, Hv), 0.0), rough * wide) * wide;
   float facet = 0.55 + 0.45 * fbm(vP.xz * 1.9 + vec2(drift * 2.2, 0.0));
   col += vec3(1.0, 0.955, 0.86) * spec * (1.6 * facet) * fres * 4.0 * vis;
 
@@ -325,12 +354,19 @@ void main(){
   float W = clamp(3.84e-6 * pow(max(uWind, 0.1), 3.41) / 0.485, 1e-5, 0.4);   // 0.485: the share of a breaker's patch that is white
   float tq = sqrt(-2.0 * log(W));
   float cut = tq - (2.515517 + tq * (0.802853 + tq * 0.010328)) / (1.0 + tq * (1.432788 + tq * (0.189269 + tq * 0.001308)));
-  cut = 0.823 * cut + 0.306;                       // four waves and a noise have thinner tails than a normal surface: fitted over 4-15 m/s (r396 fit.py)
   float patchN = (fbm((vRest + uDrift) * 0.055 + vec2(drift * 0.10, 0.0)) - 0.485) / 0.123;
-  float high = 0.60 * vCrest / max(vSig, 0.02) + 0.80 * patchN;
+  /* r397: what a pixel is too wide to show of the crests and of the patches is a spread about what it does show, and the
+     share of it over the cut is a normal tail (0.5 exp(-0.717x - 0.416x^2), within 2 per cent to x = 3), so the far sea
+     keeps its share of white. cut is for a normal surface and 0.823 cut + 0.306 for this one, whose four waves and noise
+     have thinner tails (fitted over 4-15 m/s, r396 fit.py). */
+  float patchSeen = 1.0 - smoothstep(0.5, 2.0, 0.055 * fr);
+  float shown = 0.36 * varSeen / max(varAll, 1e-6) + 0.64 * patchSeen * patchSeen;
+  float high = 0.60 * crest / max(sqrt(varAll), 0.02) + 0.80 * patchN * patchSeen;
+  float over = (mix(cut, 0.823 * cut + 0.306, shown) - high) / sqrt(1.0 - shown + 0.0034);
+  float tail = 0.5 * exp(-0.717 * abs(over) - 0.416 * over * over);
   float streak = fbm(vP.xz * 0.9 + vec2(drift * 1.2, 0.0));
   float streakFade = 1.0 - smoothstep(uRip * 0.35, uRip * 1.2, dist);
-  float foam = smoothstep(cut - 0.10, cut + 0.10, high) * mix(0.485, smoothstep(0.36, 0.62, streak), streakFade);
+  float foam = (over > 0.0 ? tail : 1.0 - tail) * mix(0.485, smoothstep(0.36, 0.62, streak), streakFade);
   col = mix(col, vec3(0.86, 0.90, 0.92) * sunless, clamp(foam, 0.0, 0.9));
 
   /* ── THEIR WAKES — one call per hull with way on, the subject in slot 0 ─────────────

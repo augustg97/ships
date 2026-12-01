@@ -16,12 +16,13 @@ YARD.scene.add(new THREE.HemisphereLight(0x9fc4d8,0x203040,1.25));
 const dir=new THREE.DirectionalLight(0xfff3dd,1.5);
 dir.position.set(60,90,50);
 YARD.scene.add(dir);YARD.sun=dir;
-const seaG=new THREE.PlaneGeometry(1,1,1,1);
+YARD.mesh=window.SHIPS_PSG.discMesh(2,26000,240,192);
+const seaG=window.SHIPS_PSG.radialDisc(2,26000,240,192,6371000);
 YARD.sea=new THREE.Mesh(seaG,new THREE.ShaderMaterial({
 vertexShader:SEA_VERT,fragmentShader:SEA_FRAG,
 uniforms:{uSun:{value:new THREE.Vector3(0.5,0.72,0.42).normalize()},
 uCam:{value:new THREE.Vector3()},uTime:{value:0},
-uWind:{value:8},uScale:{value:60}},
+uWind:{value:8},uScale:{value:60},uRip:{value:3000},uMesh:{value:YARD.mesh},uWave:{value:SHIPS_SEA.seaWaveUniform(8.5)}},
 }));
 YARD.sea.rotation.x=-Math.PI / 2;
 YARD.scene.add(YARD.sea);
@@ -51,7 +52,6 @@ YARD.spec=vessel;
 YARD.ship=window.SHIPS_HULL.buildShip(H);
 YARD.scene.add(YARD.ship);
 const L=H.loa;
-YARD.sea.scale.set(L*60,L*60,1);
 YARD.sea.material.uniforms.uScale.value=L*0.9;
 const U=YARD.ship.userData;
 YARD.rigTop=U.rigTop;
@@ -111,12 +111,12 @@ YARD.cam.lookAt(0,YARD.rigTop*0.26,0);
 const t=(now-YARD.t0) / 1000;
 const wind=8.5;
 const heel=H.masts.length?-0.055*Math.min(1,wind / 10):-0.012;
-YARD.ship.rotation.z=heel+Math.sin(t*0.62)*0.012;
-YARD.ship.rotation.x=Math.sin(t*0.47+1.1)*0.010;
-YARD.ship.position.y=Math.sin(t*0.55)*L*0.004;
+SHIPS_SEA.rideWater(YARD.ship,0,0,0,'x',L,t,wind,H.beam,H.draught,null,0,YARD.mesh);
+YARD.ship.rotation.x+=heel;
 YARD.sea.material.uniforms.uTime.value=t;
 YARD.sea.material.uniforms.uWind.value=wind;
 YARD.sea.material.uniforms.uCam.value.copy(YARD.cam.position);
+YARD.sea.material.uniforms.uRip.value=SHIPS_SEA.rippleRange(YARD.cam,YARD.renderer.domElement.height);
 window.SHIPS_HULL.setLight(YARD.sun.position);
 YARD.renderer.render(YARD.scene,YARD.cam);
 }

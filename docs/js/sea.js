@@ -12,8 +12,32 @@ const ref=0.021*7.0*7.0;
 const f=Math.min(4.2,hs / ref);
 return SEA_WAVES[i][3]*Math.max(SWELL_FLOOR[i],f);
 }
+function seaTable(sea){return Array.isArray(sea)?sea:SEA_WAVES.map((w,i)=>[w[0],w[1],w[2],seaAmp(i,sea)]);}
+function windSea(U,F,d,to){
+const g=9.81,th=Math.tanh;U=Math.max(0.5,U);
+let lo=0,hi=16;
+for(let n=0;n<40;n++){const m=(lo+hi) / 2;
+if(6.5882*Math.exp(Math.sqrt(Math.max(0,0.0161*m*m-0.3692*m+2.2024))+0.8798*m)<g*43200 / U)lo=m;else hi=m;}
+const X=Math.min(g*(isFinite(F)?F:8e5) / (U*U),Math.exp(lo)),D=g*(d||200) / (U*U);
+const a=th(0.530*Math.pow(D,0.75)),b=th(0.833*Math.pow(D,0.375));
+const Hs=0.283*U*U / g*a*th(0.0125*Math.pow(X,0.42) / a),Tp=7.54*U / g*b*th(0.077*Math.pow(X,0.25) / b) / 0.95;
+const J=f=>Math.pow(f,-5)*Math.exp(-1.25*Math.pow(f,-4))*Math.pow(3.3,Math.exp(-(f-1)*(f-1) / (2*(f<1?0.0049:0.0081))));
+const B=[[0.6,0.92],[0.92,1.12],[1.12,1.7],[1.7,3.5]].map(([p,q])=>{let e=0,m=0;for(let n=0;n<40;n++){const f=p+(q-p)*(n+0.5) / 40,j=J(f)*(q-p) / 40;e+=j;m+=j*f;}return[e,m / e];});
+const E=B.reduce((q,w)=>q+w[0],0),off=[[11,-15],[17,-12],[31,-26],[48,-41]],out=[];
+B.forEach(([e,f],i)=>off[i].forEach((a,n)=>{const h=to+a*Math.PI / 180,F=f*(n?0.965:1.035);out.push([-Math.sin(h),Math.cos(h),g*Tp*Tp / (6.2831853*F*F),Math.sqrt(Hs*Hs / 16*e / E)]);}));
+return Object.assign(out,{Hs,Tp});
+}
+function meshVis(r,L,mesh){const k=Math.max(0,Math.min(1,((r*(mesh||0))-L / 5) / (L / 5)));return 1-k*k*(3-2*k);}
+function seaDrawn(sea,r,mesh){return seaTable(sea).map(w=>[w[0],w[1],w[2],w[3]*meshVis(r,w[2],mesh),w[3]]);}
+function rideWater(o,x,z,yaw,along,loa,t,sea,beam,draught,drift,r,mesh){
+const T=seaDrawn(sea,r||0,mesh),D=drift||{x:0,y:0},q=restAt(x+D.x,z+D.y,t,T);
+const f=floatShip(o,q.x,q.z,along==='z'?Math.PI / 2-yaw:-yaw,loa,t,T,beam,draught);
+o.rotation.order='YXZ';
+if(along==='z'){o.rotation.x=-f.pitch;o.rotation.z=-f.roll;}else{o.rotation.z=f.pitch;o.rotation.x=-f.roll;}
+return f;
+}
 function seaWaveUniform(wind){
-return SEA_WAVES.map((w,i)=>new THREE.Vector4(w[0],w[1],w[2],seaAmp(i,wind)));
+return Array.from({length:8},(_,i)=>{const w=seaTable(wind)[i]||[1,0,1,0];return new THREE.Vector4(w[0],w[1],w[2],w[3]);});
 }
 function rippleRange(camera,pxHeight){
 const fov=(camera&&camera.fov)||34;
@@ -22,23 +46,24 @@ return 2.0*px / (2.0*Math.tan(fov*Math.PI / 360));
 }
 function updateWaveUniform(arr,wind){
 if(!arr)return arr;
-for(let i=0;i<SEA_WAVES.length&&i<arr.length;i++)arr[i].w=seaAmp(i,wind);
+const T=seaTable(wind);
+arr.forEach((u,i)=>{const w=T[i]||[1,0,1,0];u.set(w[0],w[1],w[2],w[3]);});
 return arr;
 }
 function seaAt(x,z,t,wind){
-const w=wind===undefined?7.0:wind;
+const T=seaTable(wind);
 let y=0,nx=0,nz=0,ny=1;
-for(let i=0;i<SEA_WAVES.length;i++){
-const W=SEA_WAVES[i];
+for(let i=0;i<T.length;i++){
+const W=T[i];
 const dl=Math.hypot(W[0],W[1])||1;
 const dx=W[0] / dl,dz=W[1] / dl;
 const L=W[2];
-const A=seaAmp(i,w);
+const A=W[3];
 const k=6.2831853 / L;
 const c=Math.sqrt(9.81 / k);
 const ph=k*(dx*x+dz*z)-c*k*t;
 const s=Math.sin(ph),co=Math.cos(ph);
-const Q=Math.min(0.72 / Math.max(k*A*4.0,1e-4),1.0);
+const Q=Math.min(0.72 / Math.max(k*(W[4]===undefined?A:W[4])*4.0,1e-4),1.0);
 y+=A*s;
 nx-=dx*k*A*co;
 nz-=dz*k*A*co;
@@ -49,12 +74,13 @@ return{y,nx:nx / n,ny:ny / n,nz:nz / n};
 }
 function restAt(x,z,t,wind){
 let a=x,b=z;
+const T=seaTable(wind);
 for(let n=0;n<3;n++){
 let ox=0,oz=0;
-for(let i=0;i<SEA_WAVES.length;i++){
-const W=SEA_WAVES[i],dl=Math.hypot(W[0],W[1])||1,dx=W[0] / dl,dz=W[1] / dl;
-const A=seaAmp(i,wind),k=6.2831853 / W[2],co=Math.cos(k*(dx*a+dz*b)-Math.sqrt(9.81 / k)*k*t);
-const Q=Math.min(0.72 / Math.max(k*A*4.0,1e-4),1.0);
+for(let i=0;i<T.length;i++){
+const W=T[i],dl=Math.hypot(W[0],W[1])||1,dx=W[0] / dl,dz=W[1] / dl;
+const A=W[3],k=6.2831853 / W[2],co=Math.cos(k*(dx*a+dz*b)-Math.sqrt(9.81 / k)*k*t);
+const Q=Math.min(0.72 / Math.max(k*(W[4]===undefined?A:W[4])*4.0,1e-4),1.0);
 ox+=Q*A*dx*co;oz+=Q*A*dz*co;
 }
 a=x-ox;b=z-oz;
@@ -81,11 +107,12 @@ const Troll=2*Math.max(0.20,0.373+0.023*(B / d)-0.043*(L / 100))
 const wn=6.2831853 / Math.max(0.5,Troll);
 const ZETA=0.10;
 let y=0,pitch=0,roll=0;
-for(let i=0;i<SEA_WAVES.length;i++){
-const W=SEA_WAVES[i];
+const T=seaTable(wind);
+for(let i=0;i<T.length;i++){
+const W=T[i];
 const dl=Math.hypot(W[0],W[1])||1;
 const dx=W[0] / dl,dz=W[1] / dl;
-const A=seaAmp(i,wind);
+const A=W[3];
 const k=6.2831853 / W[2];
 const c=Math.sqrt(9.81 / k);
 const ph=k*(dx*x+dz*z)-c*k*t;
@@ -153,5 +180,5 @@ const omega=(v / Math.max(1,d.R))*0.88;
 o.rotation.z=-d.sgn*omega*t;
 });
 }
-window.SHIPS_SEA={restAt,rippleRange,SEA_WAVES,seaWaveUniform,updateWaveUniform,seaAmp,seaAt,floatShip,
+window.SHIPS_SEA={seaTable,windSea,meshVis,seaDrawn,rideWater,restAt,rippleRange,SEA_WAVES,seaWaveUniform,updateWaveUniform,seaAmp,seaAt,floatShip,
 animateOars,animateWheels};

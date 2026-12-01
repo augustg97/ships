@@ -1,12 +1,12 @@
 precision highp float;
-varying vec3 vP; varying vec2 vUv; varying vec3 vN; varying float vCrest;
+varying vec3 vP; varying vec2 vUv;
 /* the REST position, before the Gerstner displacement. The coastline is a property of the
    GROUND: the land/water decision must be made where the water column stands, not where
    this instant's wave has carried its surface — sampling at the displaced position opened
    a one-wave-wide seam of backdrop along every coast, flickering with the phase. */
 varying vec2 vRest;
-varying float vSig;   // r396: the standard deviation of the surface, so a crest is high against its own sea
 uniform float uTime, uWind;
+#include "WAVE_MESH.chunk.glsl"
 /* ── ⚠ AND THE WATER WAS FIXED TO THE SHIP ──────────────────────────────────────────────
    The near-field sea is one mesh at the origin of its own scene, and the scene is anchored
    under the ship. So a given vertex's world position never changes, the only thing moving the
@@ -17,9 +17,10 @@ uniform float uTime, uWind;
    over the ground since the passage opened, in metres, and adding it to the sampling position
    makes the sea streams past at the ship's own speed without anything else having to know
    she is moving. */
+uniform float uBack;
 uniform vec2 uDrift;
 /* xy = travel direction, z = wavelength in metres, w = amplitude in metres */
-uniform vec4 uWave[4];
+uniform vec4 uWave[8];   // r397: eight, so a wind's sea has two headings in each of its four bands; a short table leaves the rest at 0
 
 /* ── GERSTNER WAVES, NOT SINES ────────────────────────────────────────────────────────
    The sea was a FLAT PLANE with a normal map painted on it — PlaneGeometry(1,1,1,1), two
@@ -40,11 +41,14 @@ void main() {
   vec3 P = (modelMatrix * vec4(position, 1.0)).xyz;
   vRest = P.xz;
   vec3 acc = vec3(0.0);
-  vec3 nrm = vec3(0.0, 1.0, 0.0);
-  float crest = 0.0, var = 0.0;
-  for (int i = 0; i < 4; i++) {
+  /* r397: a wave is drawn in the mesh only where the mesh has the points to hold it; what it cannot hold is in the
+     normal, which SEA_FRAG takes wave by wave at every pixel. Read at a vertex, a 13 m wave on rings 30 m apart came out
+     as level bars across the far water. */
+  float ring = length(position.xy);
+  for (int i = 0; i < 8; i++) {
+    if (uWave[i].w <= 0.0) continue;
     vec2  d = normalize(uWave[i].xy);
-    float L = uWave[i].z;
+    float L = max(uWave[i].z, 0.1);
     /* ⚠ THE AMPLITUDE ARRIVES FINISHED. It used to be scaled by uWind here as well as in
        sea.js and again in the globe shader — three copies of one law, which is the divergence
        this whole arrangement exists to prevent. seaAmp() in sea.js now folds the wind into the
@@ -56,17 +60,13 @@ void main() {
     float s = sin(ph), co = cos(ph);
     /* steepness, held below the value at which a Gerstner wave folds through itself */
     float Q = min(0.72 / max(k * A * 4.0, 1e-4), 1.0);
+    A *= meshVis(ring, L);
     acc.x += Q * A * d.x * co;
     acc.z += Q * A * d.y * co;
     acc.y += A * s;
-    nrm.x -= d.x * k * A * co;
-    nrm.z -= d.y * k * A * co;
-    nrm.y -= Q * k * A * s;
-    crest += s * uWave[i].w; var += 0.5 * A * A;
   }
   P += acc;
   vP = P;
-  vN = normalize(nrm);
-  vCrest = crest; vSig = sqrt(var);
   gl_Position = projectionMatrix * viewMatrix * vec4(P, 1.0);
+  if (uBack > 0.5) gl_Position.z = gl_Position.w * 0.99999;   // r397: the Action's second water stands at the far plane, so it is shaded only where nothing else was drawn
 }

@@ -61,10 +61,52 @@ function seaAmp(i, wind) {
   return SEA_WAVES[i][3] * Math.max(SWELL_FLOOR[i], f);
 }
 
+/* r397: A SEA IS A WIND, whose table is the one above, OR A TABLE OF ITS OWN ([dirX, dirZ, wavelength, amplitude] up to eight times,
+   the amplitude finished). Everything here that asks about water takes either. */
+function seaTable(sea) { return Array.isArray(sea) ? sea : SEA_WAVES.map((w, i) => [w[0], w[1], w[2], seaAmp(i, sea)]); }
+
+/* ── A WIND'S OWN SEA, ON THE WATER IT HAS BLOWN OVER (round 397) ───────────────────────────────────
+   The waves of a strait are not the ocean's. The Shore Protection Manual (1977) gives the significant height and period from
+   the wind U (m/s), the fetch F (m) and the depth d (m); a wind that has blown for 12 hours has raised no more than the fetch that
+   12 hours' growth is equal to. The energy is laid over four bands of a JONSWAP spectrum, and
+   in each band over two waves that run either side of the wind, farther off it as they are shorter, and a little apart in frequency
+   (class figures): one wave to a band came out as parallel ridges to the horizon, and a wind sea's crests are short. `to` is where the wind goes, a compass bearing in
+   radians, in the frame where +x is west and +z is north. */
+function windSea(U, F, d, to) {
+  const g = 9.81, th = Math.tanh; U = Math.max(0.5, U);
+  let lo = 0, hi = 16;
+  for (let n = 0; n < 40; n++) { const m = (lo + hi) / 2;
+    if (6.5882 * Math.exp(Math.sqrt(Math.max(0, 0.0161 * m * m - 0.3692 * m + 2.2024)) + 0.8798 * m) < g * 43200 / U) lo = m; else hi = m; }
+  const X = Math.min(g * (isFinite(F) ? F : 8e5) / (U * U), Math.exp(lo)), D = g * (d || 200) / (U * U);
+  const a = th(0.530 * Math.pow(D, 0.75)), b = th(0.833 * Math.pow(D, 0.375));
+  const Hs = 0.283 * U * U / g * a * th(0.0125 * Math.pow(X, 0.42) / a), Tp = 7.54 * U / g * b * th(0.077 * Math.pow(X, 0.25) / b) / 0.95;
+  const J = f => Math.pow(f, -5) * Math.exp(-1.25 * Math.pow(f, -4)) * Math.pow(3.3, Math.exp(-(f - 1) * (f - 1) / (2 * (f < 1 ? 0.0049 : 0.0081))));
+  const B = [[0.6, 0.92], [0.92, 1.12], [1.12, 1.7], [1.7, 3.5]].map(([p, q]) => { let e = 0, m = 0; for (let n = 0; n < 40; n++) { const f = p + (q - p) * (n + 0.5) / 40, j = J(f) * (q - p) / 40; e += j; m += j * f; } return [e, m / e]; });
+  const E = B.reduce((q, w) => q + w[0], 0), off = [[11, -15], [17, -12], [31, -26], [48, -41]], out = [];
+  B.forEach(([e, f], i) => off[i].forEach((a, n) => { const h = to + a * Math.PI / 180, F = f * (n ? 0.965 : 1.035); out.push([-Math.sin(h), Math.cos(h), g * Tp * Tp / (6.2831853 * F * F), Math.sqrt(Hs * Hs / 16 * e / E)]); }));
+  return Object.assign(out, { Hs, Tp });
+}
+
+/* WAVE_MESH.chunk.glsl's law: what a mesh whose points stand `mesh` of their distance apart still draws of a wave at r. */
+function meshVis(r, L, mesh) { const k = Math.max(0, Math.min(1, ((r * (mesh || 0)) - L / 5) / (L / 5))); return 1 - k * k * (3 - 2 * k); }
+function seaDrawn(sea, r, mesh) { return seaTable(sea).map(w => [w[0], w[1], w[2], w[3] * meshVis(r, w[2], mesh), w[3]]); }
+
+/* ── A HULL ON THE WATER THAT IS DRAWN UNDER HER, in every scene (round 397; rideSea had it at sea alone). x, z in the scene; `drift`
+   is the water's uDrift; `r` her distance from the middle of the mesh. `along` is the local axis her length lies on: 'z' at sea and in
+   the Action, where a holder is turned by her course, 'x' in the Shipwright. Until r397 the Action's ships rose and fell by a
+   sine of their own, and the Shipwright's floated as if she had never been turned, with her roll the wrong way over. */
+function rideWater(o, x, z, yaw, along, loa, t, sea, beam, draught, drift, r, mesh) {
+  const T = seaDrawn(sea, r || 0, mesh), D = drift || { x: 0, y: 0 }, q = restAt(x + D.x, z + D.y, t, T);
+  const f = floatShip(o, q.x, q.z, along === 'z' ? Math.PI / 2 - yaw : -yaw, loa, t, T, beam, draught);
+  o.rotation.order = 'YXZ';
+  if (along === 'z') { o.rotation.x = -f.pitch; o.rotation.z = -f.roll; } else { o.rotation.z = f.pitch; o.rotation.x = -f.roll; }
+  return f;
+}
+
 /* Flattened for the uniform, with the amplitude already scaled, so the shader and this file
    cannot fall out of step — there is nothing left for them to compute independently. */
 function seaWaveUniform(wind) {
-  return SEA_WAVES.map((w, i) => new THREE.Vector4(w[0], w[1], w[2], seaAmp(i, wind)));
+  return Array.from({ length: 8 }, (_, i) => { const w = seaTable(wind)[i] || [1, 0, 1, 0]; return new THREE.Vector4(w[0], w[1], w[2], w[3]); });
 }
 
 /* Re-scale an existing uniform array in place, for views whose wind changes as the camera or
@@ -81,7 +123,8 @@ function rippleRange(camera, pxHeight) {
 
 function updateWaveUniform(arr, wind) {
   if (!arr) return arr;
-  for (let i = 0; i < SEA_WAVES.length && i < arr.length; i++) arr[i].w = seaAmp(i, wind);
+  const T = seaTable(wind);
+  arr.forEach((u, i) => { const w = T[i] || [1, 0, 1, 0]; u.set(w[0], w[1], w[2], w[3]); });
   return arr;
 }
 
@@ -96,19 +139,19 @@ function updateWaveUniform(arr, wind) {
  * and the alternative is a fixed-point solve per ship per frame.
  */
 function seaAt(x, z, t, wind) {
-  const w = wind === undefined ? 7.0 : wind;
+  const T = seaTable(wind);
   let y = 0, nx = 0, nz = 0, ny = 1;
-  for (let i = 0; i < SEA_WAVES.length; i++) {
-    const W = SEA_WAVES[i];
+  for (let i = 0; i < T.length; i++) {
+    const W = T[i];
     const dl = Math.hypot(W[0], W[1]) || 1;
     const dx = W[0] / dl, dz = W[1] / dl;
     const L = W[2];
-    const A = seaAmp(i, w);
+    const A = W[3];
     const k = 6.2831853 / L;
     const c = Math.sqrt(9.81 / k);
     const ph = k * (dx * x + dz * z) - c * k * t;
     const s = Math.sin(ph), co = Math.cos(ph);
-    const Q = Math.min(0.72 / Math.max(k * A * 4.0, 1e-4), 1.0);
+    const Q = Math.min(0.72 / Math.max(k * (W[4] === undefined ? A : W[4]) * 4.0, 1e-4), 1.0);
     y  += A * s;
     nx -= dx * k * A * co;
     nz -= dz * k * A * co;
@@ -122,12 +165,13 @@ function seaAt(x, z, t, wind) {
    much as it lifts it. Mirrors acc.xz in SEA_VERT; three steps bring it within a centimetre. */
 function restAt(x, z, t, wind) {
   let a = x, b = z;
+  const T = seaTable(wind);
   for (let n = 0; n < 3; n++) {
     let ox = 0, oz = 0;
-    for (let i = 0; i < SEA_WAVES.length; i++) {
-      const W = SEA_WAVES[i], dl = Math.hypot(W[0], W[1]) || 1, dx = W[0] / dl, dz = W[1] / dl;
-      const A = seaAmp(i, wind), k = 6.2831853 / W[2], co = Math.cos(k * (dx * a + dz * b) - Math.sqrt(9.81 / k) * k * t);
-      const Q = Math.min(0.72 / Math.max(k * A * 4.0, 1e-4), 1.0);
+    for (let i = 0; i < T.length; i++) {
+      const W = T[i], dl = Math.hypot(W[0], W[1]) || 1, dx = W[0] / dl, dz = W[1] / dl;
+      const A = W[3], k = 6.2831853 / W[2], co = Math.cos(k * (dx * a + dz * b) - Math.sqrt(9.81 / k) * k * t);
+      const Q = Math.min(0.72 / Math.max(k * (W[4] === undefined ? A : W[4]) * 4.0, 1e-4), 1.0);
       ox += Q * A * dx * co; oz += Q * A * dz * co;
     }
     a = x - ox; b = z - oz;
@@ -214,11 +258,12 @@ function floatShip(obj, x, z, heading, lengthM, t, wind, beamM, draughtM) {
   const ZETA = 0.10;                                      /* lightly damped, as roll is */
 
   let y = 0, pitch = 0, roll = 0;
-  for (let i = 0; i < SEA_WAVES.length; i++) {
-    const W = SEA_WAVES[i];
+  const T = seaTable(wind);
+  for (let i = 0; i < T.length; i++) {
+    const W = T[i];
     const dl = Math.hypot(W[0], W[1]) || 1;
     const dx = W[0] / dl, dz = W[1] / dl;
-    const A = seaAmp(i, wind);
+    const A = W[3];
     const k = 6.2831853 / W[2];
     const c = Math.sqrt(9.81 / k);
     const ph = k * (dx * x + dz * z) - c * k * t;
@@ -360,5 +405,5 @@ function animateWheels(root, t, speedKn) {
   });
 }
 
-window.SHIPS_SEA = { restAt, rippleRange, SEA_WAVES, seaWaveUniform, updateWaveUniform, seaAmp, seaAt, floatShip,
+window.SHIPS_SEA = { seaTable, windSea, meshVis, seaDrawn, rideWater, restAt, rippleRange, SEA_WAVES, seaWaveUniform, updateWaveUniform, seaAmp, seaAt, floatShip,
                      animateOars, animateWheels };
