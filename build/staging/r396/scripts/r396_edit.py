@@ -41,14 +41,15 @@ F[n]=F[n][:a]+'''  /* r396: HOW MUCH OF THE SEA IS WHITE IS MEASURED: Monahan an
      waves AND in a patch some tens of metres long, so the two together, at unit variance, are cut at the height that a share
      W of a normal surface stands above (Abramowitz and Stegun 26.2.23). Until r396 the crest was in metres against a
      fixed 0.9, so in a force 6 every crest broke along its whole length and the whitecaps lay in level bands. */
-  float W = clamp(3.84e-6 * pow(max(uWind, 0.1), 3.41) / 0.55, 1e-5, 0.4);   // 0.55: the share of a breaker's patch that is white
+  float W = clamp(3.84e-6 * pow(max(uWind, 0.1), 3.41) / 0.485, 1e-5, 0.4);   // 0.485: the share of a breaker's patch that is white
   float tq = sqrt(-2.0 * log(W));
   float cut = tq - (2.515517 + tq * (0.802853 + tq * 0.010328)) / (1.0 + tq * (1.432788 + tq * (0.189269 + tq * 0.001308)));
-  float patchN = (fbm((vRest + uDrift) * 0.055 + vec2(drift * 0.10, 0.0)) - 0.48) / 0.135;
-  float high = 0.72 * vCrest / max(vSig, 0.02) + 0.69 * patchN;
+  cut = 0.823 * cut + 0.306;                       // four waves and a noise have thinner tails than a normal surface: fitted over 4-15 m/s (r396 fit.py)
+  float patchN = (fbm((vRest + uDrift) * 0.055 + vec2(drift * 0.10, 0.0)) - 0.485) / 0.123;
+  float high = 0.60 * vCrest / max(vSig, 0.02) + 0.80 * patchN;
   float streak = fbm(vP.xz * 0.9 + vec2(drift * 1.2, 0.0));
   float streakFade = 1.0 - smoothstep(uRip * 0.35, uRip * 1.2, dist);
-  float foam = smoothstep(cut - 0.12, cut + 0.30, high) * mix(0.55, smoothstep(0.36, 0.62, streak), streakFade);
+  float foam = smoothstep(cut - 0.10, cut + 0.10, high) * mix(0.485, smoothstep(0.36, 0.62, streak), streakFade);
 '''+F[n][b:]
 rep(n,"  col = mix(col, vec3(0.86, 0.90, 0.92), clamp(foam","  col = mix(col, vec3(0.86, 0.90, 0.92) * sunless, clamp(foam")
 rep(n,"vec3(0.88, 0.92, 0.94), w);","vec3(0.88, 0.92, 0.94) * sunless, w);")

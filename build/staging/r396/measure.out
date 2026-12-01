@@ -1,0 +1,13 @@
+patch noise: mean 0.485 sd 0.123
+streak share white: 0.485
+U 4.0  Monahan 0.043%  drawn 0.001%  before r396 0.00%
+U 7.0  Monahan 0.292%  drawn 0.061%  before r396 0.32%
+U 9.0  Monahan 0.689%  drawn 0.242%  before r396 2.83%
+U 12.3  Monahan 1.999%  drawn 1.156%  before r396 8.89%
+U 15.0  Monahan 3.934%  drawn 2.753%  before r396 10.39%
+seam, pixel 0.002 m: mean 0.1000 (true 0.1000) darkest 1.000 lightest 0.000
+seam, pixel 0.010 m: mean 0.1000 (true 0.1000) darkest 1.000 lightest 0.000
+seam, pixel 0.030 m: mean 0.1000 (true 0.1000) darkest 0.500 lightest 0.000
+seam, pixel 0.080 m: mean 0.1000 (true 0.1000) darkest 0.188 lightest 0.000
+seam, pixel 0.150 m: mean 0.1000 (true 0.1000) darkest 0.100 lightest 0.100
+seam, pixel 1.000 m: mean 0.1000 (true 0.1000) darkest 0.100 lightest 0.100

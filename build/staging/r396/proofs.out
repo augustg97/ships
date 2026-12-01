@@ -1,0 +1,8 @@
+8149 0 problems ['water 86.7 86.7 56.7']
+8152 6 problems []
+    shipwright.js | water that takes no shadow | the sea of the Shipwright
+    passage.js | water that takes no shadow | the sea of the close-up
+    battle.js | a sea drawn over the land | the Action’s water does not read the shore
+    battle.js | a land drawn over the sea | the Action’s ground does not read the shore
+    battle.js | a polder drawn as sea | closeBasins is missing
+    DECK_FRAG | a seam read at one point of the pixel | lineCov is not used on both
