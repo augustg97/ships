@@ -5687,6 +5687,221 @@
           "sourceYear": 1805,
           "provenance": "RECORDED, r386. Steel, The Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee, page scans at 3013 px, about 30 px to an inch of type), the 74-gun column. Folio XLVII (leaf 579): fore jeer and topsail-sheet bitts 1 ft 0 in square, their heads 3 ft 10 in over the deck; cross-pieces 7 in deep and 9 in broad, one to each pair, scored 1 1/4 in on the bitts. Folio XXXIV (leaf 553): main jeer and topsail-sheet bitts 1 ft 1 in square, the heads tenoned into the quarterdeck's beams; cross-pieces 10 in broad and 8 1/2 in deep, their upper side 1 ft 10 in over the deck, their ends 2 ft 0 in without the bitts, scored 1 1/2 in. WHERE (Book II, djvu 17538-17555 and 17592-17594): the main topsail-sheet bitts against the beam abaft the main hatchway, the main jeer bitts against the beam abaft the mast, the cross-pieces on the fore side of the foremost and abaft the after ones; of the fore bitts one pair on the fore side of the mast and one on the after side; a flat scuttle on each side of the main mast on the quarterdeck (17931). WHAT BELAYS THERE (Steel, The Art of Rigging, 1806 edition, archive.org artofriggingcont1806stee, djvu 7560-7563 and 9098-9105): the clew garnet's leading part 'comes upon deck, and reeves through the sheave-hole in the topsail-sheet bitts, and there belays'; the main's 'as for the fore-sail'; the topsail sheets are belayed at the bitts. Iron pins 'are driven through the bitts to belay ropes to' (Elements, djvu 3973).",
           "contested": "CLASS, because Steel gives no figure: the spread of each pair (0.25 m clear of the mast on each side; his text puts the main bitts' insides, and his table their outsides, in line with the centres of the pumps), the fore pairs' distance from the mast, the fore cross-pieces' height (2 ft 0 in, the brace bitts' of Folio XLIII) and ends (2 ft 0 in, the main's), the number of iron pins, and the scuttles' size. The main bitts stand under the quarterdeck, so the ropes that belay to them must pass through it; this model leads them through the scuttles beside the mast, which Steel describes only as the way the pumps are lifted out. The course's buntlines and the topsail's are made fast to the bitts here. Steel takes the course buntlines to the breast rail or the brace bitts and the topsail's to the shrouds. Not drawn: the sheaves and cheek blocks in the bitts, and the topsail sheets' own falls."
+        },
+        "standing": {
+          "masts": {
+            "0": {
+              "stays": [
+                {
+                  "name": "Fore stay",
+                  "from": "lower",
+                  "circM": 0.4572,
+                  "to": {
+                    "on": "bowsprit",
+                    "f": 0.7
+                  },
+                  "heartM": 0.6604,
+                  "collarM": 0.2413
+                },
+                {
+                  "name": "Fore preventer stay",
+                  "from": "lower",
+                  "circM": 0.2921,
+                  "to": {
+                    "on": "bowsprit",
+                    "f": 0.8
+                  },
+                  "heartM": 0.4064,
+                  "collarM": 0.1651
+                },
+                {
+                  "name": "Fore topmast stay",
+                  "from": "topmast",
+                  "circM": 0.2159,
+                  "to": {
+                    "on": "bees",
+                    "f": 0.955,
+                    "side": -1
+                  }
+                },
+                {
+                  "name": "Fore topmast preventer stay",
+                  "from": "topmast",
+                  "circM": 0.1651,
+                  "to": {
+                    "on": "bees",
+                    "f": 0.955,
+                    "side": 1
+                  }
+                },
+                {
+                  "name": "Fore topgallant stay",
+                  "from": "topgallant",
+                  "circM": 0.1143,
+                  "to": {
+                    "on": "bees",
+                    "f": 0.99,
+                    "side": 0
+                  }
+                }
+              ],
+              "backstays": [
+                {
+                  "from": "topmast",
+                  "pairs": 3,
+                  "circM": 0.1778,
+                  "deadeyeM": 0.2794
+                },
+                {
+                  "from": "topgallant",
+                  "pairs": 2,
+                  "circM": 0.1016,
+                  "deadeyeM": 0.1778
+                }
+              ]
+            },
+            "1": {
+              "stays": [
+                {
+                  "name": "Main stay",
+                  "from": "lower",
+                  "circM": 0.4826,
+                  "to": {
+                    "on": "stem",
+                    "f": 0.13,
+                    "side": -1,
+                    "overStemM": 0.35
+                  },
+                  "heartM": 0.6604,
+                  "collarM": 0.3556
+                },
+                {
+                  "name": "Main preventer stay",
+                  "from": "lower",
+                  "circM": 0.3302,
+                  "to": {
+                    "on": "mast",
+                    "overDeckM": 7.4
+                  },
+                  "heartM": 0.4318,
+                  "collarM": 0.1524
+                },
+                {
+                  "name": "Main topmast stay",
+                  "from": "topmast",
+                  "circM": 0.2159,
+                  "to": {
+                    "on": "lead",
+                    "at": "cap",
+                    "down": "deck",
+                    "side": -1
+                  },
+                  "collarM": 0.1778,
+                  "blockM": 0.508
+                },
+                {
+                  "name": "Main topmast preventer stay",
+                  "from": "topmast",
+                  "circM": 0.1651,
+                  "to": {
+                    "on": "lead",
+                    "at": "bibs",
+                    "down": "deck",
+                    "side": 1
+                  },
+                  "collarM": 0.127,
+                  "blockM": 0.4064
+                },
+                {
+                  "name": "Main topgallant stay",
+                  "from": "topgallant",
+                  "circM": 0.1143,
+                  "to": {
+                    "on": "lead",
+                    "at": "topmast",
+                    "down": "top"
+                  },
+                  "collarM": 0.0889,
+                  "blockM": 0.3302
+                }
+              ],
+              "backstays": [
+                {
+                  "from": "topmast",
+                  "pairs": 3,
+                  "circM": 0.1778,
+                  "deadeyeM": 0.2794
+                },
+                {
+                  "from": "topgallant",
+                  "pairs": 2,
+                  "circM": 0.1016,
+                  "deadeyeM": 0.1778
+                }
+              ]
+            },
+            "2": {
+              "stays": [
+                {
+                  "name": "Mizen stay",
+                  "from": "lower",
+                  "circM": 0.2159,
+                  "to": {
+                    "on": "lead",
+                    "at": 3.6576,
+                    "down": "deck"
+                  },
+                  "collarM": 0.1778,
+                  "blockM": 0.2286
+                },
+                {
+                  "name": "Mizen topmast stay",
+                  "from": "topmast",
+                  "circM": 0.127,
+                  "to": {
+                    "on": "lead",
+                    "at": "bibs",
+                    "down": 2.2
+                  },
+                  "collarM": 0.1016,
+                  "blockM": 0.3556
+                },
+                {
+                  "name": "Mizen topgallant stay",
+                  "from": "topgallant",
+                  "circM": 0.0889,
+                  "to": {
+                    "on": "lead",
+                    "at": "topmast",
+                    "down": "top"
+                  },
+                  "collarM": 0.0762,
+                  "blockM": 0.2286
+                }
+              ],
+              "backstays": [
+                {
+                  "from": "topmast",
+                  "pairs": 2,
+                  "circM": 0.1143,
+                  "deadeyeM": 0.2032,
+                  "feet": [
+                    1,
+                    3
+                  ]
+                },
+                {
+                  "from": "topgallant",
+                  "pairs": 1,
+                  "circM": 0.0889,
+                  "deadeyeM": 0.1778
+                }
+              ]
+            }
+          },
+          "sourceYear": 1806,
+          "provenance": "RECORDED, r387. Steel, The Art of Rigging (1806 edition, archive.org artofriggingcont1806stee; page scans at 2400 px, about 11 px to a millimetre of the type). SIZES, from the Table of the Dimensions of the Standing and Running Rigging, column 'Ships from 110 to 74 guns', circumferences in inches: fore stay 18 with hearts of 26, its collar 9 1/2; fore preventer stay 11 1/2, hearts 16, collar 6 1/2 (n182, n183); fore topmast standing backstays 7, deadeyes 11, six in number; stay 8 1/2, preventer 6 1/2 (n186, n187); fore topgallant backstays 4, deadeyes 7, four in number, stay 4 1/2 (n190); main stay 19, hearts 26, collar 14; preventer 13, hearts 17, collar 6 (n192); main topmast backstays 7, deadeyes 11, six; stay 8 1/2, its collar 7 with a 20-inch block; preventer 6 1/2, collar 5, block 16 (n197); main topgallant backstays 4, deadeyes 7, four; stay 4 1/2, block 13 (n199); mizen stay 8 1/2 (n200), its collar 7 (n201); mizen topmast backstays, deadeyes 8, four; stay 5, collar 4, block 14 (n204). A number of deadeyes is both sides together: the same table gives twenty for the lower shrouds. WHERE (djvu lines 6241-6265, 6758-6848, 7259-7280): the fore stay and its preventer to collars lashed under the bowsprit; the main stay to a heart above the bowsprit chock, its collar through the standard in the head; the main preventer stay to a collar round the fore mast; the mizen stay through a thimble on a collar round the main mast 'twelve feet up from the deck', to an eye-bolt in the deck; the main topmast stay through a block at the fore-mast head above the rigging, down 'between the catharpins and the mast' to an eye-bolt close abaft the mast; its preventer through a thimble close up to the bibs, to another; the mizen topmast stay through a thimble at the main mast close up to the bibs, set up to a collar below the catharpins; the main and mizen topgallant stays through a block at the topmast head of the mast ahead, set up at the trestletrees; the topmast backstays to small deadeyes in the after end of the channel, the topgallant backstays to others in its after part.",
+          "contested": "CLASS, because Steel gives no figure: the stations of the collars on the bowsprit (0.70 and 0.80 of its length outboard of the stem; he gives their order); the side on which the main stay passes the fore mast (starboard); the height of the main preventer's collar (7.4 m over the forecastle, which keeps it over the main stay); the places of the topmast backstays' deadeyes among the shrouds'. The table gives no mizen topgallant mast: its stay and its one pair of backstays are 3 1/2 in. The circumference of the mizen topmast's backstays is worn away on the scan; 4 1/2 in is the figure of the same mast's shifting backstays and futtock shrouds. NOT DRAWN: the breast and shifting backstays; the topmast stays' tackles in the bow; the stays' eyes, mouses and collars at the masthead; the bobstays and bowsprit shrouds of the table; the jib-boom, so the fore topgallant stay ends at the bowsprit's end, where Steel leads it to the end of the jib-boom."
         }
       }
     },

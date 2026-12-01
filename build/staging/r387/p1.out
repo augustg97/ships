@@ -1,0 +1,22 @@
+[
+ {
+  "id": "ship-of-the-line",
+  "rule": "staysails miscounted",
+  "detail": "2 in the record between u=0.556 and u=0.85, 1 drawn"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a stay that does not end on the deck",
+  "detail": "Main topmast stay: 0.177 m over the deck"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a stay that does not end on the deck",
+  "detail": "Main topmast preventer stay: 0.177 m over the deck"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a stay that does not end on the deck",
+  "detail": "Mizen stay: 0.230 m over the deck"
+ }
+]

@@ -1,0 +1,11 @@
+const vm = require('vm'), fs = require('fs');
+const ctx = { console, Math, JSON, Float32Array, Uint16Array, Uint32Array, Int32Array, Uint8Array, Float64Array, Array, Object, Map, Set, WeakMap, Symbol, Promise, setTimeout, performance: { now: () => 0 } };
+ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx;
+ctx.document = { createElement: () => ({ getContext: () => null, style: {} }), createElementNS: () => ({ getContext: () => null, style: {} }) };
+vm.createContext(ctx); const W = process.argv[2]; ctx.FUR = process.argv[3] === 'furled';
+for (const f of ['js/three.min.js', 'js/shaders.js', 'js/hull.js']) vm.runInContext(fs.readFileSync(W + '/' + f, 'utf8'), ctx);
+ctx.__V = JSON.parse(fs.readFileSync(W + '/data/vessels.json', 'utf8')).vessels;
+vm.runInContext(`const V = __V.find(v => v.id === 'ship-of-the-line'); const g = SHIPS_HULL.buildShip(V.hull, { fine: true, furled: FUR }); g.updateMatrixWorld(true);
+const pk = o => { for (let q = o; q; q = q.parent) if (q.userData && q.userData.part) return q.userData.part; return null; };
+const decks=[], st=[]; g.traverse(o=>{ if(!o.isMesh) return; if(o.userData.islandDeck){o.material=new THREE.MeshBasicMaterial({side:2});decks.push(o);} if(o.userData.standingStay&&o.userData.standingStay.down==='deck') st.push(o.userData.standingStay); });
+for(const q of st){const e=q.pts[q.pts.length-1]; const h=new THREE.Raycaster(new THREE.Vector3(e[0],e[1]+1.5,e[2]),new THREE.Vector3(0,-1,0)).intersectObjects(decks)[0]; console.log(q.name,e,h&&(e[1]-h.point.y).toFixed(4));}`, ctx);

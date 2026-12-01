@@ -1,0 +1,17 @@
+[
+ {
+  "id": "ship-of-the-line",
+  "rule": "a stay that does not end on the deck",
+  "detail": "Main topmast stay: 0.056 m over the deck"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a stay that does not end on the deck",
+  "detail": "Main topmast preventer stay: 0.056 m over the deck"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a stay through something solid",
+  "detail": "Mizen stay: forecast / Quarterdeck at [3.6,5.5,0.0]"
+ }
+]

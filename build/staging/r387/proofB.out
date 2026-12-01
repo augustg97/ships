@@ -1,0 +1,352 @@
+[
+ {
+  "id": "ship-of-the-line",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 1, stay 0: its end on mast 0 is 0.47 m from the mast's axis at 16.99"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 1, stay 0: its end on mast 1 is 0.45 m from the mast's axis at 28.81"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 1, stay 1: its end on mast 0 is 0.73 m from the mast's axis at 24.66"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 1, stay 1: its end on mast 1 is 0.60 m from the mast's axis at 37.62"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 1, stay 2: its end on mast 0 is 1.00 m from the mast's axis at 32.33"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 1, stay 2: its end on mast 1 is 0.75 m from the mast's axis at 46.43"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 2, stay 0: its end on mast 2 is 1.92 m from the mast's axis at 25.51"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 2, stay 1: its end on mast 1 is 0.57 m from the mast's axis at 36.23"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 2, stay 1: its end on mast 2 is 3.24 m from the mast's axis at 40.66"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded stay not built",
+  "detail": "Fore stay"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded stay not built",
+  "detail": "Fore preventer stay"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded stay not built",
+  "detail": "Fore topmast stay"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded stay not built",
+  "detail": "Fore topmast preventer stay"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded stay not built",
+  "detail": "Fore topgallant stay"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded stay not built",
+  "detail": "Main stay"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded stay not built",
+  "detail": "Main preventer stay"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded stay not built",
+  "detail": "Main topmast stay"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded stay not built",
+  "detail": "Main topmast preventer stay"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded stay not built",
+  "detail": "Main topgallant stay"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded stay not built",
+  "detail": "Mizen stay"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded stay not built",
+  "detail": "Mizen topmast stay"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded stay not built",
+  "detail": "Mizen topgallant stay"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "recorded backstays not built",
+  "detail": "0topmast"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "recorded backstays not built",
+  "detail": "0topgallant"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "recorded backstays not built",
+  "detail": "1topmast"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "recorded backstays not built",
+  "detail": "1topgallant"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "recorded backstays not built",
+  "detail": "2topmast"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "recorded backstays not built",
+  "detail": "2topgallant"
+ },
+ {
+  "id": "preussen",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 1, stay 0: its end on mast 0 is 0.58 m from the mast's axis at 22.64"
+ },
+ {
+  "id": "preussen",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 1, stay 0: its end on mast 1 is 1.34 m from the mast's axis at 35.64"
+ },
+ {
+  "id": "preussen",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 1, stay 1: its end on mast 0 is 0.91 m from the mast's axis at 33.24"
+ },
+ {
+  "id": "preussen",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 1, stay 1: its end on mast 1 is 1.80 m from the mast's axis at 46.66"
+ },
+ {
+  "id": "preussen",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 1, stay 2: its end on mast 0 is 1.25 m from the mast's axis at 43.84"
+ },
+ {
+  "id": "preussen",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 1, stay 2: its end on mast 1 is 2.26 m from the mast's axis at 57.68"
+ },
+ {
+  "id": "preussen",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 2, stay 0: its end on mast 1 is 0.80 m from the mast's axis at 22.88"
+ },
+ {
+  "id": "preussen",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 2, stay 0: its end on mast 2 is 1.15 m from the mast's axis at 35.06"
+ },
+ {
+  "id": "preussen",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 2, stay 1: its end on mast 1 is 1.26 m from the mast's axis at 33.90"
+ },
+ {
+  "id": "preussen",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 2, stay 1: its end on mast 2 is 1.55 m from the mast's axis at 45.90"
+ },
+ {
+  "id": "preussen",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 2, stay 2: its end on mast 1 is 1.73 m from the mast's axis at 44.92"
+ },
+ {
+  "id": "preussen",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 2, stay 2: its end on mast 2 is 1.95 m from the mast's axis at 56.75"
+ },
+ {
+  "id": "preussen",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 3, stay 0: its end on mast 2 is 0.69 m from the mast's axis at 22.49"
+ },
+ {
+  "id": "preussen",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 3, stay 0: its end on mast 3 is 1.02 m from the mast's axis at 32.91"
+ },
+ {
+  "id": "preussen",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 3, stay 1: its end on mast 2 is 1.09 m from the mast's axis at 33.34"
+ },
+ {
+  "id": "preussen",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 3, stay 1: its end on mast 3 is 1.37 m from the mast's axis at 43.00"
+ },
+ {
+  "id": "preussen",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 3, stay 2: its end on mast 2 is 1.49 m from the mast's axis at 44.19"
+ },
+ {
+  "id": "preussen",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 3, stay 2: its end on mast 3 is 1.72 m from the mast's axis at 53.09"
+ },
+ {
+  "id": "preussen",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 4, stay 0: its end on mast 3 is 0.61 m from the mast's axis at 21.23"
+ },
+ {
+  "id": "preussen",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 4, stay 0: its end on mast 4 is 1.07 m from the mast's axis at 29.59"
+ },
+ {
+  "id": "preussen",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 4, stay 1: its end on mast 3 is 0.96 m from the mast's axis at 31.32"
+ },
+ {
+  "id": "preussen",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 4, stay 1: its end on mast 4 is 1.45 m from the mast's axis at 38.44"
+ },
+ {
+  "id": "preussen",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 4, stay 2: its end on mast 3 is 1.32 m from the mast's axis at 41.41"
+ },
+ {
+  "id": "preussen",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 4, stay 2: its end on mast 4 is 1.82 m from the mast's axis at 47.30"
+ },
+ {
+  "id": "clipper",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 1, stay 0: its end on mast 1 is 0.85 m from the mast's axis at 27.88"
+ },
+ {
+  "id": "clipper",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 1, stay 1: its end on mast 0 is 0.36 m from the mast's axis at 24.45"
+ },
+ {
+  "id": "clipper",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 1, stay 1: its end on mast 1 is 1.15 m from the mast's axis at 36.33"
+ },
+ {
+  "id": "clipper",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 1, stay 2: its end on mast 0 is 0.49 m from the mast's axis at 31.97"
+ },
+ {
+  "id": "clipper",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 1, stay 2: its end on mast 1 is 1.45 m from the mast's axis at 44.79"
+ },
+ {
+  "id": "clipper",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 2, stay 0: its end on mast 1 is 0.51 m from the mast's axis at 18.09"
+ },
+ {
+  "id": "clipper",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 2, stay 0: its end on mast 2 is 1.60 m from the mast's axis at 21.84"
+ },
+ {
+  "id": "clipper",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 2, stay 1: its end on mast 1 is 0.81 m from the mast's axis at 26.54"
+ },
+ {
+  "id": "clipper",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 2, stay 1: its end on mast 2 is 2.15 m from the mast's axis at 28.14"
+ },
+ {
+  "id": "clipper",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 2, stay 2: its end on mast 1 is 1.10 m from the mast's axis at 35.00"
+ },
+ {
+  "id": "clipper",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 2, stay 2: its end on mast 2 is 2.70 m from the mast's axis at 34.45"
+ },
+ {
+  "id": "steamer",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 1, stay 0: its end on mast 1 is 0.81 m from the mast's axis at 29.23"
+ },
+ {
+  "id": "steamer",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 1, stay 1: its end on mast 0 is 0.91 m from the mast's axis at 32.65"
+ },
+ {
+  "id": "steamer",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 1, stay 1: its end on mast 1 is 1.37 m from the mast's axis at 45.26"
+ },
+ {
+  "id": "steamer",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 2, stay 0: its end on mast 1 is 0.49 m from the mast's axis at 19.95"
+ },
+ {
+  "id": "steamer",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 2, stay 0: its end on mast 2 is 0.74 m from the mast's axis at 27.20"
+ },
+ {
+  "id": "steamer",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 2, stay 1: its end on mast 1 is 1.05 m from the mast's axis at 35.98"
+ },
+ {
+  "id": "steamer",
+  "rule": "a staysail's stay off its mast",
+  "detail": "mast 2, stay 1: its end on mast 2 is 1.25 m from the mast's axis at 41.84"
+ }
+]
