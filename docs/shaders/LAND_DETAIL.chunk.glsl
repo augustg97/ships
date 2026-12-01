@@ -82,5 +82,7 @@ float ldDetail(vec2 p){
  * detail may cut valleys into a coast, it may not delete the coast. */
 float ldLand(float e, float amp, vec2 m){
   if (e <= 0.0) return e;
-  return max(e + amp * ldDetail(m / 3000.0), e * 0.25);
+  /* r402: and it grows from nothing at the shore. Whole from the first metre, it stood a wall of up to half the amplitude along the
+     water's edge, and the wall's foot was the mesh's. */
+  return max(e + min(amp, 1.4 * e) * ldDetail(m / 3000.0), e * 0.25);
 }

@@ -1,0 +1,8 @@
+3163
+20 9.918706 169
+40 13.49338 316
+60 21.845241 442
+/augustgweon/Ships/build/staging/r402/scripts/oxall.py", line 33, in <module>
+    with Pool(int(sys.argv[2])) as P, open(LOG,'a') as L:
+                  ~~~~~~~~^^^
+IndexError: list index out of range

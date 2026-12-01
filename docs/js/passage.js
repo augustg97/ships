@@ -45,7 +45,7 @@ uWakeBody:{value:Array.from({length:6},()=>new THREE.Vector4())},
 uWakeN:{value:0},
 uWave:{value:SHIPS_SEA.seaWaveUniform()},
 uDepth:{value:null},uAnchor:{value:new THREE.Vector2()},
-uSeaLevel:{value:0},uHasDepth:{value:0},
+uSeaLevel:{value:0},uHasDepth:{value:0},uTexel:{value:1 / 8192},
 },
 }));
 PSG.sea.rotation.x=-Math.PI / 2;
@@ -58,7 +58,7 @@ vertexShader:SHADERS['LAND_VERT.vert'],fragmentShader:SHADERS['LAND_FRAG.frag'],
 uniforms:{
 uDepth:{value:null},uAnchor:{value:new THREE.Vector2()},
 uSeaLevel:{value:0},uSun:{value:new THREE.Vector3(0.4,0.7,0.5)},
-uCam:{value:new THREE.Vector3()},uMPP:{value:10},
+uCam:{value:new THREE.Vector3()},uTexel:{value:1 / 8192},uClim:{value:null},uMonth:{value:6},
 uLandLift:{value:1.8},
 },
 }));
@@ -262,6 +262,7 @@ const gm=(typeof mat!=='undefined'&&mat)?mat.uniforms:null;
 if(gm){
 PSG.sea.material.uniforms.uDepth.value=gm.uDepth.value;
 PSG.sea.material.uniforms.uSeaLevel.value=gm.uSeaLevel.value;
+PSG.sea.material.uniforms.uTexel.value=gm.uTexel.value;
 PSG.sea.material.uniforms.uHasDepth.value=1;
 }
 PSG.sea.material.uniforms.uAnchor.value.set(lon*Math.PI / 180,lat*Math.PI / 180);
@@ -272,7 +273,7 @@ lu.uSeaLevel.value=gm.uSeaLevel.value;
 lu.uAnchor.value.copy(PSG.sea.material.uniforms.uAnchor.value);
 lu.uSun.value.copy(lsun);
 lu.uCam.value.copy(PSG.cam.position);
-lu.uMPP.value=gm.uMPP.value;
+lu.uTexel.value=gm.uTexel.value;lu.uClim.value=gm.uClim.value;lu.uMonth.value=gm.uMonth.value;
 }
 SHIPS_SEA.updateWaveUniform(PSG.sea.material.uniforms.uWave.value,wind);
 }

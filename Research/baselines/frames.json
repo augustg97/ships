@@ -148,6 +148,11 @@
    "note": "The near-field GROUND: the Strait of Gibraltar at 260 m, looking south at the Moroccan coast. The globe sphere is 192x128 — a 209 km facet — so at this eye height the backdrop is a flat plate with a polygon edge for a horizon and can never show a coast. This frame watches the displaced land patch that can."
   },
   {
+   "name": "coast-desert",
+   "path": "/?frozen=1#e=2&v=sea&c=27.9,31.12&z=1200",
+   "note": "r402: THE LAND'S COVER BY ITS CLIMATE, on the coast of the western desert of Egypt at 1,200 m: sand and stone, a pale beach where the ground is low beside the water and a smooth shore. It is the dry end of groundCover, descent-coast (Tangier, oak scrub) being the middle."
+  },
+  {
    "name": "aboard",
    "path": "/?frozen=1#e=5&f=greatwestern",
    "note": "ABOARD: the close-up, entered the way a viewer enters it — by naming a ship. This view is what the project is most often asked about and it had no baseline at all, for the plain reason that no URL could ask for it. Watches the true-scale hull, the near-field water it floats in, her wake, and the join between that water and the globe behind it."

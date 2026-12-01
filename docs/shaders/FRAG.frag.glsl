@@ -39,6 +39,7 @@ uniform float uLySeafloor, uLyWind, uLyChl, uLyIce, uLyCloud, uLyReach;
  * uWave is THE SAME TABLE the Shipwright and the buoyancy code use — direction, wavelength in
  * metres, amplitude in metres. One sea, three views. */
 uniform float uZoom;
+#include "GROUND.chunk.glsl"
 uniform float uMPP;            // metres of ocean per screen pixel
 uniform vec2  uRef;            // lon, lat of the camera's sub-point, radians
 uniform vec4  uWave[4];        // dirX, dirZ, wavelength m, amplitude m
@@ -253,9 +254,14 @@ void main(){
     float snowline = 5200.0 - lat * 58.0;
     float snow = smoothstep(snowline, snowline + 900.0, elev);
     col = mix(col, vec3(0.72, 0.74, 0.78), snow * 0.86);
+    /* r402: and the cover its climate gives it, from 40 km down, where the close-up's ground is about to take over (GROUND) */
+    float near = 1.0 - smoothstep(8.0, 30.0, uMPP);
+    if (near > 0.0) col = mix(col, groundCover(vec2(uv.x - 0.5, 0.5 - uv.y) * vec2(6.2831853, 3.14159265), elev, 0.0,
+                                               0.5 + 0.6 * (fbm(uv * vec2(36000.0, 18000.0)) - 0.5), 0.5 + 0.5 * (fbm(uv * vec2(160000.0, 80000.0)) - 0.5)), near);
     float lam = clamp(dot(nrm, normalize(vec3(0.55, 0.55, 0.58))), 0.0, 1.0);
     col *= (0.52 + 0.80 * lam);
     col += (fbm(uv * 2200.0) - 0.5) * 0.020;
+    col = mix(col, vec3(0.40, 0.46, 0.52), 0.19 * near);          // the close-up has 8 km of air in it at the handover
   } else {
     /* ── WATER. Composed as: light reaches the floor, is absorbed on the way down and back,
        and what returns is added to the light scattered by the water column itself. */

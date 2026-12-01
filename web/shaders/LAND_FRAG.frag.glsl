@@ -1,9 +1,6 @@
 precision highp float;
 
-/* Shaded from the same palette the globe's land branch uses, so the near ground and the
-   backdrop beyond it are the same country rather than two different ones meeting at a seam.
-   The normal comes from the elevation field's own gradient, in metres, which is what gives a
-   ridge its light and dark side. */
+/* The normal comes from the elevation field's own gradient, in metres, which is what gives a ridge its light and dark side. */
 varying vec3 vP;
 varying vec2 vLL;
 varying float vAmpS;
@@ -18,25 +15,23 @@ uniform vec2  uAnchor;
 uniform float uSeaLevel;
 uniform vec3  uSun;
 uniform vec3  uCam;
-uniform float uMPP;
 
 const float LAND_R_EARTH = 6371000.0;
 const float LAND_ELEV_MIN = -11000.0;
 const float LAND_ELEV_SPAN = 20000.0;
 
-float hashL(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float vnoiseL(vec2 p){
-  vec2 i = floor(p), f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hashL(i), hashL(i + vec2(1,0)), u.x),
-             mix(hashL(i + vec2(0,1)), hashL(i + vec2(1,1)), u.x), u.y);
+#include "RASTER.chunk.glsl"
+#include "GROUND.chunk.glsl"
+/* noise over the ground itself, in metres, so that it stays where it is as the ship moves; the lattice is kept small enough for its
+   hash, and w, the metres of ground a pixel covers, takes it to its mean before a pixel is as wide as it is */
+float gHash(vec2 p) { p = mod(p, 1021.0); return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float gNoise(vec2 m, float L, float w) {
+  float k = 1.0 - smoothstep(0.35 * L, 0.9 * L, w);
+  if (k <= 0.0) return 0.5;
+  vec2 p = m / L, i = floor(p), f = p - i, u = f * f * (3.0 - 2.0 * f);
+  return mix(0.5, mix(mix(gHash(i), gHash(i + vec2(1, 0)), u.x), mix(gHash(i + vec2(0, 1)), gHash(i + vec2(1, 1)), u.x), u.y), k);
 }
 
-float rasterAtLL(vec2 ll){
-  vec2 uv = vec2(ll.x / 6.2831853 + 0.5, 0.5 - ll.y / 3.14159265);
-  vec3 t = texture2D(uDepth, fract(uv)).rgb;
-  return (t.r * 65280.0 + t.g * 255.0) / 65535.0 * LAND_ELEV_SPAN + LAND_ELEV_MIN - uSeaLevel;
-}
 /* ⚠ THE HILLSHADE DIFFERENTIATES A HEIGHT FIELD, NEVER A WOBBLED NORMAL — that is the rule
    round 12 paid for three times. Within 9 km field and mesh are the same thing. Beyond, the
    rings grow past what a 3 km octave needs and the GEOMETRY has to let the detail go — but
@@ -45,69 +40,59 @@ float rasterAtLL(vec2 ll){
    lifted by the same factor), just finer than the mesh under it can carry. Before this
    split, every coast past 34 km — which is most coasts seen from a deck — shaded the bare
    4.9 km raster and rendered as a smooth featureless ramp. */
-float elevAtLL(vec2 ll){
-  vec2 m = vec2(ll.x * cos(ll.y), ll.y) * LAND_R_EARTH;
-  return ldLand(rasterAtLL(ll), vAmpS, m) * uLandLift;
+/* r402: the raster's part from its own gradient, the detail's by difference, and gullies under the detail's own finest ridge */
+float elevNear(vec2 m, vec2 d, vec3 e, float w) {
+  vec2 q = m + d;
+  float h = ldLand(max(e.x + dot(e.yz, d), 0.01), vAmpS, q);
+  float k = min(vAmpS, 1.4 * max(e.x, 0.0));
+  for (int i = 0; i < 2; i++) {
+    float L = i == 0 ? 310.0 : 131.0;
+    h += k * (i == 0 ? 0.16 : 0.07) * (1.0 - 2.0 * abs(gNoise(q.yx + q * 0.3, L, w) - 0.5));
+  }
+  return h;
 }
 
 void main(){
-  /* ── THE DRAWN SURFACE DECIDES WHAT IT IS; THE MAP DECIDES ONLY WHERE SURFACES EXIST ──
-     Two discards were tried and each opened its own seam of backdrop paper at the
-     waterline. Testing the interpolated VERTEX height left notches at the foot of the
-     Kyushu coast — a land triangle at forty kilometres spans more than a kilometre, and
-     its interpolated zero crosses a long way from the raster's. Testing a per-fragment
-     RESAMPLE of the map put a hole through every steep coastal face: a lifted headland's
-     front wall hangs over a map footprint a few metres wide, so half the wall's fragments
-     re-read "sea" and discarded the wall they were standing on, and the grazing ray went
-     on through to the paper. So: a fragment is ground if the geometry drew it above the
-     water (vH, the DRAWN height — see LAND_VERT for why it must be the post-clamp value)
-     OR the map says the column under it is land (eF, the beach the clamp flattened to sea
-     level). Only where both say water does the sea — which discards on the same raster,
-     from its rest position — own the pixel. The two rules partition every pixel between
-     them; nothing is left to the paper. */
-  float eF = rasterAtLL(vLL);
+  /* A pixel is ground where the triangle that covers it stands over the water (vH) or where the map says land. Only where both say
+     water does the sea, which leaves every pixel the map calls land, own it: nothing is left to the paper behind. */
+  vec4 eR = rasterElev(vLL);
+  float eF = eR.x;
   if (vH <= 0.0 && eF <= 0.0) discard;       // the sea patch owns this pixel
 
   float dist = length(vP - uCam);
-  /* gradient in metres, from the same field, at a step that follows the ground scale */
-  /* ⚠ and the stencil has to be FINE ENOUGH TO SEE THE DETAIL. 120 m was set for a 4.9 km
-     raster; against 1.5 km ridges and their octaves it would average the whole thing away and
-     report the smooth field again. The distance term is the other side of the same coin: far
-     ground gets a stencil about as wide as the ground one pixel covers, so the finest octave
-     averages out instead of speckling. */
-  float stepM = max(max(22.0, uMPP * 1.5), dist * 0.006);
+  /* the metres of ground one pixel covers, along the line of sight; the stencil is as fine as that and no finer than the gullies */
+  vec3 toE = (uCam - vP) / dist;
+  float w = dist * 6.8e-4 / max(abs(toE.y), 0.06);
+  float stepM = max(22.0, w * 0.5);
   float cl = max(0.05, cos(vLL.y));
-  vec2 dE = vec2(stepM / (LAND_R_EARTH * cl), 0.0);
-  vec2 dN = vec2(0.0, stepM / LAND_R_EARTH);
-  float hE = elevAtLL(vLL + dE), hW = elevAtLL(vLL - dE);
-  float hN = elevAtLL(vLL + dN), hS = elevAtLL(vLL - dN);
-  vec3 nrm = normalize(vec3(-(hE - hW) / (2.0 * stepM), 1.0, -(hN - hS) / (2.0 * stepM)));
+  vec2 m = vec2(vLL.x * cl, vLL.y) * LAND_R_EARTH;
+  /* texels to metres: the map is 2 pi R cos(lat) round and pi R high */
+  vec3 e3 = vec3(eF, eR.y / (6.2831853 * LAND_R_EARTH * cl * uTexel), -eR.z / (6.2831853 * LAND_R_EARTH * uTexel));
+  float gE = elevNear(m, vec2(stepM, 0.0), e3, w) - elevNear(m, vec2(-stepM, 0.0), e3, w);
+  float gN = elevNear(m, vec2(0.0, stepM), e3, w) - elevNear(m, vec2(0.0, -stepM), e3, w);
+  /* +X is WEST, so the east gradient carries its own sign; until r402 it had the other, and a ridge was lit on its far side */
+  vec3 real = normalize(vec3(gE / (2.0 * stepM), 1.0, -gN / (2.0 * stepM)));
+  vec3 nrm = normalize(vec3(real.x * uLandLift, real.y, real.z * uLandLift));
 
-  /* the globe's own land palette — quiet, because this is the ocean's project */
-  float latDeg = abs(vLL.y) * 57.29578;
-  vec3 lowland = vec3(0.150, 0.138, 0.112);
-  vec3 upland  = vec3(0.212, 0.196, 0.170);
-  vec3 col = mix(lowland, upland, clamp(eF / 2600.0, 0.0, 1.0));
-  float snowline = 5200.0 - latDeg * 58.0;
-  col = mix(col, vec3(0.72, 0.74, 0.78), smoothstep(snowline, snowline + 900.0, eF) * 0.86);
+  /* ── r402: WHAT THE GROUND IS. Cover by the climate (GROUND), in patches at a kilometre, 200 m and 30 m; crowns at 9 m. The strip
+     beside the sea is sand where the ground is low and flat, and rock where it is steep. All of it is reflectance. */
+  float n1 = 0.5 - 0.55 * ldDetail(m / 3000.0) + 0.4 * (gNoise(m, 470.0, w) - 0.5),   // the hollows hold the water
+         n2 = 0.5 * gNoise(m, 190.0, w) + 0.5 * gNoise(m, 67.0, w);
+  float n3 = gNoise(m, 29.0, w), n4 = gNoise(m, 9.0, w), slope = 1.0 - real.y;
+  vec3 col = groundCover(vLL, eF, slope, n1, 0.7 * n2 + 0.3 * n3);
+  float gr = length(e3.yz), low = 1.0 - smoothstep(0.004, 0.028, gr);
+  vec3 sand = mix(vec3(0.40, 0.34, 0.25), vec3(0.15, 0.135, 0.115), 1.0 - smoothstep(0.0, 0.5, eF)) * (0.92 + 0.16 * n3);
+  vec3 rock = vec3(0.175, 0.16, 0.14) * (0.5 + n2) * mix(0.5, 1.0, smoothstep(0.0, 3.0, eF));
+  col = mix(col, rock, (1.0 - low) * (1.0 - smoothstep(0.4, 1.0, eF / (3.0 + 260.0 * gr * n2))));
+  col = mix(col, sand, low * (1.0 - smoothstep(1.4, 2.6, eF + 1.2 * (n2 - 0.5))));
+  col *= 0.74 + 0.28 * n3 + 0.24 * n4;
 
-  /* sub-texel grain, at a frequency the frame can resolve — the same reasoning as the sea */
-  float g = vnoiseL(vP.xz / max(90.0, uMPP * 22.0));
-  col *= 0.90 + 0.20 * g;
-
-  /* ── ⚠ AND IT HAS TO BE LIT THE WAY THE BACKDROP IS LIT ──────────────────────────
-     The first version shaded straight from the real sun and wrote the result out LINEAR, with
-     no tone curve — so a hillside at 0.2 went to the framebuffer as 0.2, which is 51 of 255.
-     The identical value on the globe becomes 115, because the globe rolls off, gammas, and
-     then applies an S-curve. The near ground rendered as a black silhouette against a lit
-     sea: not so much a lighting bug as two different pictures in one frame.
-
-     The globe's land takes its RELIEF from a fixed key — so a ridge reads at any hour — and
-     its BRIGHTNESS from the day/night term. Same here, same numbers, same ending, so the near
-     ground and the country behind it are the same country. */
-  vec3 L = normalize(uSun);
-  float lam = clamp(dot(nrm, normalize(vec3(0.55, 0.58, 0.55))), 0.0, 1.0);
-  col *= (0.52 + 0.80 * lam);
+  /* ── r402: LIT BY THE SCENE'S SUN, as the ship and the water are. The sun's share falls with the height it stands at, and at night the
+     moon's light comes from where the rig has it (psgDescent). It had been a fixed key from the south-west by day and by night,
+     with a tone curve of its own on top. */
+  vec3 L = normalize(uSun), K = L.y < 0.06 ? normalize(vec3(L.x, 0.10, L.z)) : L;
+  float lam = max(dot(nrm, K), 0.0) * min(1.0, 0.35 + 1.5 * max(L.y, 0.0));
+  col *= 0.80 * lam * vec3(1.06, 1.0, 0.90) + 0.26 * (0.5 + 0.5 * nrm.y) * vec3(0.80, 0.96, 1.22);
 
   /* ── ⚠ ONE ATMOSPHERE, OR THE HORIZON CAN NEVER JOIN ────────────────────────────────
      The ground hazed toward a pale blue-grey over 90 km while the water beside it hazed toward
@@ -118,12 +103,7 @@ void main(){
      is the sky's own near-horizon value — and the hour arrives afterwards, as the one factor
      the sky and the sea also apply, so a night coast is a moonlit coast against a moonlit
      sky rather than a black strip under a noon one. See ATMO.chunk.glsl. */
-  col *= atmoBright(uSun);
-  col = vec3(1.0) - exp(-max(col, 0.0) * 0.98);
-  col = pow(col, vec3(0.4545));
-  col = clamp((col - 0.46) * 1.26 + 0.46, 0.0, 1.0);
-  /* r401: after the ground's own tone, so that the haze is the sky's colour on the screen */
-  col = pow(mix(pow(col, vec3(2.2)), skyClear(0.0) * atmoBright(uSun), haze(dist)), vec3(0.4545));
+  col = pow(mix(col * atmoBright(uSun), skyClear(0.0) * atmoBright(uSun), haze(dist)), vec3(0.4545));
 
   gl_FragColor = vec4(col, 1.0);
 }

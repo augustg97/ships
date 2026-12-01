@@ -147,7 +147,7 @@ function psgInit(R, globeCamera) {
       uWave: { value: SHIPS_SEA.seaWaveUniform() },
       /* the globe's own elevation field, so the water can end where the land begins */
       uDepth: { value: null }, uAnchor: { value: new THREE.Vector2() },
-      uSeaLevel: { value: 0 }, uHasDepth: { value: 0 },
+      uSeaLevel: { value: 0 }, uHasDepth: { value: 0 }, uTexel: { value: 1 / 8192 },
     },
   }));
   PSG.sea.rotation.x = -Math.PI / 2;
@@ -168,7 +168,7 @@ function psgInit(R, globeCamera) {
     uniforms: {
       uDepth: { value: null }, uAnchor: { value: new THREE.Vector2() },
       uSeaLevel: { value: 0 }, uSun: { value: new THREE.Vector3(0.4, 0.7, 0.5) },
-      uCam: { value: new THREE.Vector3() }, uMPP: { value: 10 },
+      uCam: { value: new THREE.Vector3() }, uTexel: { value: 1 / 8192 }, uClim: { value: null }, uMonth: { value: 6 },
       /* the stated vertical exaggeration — see LAND_VERT for why it is not 1 */
       /* ⚠ 1.8, not 3.2 — the first value turned a 121 m Greek headland into an alpine massif.
          The lift exists so a low coast clears the horizon at all, not so every coast becomes
@@ -538,6 +538,7 @@ function psgDescent(t, lon, lat, R, sun, wind, globeCamera, altM) {
   if (gm) {
     PSG.sea.material.uniforms.uDepth.value = gm.uDepth.value;
     PSG.sea.material.uniforms.uSeaLevel.value = gm.uSeaLevel.value;
+    PSG.sea.material.uniforms.uTexel.value = gm.uTexel.value;
     PSG.sea.material.uniforms.uHasDepth.value = 1;
   }
   PSG.sea.material.uniforms.uAnchor.value.set(lon * Math.PI / 180, lat * Math.PI / 180);
@@ -548,7 +549,7 @@ function psgDescent(t, lon, lat, R, sun, wind, globeCamera, altM) {
     lu.uAnchor.value.copy(PSG.sea.material.uniforms.uAnchor.value);
     lu.uSun.value.copy(lsun);
     lu.uCam.value.copy(PSG.cam.position);
-    lu.uMPP.value = gm.uMPP.value;
+    lu.uTexel.value = gm.uTexel.value; lu.uClim.value = gm.uClim.value; lu.uMonth.value = gm.uMonth.value;
   }
   SHIPS_SEA.updateWaveUniform(PSG.sea.material.uniforms.uWave.value, wind);
 }

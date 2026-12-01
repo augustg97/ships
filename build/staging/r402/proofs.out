@@ -1,0 +1,57 @@
+new []
+HEAD [
+  'LAND | ground with no surface of its own between samples | no rsW or rsD',
+  "LAND_FRAG | a coast that is not the other surfaces' coast | does not take rasterElev",
+  'LAND_FRAG | an island where the map has none | the surface is not kept between its four samples',
+  "LAND_VERT | a coast that is not the other surfaces' coast | does not take rasterElev",
+  'LAND_VERT | an island where the map has none | the surface is not kept between its four samples',
+  "SEA_FRAG | a coast that is not the other surfaces' coast | does not take rasterElev",
+  'SEA_FRAG | an island where the map has none | the surface is not kept between its four samples',
+  "LAND | a coast at the edges of the mesh | a shore triangle is held at the sea's level",
+  "LAND | a wall along the water's edge | the detail is whole from the first metre",
+  'LAND | a ridge lit on its far side | +X is west',
+  'LAND_FRAG.frag | land with no cover | does not take groundCover',
+  'FRAG.frag | land with no cover | does not take groundCover',
+  'LAND | land with no cover | no groundCover'
+]
+bilinear [
+  "LAND | ground that does not pass through the map's samples | 40 for 40",
+  "LAND | a slope that is not the ground's | at 0.2",
+  "LAND | a slope that is not the ground's | at 0.5",
+  "LAND | a slope that is not the ground's | at 0.8"
+]
+slope [
+  "LAND | ground with a crease at a texel's edge | 5 and 25",
+  "LAND | a slope that is not the ground's | at 0.2",
+  "LAND | a slope that is not the ground's | at 0.5",
+  "LAND | a slope that is not the ground's | at 0.8"
+]
+sea [
+  "SEA_FRAG | a coast that is not the other surfaces' coast | does not take rasterElev"
+]
+island [
+  'LAND_VERT | an island where the map has none | the surface is not kept between its four samples'
+]
+step [
+  "LAND | a coast at the edges of the mesh | a shore triangle is held at the sea's level"
+]
+wall [
+  "LAND | a wall along the water's edge | the detail is whole from the first metre"
+]
+east [ 'LAND | a ridge lit on its far side | +X is west' ]
+globe [ 'FRAG.frag | land with no cover | does not take groundCover' ]
+trop [
+  'LAND | rain forest that is not dark and green | 0.212 0.196 0.170',
+  'LAND | a summer-dry hill that is forest or desert | 0.133 0.139 0.059'
+]
+treeline [
+  'LAND | no tree line at a warmest month of 10 degrees | 0.037 and 0.037'
+]
+lapse [
+  'LAND | no snow where the climate has it | a hill of 5,200 m: 0.054'
+]
+winter [ 'LAND | no snow where the climate has it | a January of -12: 0.054' ]
+desert [
+  'LAND | a desert that is not bright and red | 0.167 0.161 0.098',
+  'LAND | a summer-dry hill that is forest or desert | 0.133 0.139 0.059'
+]

@@ -68,6 +68,7 @@ uniform vec2  uAnchor;         // lon, lat of the patch's origin, RADIANS
 uniform float uSeaLevel;       // metres relative to today, for deep time
 uniform float uHasDepth;       // 0 in the Shipwright, where there is no globe behind the water
 
+#include "RASTER.chunk.glsl"
 const float SEA_R_EARTH = 6371000.0;
 const float SEA_ELEV_MIN = -11000.0;
 const float SEA_ELEV_SPAN = 20000.0;
@@ -88,6 +89,7 @@ float seaElevAt(vec3 p){
     if (q.x <= 0.0 || q.x >= 1.0 || q.y <= 0.0 || q.y >= 1.0) return -30.0;
     uv = vec2(q.x, 1.0 - q.y);
   }
+  else return rasterElev(vec2(uv.x - 0.5, 0.5 - uv.y) * vec2(6.2831853, 3.14159265)).x;   // r402: the surface the land is built on
   vec3 t = texture2D(uDepth, fract(uv)).rgb;
   return (t.r * 65280.0 + t.g * 255.0) / 65535.0 * SEA_ELEV_SPAN + SEA_ELEV_MIN - uSeaLevel;
 }

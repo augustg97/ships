@@ -476,7 +476,7 @@ blank.needsUpdate=true;
 mat=new THREE.ShaderMaterial({
 vertexShader:VERT,fragmentShader:FRAG,
 uniforms:{
-uDepth:{value:z0.tex},
+uDepth:{value:z0.tex},uClim:{value:null},uMonth:{value:S.month},
 uSeaA:{value:seaA},uSeaB:{value:seaB},
 uWindA:{value:winA},uWindB:{value:winB},
 uReach:{value:blank},
@@ -509,6 +509,8 @@ if(FROZEN){sp.classList.add('gone');sp.style.transition='none';sp.style.display=
 else setTimeout(()=>sp.classList.add('gone'),260);
 };
 const upgradeTerrain=async()=>{
+try{mat.uniforms.uClim.value=await loadTex('fields/climate.png');}
+catch(e){console.warn('climate',e);if(FROZEN)fetchFaults.push('climate');}
 for(const lv of[1,2]){
 try{
 APP.phase&&APP.phase('  lv'+lv+' fetch in');
@@ -557,7 +559,6 @@ APP.battles=await get('data/battles.json')||{battles:[]};
 APP.chapters=await get('data/chapters.json')||{chapters:[]};
 APP.voyages=await get('data/voyages.json')||{voyages:[]};
 APP.plates=await get('data/plates.json')||{};
-APP.about=await get('data/about.json')||null;
 APP.metrics=await get('data/metrics.json')||{series:[],hideStat:[]};
 APP.phase&&APP.phase('  json fetched');
 buildChapters();
@@ -1248,6 +1249,7 @@ sunVector(S.month),PSGV.wind,camera);
 passageReadout(A.lon,A.lat,A.hdg,PSGV.wind);
 }
 mat.uniforms.uMonthMix.value=S.month-Math.floor(S.month);
+mat.uniforms.uMonth.value=S.month;
 mat.uniforms.uTime.value=t / 1000;
 mat.uniforms.uSun.value.copy(sunVector(S.month));
 mat.uniforms.uCam.value.copy(camera.position);
@@ -2164,11 +2166,13 @@ rows:b.rows||[],prose:b.text||'',span:b.span||'',cite:b.cite||'',
 tags:b.tags,
 });
 }
-function openAbout(){
-const el=document.getElementById('about');
-document.getElementById('aboutBody').innerHTML=APP.about?APP.about.html:
-'<h2>About</h2><p>Loading…</p>';
+async function openAbout(){
+const el=document.getElementById('about'),body=document.getElementById('aboutBody');
+body.innerHTML='<h2>About</h2><p>Loading…</p>';
 el.classList.remove('hidden');
+const DV=(document.querySelector('meta[name="data-version"]')||{}).content||'0';
+try{APP.about=APP.about||await fetchRetry('data/about.json?v='+DV,'json');body.innerHTML=APP.about.html;}
+catch(e){body.innerHTML='<h2>About</h2><p>This text could not be fetched. Close this and try again.</p>';}
 }
 boot().catch(e=>{
 console.error(e);

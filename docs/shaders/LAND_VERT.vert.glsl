@@ -17,12 +17,7 @@ precision highp float;
 varying vec3 vP;
 varying vec2 vLL;
 varying float vAmpS;         /* the detail amplitude, computed ONCE here and used by the frag */
-varying float vH;            /* the DRAWN height — after the sea-level clamp, exactly what
-                                the vertex position used, so the interpolated varying is the
-                                interpolated surface. Passing the PRE-clamp height here cut
-                                the bottom 135 m off every coastal ramp: it interpolates from
-                                a deeply negative sea-side vertex and crosses zero far up a
-                                wall whose drawn base the clamp had already put at the water. */
+varying float vH;            /* the height the vertex was drawn at, over the sea or under it */
 
 #include "LAND_DETAIL.chunk.glsl"
 
@@ -44,6 +39,7 @@ uniform sampler2D uDepth;
 uniform vec2  uAnchor;        // lon, lat of the patch origin, radians
 uniform float uSeaLevel;
 
+#include "RASTER.chunk.glsl"
 const float LAND_R_EARTH = 6371000.0;
 const float LAND_ELEV_MIN = -11000.0;
 const float LAND_ELEV_SPAN = 20000.0;
@@ -65,7 +61,7 @@ void main(){
   vec3 P = (modelMatrix * vec4(position, 1.0)).xyz;
   vec2 ll;
   vec2 uv = landUV(P, ll);
-  float e = landElev(uv);
+  float e = rasterElev(ll).x;          // r402: the same surface the sea ends at
   vLL = ll;
 
   /* ── THE AMPLITUDE OF THE INVENTED DETAIL, FROM THE LAND'S OWN VERTICAL VARIATION ──────
@@ -85,7 +81,7 @@ void main(){
   float hE = max(landElev(vec2(llE.x / 6.2831853 + 0.5, 0.5 - llE.y / 3.14159265)), 0.0);
   float hN = max(landElev(vec2(llN.x / 6.2831853 + 0.5, 0.5 - llN.y / 3.14159265)), 0.0);
   float e0 = max(e, 0.0);
-  float amp = 0.22 * (abs(hE - e0) + abs(hN - e0));
+  float amp = 0.5 * (abs(hE - e0) + abs(hN - e0));
   float rad = length(P.xz);
   /* the SHADING keeps its ridges at every range the eye can reach — the fragment carries
      detail the mesh cannot, the way the sea carries sub-vertex ripple as normal detail —
@@ -99,7 +95,10 @@ void main(){
   /* the detail is in the HEIGHT, not in the shading — see LAND_DETAIL.chunk.glsl.
      ldLand, not a raw sum: the detail must not move the coastline the raster states. */
   vec2 m = vec2(ll.x * cos(ll.y), ll.y) * LAND_R_EARTH;     /* local metres */
-  float h = max(ldLand(e, amp, m), 0.0);
+  /* r402: and the ground goes on down under the water. Held at the sea's level, a triangle of the shore ran from the land's height to
+     nothing at its next vertex out to sea, so the coast stood at the edges of the mesh, a staircase of 100 m steps. Signed, the
+     triangle meets the water where the ground does. */
+  float h = ldLand(e, amp, m);
   vH = h;
 
   /* the sagitta is already in the mesh; the elevation rides on top of it */

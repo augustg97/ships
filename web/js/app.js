@@ -1014,7 +1014,7 @@ async function boot() {
   mat = new THREE.ShaderMaterial({
     vertexShader: VERT, fragmentShader: FRAG,
     uniforms: {
-      uDepth: { value: z0.tex },
+      uDepth: { value: z0.tex }, uClim: { value: null }, uMonth: { value: S.month },   // r402: GROUND
       uSeaA: { value: seaA }, uSeaB: { value: seaB },
       uWindA: { value: winA }, uWindB: { value: winB },
       uReach: { value: blank },
@@ -1065,6 +1065,9 @@ async function boot() {
      rebuilds from the finer coastline and the era still re-routes against it, which is the
      r123 'two shorelines' guarantee — it simply stops holding the door. */
   const upgradeTerrain = async () => {
+    /* r402: the climate of the land (GROUND), off the first paint: nothing before the descent reads it */
+    try { mat.uniforms.uClim.value = await loadTex('fields/climate.png'); }
+    catch (e) { console.warn('climate', e); if (FROZEN) fetchFaults.push('climate'); }
     for (const lv of [1, 2]) {
       try {
         APP.phase && APP.phase('  lv' + lv + ' fetch in');
@@ -1152,7 +1155,6 @@ async function loadData() {
   /* the photographs' captions and credits; absent until build/fetch_images.py has run,
      and the card simply shows no plate in that case */
   APP.plates   = await get('data/plates.json')   || {};
-  APP.about    = await get('data/about.json')    || null;
   /* running metrics for the readout — every row sourced or derived, per Research/METRICS.md */
   APP.metrics  = await get('data/metrics.json')  || { series: [], hideStat: [] };
   APP.phase && APP.phase('  json fetched');
@@ -2303,6 +2305,7 @@ function frame(now) {
   }
 
   mat.uniforms.uMonthMix.value = S.month - Math.floor(S.month);
+  mat.uniforms.uMonth.value = S.month;
   mat.uniforms.uTime.value = t / 1000;
   mat.uniforms.uSun.value.copy(sunVector(S.month));
   mat.uniforms.uCam.value.copy(camera.position);
@@ -3980,11 +3983,14 @@ function openBattle(b) {
   });
 }
 
-function openAbout() {
-  const el = document.getElementById('about');
-  document.getElementById('aboutBody').innerHTML = APP.about ? APP.about.html :
-    '<h2>About</h2><p>Loading…</p>';
+/* r402: the About text is fetched when it is asked for, and is off the first paint */
+async function openAbout() {
+  const el = document.getElementById('about'), body = document.getElementById('aboutBody');
+  body.innerHTML = '<h2>About</h2><p>Loading…</p>';
   el.classList.remove('hidden');
+  const DV = (document.querySelector('meta[name="data-version"]') || {}).content || '0';
+  try { APP.about = APP.about || await fetchRetry('data/about.json?v=' + DV, 'json'); body.innerHTML = APP.about.html; }
+  catch (e) { body.innerHTML = '<h2>About</h2><p>This text could not be fetched. Close this and try again.</p>'; }
 }
 
 /* Everything the URL asks for that needs a fully-booted app. Kept out of boot() itself so
