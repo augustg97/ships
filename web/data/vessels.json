@@ -4901,7 +4901,12 @@
               "provenance": "PLATE READ, r350. On Eckersberg's Asow (1828) the main topgallant yard lies lowered on the topmast cap, its lower edge at row 776 (r349), and the topmast crosstrees stand at row 848, with a man on them (r347); the lower cap is at row 1213 (r348). The head, from the cap to the crosstrees, is 72 px +/- 6, which is 0.197 +/- 0.021 of the span from the lower cap to the crosstrees. The model draws Steel's 4 inches to every yard of the topmast, a head of 2.19 m, which is 0.182 of the same span. At the model's span the plate's head is 2.34 m, or 4.3 +/- 0.4 inches to every yard of the topmast. That agrees with Steel's rule to within the plate's precision."
             },
             "hoistProvenance": "UNREAD, r324 (0y¹⁶⁶), r349: each yard above the course is set atrip (Falconer 1769, ATRIP: 'The top-sails are said to be atrip, when they are hoisted up to the top-mast-heads'). The topsail yard rides its topmast up to the heel of the topgallant mast, which stands in the topmast's head 1.2 of Steel's topmast heads under the cap, at 0.867 of the topmast. The topgallant yard stands at 0.88 of its section, the class figure. No plate of this hull's set sails has been read for either.",
-            "heightProvenance": "r391: the mast's length is hull.sparTable's. `height`, its share of the main mast, is not used for it."
+            "heightProvenance": "r391: the mast's length is hull.sparTable's. `height`, its share of the main mast, is not used for it.",
+            "staysailOn": [
+              "Main topmast preventer stay",
+              "Middle staysail stay",
+              "Main topgallant staysail stay"
+            ]
           },
           {
             "at": 0.85,
@@ -7590,6 +7595,136 @@
           "sourceYear": 1794,
           "provenance": "RECORDED, r391. LENGTHS AND DIAMETERS: Steel, Elements and Practice of Rigging and Seamanship (1794), Mastmaking, p. 49, 'Dimensions of Masts and Yards in the Royal Navy', the 74-gun ship of 1799 tons (archive.org bim_eighteenth-century_the-elements-and-practic_steel-david_1794_1, leaf 66; build/staging/r390/dl/m66.jpg, 3405 px wide, about 22 px to a digit; crop build/staging/r391/dl/p49-74.png). The lowest yard of the mizen mast is the row 'Cross Jack'. SHAPES, the same volume, p. 16: a lower mast is the given diameter at the partners, 60/61 of it at the first quarter of the span from there to the head, 14/15 at the second, 6/7 at the third, 3/4 at the lower part of the head and 5/8 at the top; a topmast and a topgallant mast have the same quarters over the cap, 13/16 at the hounds, 9/13 at the lower part of the head and 6/11 at the top; a yard (p. 46) is 30/31, 7/8 and 7/10 at its quarters and 3/7 at the arm. STEPS: Steel, Elements and Practice of Naval Architecture (1805; 1822 edition, archive.org elementspractice00stee). The cutting-down line over the rabbet, from the bodies of the 74 of 1828 tons (leaf 462), taken at each mast's centre (Folio XX) between the two timbers beside it: 4 ft 2 1/4 in at the fore mast, 1 ft 10 3/8 in at the main, 4 ft 6 3/4 in at the mizen. The keelson 1 ft 5 in square over it (Folio VI, leaf 497, row A). The main step 1 ft 5 in deep on the keelson (Folio XIII, leaf 511, row U). The sum is set down from the water by the 18 ft 4 in of hull.sheerTable, and the mast's height over the deck is what is left. CHECK, on Eckersberg's Asow (r347, 1 m either way): the main top reads 21.6 m over the upper deck and is drawn at 21.5 m.",
           "contested": "The digits of the fractions are small: the fore and main topmasts' 19 3/4 and the fore topgallant mast's 9 3/4 could be read as 1/4, and Steel's rules (9/10 of an inch and one inch to the yard) decide for 3/4. CLASS, because no table read here gives a figure: the fore step's height on the keelson (14 in, the depth of its carlings, Folio XIII) and the mizen step's (17 in, the main step's). The mizen mast is stepped in the hold, on the keelson. Steel's naval tables of 1805 step it on the gun deck, but a mast of 95 ft stepped there would stand higher over the deck than the main mast. The table gives the mizen a lateen yard of 84 ft and no driver boom; the model has the gaff and boom of the later driver. The royal yards and the studding-sail booms of the same page are not drawn. The figures are for a 74 of 1799 tons, and the hull's bodies are a 74 of 1828 tons."
+        },
+        "staysails": {
+          "clothIn": 23,
+          "masts": {
+            "1": [
+              {
+                "name": "Main topmast staysail",
+                "on": "Main topmast preventer stay",
+                "leechYd": 18,
+                "buntYd": 7,
+                "foot": 19,
+                "gored": 2,
+                "scale": 1.529,
+                "downM": 2.8,
+                "leeDeg": 9,
+                "tackTo": {
+                  "shroud": 0,
+                  "below": 2.5
+                },
+                "sheetTo": {
+                  "gunX": -2.5
+                }
+              },
+              {
+                "name": "Middle staysail",
+                "on": "Middle staysail stay",
+                "stay": "middle",
+                "stayCircM": 0.1016,
+                "leechYd": 10.25,
+                "buntYd": 4.25,
+                "foot": 16,
+                "gored": 0,
+                "scale": 1.529,
+                "downM": 2.2,
+                "leeDeg": 13,
+                "tackTo": {
+                  "shroud": 0,
+                  "below": 1.5
+                },
+                "sheetTo": {
+                  "gunX": -3.2
+                }
+              },
+              {
+                "name": "Main topgallant staysail",
+                "on": "Main topgallant staysail stay",
+                "stay": "topgallant",
+                "stayCircM": 0.0762,
+                "leechYd": 10.5,
+                "buntYd": 2.5,
+                "foot": 13,
+                "gored": 0,
+                "scale": 1.529,
+                "downM": 0.8,
+                "leeDeg": 14,
+                "tackTo": {
+                  "shroud": 0,
+                  "below": 2.6
+                },
+                "sheetTo": {
+                  "gunX": -3.9
+                }
+              }
+            ],
+            "2": [
+              {
+                "name": "Mizen staysail",
+                "on": "Mizen stay",
+                "leechYd": 9,
+                "buntYd": 5,
+                "foot": 15,
+                "gored": 2,
+                "scale": 1.18,
+                "downM": 5.0,
+                "leeDeg": 6,
+                "tackTo": {
+                  "deckX": 5.2
+                },
+                "sheetTo": {
+                  "gunX": 20.0
+                }
+              },
+              {
+                "name": "Mizen topmast staysail",
+                "on": "Mizen topmast stay",
+                "leechYd": 10.5,
+                "buntYd": 3,
+                "foot": 12,
+                "gored": 1,
+                "scale": 1.5116,
+                "downM": 3.2,
+                "leeDeg": 11,
+                "tackTo": {
+                  "shroud": 1,
+                  "below": 2.0
+                },
+                "sheetTo": {
+                  "shroud": 2,
+                  "below": 5
+                }
+              }
+            ]
+          },
+          "head": [
+            {
+              "name": "Fore topmast staysail",
+              "on": "Fore topmast staysail stay",
+              "leechYd": 12,
+              "foot": 14,
+              "scale": 1.5304,
+              "leeDeg": 8,
+              "sheetTo": {
+                "gunX": -24.5
+              }
+            },
+            {
+              "name": "Jib",
+              "on": "Jib stay",
+              "leechYd": 18,
+              "foot": 19,
+              "footGoreIn": 3,
+              "scale": 1.5304,
+              "leeDeg": 10,
+              "sheetTo": {
+                "gunX": -25.5
+              }
+            }
+          ],
+          "provenance": "RECORDED, r392. Steel, The Practice of Sail-making (1794, archive.org bim_eighteenth-century_the-elements-and-practic_steel-david_1794_1), pp. 107 to 112 and 116 (leaves 169, 170, 173, 174, 177, 178, 186), each with a plate of a 20-gun ship's sail: the yards in the leech and the bunt, the cloths in the foot, the cloths gored on the bunt. Every one is square on the foot. Cloth 24 in wide with a seam of one inch (pp. 87, 92). `scale` is the length of the topmast or topgallant mast the sail hoists on, 74 to 20-gun ship, from the Mastmaking pp. 49 and 50 (leaves 66, 67): 1.529 main topmast, 1.530 fore topmast, 1.512 mizen topmast, 1.529 main topgallant mast. Which stay each bends to, and the two that have stays of their own: Art of Rigging (1806), pp. 93 to 95. The sheets' and tacks' leads are from the same pages.",
+          "contested": "Steel prints the cut for a 20-gun ship, and no table read here has the 74's: the scale assumes the same shape, and the masts' lengths keep one ratio within 1 in 80 in the two ships. The mizen staysail's scale (1.18) is not the masts' ratio (1.56): at that size its foot would be under the roundhouse's rail, and the text has the foot 6 or 7 ft over the quarterdeck, which 1.18 gives at the tack. The middle staysail's stay is made fast to a movable grommet on the fore topmast; its height here, half way between the topmast and topgallant stays, is a class figure. So are the lee angles, the distance of each peek below the masthead, the stations of the sheets on the rail, and the two staysail stays' sizes. In a large ship the mizen staysail has a stay of its own; it is drawn on the mizen stay. The fore topmast staysail has '2 or 3 cloths for every yard' in the text, and 14 cloths to 12 yards in the example and the plate, which is what is drawn. Not drawn: the main and fore staysails (the first is 'seldom used in large vessels'), the mizen topgallant staysail, the hanks, downhaulers and brails, the weather sheets, and the roach of the jib's luff."
         }
       }
     },

@@ -1,0 +1,17 @@
+[
+ {
+  "id": "ship-of-the-line",
+  "rule": "headsail suit miscounted",
+  "detail": "2 in the record, 0 drawn forward of the foremast"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a furled sail stowed on nothing",
+  "detail": "furl 12 at y 9.7\u201313.0 m touches no yard, stay or bowsprit"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a furled sail stowed on nothing",
+  "detail": "furl 13 at y 24.1\u201327.2 m touches no yard, stay or bowsprit"
+ }
+]

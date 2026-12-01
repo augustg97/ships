@@ -74718,3 +74718,230 @@ Next in the handoff: draw Steel's own sheer line, give each tier its own gun siz
 ───────────────────────────────────────────────────────────────────────────
 2026-11-30 11:31:59  round starting
   starting the :8149 server
+Round 382 is finished, pushed and live (stamp 1796070032). Your second list was already worked through, so I took the 74's guns from the survey queue.
+
+**What changed**
+- **Guns:** the 74 now carries 32-pounders on the lower deck, 18-pounders on the upper deck and 9-pounders on the quarterdeck. The sizes come from Falconer's 1769 tables. Before this, one gun size served all three decks.
+- **Gun gear:** all 42 guns on carriages now have a breeching, two tackles, ring-bolts and cap-squares. With the gun run out, the slack in the breeching lies on the deck.
+- **Gun carriages:** the rear wheels of the upper-deck guns were sunk 10 cm into the planks because the old check measured the edge of the cambered deck. They now stand on it.
+- **Ship's boats:** on 15 ships the boat was a one-sided shell you could see through from above. Each now has ribs, thwarts, a gunwale and bottom boards.
+
+**Checks**
+- The audit has four new rules and passes all 33 hulls with 0 problems. Against the previous round's code it finds 32.
+- All 65 frames were scored. Nine moved, all predicted, and I looked at each before accepting it.
+- 24 of those frames were captured on the round's first build. They show no boat, or only differences below the threshold, so I didn't repeat them.
+
+**Still wrong**
+- The 32-pounder drawn by the general rule comes out 19% heavier than Falconer's weight.
+- Faint rib marks show through the shell of Wyoming's boat, with a few specks on the trireme's. Wyoming's boat is also drawn 17 m long, which is too long.
+- The page's first load is 8.58 MB against a budget of 8.6, so the next round must trim something before it adds anything.
+- Commit 75bca4e says it accepts seven frames but changed none, because the accept script failed. Commit 0d4248c holds the real accepts.
+
+HANDOFF.md has the order for r383: the byte budget, the galley's and galleass's bow guns, then the sheer rail on the 74. The boat faults are listed there too.
+2026-11-30 12:43:49  round finished; HEAD is 922e50b Round 382 receipt: two figures corrected
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 73810 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-11-30 12:53:49  round starting
+  starting the :8149 server
+Round 383 is finished and live: stamp 1796072893 is served, and the live `hull.js` carries the new boat code. August's second list was already worked in full, so this took the top of the r382 queue.
+
+- **Boats:** Fourteen ships had their boat's keel 0.15–0.46 m under the deck planks. All fifteen ships drew one class shape, so Wyoming's boat came out 13 m long. Fourteen ships now carry a long-boat built from Steel's table (Folios LVII–LVIII). It has a stem, keel and sternpost, and ribs, thwarts and gunwale of the tabulated sizes, and it stands on two skids that rest on the deck. Steel does not list boats by rate, so each boat's length is still a class figure, capped at his 32 ft.
+- **Trireme:** Her boat is removed, because the Athenian naval inventories list a trireme's gear and name no boat.
+- **First paint:** It is down from 8.58 to 8.48 MB of the 8.6 budget, by dropping spaces between tokens in the published scripts. Every script still parses to the same program as before.
+- **Audit:** The new rule A-LONG-BOAT finds 161 problems on the old tree and caught all seven faults I injected. The final tree has 33 hulls and 0 problems. Neither proof exercised the clause that checks a ship recorded as having no boat.
+- **Ratchet:** All 65 frames are captured and scored. Thirteen moved, all of them the boats, and each is accepted with a written reason. `shipwright-hounds` lost a script to a connection reset and was recaptured.
+
+For next round, HANDOFF has the galley's and galleass's boat standing among the rowers' benches, Wyoming's masts coming up through hatch gratings, and rigging lines that pass through boats on three ships. The junk, treasure ship, panokseon and the two galleys still carry the English boat shape, because no source on disk gives theirs; their cards say so.
+2026-11-30 13:49:14  round finished; HEAD is 6267a2e Round 383 receipt: 65 of 65 frames scored; thirteen movers, all the ships' boats, accepted with reasons; handoff
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 83609 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-11-30 13:59:14  round starting
+  starting the :8149 server
+Round 384 is finished, pushed and live (stamp 1796077577, read back from the published page). Your second list is still worked in full, so this round took the top open item from the ship survey: the hatches.
+
+**What was wrong.** Every timber ship with a laid deck had three gratings at fixed stations, sized as fractions of the hull.
+- Four hulls had a mast standing in one, and thirteen had a boat or its skids in one.
+- The galleys' rowing benches, the clipper's deckhouse and Endurance's funnel stood in others.
+- On the fluyt, one end of a grating floated 21 cm over the deck and the other sat 15 cm under it.
+
+**What changed.**
+- **Sizes and stations:** The 74 and the East Indiaman have the hatches Steel's 1805 tables give, at his distances from the masts. The exception is the 74's fore hatch, moved about 2 m forward to clear her capstan. The other pre-1850 hulls take his size at their breadth. The three later ships keep a class size, and their cards say so.
+- **Placement:** Each hatch is cut only where no solid part stands, and its rim follows the slope of the deck. The galley and the galleass have none, because benches fill their middle line.
+- **Boats:** A boat now rides over the main hatch on beams that span it.
+- **Wyoming:** She has the five hatches reported in 1909 and 1910.
+- **Capstans:** The search for a clear place never tested a wall that crosses the middle line, such as a deckhouse end. That is fixed, and the stations of the six capstans that moved this round are corrected in their records.
+
+**Checks.** The audit passes all 33 hulls, with a new rule for hatches. Three of that rule's clauses were not proved by deliberate faults; the handoff names them. All 65 frames were scored. Ten moved, all predicted, and I looked at each and accepted it with a written reason.
+
+**Not done.**
+- The hatch search ignores lateen yards and sails. The dhow's yard still comes down to her main hatch, and on the caravel and slave ship it lies over one when the sails are furled.
+- Wyoming's boat stands over her third hatch, and no source says where it belongs.
+
+The handoff queues the 74's and Indiaman's bitts first, then the 74's bare quarterdeck.
+2026-11-30 15:08:33  round finished; HEAD is f258c0f Round 384 receipt: 65 of 65 frames scored; ten movers, all the hatches and the boats over them, accepted with reasons; handoff
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 91114 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-11-30 15:18:34  round starting
+  starting the :8149 server
+Round 385 is live: the 74-gun ship's quarterdeck and forecastle now carry the fittings Steel's 1805 tables give them. Until now both decks were bare plank, and each ended at the waist in a solid black wall a metre high.
+
+**What she has now**
+- **Waist:** an open breast rail over a beam at each end.
+- **Forecastle:** the belfry with its bell, the galley funnel between two steam gratings, and a ladderway before the fore mast.
+- **Quarterdeck:** two gratings, a railed ladderway, and brace bitts abaft the main mast.
+
+Every size comes from Steel's 74-gun column. Where he gives no figure, such as the number of stanchions or the size of the bell, the record marks it as a class figure.
+
+**Checks**
+- **Audit:** all 33 hulls pass. The new rule that guards these fittings convicted both deliberately broken builds. Two of its clauses, for a ship with no record of fittings and for a rail that stops short of the side, are not proved.
+- **Other hulls:** every hull that builds in the check is identical, vertex for vertex, to the previous round outside the new parts and the raised decks' own meshes.
+- **Frames:** all 66 were captured and scored. Three moved, all showing these decks, and I accepted each with a reason. I added one frame, `shipwright-decks`, because the older cameras either sat too low or put the decks under the panels.
+- **Live site:** it serves data version 1796081482 and the new code.
+
+**Not right yet**
+- With the sails furled, the main tack passes through the end of the quarterdeck's breast rail.
+- The ladderways show a dark opening with no ladder.
+- Steel opens four beam spaces before the ladderway with gratings. Two are drawn, because the brace bitts stand where the other two would go.
+
+**Next round:** each of her masts still stands in a pin rack of a later period, where Steel gives bitts. That is the first item in `HANDOFF.md`, and it means moving where the rigging is made fast.
+2026-11-30 16:16:57  round finished; HEAD is c2308c7 Round 385 receipt: 66 of 66 frames scored; three movers, all the 74's decks, accepted with reasons; handoff
+/Users/augustgweon/Ships/build/loop-round.sh: line 85:  3043 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-11-30 16:26:57  round starting
+  starting the :8149 server
+Round 386 is finished and live: stamp 1796085801 and the new code are on the site. The 74's fore and main masts now have the jeer and topsail-sheet bitts that Steel tabulated in 1805. The fife rails they replace were a generic fitting of a later time.
+
+- **Fore mast:** two pairs of posts stand on the forecastle, each with a cross-piece. The heavy ropes are made fast to iron pins through the cross-pieces, and their coils hang there.
+- **Main mast:** the bitts stand on the upper deck, under the quarterdeck, where Steel puts them. The ropes go down to them through a scuttle on each side of the mast. That lead is my inference, because Steel describes the scuttles only as the way the pumps are lifted out. The ship's record says so.
+- **Sources:** the sizes come from Steel's tables. His *Art of Rigging* (1806) says which ropes were made fast to the bitts. How far apart the posts stand, the number of pins and the scuttles' size are class figures, and the record says which.
+
+**Checks**
+- **Audit:** 33 hulls, 0 problems. The new rule caught all eleven faults I planted. Three of its clauses were not tested: the posts' square, the cross-pieces' breadth and the length of the main cross-pieces' ends.
+- **Other ships:** the 30 others that build outside the browser are identical to the previous build, vertex for vertex. The two that do not build there were checked only by the audit and the frames.
+- **Frames:** 66 of 66 captured. Five moved, all views of the 74. I looked at each and accepted it with a written reason.
+
+**Not done:** the mizen keeps its generic fife rail. Steel gives it two knees with one pin each, and ten ropes come down that mast in the model.
+
+**Next round:** while looking at the forecastle I found stays that run straight through decks. The 74's main stay goes through the forecastle planks and her mizen stay through the quarterdeck. Another rope of the same part goes through the quarterdeck on each side, under the roundhouse. This heads the queue in `HANDOFF.md`, with the probe that finds them.
+2026-11-30 17:33:21  round finished; HEAD is 1990ad5 Round 386 receipt: 66 of 66 frames scored; five movers, all the 74's bitts and their ropes, accepted with reasons; handoff
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 11345 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-11-30 17:43:21  round starting
+  starting the :8149 server
+Round 387 is finished, pushed and live. I read data-version 1796090676 back from the site, and the served `hull.js` contains the new stays. Your second list was already worked through, so this round took the next item in the handoff: the 74's stays.
+
+**What changed**
+- **The 74's stays:** each lower mast, topmast and topgallant mast now has its own stay, thirteen in all. Thirteen backstays a side run to deadeyes on the channels. Nearly every size, and where each rope is made fast, comes from Steel's *Art of Rigging* (1806). The few figures he doesn't give are marked in the record as my own choices. Before this, each mast had one stay and one backstay a side, and two of those stays went through a raised deck's planks.
+- **Staysails:** the stays carrying the staysails on the 74, Preussen, the clipper and the steamer ended in the air beside their raked masts, by up to 3.24 m. They now end on the masts. The headsails had the same fault and the same fix, which is what changed Endurance.
+
+**Checks**
+- **Audit:** there are two new rules, and all 33 hulls pass. I planted sixteen faults to test the rules. One got past the first version, so I tightened it, and all sixteen are now caught. The rule that flags a ship with no stays recorded has not been tested.
+- **Frames:** all 66 frames were scored. Twelve moved, and I looked at each and accepted it with a written reason. Eleven were predicted. The twelfth is the Great Western close-up, which uses the steamer's hull and which I had missed.
+
+**Not fixed**
+- **Shrouds through the ship's side:** all 30 of the 74's main and mizen shrouds pass through her own rail or side, and you can see it at the mizen channel. The new backstays cross the rail there too. This is first in the queue for the next round.
+- **Shrouds through the tops:** every lower shroud on the 74 passes through the platform of its top. Other ships with tops use the same rule.
+- **Stays through sails:** with sails set, nine of the thirteen new stays pass through a sail.
+- **Other square-riggers:** they still have the old single stay per mast.
+2026-11-30 18:54:26  round finished; HEAD is 9a86a99 Round 387: proof D's full output
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 22746 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-11-30 19:04:26  round starting
+  starting the :8149 server
+Round 388 is live (stamp 1796096204). The 74's whole hull is now drawn from Steel's table of bodies, frame by frame.
+
+**What was wrong.** The round set out to fix her shrouds, which passed through her own rail. The cause was the hull. It was a generic shape with a sharp bow, and 1.7 m abaft the forward end of her length its side stood 2.27 m from the middle line. Steel's table gives 4.96 m. No audit rule compared the hull's breadth with a source, and every fitting was placed on that same wrong surface.
+
+**What changed on the 74:**
+- Her bow is broad and round, as a ship of the line's should be.
+- Her sides lean in over the sheer up to the barricades.
+- Her stern rounds in under the windows to the sternpost.
+- The quarterdeck guns in way of the shrouds stand between the deadeyes.
+- Every lower shroud passes outside the rail. Steel's own channel breadth of 1 ft 8 in did that once the side was right, so I changed no channel.
+
+**Checks:**
+- **Audit:** 33 hulls, 0 problems.
+- **New rules:** one checks her breadths against Steel's figures, and the other checks that no shroud passes through the side. Five of six deliberate errors were caught by name. The top-timber breadth at one after frame was not, because that line stands above the model's sheer there. From timber 12 aft it is checked only through the side above the sheer.
+- **Other ships:** in the Node build check, every other hull that builds is identical to before, vertex for vertex. The cog and Ever Given do not build there, as in earlier rounds.
+- **Frames:** 66 of 66 scored. Seven moved, all from the 74, and I looked at each and accepted it with a written reason.
+
+**Next round.** Her stem is still the old raked line, about 2 m forward of Steel's at the top, so the stem and head come first. After that:
+- the after ends of her wales;
+- the wing transom, whose height Steel tabulates and which I had to estimate;
+- the East Indiaman and the slave ship, for which the same pages may serve.
+
+First paint is 8.54 MB of the 8.6 MB budget, so there is little room left.
+2026-11-30 20:21:10  round finished; HEAD is edf4f6d Round 388 receipt: 66 of 66 frames scored
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 34099 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-11-30 20:31:10  round starting
+  starting the :8149 server
+Round 389 gave the 74 her real bow, and it is published. The live data stamp 1796100839 is verified, and everything is pushed. August's second list still stands finished, so the round took the first item round 388 queued: the 74's stem and head.
+
+**What changed on the ship.** The figures come from Steel's 1805 tables, read off the page scans:
+- **Stem:** it is swept from his centre and stands nearly upright. Until now it leaned 4.0 m forward between the water and the sheer.
+- **Bowsprit:** it lies on the stem's head at 26.4°. One function now places it; there were four separate copies, and one of them started the spar 2 m higher than the others.
+- **Head:** the knee, three rails a side, head timbers, gratings, seats, boomkins, a figure and two gammonings are drawn. Before, it was two short rails on a small knee.
+- **Beakhead:** the forecastle ends in a flat bulkhead with doors, and a planked platform lies before it. Before, the round bow was closed up to the forecastle's rail.
+
+**Checks:**
+- **Audit:** all 33 hulls pass with 0 problems. Three new rules cover the stem, head and beakhead; I injected thirteen faults into the new build and the rules named all thirteen.
+- **Other ships:** the 30 others that build in Node match the previous build vertex for vertex. Two do not build there, and frames and the audit cover them.
+- **Frames:** 66 of 66 scored. Five moved, all of them the 74, all predicted, looked at and accepted with reasons. One Preussen frame failed on a dropped connection and read 0.000% when recaptured.
+
+**Mistake:** I deleted two old capture directories (r332, r333) for disk space that turned out to be tracked in git. Both are restored and the handoff says so.
+
+**For the next round:**
+- **Size budget:** first paint is 8.56 MB of the 8.6 MB budget, so record text has to come out before more goes in.
+- **Wrong text:** the card on the part "Head and beakhead" says the rails hold the bowsprit sideways. Steel does not say that, and the wording has the register August has rejected.
+- **Still class shapes:** Steel's plate of the head is not online, so the curves between his tabulated points are class shapes, and the record says so.
+2026-11-30 21:44:55  round finished; HEAD is a58b2a9 Round 389: handoff correction
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 45193 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-11-30 21:54:55  round starting
+  starting the :8149 server
+Round 390 is finished, pushed and live (data-version 1796105854). August's second list is still fully done, so I continued on the 74-gun ship, working from the queue round 389 left.
+
+**What changed on the 74**
+- **Spars:** her bowsprit and new jib-boom are built to Steel's 1794 mast table. The bowsprit is 67 ft 6 in long and 35 inches thick. The jib-boom slides out through a cap on its end, and a spritsail yard is slung across underneath.
+- **Ropes:** two double bobstays, two bowsprit shrouds a side, and guys and a martingale for the jib-boom, sized from Steel's 1806 rigging table. The martingale's stay is not in that table, so its size is taken from the guys'.
+- **Sails:** the jib now sets on the jib-boom, and the fore tacks lead down to the boomkins.
+- **Berth:** at her old berth in the Shipwright line the new boom would have gone 3 m into the East Indiaman's stern. I moved the 74's berth about 10 m; no other ship moved.
+- **First paint:** 8.55 MB against the 8.6 MB limit, with the new record included. The build now moves the `contested` notes out of first paint, because only the audit reads them.
+
+**Checks**
+- **Audit:** 33 hulls, 0 problems. Two rules are new: one for the bowsprit and its ropes, one for clearance between berths. Deliberate faults were injected and both rules caught theirs. Some clauses were not tested that way, and the handoff lists them.
+- **Frames:** all 66 scored. Seven moved, all predicted, looked at and accepted with reasons. Two other captures failed and were retaken cleanly. One had a connection reset that left the globe on screen, the same fault round 389 had.
+- **Other ships:** identical to the last commit, vertex for vertex, except the cog and Ever Given, which the comparison script cannot build.
+
+**Not finished**
+- The class figures that remain, such as the bobstay holes and the bolt positions in the bow, are marked as such in the record.
+- The cheeks of the head are still 0.38 m below Steel's height.
+- The first job for the next round is checking the 74's masts and yards against the same Steel page, which lists all of them.
+2026-11-30 23:05:49  round finished; HEAD is b0346e7 Round 390 receipt: 66 of 66 frames scored
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 55308 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-11-30 23:15:49  round starting
+  starting the :8149 server
+Round 391 is finished: the 74's masts and yards now come from Steel's 1794 table. It is pushed and deployed, and the live site shows data version 1796110254.
+
+**What changed**
+- **Masts and yards:** each one has the length, diameter and taper Steel gives it. Before, they were worked out from the hull's length and breadth, and the mizen's yards followed the main mast's rule. The crossjack was 24.6 m long and is now 18.9 m.
+- **Mast steps:** the height each mast stands at comes from Steel's tables too, except that the fore and mizen steps' own depths are estimates no table gives. The main top is drawn 21.5 m above the upper deck. The height read off Eckersberg's painting of the *Asow* is 21.6 m, within about 1 m.
+- **Mizen staysails:** one now hangs on the mizen stay and the other on the mizen topmast stay. Steel hangs the lower one on a stay of its own in a large ship, and the record says so. The upper one had been a thin strip on a nearly level rope.
+- **Other ships:** no other ship changed at all.
+
+**Checks**
+- **Audit:** it passes on all 33 hulls, with two new rules. Fourteen deliberate faults were injected to test them, and all fourteen were caught.
+- **Frames:** all 66 were captured and scored. The seven that moved are the seven predicted, and each was looked at and accepted with a written reason.
+- **Retakes:** two frames had to be captured again. `shipwright` timed out while the machine was overloaded, and `ship-carrack` first came out as the opening globe, a fault also seen in the last two rounds.
+
+**Open items**
+- **First-paint budget:** it is at 8.56 MB of 8.6, so the next round that adds record text needs to free some first.
+- **Disk:** 1.4 GB is free, after I deleted three old scratch copies of the site.
+- **Next:** the handoff puts the staysails' real four-sided shapes first. Second is a yard-taper fault that leaves every other wooden ship's yards too thin between the middle and the ends.
+2026-12-01 00:23:37  round finished; HEAD is bdba7e3 Round 391 receipt: 66 of 66 frames scored, the 74's accepted with reasons
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 66370 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-01 00:33:37  round starting
+  starting the :8149 server

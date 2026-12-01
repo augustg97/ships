@@ -1,0 +1,40 @@
+
+## Round 392 — 2026-12-01 — The 74's staysails and jib are now cut to Steel's figures, sail by sail. Five of them have four corners, each is bent to its own stay, and each has its sheet; the five between the masts have a tack and a halyard too. The jib's foot is 17.2 m, and until this round it was a triangle with its clew at a class point, about half that. The main topmast staysail fills the space between the fore and main masts from the fore top down to 10 m over the waist.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r391's item 1 and, with it, r390's item 3. It opened at 00:33 with 1.4 GB free and a load of 9. r391 left no unscored frames.
+
+**THE SOURCES:**
+- **Steel, The Practice of Sail-making, 1794** (archive.org `bim_eighteenth-century_the-elements-and-practic_steel-david_1794_1`), pp. 107 to 112 and 116: leaves 169, 170, 173, 174, 177, 178 and 186 (`build/staging/r392/dl/t*.jpg`, 1700 px). Each page gives the yards in the leech and the bunt, the cloths in the foot and the cloths gored on the bunt of a 20-gun ship's sail, and the plate beside it (leaves 168, 171, 172, 176, 187) draws the same sail. The OCR cannot be used for the figures: it loses 'three-fifths' to 'fifths' and half of the examples' numbers. Canvas is 24 in wide and these sails' seams one inch (pp. 87, 92).
+- **The Mastmaking, pp. 49 and 50** (leaves 66 and 67, `r392/dl/m67s.png`): the 20-gun ship's spars. The 74's are 1.51 to 1.53 times as long, spar by spar, so the 20-gun ship's sails at that scale are the 74's. P. 50 has every rate from the 36 to the 20, the sloop, the brig and the cutter, with the driver boom and gaff of each.
+- **Steel, Art of Rigging, 1806, pp. 93 to 95**: the stay each sail bends to, and where its tack and sheet go.
+
+**Check on the scale.** Nothing in the figures was fitted to this model, and the stay edges came out on its stays: the five sails between the masts and the two before the fore mast hang with their feet 1 to 20 degrees off level, and each nock is 3.6 to 10.5 m up its stay, clear of the mast ahead. The mizen staysail is the exception and is at 1.18 (its record's `contested`): at the masts' ratio its foot would be under the roundhouse's rail.
+
+**WHAT CHANGED** (`web/js/hull.js`, `web/data/vessels.json`; scripts `r392_rec.py`, `prov.py`, `r392_edit.py`, `rule.js`, `r392_audit.py`, re-runnable from the saved HEAD files by `mk.sh`, every replacement asserted):
+1. A record, `hull.staysails`; `staysailCut`, which lays a sail off from it; `staysailStay`; and `buildCutStaysail`. A sail is built flat in its own plane and turned about its stay, so its clew is to leeward. Part key `staysailGear` is new.
+2. Two stays the model did not have: the middle staysail's, from the fore topmast to the main topmast head, and the main topgallant staysail's, spliced into the topgallant stay 6 ft below the rigging. The main topmast staysail is on the topmast preventer stay. The three class stays r287 drew on the main mast are gone.
+3. The fore topmast staysail's and the jib's stays reeve at the fore topmast head. They ended lower, and the first passed through the fore topsail.
+4. `makeQuadSail` takes a factor on its creases. At full size they drew ripples across the flat cloth; every other four-cornered sail is as it was.
+5. The furled jib lies along 7.4 m of the jib-boom. It was a ball at its end. In the build without fine parts every cut staysail draws its own rope, because no standing rigging is drawn there.
+
+**Every other hull is identical to HEAD, vertex for vertex** (`s_head.txt`, `s1.txt`), and the minified `docs/js/hull.js` builds the same 74 as `web/` (`s2.txt`). First paint is 8.56 MB of 8.6.
+
+**AUDIT.** One new rule, **A-STAYSAIL-CUT**, with its own copy of Steel's figures, read off the built cloths: each sail's leech, foot, bunt and stay edge; its nock and peek on its stay; its clew to leeward; nothing solid and no other sail through it; each rope starting at its own corner and ending on something; the mizen staysail's tack 6 or 7 ft over the quarterdeck; and a two-decker with a table of spars and no cut is convicted. Three old rules changed: A-STAYSAIL-ON reads the two new stays and asks a cut sail for 0.45 of its stay; the count of a gap's staysails takes the mast a cut sail names; the count of headsails reads a turned cloth's own vertices (its bounding box, turned, read 4 m too wide).
+- **Final audit: 33 hulls, 0 problems** (`a1.out`, :8149, on the final tree). The first run (`a0.out`) convicted three: the headsail count, which was the rule's fault, and two furled mizen staysails on no rope in the build without fine parts, a real one (item 5).
+- **Proofs** (`proofs.out`; the rule runs in Node by `node_proof.js`). New tree: 0. Proof B (HEAD's `hull.js`, the new record): 7, every sail. Proof C (the new `hull.js`, HEAD's record): 1, the silence clause. Proof D: fifteen injections in the builder and two in the record, all seventeen named. Not proved: the clause on a sail upside down.
+
+**WITNESS** (`build/staging/r392/wit/`, UI hidden): `abeam-b.png`, `quarter-b.png`, `furled-b.png` (final tree). `abeam-a.png` is before the ripples were taken out, and `furled-a.png` has the jib as a ball.
+
+**RULE 0** (`wit/abeam-b.png`). Does this read as a rendered world rather than a chart? Yes: a two-decker under sail on wind-marked water with other ships ahead and astern and a coast behind. Three facts a viewer can read off it: (1) the sails between the masts have four corners, and the fore edge of each is short and stands clear of the mast ahead; (2) a rope runs from the after corner of each down to the ship's rail; (3) the jib reaches from the end of the jib-boom to the head of the fore topmast, and its foot comes back over the bow.
+
+**NOT DONE, and why** (the record's `contested` field says the same). No table read here has the 74's own sails. Class figures: the lee angles, how far each peek is below the masthead, the height of the middle staysail's grommet, the stations of the sheets on the rail. Not drawn: the mizen topgallant staysail, the fore and main staysails, the hanks, downhaulers, brails, weather sheets, and the roach of the jib's luff. The main topmast staysail's and the mizen topmast staysail's halyards pass within a hand's breadth of the topsail's head beside their stays, because the stays themselves pass through it (item 2 below).
+
+**FOR r393:**
+1. **The mizen topgallant stay is level** (it rises 0.33 m in 17.8 m: main topmast head to mizen topgallant head). Steel's 'Progressive method' may lead it lower, to the main cap; read it (Art of Rigging, the mizen topgallant stay, and n179 on). The mizen topgallant staysail (line 9525) sets on it.
+2. **The fore-and-aft stays and the square sails' bellies.** The main and mizen topmast stays pass through the heads of their own topsails at the middle line (x 1.9, y 41.0 and x 20.0, y 35.0). The sail's belly is forward of the yard from its head down, and a set topsail lies slack under its stay; look at the head row's draft.
+3. **The spanker's ripples.** The same crease terms r392 damped on the staysails run across the spanker on the 74 and every gaff sail (`wit/abeam-b.png`, aft). `slackK` is the parameter; the terms in `makeQuadSail` scale with the chord alone, as `makeTriSail`'s did before its `slack`. It moves every gaff and settee sail's frames.
+4. **The staysails of the other square-riggers** (Preussen, the clipper, the steamer, the Endurance, the Indiaman) are still triangles at a class point. `buildCutStaysail` draws any of them from a record; the merchant rules are on the same pages of the Sail-making. A steel ship's are triangular, and they need their own plates.
+5. r391's items 2 (a yard's taper on every other ship), 3 (the topmast before the masthead), 4 (the royal yards; the driver: p. 118 of the Sail-making and leaf 193 have the driver boomsail of a 20-gun ship) and 5 (the other rates).
+6. r390's items 4 and 5, and the carried items it lists.
+
+**RATCHET RECEIPT (r392).** Predicted movers: the six `shipwright*` frames of the 74 and `ship-steamer`. Live stamp __STAMP__.

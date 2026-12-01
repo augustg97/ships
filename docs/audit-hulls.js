@@ -194,7 +194,11 @@ return null;};
 const NONBEARING=new Set(['stay','shroud','halyard','brace','lift',
 'sheet','tack','ratline','oar','mast','parrel']);
 const HSlo=(H.masts||[]).some(mk=>mk.truckWLM!==undefined)?SHIPS_HULL.hullSurface(H):null;
+const tabRow=mk=>{const i=(H.masts||[]).indexOf(mk);return H.sparTable&&i>=0&&H.sparTable.masts?H.sparTable.masts[i]:null;};
+const HStab=H.sparTable&&H.sheerTable?SHIPS_HULL.hullSurface(H):null;
+const tabStep=mk=>{const r=tabRow(mk),W=H.sheerTable.waterlineOverRabbetFt;return HStab.deck(mk.at)+(W[0]*12+W[1])*0.0254-(r.step.cuttingDownIn+r.step.keelsonIn+r.step.stepIn)*0.0254;};
 const lowerOf=mk=>{
+if(tabRow(mk))return(tabRow(mk).lengthFt[0]*12+tabRow(mk).lengthFt[1])*0.0254-tabStep(mk);
 if(mk.rig==='square'&&mk.mastHeightsM&&mk.mastHeightsM.top>0)return mk.mastHeightsM.top / 0.90;
 if(mk.rig==='lateen'&&mk.lateenTopmast&&mk.lateenTopmast.topOfLower>0&&mk.mastHeightsM&&mk.mastHeightsM.top>0)
 return mk.mastHeightsM.top / mk.lateenTopmast.topOfLower;
@@ -4685,7 +4689,7 @@ const fmx=(H.masts[0].at-0.5)*H.lwl;
 let jibs=0;
 g.traverse(o=>{if(o.isMesh&&o.userData.kind==='tri'&&
 o.userData.part&&o.userData.part.key==='sail'){
-const bbx=new THREE.Box3().setFromObject(o);
+const bbx=new THREE.Box3().setFromObject(o,true);
 if(bbx.max.x<fmx+H.lwl*0.03)jibs++;
 }});
 if(jibs!==H.headsails)
@@ -6485,7 +6489,8 @@ if(!mk.staysails||!mi)return;
 const xF=(H.masts[mi-1].at-0.5)*H.lwl,xA=(mk.at-0.5)*H.lwl;
 const tol=H.lwl*0.03;
 let n=0;
-g.traverse(o=>{if(o.isMesh&&o.userData.kind==='tri'&&
+g.traverse(o=>{if(o.isMesh&&o.userData.staysailCut){if(!o.userData.staysailOn.head&&o.userData.staysailOn.mi===mi)n++;return;}
+if(o.isMesh&&o.userData.kind==='tri'&&
 o.userData.part&&o.userData.part.key==='sail'){
 const bbx=new THREE.Box3().setFromObject(o);
 const lean=m=>Math.tan((m.rake||0)*Math.PI / 180)*Math.max(0,bbx.max.y-deckY);
@@ -7241,7 +7246,10 @@ let tMin=1e9,tMax=-1e9;const ts=[];
 for(const q of pts){const t=(q.x-c.x)*d.x+(q.y-c.y)*d.y+(q.z-c.z)*d.z;ts.push(t);tMin=Math.min(tMin,t);tMax=Math.max(tMax,t);}
 const span=tMax-tMin;
 const radAt=(t0,tol)=>{let r=0,n=0;pts.forEach((q,i)=>{if(Math.abs(ts[i]-t0)<=tol){r+=q.clone().sub(c).addScaledVector(d,-ts[i]).length();n++;}});return n?r / n:NaN;};
-return{foot:c.clone().addScaledVector(d,tMin),head:c.clone().addScaledVector(d,tMax),dir:d,centre:c,span,
+const ring=[];[...ts].sort((p,q)=>p-q).forEach(t=>{if(!ring.length||t-ring[ring.length-1]>0.05)ring.push(t);});
+const ringR=ring.length>2&&ring.length<40?ring.map(t=>radAt(t+0.005,0.03)):null;
+const radT=ringR?k=>{const t=tMin+k*span;for(let i=1;i<ring.length;i++)if(t<=ring[i])return ringR[i-1]+(ringR[i]-ringR[i-1])*Math.max(0,(t-ring[i-1]) / (ring[i]-ring[i-1]));return ringR[ringR.length-1];}:null;
+return{radT,foot:c.clone().addScaledVector(d,tMin),head:c.clone().addScaledVector(d,tMax),dir:d,centre:c,span,
 rFoot:radAt(tMin,span*0.02),rHead:radAt(tMax,span*0.02),rMid:radAt(0,span*0.03)};
 };
 const masts=[],yards=[],segs=[],fits=[];
@@ -7266,7 +7274,7 @@ if(c.y>top+0.02)say(v.id,"a yard slung above its mast's head",`the yard centred 
 if(yd.athwart||yd.slung){
 const pick=seg||n;const m=pick.m;n=pick;
 const w=c.clone().sub(m.foot),t=Math.max(0,Math.min(1,w.dot(m.dir) / Math.max(m.span,1e-6)));
-const rAt=m.rFoot+(m.rHead-m.rFoot)*t,expect=rAt+yd.ax.rMid;
+const rAt=m.radT?m.radT(t):m.rFoot+(m.rHead-m.rFoot)*t,expect=rAt+yd.ax.rMid;
 const axisXAtY=m.foot.x+(c.y-m.foot.y)*(m.dir.x / Math.max(m.dir.y,1e-6));
 const where=`the yard centred at (${c.x.toFixed(2)}, ${c.y.toFixed(2)}) is ${n.d.toFixed(3)} m from the axis of the mast at foot x ${m.foot.x.toFixed(2)}, whose radius there is ${rAt.toFixed(3)} m; the yard's slings radius is ${yd.ax.rMid.toFixed(3)} m, so touching it the yard stands ${expect.toFixed(3)} m off${st}`;
 if(n.d<expect-0.03)say(v.id,'a square yard slung through its mast',where);
@@ -7297,13 +7305,14 @@ const steelLen=mk=>!(mk.rig==='square'&&mk.mastHeightsM&&mk.mastHeightsM.top>0)
 &&!(mk.truckWLM!==undefined&&(mk.rig==='pole'||mk.rig==='none'))
 &&!(mk.truckM!==undefined&&mk.rig==='square')
 &&mk.heightM===undefined;
-const rec=H.mastStep&&H.mastStep.belowDeckM>0?H.mastStep.belowDeckM:0;
+const recH=H.mastStep&&H.mastStep.belowDeckM>0?H.mastStep.belowDeckM:0;
 const seg0={};
 g.traverse(o=>{if(o.isMesh&&o.userData.seg&&o.userData.seg.si===0)seg0[o.userData.seg.mi]=o.userData;});
 (H.masts||[]).forEach((mk,mi)=>{
 const u=seg0[mi];
 if(!u||!steelLen(mk))return;
-const whole=(mk.height||0)*(H.lwl+H.beam) / 2,span=u.seg.headY-u.seg.footY;
+const row=tabRow(mk),rec=row?tabStep(mk):recH;
+const whole=row?(row.lengthFt[0]*12+row.lengthFt[1])*0.0254:(mk.height||0)*(H.lwl+H.beam) / 2,span=u.seg.headY-u.seg.footY;
 if(!u.step){say(v.id,'a Steel-length mast with no heel record',`mast ${mi}: its length comes from Steel's rule and its lower carries no userData.step`);return;}
 if(rec>0){
 if(Math.abs(u.step.belowDeckM-rec)>0.005)
@@ -7321,7 +7330,7 @@ say(v.id,'a Steel-length mast cut short with no step record',`mast ${mi}: the lo
 {
 const steelLen=mk=>!(mk.rig==='square'&&mk.mastHeightsM&&mk.mastHeightsM.top>0)
 &&!(mk.truckM!==undefined&&mk.rig==='square')&&mk.heightM===undefined;
-const rec=H.mastStep&&H.mastStep.belowDeckM>0?H.mastStep.belowDeckM:0;
+const recH=H.mastStep&&H.mastStep.belowDeckM>0?H.mastStep.belowDeckM:0;
 const segs={},tops={};
 g.traverse(o=>{
 if(o.isMesh&&o.userData.seg)(segs[o.userData.seg.mi]=segs[o.userData.seg.mi]||{})[o.userData.seg.si]=o.userData;
@@ -7333,7 +7342,7 @@ const S0=segs[mi]&&segs[mi][0];
 if(!S0||mk.rig!=='square')return;
 const hd=S0.head;
 if(!hd){say(v.id,'a square lower with no masthead record',`mast ${mi}: no userData.head`);return;}
-const stepped=rec>0&&steelLen(mk);
+const rec=tabRow(mk)?tabStep(mk):recH,stepped=rec>0&&steelLen(mk);
 if(!stepped){
 if(!/^class/.test(hd.from||''))say(v.id,'a masthead not labelled as the class figure',`mast ${mi}: head.from '${hd.from}'`);
 return;
@@ -7358,7 +7367,7 @@ say(v.id,'a topmast heel off the doubling',`mast ${mi}: heel at y ${S1.seg.footY
 {
 const steelLen=mk=>!(mk.rig==='square'&&mk.mastHeightsM&&mk.mastHeightsM.top>0)
 &&!(mk.truckM!==undefined&&mk.rig==='square')&&mk.heightM===undefined;
-const rec=H.mastStep&&H.mastStep.belowDeckM>0?H.mastStep.belowDeckM:0;
+const recH=H.mastStep&&H.mastStep.belowDeckM>0?H.mastStep.belowDeckM:0;
 const segs={},cts={},tgs={},hoists={};
 g.updateMatrixWorld(true);
 const invG=new THREE.Matrix4().copy(g.matrixWorld).invert(),V3=new THREE.Vector3();
@@ -7375,7 +7384,7 @@ const S1=segs[mi]&&segs[mi][1],S2=segs[mi]&&segs[mi][2];
 if(!S1||mk.rig!=='square'||Array.isArray(mk.yards))return;
 const at=`mast ${mi} (station ${mk.at})`,h1=S1.head;
 if(!h1){say(v.id,'a topmast with no head record',at);return;}
-const steel=rec>0&&steelLen(mk);
+const rec=tabRow(mk)?tabStep(mk):recH,steel=rec>0&&steelLen(mk);
 const len1=S1.seg.headY-S1.seg.footY;
 if(steel){
 const want=ats.length>=3&&mk.at===Math.max(...ats)?3.5:4,headM=len1*want / 36;
@@ -7430,6 +7439,108 @@ const want=Math.abs(drawn-R.share)<=R.bound?'agrees':'contested';
 if(R.verdict!==want)say(v.id,'a topmast head read with the wrong verdict',`${at}: drawn ${drawn.toFixed(3)} against the plate's ${R.share} +/- ${R.bound}, so '${want}'; the record says '${R.verdict}'`);
 if(R.verdict==='contested'&&!/CONTESTED/.test(R.provenance||''))say(v.id,'a contested topmast head whose provenance does not say so',at);
 });
+}
+{
+const IN=0.0254,steel74=H.gunDecks===2&&H.sheerTable&&(H.masts||[]).filter(m=>m.rig==='square').length===3;
+if(steel74&&!H.sparTable)say(v.id,"a ship with Steel's sheer and no table of spars",'hull.sparTable is absent; p. 49 of the Mastmaking gives every mast and yard');
+if(steel74){
+const W=[{m:[[1182,32.75],[704,19.75],[352,9.75]],y:[[1020,20],[744,13],[486,8.25]],st:50.2+17+14,rate:[5,4,3.5]},
+{m:[[1332,37],[792,19.75],[396,11.25]],y:[[1164,23],[840,15],[558,9.5]],st:22.35+17+17,rate:[5,4,3.5]},
+{m:[[1140,22.25],[588,13.5],[294,8.125]],y:[[744,13],[564,9.75],[378,6.375]],st:54.8+17+17,rate:[4,3.5,3.5]}];
+const segs=[{},{},{}],yards=[];
+g.traverse(o=>{if(!o.isMesh)return;const s=o.userData.seg;if(s&&segs[s.mi]&&!segs[s.mi][s.si]&&o.userData.sparRow)segs[s.mi][s.si]=o;
+else if(s&&segs[s.mi]&&!segs[s.mi][s.si])segs[s.mi][s.si]=o;
+const p=o.userData.part;if(p&&p.key==='yard'&&o.userData.slung)yards.push(o);});
+const rings=o=>{const a=o.geometry.attributes.position,R=new Map();let lo=Infinity,hi=-Infinity;
+for(let i=0;i<a.count;i++){const y=a.getY(i);lo=Math.min(lo,y);hi=Math.max(hi,y);const k=Math.round(y*1000);R.set(k,Math.max(R.get(k)||0,Math.hypot(a.getX(i),a.getZ(i))));}
+const L=[...R].map(([k,r])=>[k / 1000,r]).sort((p,q)=>p[0]-q[0]);
+return{lo,hi,at:y=>{for(let i=1;i<L.length;i++)if(y<=L[i][0]+1e-6){const f=Math.max(0,Math.min(1,(y-L[i-1][0]) / Math.max(1e-6,L[i][0]-L[i-1][0])));return L[i-1][1]+(L[i][1]-L[i-1][1])*f;}return L[L.length-1][1];}};};
+const water=18*12+4,NAME=['lower mast','topmast','topgallant mast'],MN=['fore','main','mizen'],YN=['lower yard','topsail yard','topgallant yard'];
+let heads=[];
+W.forEach((w,mi)=>{
+w.m.forEach(([len,dia],si)=>{
+const o=segs[mi][si],at=`${MN[mi]} ${NAME[si]}`;if(!o){say(v.id,'a mast of the table not built',at);return;}
+const s=o.userData.seg,R=rings(o),span=s.headY-s.footY,cos=Math.cos(s.rakeDeg*Math.PI / 180);
+const head=(si===0?len:len)*w.rate[si] / 36*IN;
+if(si===0){heads[mi]=s.headY;
+const step=(s.headY-len*IN) / IN+water;
+if(Math.abs(step-w.st)>1)say(v.id,"a lower mast's heel off its step",`${at}: a mast of ${(len * IN).toFixed(2)} m with its head at ${s.headY.toFixed(2)} m has its heel ${step.toFixed(1)} in over the rabbet; the step is ${w.st.toFixed(1)} in over it`);
+}else if(Math.abs(span-len*IN)>0.03)say(v.id,"a mast off the table's length",`${at}: ${span.toFixed(2)} m, p. 49 gives ${(len * IN).toFixed(2)}`);
+const fromM=si===0?0:1.2*w.m[si-1][0]*w.rate[si-1] / 36*IN,r=dia*IN / 2,y0=R.lo,K=(R.hi-R.lo) / span;
+const F=si===0?[[0,1],[0.25,60 / 61],[0.5,14 / 15],[0.75,6 / 7],[1,3 / 4]]:[[0,1],[0.25,60 / 61],[0.5,14 / 15],[0.75,6 / 7],[1,9 / 13]];
+for(const[q,k]of F){const h=fromM+(span-head-fromM)*q,got=R.at(y0+h*K);
+if(Math.abs(got-r*k)>0.006){say(v.id,"a mast off the table's diameter",`${at}: ${(got * 200).toFixed(1)} cm through at quarter ${q * 4}, p. 16 gives ${(r * k * 200).toFixed(1)}`);break;}}
+const top=R.at(R.hi),kT=si===0?5 / 8:6 / 11;if(Math.abs(top-r*kT)>0.006)say(v.id,"a masthead off the table's diameter",`${at}: ${(top * 200).toFixed(1)} cm, p. 16 gives ${(r * kT * 200).toFixed(1)}`);
+});
+const own=yards.filter(o=>o.userData.slung.mastX!==undefined&&Math.abs(o.userData.slung.mastX-(segs[mi][0]?segs[mi][0].userData.seg.footX:1e9))<0.5)
+.sort((a,b)=>a.getWorldPosition(new THREE.Vector3()).y-b.getWorldPosition(new THREE.Vector3()).y);
+w.y.forEach(([len,dia],k)=>{const o=own[k],at=`${MN[mi]} ${YN[k]}`;if(!o){say(v.id,'a yard of the table not crossed',at);return;}
+const R=rings(o),L=R.hi-R.lo;
+if(Math.abs(L-len*IN)>0.03)say(v.id,"a yard off the table's length",`${at}: ${L.toFixed(2)} m, p. 49 gives ${(len * IN).toFixed(2)}`);
+for(const[q,kk]of[[0,1],[0.25,30 / 31],[0.5,7 / 8],[0.75,0.7],[1,3 / 7]])for(const sg of[-1,1]){const got=R.at(sg*q*L / 2),wt=dia*IN / 2*kk;
+if(Math.abs(got-wt)>0.005){say(v.id,"a yard off the table's diameter",`${at}: ${(got * 200).toFixed(1)} cm through at quarter ${q * 4}, p. 46 gives ${(wt * 200).toFixed(1)}`);return;}}});
+});
+if(heads[2]>heads[1]-1)say(v.id,"a mizen mast with its head over the main's",`${heads[2].toFixed(2)} m against ${heads[1].toFixed(2)} m over the water`);
+}
+}
+if(H.gunDecks===2&&H.sparTable){
+if(!H.staysails)say(v.id,"a ship with Steel's spars and no cut for her staysails",'hull.staysails is absent; the Sail-making, pp. 107 to 116');
+const W={'Main topmast staysail':[18,7,19,2,792 / 518],'Middle staysail':[10.25,4.25,16,0,396 / 259],'Main topgallant staysail':[10.5,2.5,13,0,396 / 259],
+'Mizen staysail':[9,5,15,2,1.18],'Mizen topmast staysail':[10.5,3,12,1,588 / 389],'Fore topmast staysail':[12,0,14,0,704 / 460],'Jib':[18,0,19,0,704 / 460]};
+g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),pOf=o=>{for(let q=o;q;q=q.parent)if(q.userData&&q.userData.part)return q.userData.part;return null;};
+const cl={},solid=[],gear=[],stays={},any=[];
+g.traverse(o=>{if(!o.isMesh)return;const p=pOf(o),u=o.userData;if(u.standingStay)stays[u.standingStay.name]=u.standingStay.pts;if(u.staysailStay)stays[u.staysailStay.name]=u.staysailStay.pts;
+if(!p)return;any.push([o,p]);
+if(u.staysailOn&&u.kind!=='furl')cl[p.name]=o;else if(u.staysailGear)gear.push(u.staysailGear);
+else if(['mast','yard','top','planking','deck','sail','gaff','boom','boat'].includes(p.key))solid.push([o,p]);});
+const rc=new THREE.Raycaster(),cross=(a,b,m)=>{const d=b.clone().sub(a),L=d.length();if(L<1e-6)return false;rc.set(a,d.divideScalar(L));rc.near=0;rc.far=L;const s=m.material.side;m.material.side=THREE.DoubleSide;const h=rc.intersectObject(m,false);m.material.side=s;return h.length?h[0].point:false;};
+const onLine=(p,P)=>{const A=new THREE.Vector3(...P[0]),B=new THREE.Vector3(...P[1]);return new THREE.Line3(A,B).closestPointToPoint(p,true,new THREE.Vector3()).distanceTo(p);};
+const names=Object.keys(W),grid={};
+if(H.staysails)for(const n of names){
+const o=cl[n];if(!o){say(v.id,"a staysail of Steel's not set",n);continue;}
+const M=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld),a=o.geometry.attributes.position,row=Math.round(Math.sqrt(a.count)),P=[];for(let i=0;i<a.count;i++)P.push(new THREE.Vector3().fromBufferAttribute(a,i).applyMatrix4(M));
+grid[n]={P,row,o};
+const quad=o.userData.kind==='quad',[ly,by,ft,gd,k]=W[n],Y=0.9144*k,c=23*0.0254*k;
+if(quad!==by>0){say(v.id,'a staysail with the wrong number of corners',`${n}: Steel ${by > 0 ? 'cuts it with a bunt' : 'cuts it three-cornered'}`);continue;}
+const K=quad?{tack:P[0],nock:P[row-1],peek:P[row*row-1],clew:P[row*(row-1)]}:{tack:P[row-1],nock:P[row-1],peek:P[0],clew:P[row*(row-1)]};
+grid[n].K=K;
+const gore=n==='Jib'?3*19*0.0254*k:0;
+for(const[what,got,want]of[['leech',K.peek.distanceTo(K.clew),ly*Y],['foot',K.tack.distanceTo(K.clew),Math.hypot(ft*c,gore)],['bunt',K.tack.distanceTo(K.nock),Math.hypot(by*Y,gd*c)],['stay edge',K.nock.distanceTo(K.peek),Math.hypot((ft-gd)*c,(ly-by)*Y+gore)]])
+if(Math.abs(got-want)>0.05)say(v.id,"a staysail off Steel's cut",`${n}: its ${what} is ${got.toFixed(2)} m, his figures give ${want.toFixed(2)}`);
+const S1=stays[H.staysails&&(n==='Jib'?'Jib stay':n==='Fore topmast staysail'?'Fore topmast staysail stay':n==='Mizen staysail'?'Mizen stay':n==='Mizen topmast staysail'?'Mizen topmast stay':n==='Main topmast staysail'?'Main topmast preventer stay':n+' stay')];
+if(!S1)say(v.id,'a staysail with no stay',n);
+else{for(const e of['nock','peek'])if(onLine(K[e],S1)>0.25)say(v.id,'a staysail off its stay',`${n}: its ${e} is ${onLine(K[e], S1).toFixed(2)} m from the rope`);
+if(K.peek.y<K.nock.y)say(v.id,'a staysail upside down',n);}
+if(K.clew.z<0.3)say(v.id,"a staysail's clew not to leeward",`${n}: z ${K.clew.z.toFixed(2)}`);
+const T={};for(let i=1;i<row;i+=2)for(let j=1;j<row;j+=2)for(const q of[i*row+j-1,(i-1)*row+j])for(const[m,p]of solid){const h=cross(P[i*row+j],P[q],m);if(h){const t=T[p.key]=T[p.key]||[0,h,p.name];t[0]++;}}
+for(const t in T)if(T[t][0]>2)say(v.id,'a staysail through something',`${n}: through the ${T[t][2]} at ${T[t][1].toArray().map(x => x.toFixed(1))}, ${T[t][0]} edges`);
+const want=n==='Jib'||n==='Fore topmast staysail'?['sheet']:['halyard','tack','sheet'];
+for(const kind of want){const G=gear.find(q=>q.name===n&&q.kind===kind);if(!G){say(v.id,'a staysail without its gear',`${n}: no ${kind}`);continue;}
+const at=K[kind==='halyard'?'peek':kind==='tack'?'tack':'clew'];
+for(const[a0,b0]of G.segs){const A=new THREE.Vector3(...a0),B=new THREE.Vector3(...b0);
+if(A.distanceTo(at)>0.1)say(v.id,"a staysail's rope off its corner",`${n}: the ${kind} starts ${A.distanceTo(at).toFixed(2)} m from it`);
+if(kind==='sheet'||kind==='tack'){let near=9;for(const[m,p]of any){if(p.key==='staysailGear'||p.key==='sail')continue;const bb=new THREE.Box3().setFromObject(m);if(bb.distanceToPoint(B)>0.6)continue;const A2=m.geometry.attributes.position,ix=m.geometry.index,N=ix?ix.count:A2.count,tri=new THREE.Triangle(),q=new THREE.Vector3();for(let t=0;t+2<N;t+=3){tri.a.fromBufferAttribute(A2,ix?ix.getX(t):t).applyMatrix4(m.matrixWorld);tri.b.fromBufferAttribute(A2,ix?ix.getX(t+1):t+1).applyMatrix4(m.matrixWorld);tri.c.fromBufferAttribute(A2,ix?ix.getX(t+2):t+2).applyMatrix4(m.matrixWorld);tri.closestPointToPoint(B,q);near=Math.min(near,q.distanceTo(B));}}
+if(near>0.45)say(v.id,"a staysail's rope ending on nothing",`${n}: the ${kind} ends at ${B.toArray().map(x => x.toFixed(1))}, ${near.toFixed(2)} m or more from any part`);}}}
+}
+for(const n of names)for(const m of names){if(n===m||!grid[n]||!grid[m])continue;const{P,row}=grid[n];let c=0,at;for(let i=1;i<row;i+=2)for(let j=1;j<row;j+=2)for(const q of[i*row+j-1,(i-1)*row+j]){const h=cross(P[i*row+j],P[q],grid[m].o);if(h){c++;at=h;}}
+if(c)say(v.id,'two staysails through one another',`${n} and ${m} at ${at.toArray().map(x => x.toFixed(1))}, ${c} edges`);}
+if(H.staysails&&grid['Mizen staysail']&&grid['Mizen staysail'].K){const t=grid['Mizen staysail'].K.tack;let d=-9;for(const[m,p]of any){if(p.key!=='forecast'||p.name!=='Quarterdeck')continue;const h=cross(new THREE.Vector3(t.x,t.y,0.9),new THREE.Vector3(t.x,t.y-6,0.9),m);if(h)d=Math.max(d,h.y);}
+if(d>-9&&(t.y-d<6*0.3048-0.1||t.y-d>7*0.3048+0.1))say(v.id,"the mizen staysail's foot off Steel's height",`${(t.y - d).toFixed(2)} m over the quarterdeck at the tack; he has 6 or 7 ft`);}
+}
+{
+g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),st={},cl=[],V=new THREE.Vector3();
+g.traverse(o=>{if(!o.isMesh)return;if(o.userData.standingStay)st[o.userData.standingStay.name]=o.userData.standingStay;if(o.userData.staysailStay)st[o.userData.staysailStay.name]=o.userData.staysailStay;if(o.userData.staysailOn&&!o.userData.staysailOn.head)cl.push(o);
+if(H.sparTable&&o.userData.staysail){const F=o.userData.staysail,A=o.geometry.attributes.position,b=new THREE.Box3().setFromObject(o),run=b.max.x-b.min.x;if((F.hiY-F.loY) / run<0.35)say(v.id,'a staysail on a stay too flat to set it',`mast ${F.mi}, staysail ${F.k}: ${((F.hiY - F.loY) / run).toFixed(2)} m in the metre`);}});
+(H.masts||[]).forEach((mk,mi)=>(mk.staysailOn||[]).forEach((nm,k)=>{
+const o=cl.find(c=>c.userData.staysailOn.mi===mi&&c.userData.staysailOn.k===k),s=st[nm];
+if(!o||!s){say(v.id,'a staysail of the record not bent to its stay',`mast ${mi}, ${nm}: ${!s ? 'no such stay built' : 'no cloth built'}`);return;}
+const A=new THREE.Vector3(...s.pts[0]),B=new THREE.Vector3(...s.pts[1]),L=new THREE.Line3(A,B),Q=new THREE.Vector3(),M=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld),P=[];
+const a=o.geometry.attributes.position;for(let i=0;i<a.count;i++)P.push(new THREE.Vector3().fromBufferAttribute(a,i).applyMatrix4(M));
+const near=P.filter(p=>L.closestPointToPoint(p,true,Q).distanceTo(p)<0.2),ts=near.map(p=>L.closestPointToPointParameter(p,true)),lo=Math.min(...ts),hi=Math.max(...ts);
+const need=H.staysails?0.45:0.6;
+if(!near.length||hi-lo<need)say(v.id,'a staysail hanging off its stay',`mast ${mi}, ${nm}: ${near.length ? ((hi - lo) * 100).toFixed(0) + '% of the stay' : 'none of the cloth'} lies along the rope`);
+if((A.y-B.y) / Math.hypot(A.x-B.x,A.z-B.z)<0.35)say(v.id,'a staysail on a stay too flat to set it',`mast ${mi}, ${nm}`);
+}));
 }
 {
 g.updateMatrixWorld(true);
@@ -10140,6 +10251,7 @@ const mz=mm.at===aftAt&&(H.masts||[]).length>=3&&!H.iron
 &&mixedSqA&&lo<mainLowerA*0.95
 &&(mm.rig==='square'||mm.rig==='gaff'||mm.rig==='lateen');
 if(mm.diaM!==undefined)return mm.diaM;
+if(tabRow(mm))return tabRow(mm).diaIn*0.0254;
 return H.beam*0.06*(mz?Math.min(lo / mainLowerA,0.60):lo / mainLowerA);
 };
 const sqThick=(H.masts||[]).filter((mm,i)=>

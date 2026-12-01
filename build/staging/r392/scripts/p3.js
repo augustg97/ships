@@ -1,0 +1,3 @@
+const run=require('./lib.js')(process.argv[2]);
+console.log(run(`(()=>{const V=__V.find(v=>v.id==='ship-of-the-line'),S=V.hull;const g=SHIPS_HULL.buildShip(S,{fine:true});g.updateMatrixWorld(true);const out=[];const pOf=o=>{for(let q=o;q;q=q.parent)if(q.userData&&q.userData.part)return q.userData.part;return null};
+for(const x of [6,8.3,9.5,11,13,15])for(const z of [.45,.9]){const rc=new THREE.Raycaster(new THREE.Vector3(x,7.36,z),new THREE.Vector3(0,-1,0),0,5);g.traverse(o=>{if(!o.isMesh)return;o.material.side=2;const h=rc.intersectObject(o,false);if(h.length&&h[0].distance<3)out.push(x+','+z+' '+pOf(o).key+':'+pOf(o).name+' y '+h[0].point.y.toFixed(2))})}return out.join('\\n')})()`));
