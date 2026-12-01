@@ -3,7 +3,7 @@ import sys, shutil, datetime, os, re
 R='/Users/augustgweon/Ships/'; S=R+'build/staging/r394/'
 def why(f):
     if f.startswith(('globe','map','board')): return "the ship tokens' hulls, decks and sails are lit by the globe's own sun with the sky straight up from the surface; a sun fixed to the viewer lit them before"
-    if f.startswith(('aboard','sea','passage','wake','descent')): return "the ship's hull, decks and sails are lit by the same sun as the water and the deck fittings, so she has a lit side and a shadowed side and her sails are dimmer from behind"
+    if f.startswith(('aboard','sea','passage','wake','descent')): return "the sky dome, its clouds and its haze are seen where the page's cream paper was painted over them; the ship's hull, decks and sails are lit by the same sun as the water and the deck fittings, so she has a lit side and a shadowed side and her sails are dimmer from behind"
     if f.startswith('action'): return "each ship's hull, decks and sails are lit by the Action's own sun, so ships on different headings show lit and shadowed sides"
     return "hull, decks and sails are lit by the Shipwright's key light: faces turned from it are darker, upward faces brighter, and a sail's back is dimmer than its lit side"
 log=S+'accepted.txt'; done=open(log).read().split() if os.path.exists(log) else []
