@@ -32870,3 +32870,6 @@ Each side of the fore mast has eight falls on the bitts and one on the pin rail;
 
 **RATCHET RECEIPT (r392).** Predicted movers: the six `shipwright*` frames of the 74 and `ship-steamer`. Live stamp 1796115031 was read at 01:02.
 **First part (01:10).** The seven predicted movers were captured first. Six moved, all looked at (`wit/mv1.png` to `mv3.png`) and accepted with reasons in FRAME-LOG.md: shipwright-hounds 13.449%, shipwright 4.010%, shipwright-furled 1.796%, shipwright-decks 0.586%, shipwright-ahead 0.399%, shipwright-astern 0.142%. `ship-steamer` (0.012%, `wit/mv4.png`) did not pass the gate. The rest of the frames were being captured at this commit.
+
+**RECEIPT (01:45).** 66 of 66 frames captured (00:59-01:44), one process each, at a load of 8-13, with no timeouts and no connection-reset frames. The six accepted frames are the only ones that moved. The other 60, `ship-steamer` among them, are inside the gate (`score2.out`, r277's offline scorer, written after the accepts, so the six read 0; `score0.out` has their readings before).
+**r392: 66 of 66 frames scored, 6 accepted, nothing carried.**
