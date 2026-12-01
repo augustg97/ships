@@ -17,3 +17,9 @@ ship-preussen
 ship-queen-mary-2
 ship-trireme
 shipwright
+aboard-coast
+coast-desert
+descent-coast
+descent-high
+descent
+sea-magnified
