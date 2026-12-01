@@ -1,0 +1,27 @@
+[
+ {
+  "id": "ship-of-the-line",
+  "rule": "a recorded rake drawn vertical",
+  "detail": "stem: record asks a 4.0 m lean, drawn 0.1 m"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "a plank under an island lit as open sky",
+  "detail": "Forecastle: 34 main-deck vertices outboard of the cover's half-breadth, by up to 1.48 m"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "an island built off its recorded span",
+  "detail": "Forecastle: built x -27.0..-12.2 m, record u 0-0.26 on the loft's deck-level line -29.5..-12.2"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "an island short of the hull's end it runs to",
+  "detail": "Forecastle: built to x -26.99, the loft's stem head at -29.50"
+ },
+ {
+  "id": "ship-of-the-line",
+  "rule": "an island's side standing inside the shell",
+  "detail": "Forecastle: a vertex at x -27.0 stands 4.80 m inside the shell's half-breadth"
+ }
+]
