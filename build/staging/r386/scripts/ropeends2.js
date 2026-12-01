@@ -1,0 +1,11 @@
+const vm = require('vm'), fs = require('fs');
+const ctx = { console, Math, JSON, Float32Array, Uint16Array, Uint32Array, Int32Array, Uint8Array, Float64Array, Array, Object, Map, Set, WeakMap, Symbol, Promise, setTimeout, performance: { now: () => 0 } };
+ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx;
+ctx.document = { createElement: () => ({ getContext: () => null, style: {} }), createElementNS: () => ({ getContext: () => null, style: {} }) };
+vm.createContext(ctx); const W = process.argv[2];
+for (const f of ['js/three.min.js', 'js/shaders.js', 'js/hull.js']) vm.runInContext(fs.readFileSync(W + '/' + f, 'utf8'), ctx);
+ctx.__V = JSON.parse(fs.readFileSync(W + '/data/vessels.json', 'utf8')).vessels;
+vm.runInContext(`const V = __V.find(v => v.id === 'ship-of-the-line'), S = V.hull; const g = SHIPS_HULL.buildShip(S, { fine: true, furled: true }); g.updateMatrixWorld(true);
+const H = SHIPS_HULL.hullSurface(S), P = new THREE.Vector3(), seen = new Set();
+g.traverse(o => { if (!o.isMesh) return; let p = null; for (let q = o; q && !p; q = q.parent) p = q.userData && q.userData.part; if (!p || !/stay|halyard|clew|bunt|tack|sheet|brace|lift|fall|rope|line|vang|topping|back/i.test(p.key) || /gunGear|deck/i.test(p.key)) return;
+ const a=o.geometry.attributes.position, I=o.geometry.index; const Q=new THREE.Vector3(); for(let k=0;k<I.count;k+=3){P.fromBufferAttribute(a,I.getX(k)).applyMatrix4(o.matrixWorld);Q.fromBufferAttribute(a,I.getX(k+1)).applyMatrix4(o.matrixWorld); const f=w=>{const u=w.x/S.lwl+0.5; const d=(u>0&&u<1)?(H.islandDeck(u)):null; return d===null?null:w.y-d;}; const A=f(P),B=f(Q); if(A!==null&&B!==null&&A*B<-0.02){ const t=A/(A-B), x=P.x+(Q.x-P.x)*t, z=P.z+(Q.z-P.z)*t; if(Math.abs(z)<4.5){const k2=p.key+' crosses at x '+x.toFixed(1)+' z '+z.toFixed(1)+' low end y '+Math.min(P.y,Q.y).toFixed(1); if(!seen.has(k2)){seen.add(k2);console.log(k2);}}}} });`, ctx);

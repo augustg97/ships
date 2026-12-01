@@ -32576,3 +32576,40 @@ On the same waterline, Steel's taffrail stands 9.80 m over the water. The model'
 **RATCHET RECEIPT (r385).** Predicted movers: the five `shipwright*` frames of the 74, and the frames of her berth neighbours. Live stamp 1796081482 was read at 15:35.
 **RECEIPT (16:17).** 66 of 66 frames captured (15:35–16:16), one process each, at a load of 5–8. `sea-canoe-floor` timed out once and was recaptured alone in 25 s. **Three frames moved, all predicted, all looked at (`wit/mv1.png`, baseline beside run1), all accepted with reasons in FRAME-LOG.md:** shipwright-furled 0.472%, shipwright-hounds 0.204%, shipwright 0.052%. `shipwright-decks` is new, and was looked at in full before its baseline was stored. The predicted `shipwright-ahead` (0.019%) and `shipwright-astern` (0.027%) did not pass the gate, and no berth neighbour moved. The other 62 are inside it (`score1.out`, r277's offline scorer, written after the accepts; ship-galley and passage-sahul 0.047%, ship-titanic and globe-steam 0.046%).
 **r385: 66 of 66 frames scored, 3 accepted and 1 added, nothing carried.**
+
+## Round 386 — 2026-11-30 — The 74's fore and main masts now have the jeer and topsail-sheet bitts Steel tabulates, and the heavy ropes that come down those masts are made fast to them. The fore bitts stand on the forecastle. The main bitts stand on the upper deck, under the quarterdeck, and their ropes go down to them through a scuttle on each side of the mast. Until this round each mast had a fife rail, a class figure of a later time.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r385's item 1 for the fore and main masts. It opened at 16:27 with 1.9 GB free and a load of 2.5. r385 left no unscored frames. `build/staging/r385/run1` was deleted.
+
+**THE SOURCES** (Steel, page images in `build/staging/r384/steel/` and `build/staging/r385/steel/`; the 74-gun column):
+- **Folio XLVII, leaf 579**: fore jeer and topsail-sheet bitts 1 ft 0 in square, heads 3 ft 10 in over the deck; cross-pieces 7 in deep, 9 in broad, scored 1¼ in.
+- **Folio XXXIV, leaf 553**: main bitts 1 ft 1 in square, heads tenoned into the quarterdeck's beams; cross-pieces 10 in by 8½ in, upper side 1 ft 10 in over the deck, ends 2 ft 0 in without the bitts.
+- **Folio XLV, leaf 575**: the roundhouse's bitts (two knees sided 7½ in, 3 ft 0 in over the deck, an iron pin through each), its companion (5 ft 2 in by 5 ft 9 in, coaming 10 in high) and the stanchions and rail at its fore part. Not drawn this round.
+- Book II, djvu 17538–17555, 17592–17594, 17616, 17931: where each pair stands. Djvu 3973: iron pins "are driven through the bitts to belay ropes to".
+- **Steel's Art of Rigging (1806 edition, `build/staging/r371/dl/artofriggingcont1806stee_djvu.txt`) says where each rope belays.** Line 7560: the clew garnet "reeves through the sheave-hole in the topsail-sheet bitts, and there belays"; 8913, the main's "as for the fore-sail"; 9098–9105, the topsail sheets at the bitts; 7579–7586, the course buntlines at the breast rail or the brace bitts; 9115, the topsail buntlines at the shrouds; 7154, the main topsail braces at the mizen topsail-sheet bitts; 6904–6907, the fore braces at the bitts at the fore part of the quarterdeck.
+
+**WHAT CHANGED** (`web/js/hull.js`, `web/data/vessels.json`; scripts `r386_edit.py`, `r386_rec.py`, `r386_audit.py`, re-runnable from the saved HEAD files, every replacement asserted): a record, `hull.mastBitts`; `mastBittsLayout`, one layout for the rig and the timber; `addBitts`, which puts the bitts' pins in the belaying pool in the fife rail's place (rail `'fife'` now means the mast's foot, and `foot: 'bitts'` says which fixture); and `buildMastBitts`. A pin may carry a `thru` point, and `leadTo` then draws the fall in two legs, through the scuttle and on to the pin. `coilGeometry` hangs a coil on the face of a cross-piece. A rope from aloft is given only a pin it can reach: the ends of the cross-piece before the mast, and, under the quarterdeck, the ends of both.
+
+Each side of the fore mast has eight falls on the bitts and one on the pin rail; each side of the main mast has six and three, as at HEAD. No rope passes through a bitt (`scripts/clash.js`, set and furled). Until a correction in this round the jeers and buntlines passed through the main posts.
+
+**Every other hull is identical to HEAD, vertex for vertex** (`same-a.txt`, `same-b.txt`; the two that do not build in Node are the same as in r384).
+
+**AUDIT.** New rule **A-BITTS**, with its own copy of the figures: four posts and two cross-pieces, their sizes; one pair before the mast and one abaft; each cross-piece on the side away from the mast, its height over the deck mesh by ray; the heads; nothing standing in them; every pin in a cross-piece; the jeers and clew garnets on those pins; every fall that passes a deck inside a scuttle's opening; and a timber hull with islands and no `mastBitts` is convicted. A-FIFE-RAIL, A-BELAY, A-JEERS and r343's island-deck rule read the new fixture.
+- **Proof B** (HEAD's `hull.js`, the new record, `proofB.out`): 8 problems. **Proof C** (the new `hull.js`, HEAD's record, `proofC.out`): the silence clause.
+- **Proof D** (the new `hull.js` with eleven injections, `proofD.out`): 30 problems, and all eleven injections are named. Not proved: the posts' square, the cross-pieces' breadth and the main ends' length.
+- **Final audit: 33 hulls, 0 problems** (`a1.out`, :8149, on the final tree).
+
+**WITNESS** (`build/staging/r386/wit/`, UI hidden): `s74-c.png` (the waist from the starboard side; the before at the same camera is `build/staging/r385/wit/s74-a.png`), `s74a-d.png`, and the crops `cc.png` (top) and `crop-fore.png`.
+
+**RULE 0** (`wit/s74a-d.png`). Does this read as a rendered world rather than a chart? Yes: a planked ship from above her quarter, guns run out along the side, and wind-marked water. Three facts a viewer can read off it: (1) two pairs of posts with beams across them stand round the fore mast, and coils of rope hang on the beams; (2) the ropes of the main mast go down into two openings beside it; (3) the ship's boat stands over the waist on two beams.
+
+**NOT DONE, and why** (the record's `contested` field says the same). The mizen keeps its class fife rail: Steel's two knees have one pin each, ten ropes come down the mast, and the model has no shroud racks to take the rest. The sheaves and cheek blocks in the bitts and the topsail sheets' own falls are not drawn. The main bitts are under the quarterdeck; no standing camera shows them. The spread of the posts, the fore pairs' distance from the mast, the fore cross-pieces' height and ends, and the number of pins are class figures.
+
+**FOR r387:**
+1. **Stays and backstays that pass through decks** (`scripts/ropeends2.js`, found by looking at `crop-fore.png`). On the 74 the main stay goes down through the forecastle's planks at x −18.5 on the middle line and ends at the fore mast's foot on the upper deck. The mizen stay goes through the quarterdeck at x 3.9. A rope of the same part goes through the quarterdeck on each side at x 23.3, |z| 4.2, under the roundhouse, and has not been identified. The probe reads only ropes whose part name is stay, halyard and the like; shrouds are not in it. Run it on every hull with a raised deck. Steel's Art of Rigging says where each stay's collar is.
+2. **The mizen's bitts, the companion and the roundhouse's fore rail** (Folio XLV, above), with racks in the shrouds for the topsail buntlines. The rope belays quoted above let each fall go where Steel puts it.
+3. **The buntlines of the courses to the breast rails** (Art of Rigging 7579–7586); the breast rail is drawn and nothing is made fast to it.
+4. r385's items 2–5 (the ends of other timber ships' raised decks; holes and ladders; the main tack through the breast rail; the hatch search and lateen sails).
+
+**RATCHET RECEIPT (r386).** Predicted movers: the six `shipwright*` frames of the 74, and the frames of her berth neighbours. Live stamp 1796085801 was read at 16:51.
+Five movers have been accepted; the rest of the frames are being captured.
