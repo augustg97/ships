@@ -33535,4 +33535,4 @@ Also Laughton, *State Papers relating to the Defeat of the Spanish Armada* (Navy
 - **Moved and accepted with a reason:** action-gravelines 0.116%. The Aa dune at the right of the frame, and a sliver of the beach line beside it (`wit/grav-ba.png`: HEAD, r409, the difference ×8).
 - **Controls at 0.000%:** action-lepanto (Soros and the Missolonghi islet are out of its view), action-myeongnyang (the hill is behind the camera), action-night, action-salamis, action, board-salamis.
 - **Not captured:** the other 62 frames. They are close-up, Shipwright and globe frames, and nothing this round changed reaches them.
-- Live stamp: __STAMP__.
+- Live stamp **1796191831**, read at 22:12 at https://augustg97.github.io/ships/index.html. The published battles.json carries the new 6 October card; provenance.json carries the probe names; the three published rasters match the tree byte for byte (sha1).
