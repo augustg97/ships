@@ -168,7 +168,7 @@ BT.scene.add(holder);
 const t=(i-(F.n-1) / 2) / ((F.n-1) / 2);
 const st=formStation(F.form,t,i);
 BT.ships.push({
-obj:holder,id:K.id,side,P,loa:ves.hull.loa,beam:ves.hull.beam,room:Math.max(ves.hull.beam,proto.userData.oarSpan),draught:ves.hull.draught,
+obj:holder,K,set:o,furl:null,fleetFurled:!!F.furled,id:K.id,side,P,loa:ves.hull.loa,beam:ves.hull.beam,room:Math.max(ves.hull.beam,proto.userData.oarSpan),draught:ves.hull.draught,
 t,x:0,z:0,hd:0,spd:0,phase:i*1.7,
 face:(F.face||0)*Math.PI / 180,
 heelK:F.furled?.2:1,
@@ -198,6 +198,7 @@ BT.tws=.836*Math.pow(d.f,1.5);
 BT.curMs=isFinite(d.ck)?d.ck*KN:0;
 BT.curTo=(isFinite(d.cs)?d.cs:0)*Math.PI / 180;
 BT.anc=Array.isArray(d.anc)?d.anc:[];
+btCanvas();
 BT.over.set(0,0);
 BT.sea.material.uniforms.uWind.value=BT.tws;
 BT.waves=SHIPS_SEA.windSea(BT.tws,d.fetch*1000,d.depth,(d.w+180)*Math.PI / 180);
@@ -292,6 +293,25 @@ if(!clear()){s.tx=x0;s.tz=z0;}
 }
 set.push({s,h:lies});
 if(snap){s.x=s.tx;s.z=s.tz;s.hd=lies;s.spd=s.thru=BT.way*Math.max(0,Math.cos(s.hd-h));}
+});
+}
+function btCanvas(){
+BT.ships.forEach(s=>{
+const furl=!s.fleetFurled&&btAnchored(s);
+if(furl&&!s.furl){
+const K=s.K;
+if(!K.furlProto){
+K.furlProto=window.SHIPS_HULL.buildShip(K.ves.hull,{furled:true,fleet:true});
+window.SHIPS_HULL.castShadows(K.furlProto);
+K.fk=0;
+}
+const f=++K.fk===1?K.furlProto:K.furlProto.clone();
+f.rotation.y=Math.PI / 2;
+f.position.y=-(K.furlProto.userData.waterlineY||0);
+s.obj.add(f);s.furl=f;
+}
+if(s.furl){s.furl.visible=furl;s.set.visible=!furl;}
+s.heelK=furl||s.fleetFurled?.2:1;
 });
 }
 function btAnchored(s){return BT.anc.length>0&&BT.anc.indexOf(s.side)>=0;}
@@ -623,4 +643,4 @@ al.setX(i,Math.sin(Math.min(1,f*3.2)*Math.PI*.5)*(1-f));
 p.needsUpdate=true;sz.needsUpdate=true;al.needsUpdate=true;
 }
 addEventListener('resize',btResize);
-window.SHIPS_BT={btRides,btSetDay,btSunOf,sunDecl,closeBasins,btOpen,btClose,btFrame,btGoDay,btYear,formStation,fleetShip,btShoreElev,btElevLocal,btShoreLoad,SHORE_PALS,BT};
+window.SHIPS_BT={btRides,btCanvas,btSetDay,btSunOf,sunDecl,closeBasins,btOpen,btClose,btFrame,btGoDay,btYear,formStation,fleetShip,btShoreElev,btElevLocal,btShoreLoad,SHORE_PALS,BT};

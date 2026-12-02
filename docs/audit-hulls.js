@@ -10968,6 +10968,15 @@ if(SHIPS_BT.btSetDay&&!/streamGauge/.test(String(SHIPS_BT.btSetDay)))
 say(bid,'A-STREAM the stream takes the weather gauge on every day','btSetDay must ask streamGauge before replacing the gauge line');
 if(!/btRides/.test(String(SHIPS_BT.btFrame)))
 say(bid,'A-STREAM an anchored ship on the fleet heading','btFrame must swing an anchored ship to btRides');
+if(b.campaign.some(d=>Array.isArray(d.anc)&&d.anc.length)){
+const cv=String(SHIPS_BT.btCanvas||'');
+if(!/btCanvas\(\)/.test(String(SHIPS_BT.btSetDay))||!/btAnchored/.test(cv)||!/furled: true/.test(cv))
+say(bid,'A-FURL an anchored fleet under sail','btSetDay must call btCanvas, which furls the canvas of a ship btAnchored names');
+else if(B.spec&&B.spec.id===b.id)
+for(const s of B.ships)
+if(SHIPS_BT.BT.anc.indexOf(s.side)>=0&&!s.fleetFurled&&!(s.furl&&s.furl.visible&&!s.set.visible))
+say(bid,'A-FURL an anchored ship under sail',`${s.id}, side ${s.side}, on ${b.campaign[B.day].d}`);
+}
 }
 }
 if(B.spec&&B.spec.id===b.id&&B.shoreFor===b.id&&B.shoreGrid){

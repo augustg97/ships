@@ -294,7 +294,7 @@ function btOpen(battle) {
       const t = (i - (F.n - 1) / 2) / ((F.n - 1) / 2);
       const st = formStation(F.form, t, i);
       BT.ships.push({
-        obj: holder, id: K.id, side, P, loa: ves.hull.loa, beam: ves.hull.beam, room: Math.max(ves.hull.beam, proto.userData.oarSpan), draught: ves.hull.draught,
+        obj: holder, K, set: o, furl: null, fleetFurled: !!F.furled, id: K.id, side, P, loa: ves.hull.loa, beam: ves.hull.beam, room: Math.max(ves.hull.beam, proto.userData.oarSpan), draught: ves.hull.draught,
         t, x: 0, z: 0, hd: 0, spd: 0, phase: i * 1.7,
         /* `face` turns the fleet on its snap heading: 1588's fleets ran the same course
            in line ahead, but at Salamis the column met the line BOW TO BOW, and a line
@@ -343,6 +343,7 @@ function btSetDay() {
   BT.curMs = isFinite(d.ck) ? d.ck * KN : 0;
   BT.curTo = (isFinite(d.cs) ? d.cs : 0) * Math.PI / 180;
   BT.anc = Array.isArray(d.anc) ? d.anc : [];
+  btCanvas();
   BT.over.set(0, 0);
   BT.sea.material.uniforms.uWind.value = BT.tws;      // r396: the wind the ships sail in; it was 2.5 + 1.9 F, half a force more in a fresh breeze
   /* r397: the day's own sea: its wind over the fetch and the depth the record gives it (battles.json, seaProvenance) */
@@ -501,6 +502,34 @@ function btPlace(snap) {
    times her underwater profile: an assumption, not a source, and streamProvenance says so).
    So a two-knot stream (1,050 Pa) outweighs a force-5 breeze (315 Pa) and she lies tide-rode; in slack water she lies to the wind.
    Until r415 an anchored ship lay on the fleet's heading, which at Calais was the track's bearing, south, toward the shore. */
+/* ── r416: A SHIP AT ANCHOR HAS HER CANVAS FURLED ──────────────────────────────────────
+   A ship riding to her cable sets no sail: her square sails are clewed up and furled on their yards, and her lateen and
+   sprit sails are handed. That is the class practice, and it is what the anchored day itself says: on 7 August the Armada
+   lay at anchor in Calais Roads until the fireships came down, and cut its cables to make sail. Until this round every
+   fleet's canvas was built once, in btOpen, from the fleet's own `furled`, so both fleets lay at anchor off Calais on 6 and
+   7 August with every sail set. Each model now gets a second, furled build, made the first time a day puts its fleet at
+   anchor (so a day under way pays nothing for it), and each ship carries both and shows the one her day calls for. A fleet
+   whose record is furled on every day keeps its one build. Most of the heeling moment is the canvas, so a furled ship
+   heels on her windage alone (heelK 0.2), as a furled fleet always has. */
+function btCanvas() {
+  BT.ships.forEach(s => {
+    const furl = !s.fleetFurled && btAnchored(s);
+    if (furl && !s.furl) {
+      const K = s.K;
+      if (!K.furlProto) {
+        K.furlProto = window.SHIPS_HULL.buildShip(K.ves.hull, { furled: true, fleet: true });
+        window.SHIPS_HULL.castShadows(K.furlProto);
+        K.fk = 0;
+      }
+      const f = ++K.fk === 1 ? K.furlProto : K.furlProto.clone();
+      f.rotation.y = Math.PI / 2;
+      f.position.y = -(K.furlProto.userData.waterlineY || 0);
+      s.obj.add(f); s.furl = f;
+    }
+    if (s.furl) { s.furl.visible = furl; s.set.visible = !furl; }
+    s.heelK = furl || s.fleetFurled ? 0.2 : 1;
+  });
+}
 function btAnchored(s) { return BT.anc.length > 0 && BT.anc.indexOf(s.side) >= 0; }
 function btRides() {
   const w = 1025 * BT.curMs * BT.curMs, a = 1.2 * 3 * BT.tws * BT.tws, wTo = (BT.wind + 180) * Math.PI / 180;
@@ -969,4 +998,4 @@ function btStepSmoke(dt, windTo) {
 }
 
 addEventListener('resize', btResize);
-window.SHIPS_BT = { btRides, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };
+window.SHIPS_BT = { btRides, btCanvas, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };

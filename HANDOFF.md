@@ -33794,3 +33794,33 @@ Sources that failed: the DREAL Hauts-de-France POLMAR sheet, Ifremer's copy of S
 - ⚠ During the capture a tooltip-only edit to battle.js was made on the live :8149 tree. It changes no pixel, since the title attribute is not drawn.
 - **Not captured:** the other 65 frames. Nothing else reads `ck`, `anc`, `streamGauge` or `btRides`, and the other battles have no stream.
 - Live stamp **1796210534**, read at 03:25 at https://augustg97.github.io/ships/index.html. The live battles.json carries the three streams and Myeongnyang's streamGauge.
+
+## Round 416 — 2026-12-02 — The fleets at anchor off Calais on 6 and 7 August now have their sails furled. Until this round both fleets lay at anchor in Calais Roads with every sail set, because each fleet's canvas was built once, when the Action opened, and the day could not change it. Each ship now carries a second build with her canvas furled, and shows it on a day the record puts her fleet at anchor. On 7 August the last sentence of the day's text now says what happened after the cables were cut: each ship left an anchor on the bottom, the Armada was strung out along the coast toward Gravelines by daylight, and it never returned to the anchorage. It used to read "a fleet without anchors on a lee shore is already beaten".
+
+**Queue check: August's second list stands worked in full (r57).** The round took r415's item 1. It opened at 03:36 with 5.4 GB free and a load of 5.8.
+
+**THE CANVAS BY THE DAY** (`web/js/battle.js`, `btCanvas`).
+1. A ship riding to her anchor sets no sail. Her square sails are clewed up and furled on their yards. That is class practice, and the record agrees for these two days: Howard's Relation (Laughton I, p. 15) has both fleets anchored on 6 August, and on 7 August the Armada cut its cables to get under way when the fireships came.
+2. `btOpen` now records on each ship her model (`K`), her set build (`set`) and whether her fleet is furled on every day (`fleetFurled`). `btSetDay` calls `btCanvas` after it reads `anc`.
+3. `btCanvas` builds the furled ship for each model the first time a day puts that model's fleet at anchor: `buildShip(hull, { furled: true, fleet: true })`, cloned per ship, added to the same holder. It shows the furled build and hides the set one while the day's `anc` names her side. `heelK` follows the canvas (0.2 furled, 1 set), as a fleet furled on every day has always had.
+4. A fleet furled on every day (Salamis, Lepanto, Myeongnyang) keeps its one build, so Myeongnyang's anchored days change nothing.
+5. **Cost, measured** (`build/staging/r416/act.py`, `act1.out`, headed Metal): the first switch to an anchored day builds the nine Armada models furled in **1,348 ms**. Each later switch takes 0.6–0.7 ms. A day under way pays nothing, and the boot is unchanged. The 1.35 s pause comes the first time a visitor reaches 6 or 7 August.
+
+**A CORRECTION TO r415's RULE 0.** r415 read the dark streaks behind each anchored ship in `calais6near` as wakes left by the ebb running past her. They were the shadows of her sails. With the canvas furled they are gone (`wit/calais6near-ba.jpg`, r415 above, r416 below), and `s.thru`, which draws the wake, did not change. The sun is 23° up in the west and the camera looks south-south-west, so a shadow falls to the left of the frame, which is where the streaks ran.
+
+**AUDIT.** The new rule A-FURL convicts a battle with an anchored day when `btSetDay` does not call `btCanvas`, or when `btCanvas` neither asks `btAnchored` nor builds `furled: true`. Where the Action has that battle open, it also convicts any ship on an anchored side whose furled build is not the one showing. `a1.out` (headed Metal, :8149, the final tree): **33 hulls, 0 problems**. Proven against the planted fault: `a2.out`, with r415's battle.js, gives exactly 2 problems, "A-FURL an anchored fleet under sail" for the Armada and for Myeongnyang. The convicted code is shared by every battle, so Myeongnyang is convicted as well, even though its fleets are already furled. The live branch ran in `act1.out` with the Armada open on 7 August: 40 of 40 ships furled, no A-FURL problem. That run's two other problems ("setLight is missing", "the sea of the Shipwright") come from opening the audit in the Action, where the Shipwright is not yet initialised. The standard run from `#v=ship` (`a1.out`) does not report them.
+
+**RULE 0** (`run1/calais6near.png`). Does this read as a rendered world rather than a chart? Yes. Three facts a viewer can read off it: (1) the Armada lies at anchor in a crescent off a low green shore, every ship with bare yards and her sails furled on them; (2) the topsail yards are lowered to their caps and the lateen yards of the caravels and the galleass lie bare, so the rig types can be told apart; (3) the header gives a south-westerly of force 5, the ebb at 1.7 kn WSW, and the water 2.9 m below mean level and falling.
+
+**FOR r417:**
+1. ⚠ **First paint is 1,995 bytes under budget** (r415 left 2,667; this round's code and the day text took 672). Make room before any field is added to battles.json or any code to the first-paint scripts.
+2. On 7 August the fleets are drawn at anchor at 23:30, before the fireships reach them. The Action has no fireships and no moment when the cables are cut. A day at 00:30 on 8 August, with the Armada under way and the eight fireships burning in Calais Roads, would show what the text describes.
+3. Myeongnyang's stream (`ck`/`cs`) is still authored by hand, with no `streamProvenance` (r415 item 3; r413 item 1, the tide at Myeongnyang from a KHOA source).
+4. r412's items 2–4.
+
+**RATCHET RECEIPT (r416, 03:58).** Predicted movers: action-night, the only baseline on an anchored day whose fleets are not already furled. Controls: action-gravelines (8 Aug, under way) and action-myeongnyang (anchored, furled fleets). Each was captured in its own process (`build/staging/r416/cap.py`) and scored with r277's offline scorer.
+- **Moved, and accepted with a reason:** action-night 0.733% (mean 0.402). Both fleets are furled, and the day text has its new last sentence.
+- **Controls under the gate:** action-gravelines 0.000%, action-myeongnyang 0.010% (mean 0.002).
+- **Witness, not a baseline:** `calais6near` (6 Aug, 17:00, cd 500): before and after in `wit/calais6near-ba.jpg`.
+- **Not captured:** the other 65 frames. Nothing else reads `btCanvas`, and no other battle has an anchored day with a fleet under sail.
+- Live stamp __STAMP__, read at __TIME__ at https://augustg97.github.io/ships/index.html.

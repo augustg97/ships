@@ -15208,6 +15208,19 @@
                 say(bid, 'A-STREAM the stream takes the weather gauge on every day', 'btSetDay must ask streamGauge before replacing the gauge line');
               if (!/btRides/.test(String(SHIPS_BT.btFrame)))
                 say(bid, 'A-STREAM an anchored ship on the fleet heading', 'btFrame must swing an anchored ship to btRides');
+              /* r416 A-FURL: a ship riding to her anchor has her canvas furled. Until r416 the canvas was built once a fleet, in
+                 btOpen, and both fleets lay at anchor off Calais on 6 and 7 August under every sail. btSetDay must choose the canvas
+                 by the day (btCanvas), btCanvas must ask the anchor and build the furled ship; and where the Action has this
+                 battle open, every ship the day anchors shows her furled build and hides her set one. */
+              if (b.campaign.some(d => Array.isArray(d.anc) && d.anc.length)) {
+                const cv = String(SHIPS_BT.btCanvas || '');
+                if (!/btCanvas\(\)/.test(String(SHIPS_BT.btSetDay)) || !/btAnchored/.test(cv) || !/furled: true/.test(cv))
+                  say(bid, 'A-FURL an anchored fleet under sail', 'btSetDay must call btCanvas, which furls the canvas of a ship btAnchored names');
+                else if (B.spec && B.spec.id === b.id)
+                  for (const s of B.ships)
+                    if (SHIPS_BT.BT.anc.indexOf(s.side) >= 0 && !s.fleetFurled && !(s.furl && s.furl.visible && !s.set.visible))
+                      say(bid, 'A-FURL an anchored ship under sail', `${s.id}, side ${s.side}, on ${b.campaign[B.day].d}`);
+              }
             }
           }
           /* and every staged ship floats — only when the Action itself has THIS battle
