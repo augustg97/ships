@@ -34379,7 +34379,7 @@ Results:
 - **Control:** `action` (30 July, whose figures did not change) pixel-identical.
 - **Not captured:** the 61 Sea and Shipwright frames. Fetch and depth are read only by battle.js's btSetDay, which runs only in the Action.
 - The capture log's one 404 is the same one r428's carried.
-- Live stamp **__STAMP__**.
+- Live stamp **1796254950**, read at 15:57 at https://augustg97.github.io/ships/index.html (Pages deploy 46998997355, success). The live battles.json carries seaShore.
 
 **RULE 0** (`run1/action-night.png`, the full frame looked at, `action-night-ba.jpg`). It reads as a rendered world, not a chart. Three facts a viewer can read off it:
 1. Eight fireships burn in a line on the right, each with a column of smoke and a road of firelight on the water toward the viewer.
