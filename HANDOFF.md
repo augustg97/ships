@@ -33936,4 +33936,4 @@ Results:
 - **Controls, pixel-identical (mean 0.000):** shipwright, ship-titanic, aboard-clipper. In these scenes every fire slot has w 0, so fireOn adds exactly zero.
 - **Control under the gate:** action-salamis 0.029% (mean 0.014). r417 measured it at 0.030% with no change that could reach it, so this is that capture's own variation.
 - **Not captured:** the other 64 frames. The docs/ number change cannot reach a frame, because :8149 serves web/.
-- Live stamp **1796220892** (built 06:15; read below after the push).
+- Live stamp **1796220892**, read at 06:17 at https://augustg97.github.io/ships/index.html. The live ports.json carries 48.283333, and the live shaders.js carries fireOn.
