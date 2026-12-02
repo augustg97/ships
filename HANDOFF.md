@@ -34276,4 +34276,4 @@ Results:
 - **Moved, accepted with a reason** (each written in FRAME-LOG.md and looked at): action-myeongnyang 0.62% (the header, the race, and ships 0–4 at the point; `action-myeongnyang-3.jpg`, `pt.jpg`), action-neck 0.43% (the header and the race; `action-neck-3.jpg`), action-ebb 0.015% (under the gate; accepted for the header's 1.8).
 - **Controls:** shipwright and action-night pixel-identical. action-fireships is 0.016%, in the flames, the same bbox as in r423–r425, under the gate.
 - **Not captured:** the other 63 frames. The change acts only where a battle has `streamSections` and `streamAt` (Myeongnyang). Elsewhere btKnHere returns `ck`, and btGaugeWay computes the same gauge and way from the same inputs.
-- Live stamp: see the commit after this one.
+- Live stamp **1796243409**, read at 12:50 at https://augustg97.github.io/ships/index.html (Pages deploy 46964078166, success). The live battle.js carries btKnHere.
