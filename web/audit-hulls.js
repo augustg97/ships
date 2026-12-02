@@ -15644,6 +15644,7 @@
           if (!['recorded', 'read', 'inferred', 'fallback'].includes(s.kind)) bad(b.id + ': an hour with no source', `day ${i}: kind ${s.kind}`);
           if (s.kind !== 'fallback' && !s.w) bad(b.id + ': an hour with no words', `day ${i}`);
           if (s.kind === 'recorded' && !(typeof s.src === 'string' && s.src.length > 12)) bad(b.id + ': a recorded hour that names no source', `day ${i}`);   // r405
+          if ('contested' in s && !(typeof s.contested === 'string' && s.contested.length > 12)) bad(b.id + ': a contested hour that does not say how', `day ${i}`);   // r405
           if (s.kind === 'fallback' && (isFinite(s.h) || s.at)) bad(b.id + ': a fallback that names an hour', `day ${i}`);
           const v = BTS.btSunOf(b, d).dir; if (!(Math.abs(Math.hypot(v.x, v.y, v.z) - 1) < 1e-6)) bad(b.id + ': a sun of the wrong length', `day ${i}`); }); } }
     const J = (typeof SHIPS_BT !== 'undefined' && SHIPS_BT.BT) || null;

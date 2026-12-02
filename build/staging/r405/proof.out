@@ -1,0 +1,6 @@
+8149 none -> 0 []
+8149 a recorded hour with no source -> 1 ['battle: armada: a recorded hour that names no source | day 9']
+8149 a recorded hour with an empty source -> 1 ['battle: armada: a recorded hour that names no source | day 3']
+8149 r404 Plymouth record (no src) -> 1 ['battle: armada: a recorded hour that names no source | day 1']
+8149 a contested hour that says nothing -> 1 ['battle: armada: a contested hour that does not say how | day 9']
+8149 a fallback with an hour -> 1 ['battle: armada: a fallback that names an hour | day 6']

@@ -10,7 +10,8 @@ INJ={
  'a recorded hour with no source':"delete APP.battles.battles.find(b=>b.id==='armada').campaign[9].sun.src;",
  'a recorded hour with an empty source':"APP.battles.battles.find(b=>b.id==='armada').campaign[3].sun.src='';",
  'r404 Plymouth record (no src)':"const s=APP.battles.battles.find(b=>b.id==='armada').campaign[1].sun; delete s.src;",
- 'a fallback with an hour':"APP.battles.battles.find(b=>b.id==='armada').campaign[10].sun.h=10;",
+ 'a contested hour that says nothing':"APP.battles.battles.find(b=>b.id==='armada').campaign[9].sun.contested='';",
+ 'a fallback with an hour':"APP.battles.battles.find(b=>b.id==='armada').campaign[6].sun.h=10;",
 }
 with sync_playwright() as p:
     b=p.chromium.launch(headless=False,args=['--use-angle=metal'])

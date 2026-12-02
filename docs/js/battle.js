@@ -126,7 +126,7 @@ if(s.at&&SUN_AT[s.at])hr=sunEvent(phi,dec,SUN_AT[s.at][0]*r,SUN_AT[s.at][1])+(s.
 const H=(hr-12)*Math.PI / 12;
 const east=-Math.cos(dec)*Math.sin(H),north=Math.cos(phi)*Math.sin(dec)-Math.sin(phi)*Math.cos(dec)*Math.cos(H);
 const up=Math.sin(phi)*Math.sin(dec)+Math.cos(phi)*Math.cos(dec)*Math.cos(H);
-return{hr,dec,dir:new THREE.Vector3(-east,up,north),kind:s.md?(s.kind||'fallback'):'fallback',w:s.w||'',src:s.src||''};
+return{hr,dec,dir:new THREE.Vector3(-east,up,north),kind:s.md?(s.kind||'fallback'):'fallback',w:s.w||'',src:s.src||'',contested:s.contested||''};
 }
 function btSunRig(L){
 const P=window.SHIPS_PSG,n=P.moonlit(L.y);
@@ -208,8 +208,8 @@ const el=Math.asin(SN.dir.y)*180 / Math.PI,az=(Math.atan2(-SN.dir.x,SN.dir.z)*18
 const mins=Math.round((((SN.hr%24)+24)%24)*12)*5%1440,clock=String(mins / 60|0).padStart(2,'0')+':'+String(mins%60).padStart(2,'0');
 const at=el>0.5?'sun '+Math.round(el)+'° up in the '+CARD[Math.round(az / 22.5)%16]:el>-0.5?'sun on the horizon':'sun '+Math.round(-el)+'° under the horizon';
 const se=document.getElementById('btSun');
-se.textContent=(SN.kind==='fallback'?'hour not recorded, drawn at '+clock:clock+' sun time, '+(SN.kind==='inferred'?'inferred: ':'')+SN.w)+' · '+at;
-se.title=(SN.src?'This hour: '+SN.src+'.\n\n':'')+(BT.spec.sunProvenance||'');
+se.textContent=(SN.kind==='fallback'?'hour not recorded, drawn at '+clock:clock+' sun time, '+(SN.kind==='inferred'?'inferred: ':'')+SN.w+(SN.contested?' (contested)':''))+' · '+at;
+se.title=(SN.contested?'Contested: '+SN.contested+'\n\n':'')+(SN.src?'This hour: '+SN.src+'.\n\n':'')+(BT.spec.sunProvenance||'');
 const toWind=(d.w)*Math.PI / 180;
 const engSep=lonLatUpwind(d);
 BT.sep={x:-Math.sin(toWind)*d.rng*engSep,z:Math.cos(toWind)*d.rng*engSep};
