@@ -15102,6 +15102,23 @@
           }
           /* r396: what is left under 0 is joined to the open sea */
           if (B.shoreGrid && B.shoreFor === b.id && SHIPS_BT.closeBasins) { const n = SHIPS_BT.closeBasins(Float32Array.from(B.shoreGrid), B.shoreW, B.shoreH, b, b.shore, new Uint8Array(B.shoreGrid.length * 4)); if (n) say(b.id, 'a polder drawn as sea', n + ' cells at or under 0 that the sea does not reach'); }
+          /* r429 A-SEASHORE: each day's fetch and depth (which set the drawn sea, windSea) were measured on a shore and at a position,
+             and the record says which (seaShore: the sea cells of the fine and wide grids as the page holds them, and a checksum of the
+             days' points). r397 measured on the fine PNG alone; r402-r413 re-cut the rasters and r428 moved ten days' points, and 31 of
+             42 days were left measured on a shore or at a place the app no longer draws (Lepanto 4 Oct 0.65 km where it is 2.05). */
+          if (B.shoreGrid && B.shoreFor === b.id && (b.campaign || []).length) {
+            const sea = G => { let n = 0; for (let i = 0; i < G.length; i++) if (G[i] <= 0) n++; return n; };
+            const now = { fine: sea(B.shoreGrid), wide: B.wideGrid ? sea(B.wideGrid) : null,
+                          pts: b.campaign.reduce((a, d, i) => a + (i + 1) * (Math.floor(d.lon * 1e5 + 0.5) + 3 * Math.floor(d.lat * 1e5 + 0.5)), 0) };
+            const M = b.seaShore;
+            if (!M) say(bid, 'A-SEASHORE fetch and depth with no record of the shore they were measured on', 'seaShore missing; run Research/sea-fetch-grids.py and Research/sea-fetch.py');
+            else {
+              for (const k of ['fine', 'wide']) if (M[k] !== now[k])
+                say(bid, 'A-SEASHORE fetch and depth measured on another shore', `the ${k} grid has ${now[k]} sea cells; fetch and depth were measured on ${M[k]}. Re-measure (Research/sea-fetch.py)`);
+              if (M.pts !== now.pts) say(bid, 'A-SEASHORE fetch and depth measured at another position', `the days' points checksum ${now.pts}; fetch and depth were measured at ${M.pts}. A day's point has moved: re-measure (Research/sea-fetch.py)`);
+            }
+            (window.__SEASHORE = window.__SEASHORE || {})[b.id] = now;
+          }
           if (!B.shoreGrid || B.shoreFor !== b.id)
             say(bid, 'a shore that did not load',
                 `${sh.src} — no grid after btShoreLoad (staging the strait on open ocean)`);

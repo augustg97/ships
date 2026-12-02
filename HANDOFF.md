@@ -34353,3 +34353,40 @@ Results:
 2. The Japanese vanguard is a column of small hulls with mat sails. It comes down the strait from the neck toward the middle of the Korean line.
 3. The sun is 31° up in the south-east, and its glitter runs up the strait between the banks. The header gives the flood at 2.2 knots toward the north-west.
 - Live stamp **1796252215**, read at 15:04 at https://augustg97.github.io/ships/index.html (Pages deploy 46990916259, success). The live battle.js carries streamBox.
+
+## Round 429 — 2026-12-02 — Each battle day's waves are now grown over the water the app draws. A day's sea is set by its wind and its fetch, the distance of open water upwind of the fleet. Thirty-one of the 42 days carried a fetch measured in r397, on shore rasters that were re-cut in r402–r413 and, for ten days, at points that r428 moved. The largest change is off Cephalonia on 4 October 1571: the fetch is 2.05 km where the record had 0.65 km, and the waves are 0.21 m high where they were 0.13 m. Off Calais on the night of the fireships, 7 August 1588, the fetch is 123 km where it was 103 km, and the waves are 1.97 m where they were 1.85 m. Each battle now records the shore and the day positions its fetch was measured on, and the audit convicts when either has changed.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r428's item 1. It opened at 15:15 with 8.7 GB free and a load of 2.2.
+
+**ITEM 1: FETCH AND DEPTH OFF THE APP'S OWN SHORE.**
+- **The grids** (`Research/sea-fetch-grids.py`, new). A headed Metal page on :8149 opens each battle with a shore and reads out the two grids btShoreElev reads: the fine patch and the wide patch, decoded by the app's own loader, with closeBasins already applied. Armada 2335×1111 and 1093×963, Salamis 1104×864 and 644×667, Lepanto 2039×1593 and 1019×815, Myeongnyang 2292×1889 and 733×741.
+- **The walk** (`Research/sea-fetch.py`, from r397's fetch_days via r428's fetch_all). The same fifteen rays and the same Saville weighting. Land is now btShoreElev at mean level (BT.tide 0), reproduced line for line: bilinear on each grid, the fine patch blended over the wide across 1,500 m, GEBCO 2026 only where neither patch reaches. r397 read the fine PNG at the nearest pixel, with no wide patch and no closed basins.
+- **Depth stays GEBCO's.** The first run read depth off the patches as well and gave 7.7–8.0 m on every day at Salamis, Lepanto and Myeongnyang. The shore builder floors every water cell to −8 m (terrarium has no nearshore bathymetry), so 97–99.6% of their sea cells read exactly −8.01. The patches decide only where the water ends; the depth along the rays' water is GEBCO's, as in r397. Armada's patch does carry soundings (−36 to −1 m), but it is read the same way for one rule across all four battles.
+- **Measured (`fetch_app.out`, `hs.out`).** 31 of 42 days change. The 11 unchanged are the Armada's 30 July to 5 August and 12 August, away from the Calais patch, and Lepanto's 16 and 27 September and late afternoon (the south). Every day at Salamis and Myeongnyang changes. r428's nearest-pixel script counted 28. The sea each change draws (windSea, Hs and Tp at the day's force):
+  - Lepanto 4 Oct: fetch 0.65 → 2.05 km, depth 50 → 100 m, Hs 0.129 → 0.208 m (+61%).
+  - Myeongnyang 25 Oct: 3.58 → 6.19 km, Hs +24%; the month before 1.61 → 2.42 km, +18%; nightfall 1.92 → 2.26 km, +6%; the five battle-day hours 5.91 → 5.93 km, +0.1%.
+  - Armada 7 Aug (the fireships at 23:30) and 8 Aug 00:30: 103 → 123 and 124 km, Hs 1.85 → 1.97 and 1.96 m (+6%); 6 Aug 124 → 142 km, +2.5%; Gravelines 8 Aug 109 → 111 km, +0.5%.
+  - Salamis: every day 1–14% more fetch, Hs within 6.5%. Lepanto's evening 27.4 → 32.4 km, +6.6%.
+  - Lepanto 7 Oct afternoon (the centre): 69.2 → 111 km and Hs unchanged. **The jump rests on one ray.** The ray 30° south of the wind crosses Cape Mounda, the south-east point of Cephalonia, where the wide patch (cells of about 150 m) draws water at −4 m and GEBCO draws 300 m of land at 12–19 m (`cape.py`). It runs on to 800 km. A force-2 wind that has blown 12 hours raises the same sea at either fetch, so the drawn waves do not depend on it. Written into Lepanto's seaProvenance.
+- **No card text quotes a fetch or a depth**, so only the record and seaProvenance change. seaProvenance now says which shore was read and why depth is GEBCO's.
+
+**AUDIT** (headed Metal on :8149, `a1.out`). 33 hulls. Myeongnyang mid-morning, Gravelines 8 Aug and Lepanto day 7 report only the two problems every Action-view run reports. One new rule:
+- A-SEASHORE: each battle with a shore and a campaign carries `seaShore` = { fine, wide: the sea cells (≤ 0) of the grids the fetch was measured on, pts: a checksum of the days' points }. The audit counts the page's grids and the record's points and convicts on any difference. Measured: all four battles equal on every open. Planted in the page (third job): Salamis day 2 moved 0.001° convicts on pts; Armada's fine count +1 convicts "measured on another shore"; Lepanto's seaShore deleted convicts "seaShore missing". r428's move of ten days' points and r402–r413's re-cut rasters would each have convicted.
+- Re-measuring is two commands: `"$PY" Research/sea-fetch-grids.py 8149 armada,salamis,lepanto,myeongnyang <dir>` (about a minute), then `GRIDS=<dir> "$PY" -I Research/sea-fetch.py --write web/data/battles.json`. The grids are 75 MB of JSON and are not committed.
+
+**RATCHET RECEIPT (r429).** Captured with `build/staging/r429/cap.py` (r428's script), all nine Action frames, scored by `ba.py` (pixels changed by more than 8). About 3.3 minutes a frame at load 3–10.
+- **Moved, accepted with a reason** (each written in FRAME-LOG.md; every one looked at, and in every one only the water moved: ships, coast, fire and card are where they were). A change of fetch changes every wave's length, so the waves' phase shifts across the frame even where Hs barely moves. action-fireships 19.2% (Hs 1.85 → 1.96 m), action-night 17.1% (1.85 → 1.97 m), action-salamis 16.7% (+0.7%), action-gravelines 16.7% (+0.5%), action-myeongnyang 6.5% (+0.1%), action-neck 1.1%, action-lepanto 0.73%, action-ebb 0.20%.
+- **Control:** `action` (30 July, whose figures did not change) pixel-identical.
+- **Not captured:** the 61 Sea and Shipwright frames. Fetch and depth are read only by battle.js's btSetDay, which runs only in the Action.
+- The capture log's one 404 is the same one r428's carried.
+- Live stamp **__STAMP__**.
+
+**RULE 0** (`run1/action-night.png`, the full frame looked at, `action-night-ba.jpg`). It reads as a rendered world, not a chart. Three facts a viewer can read off it:
+1. Eight fireships burn in a line on the right, each with a column of smoke and a road of firelight on the water toward the viewer.
+2. The Armada lies at anchor in a crescent in the middle distance, dark hulls against the night sea.
+3. The sea is broken by whitecaps everywhere at force 6 from the south-west, with the coast a dark band along the horizon.
+
+**FOR r430:**
+1. The four days A-DAYPOINT convicts (Salamis 1, 2, 4; Myeongnyang 1), from r428's item 2. Decide each day's heading first: either the record gives a facing (`hd`), or the bearing is taken over the next position more than a kilometre on. Then move the points, then re-run Research/sea-fetch.py: A-SEASHORE will convict until it is re-run.
+2. r424's items 2–4: Lepanto's faced crescent; the clear-water search starting astern of the day's heading for a faced fleet; foam lines from the flow's convergence, and the fireships' smoke at close range.
+3. The shore patches carry no soundings (water floored at −8 m), so anything that reads depth off the patch reads 8 m across all the water at Salamis, Lepanto and Myeongnyang. Check which readers take depth from the patch (`uHasDepth`, the shallow-water tint) before deciding whether GEBCO's depth belongs in the raster's spare channel.
