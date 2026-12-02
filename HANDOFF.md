@@ -34036,4 +34036,4 @@ Results:
 - **Controls, pixel-identical:** action-night (the Armada's stream, read through `btStreamOf` from `tide.s`) and shipwright.
 - **Witnesses, not baselines:** `mebb` (day 6) and `mdawn` (day 2, flood 0.4 kn, 06:30 sun time).
 - **Not captured:** the other 63 frames. Nothing outside the Action reads `ck` or the battle text, and the only other battle with a stream is the control.
-- Live stamp __STAMP__.
+- Live stamp **1796225125**, read at 07:43 at https://augustg97.github.io/ships/index.html. The live battles.json carries the five Myeongnyang streams.

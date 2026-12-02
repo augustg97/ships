@@ -75127,3 +75127,504 @@ August's second list was already worked in full, so this round took the queue le
   starting the :8149 server
 ───────────────────────────────────────────────────────────────────────────
 2026-12-01 12:55:54  round starting
+Round 401 is committed, pushed and live: the published page reads stamp 1796159712, and the final Pages deploy succeeded. August's second list is still finished, so I took three of r400's queue items: the sun's glitter, two page faults, and the missing script retry.
+
+**What changed**
+- **Sun on the water:** the glitter now comes from the sea's measured roughness (Cox and Munk). A swell and a ship's wake now show in the sun's light from above.
+- **Sky and haze:** the water reflects the sky that is drawn over it. The sea, the near land and the Action's shore all fade into that sky's horizon. The dark band under the horizon is gone, and so is the blue haze that hid the battle coasts at about 2 km.
+- **Gravelines:** sand now lies only beside the sea, so the polders behind it are green.
+- **The page:** the three tabs stand level, and the voyage list ends above the era bar. A script that fails to load is retried three times, and then the page says so.
+
+**Checks**
+- The audit passes on all 33 hulls with 0 problems. It has a new rule, A-GLITTER, which convicted the old build and ten planted faults.
+- The software timings match the old build within the spread between runs. First paint is 8.60 MB against a budget of 8.6, so the next addition needs a saving first.
+- 37 of the 66 frames were captured. All 37 moved, I looked at each one, and they are accepted with reasons.
+- **The other 29 frames were not captured.** Their baselines are stale, and they are listed in `HANDOFF.md` to do first next round.
+
+**For you: the disk.** The Mac has about 0.2 GB free of 460, and for part of the round no shell command would start. I compressed four files in `data/` without loss, which freed about 0.26 GB, and deleted nothing from earlier rounds. `data/gebco` still holds both a 4.2 GB zip and the tiles that appear to have come from it. If they are the same data, deleting one would end this problem.
+
+Next in the queue are the grey-brown coasts in the close-up and the dotted whitecaps on the globe's water.
+Error: Claude Code could not save all of this session's transcript under /Users/augustgweon/.claude because the disk is full (ENOSPC). If you resume this session, part of the conversation may be missing. Free up space on that disk before the next run.
+  round exited non-zero — the next firing picks up from HANDOFF.md
+2026-12-01 14:05:06  round finished; HEAD is 3a362c9 Round 401: frames accepted with reasons (2 of 2)
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 10392 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-01 14:15:06  round starting
+The live site is on this round's final build (stamp 1796165277). Everything is committed and pushed, and nothing is left running. The last Pages deploy was still in progress when I checked, and it carries only notes and baseline frames. The round took r401's items 1 and 2, because your second list is already worked in full.
+
+**What changed**
+- **Land in the close-up:** it now has the cover its climate would grow, from measured rain and temperature. Tangier is oak scrub and grass, Norway is forest, and the coast of Egypt is desert with a beach. Every coast had been one grey-brown.
+- **Coasts and light:** the coastline is a smooth curve where it had been a staircase of 100 m steps. Hills are lit from the side the sun is on; the normal had been mirrored.
+- **The map's sea at 10 km:** the columns of white dots are gone. In light wind that sea is now a plain blue with nothing in it, and I queued that for the next round.
+- **About text:** the aphoristic sentences are rewritten plainly. The new climate data is credited, and a wrong resolution (2.4 km for 4.9 km) is corrected.
+- **Cost:** the Gibraltar shore went from 18 to 25 ms a frame, and the open sea gained 1 to 3 ms.
+
+**Checks**
+- **Audit:** 33 hulls, 0 problems, with two new rules. They raise nothing on the new code and convict all eighteen faults I put in on purpose.
+- **Frames:** 37 of 67 were captured and scored; 27 moved as predicted, and I looked at them and accepted them. Most of the open-sea frames I captured came back identical to the pixel.
+- **Not captured:** 30 frames. Thirteen of them are listed to capture first next round. Nine of those are stale from r401, and four were written empty when the disk filled. The other 17 were not due this round.
+
+**The disk needs you.** The machine reached its limit several times. At about 117 MB free nothing can write a file, and that is why those captures failed. I deleted nothing from earlier rounds, only some of this round's own captures and images. It now has about 106 MB, so the next round may not start cleanly.
+
+The quickest room is `data/gebco/gebco_2026_geotiff.zip` (4.2 GB). It holds the same eight tiles that lie unpacked beside it. I checked one tile against the zip; check the other seven before you delete it.
+Error: Claude Code could not save all of this session's transcript under /Users/augustgweon/.claude because the disk is full (ENOSPC). If you resume this session, part of the conversation may be missing. Free up space on that disk before the next run.
+  round exited non-zero — the next firing picks up from HANDOFF.md
+2026-12-01 15:22:05  round finished; HEAD is fbbe3f5d Round 402: staging tidied
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 23342 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-01 15:32:05  round starting
+  lost the lock race — skipping
+───────────────────────────────────────────────────────────────────────────
+2026-12-01 15:42:05  round starting
+Round 403 is done: committed, pushed, and the live site serves stamp 1796170094. Nothing is still running.
+
+**The disk.** The round opened with 0.12 GB free, too little for the shell or a commit. I got 3.4 GB back without deleting anything:
+- I wrote a small tool (`build/staging/r403/scripts/afs.py`) that applies macOS's built-in transparent compression to a file in place. It reads every file back and compares it byte for byte before keeping the result.
+- It shrank the eight GEBCO elevation tiles in `data/gebco` from 933 MB each to 0.51–0.60 GB. Each tile's copy inside the zip was checked against its CRC first.
+- The first tile needed some room to start. For that, I briefly moved 93 MB of the loop's own committed images to a RAM disk, then put all 18 back and checked them against git.
+- 1.6 GB is free at the close. The zip (4.2 GB) still holds a second copy of the same tiles; deleting it is your call.
+
+**August's second list** is still fully worked (since r57). This round took the item r401 left: the sun's colour by its height.
+
+**What changed.** One rule for how much air the sunlight passes through now colours everything in the Sea view: the ships (hull, deck, sails, sheen), the sky, the water's reflection and haze, the sun's glitter, the land, and the scene's lights.
+- At about 3° of sun the light is roughly 1.6 parts red to 0.3 blue. The sails go warm on their sunward side, the glitter becomes a gold road, and a small sun disc sits on an orange horizon.
+- Before, the sun was one colour at every height and went out in a single step at 3.4°. Now it fades smoothly into moonlight.
+- Bright sky near the sun now keeps its colour and whitens gradually; before, a sunset glow came out yellow-green.
+- From 46° up the sun is white, so the Shipwright and the Action don't change.
+
+**Checks:**
+- **Audit rule.** A new audit rule (A-SUNTINT) holds the shader version and the JavaScript version of the rule to each other and to Kasten and Young's air-mass table. It flags the old code on 12 counts and catches each of 14 faults I put in one at a time.
+- **Full audit.** 33 hulls, 0 problems, run on the real GPU.
+- **Frames.** I looked at the sunset sequence (`wit/s1.jpg`, `wit/s5.jpg`) and the new `sea-sundown` frame. 38 frames were scored and 12 accepted with written reasons:
+  - Nine Shipwright ship frames moved as r401 predicted (the water and the tabs), with nothing else different.
+  - `aboard-off`: the twilight glow with the sun 9° below the horizon.
+  - `aboard-yamato`: a fix. A glow had been drawn around a sun 19° below the horizon, brightening the night sky over the hills.
+  - `sea-sundown`: new.
+
+  The Action and Shipwright frames came out identical to the pixel.
+
+**Not done:**
+- 30 frames weren't reached before the round's time limit; captures took 60–150 s each with the machine heavily loaded. They're listed in HANDOFF.md to capture first next round. Only Sea frames with a low sun are expected to move.
+- Battles still have a fixed sun with no time of day; that's the first item for r404.
+- The globe's day/night line doesn't use the new colouring yet.
+Error: Claude Code could not save all of this session's transcript under /Users/augustgweon/.claude because the disk is full (ENOSPC). If you resume this session, part of the conversation may be missing. Free up space on that disk before the next run.
+  round exited non-zero — the next firing picks up from HANDOFF.md
+2026-12-01 16:43:07  round finished; HEAD is 0898cf49 Round 403: receipt — 38 frames scored, 12 accepted with reasons, 30 carried
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 39731 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-01 16:53:07  round starting
+Round 404 is finished, committed and pushed, and the live site serves stamp **1796173586**. August's second list was already worked through, so I took r403's first follow-up item, the time of day in the battles.
+
+**What was wrong:** every day of every battle in the Action had the same sun, 48° up in the north-west. In this scene's frame (+X west, +Z north) the old fixed vector points north-west, where the sun never stands at those latitudes. The sky, the water and the land each had their own copy of it.
+
+**What changed:**
+- **The data:** each of the 41 campaign days in `battles.json` now has a calendar date and an hour, with a field saying where the hour came from:
+  - 2 are clock times from a source: the action off Plymouth at about nine in the morning, and the fireships just after midnight.
+  - 19 are read from the record's own words on one stated scale (dawn is sunrise, mid-morning is 09:30, and so on).
+  - 1 is inferred: Myeongnyang's ebb at full strength, three hours after the midday turn of the tide.
+  - 19 have no hour in the record and are drawn at 10:00, and the card says so.
+
+  Lepanto's dates are Julian, so its sun is placed ten days later on the Gregorian calendar. Salamis's "late September" is drawn on the 21st.
+- **The sun's position** comes from the date, the latitude and the hour, with the tilt of the Earth's axis for the battle's own century. The sky, sea and land now share one sun. The lights, shadows and ship shaders take the hour's strength and colour, so at night the scene is moonlit, using the same rule as the Sea view. The Action's land is lit by that rule too.
+- **The card** has a new chip, for example "09:30 sun time, mid-morning, when the sea breeze comes in · sun 40° up in the SE". Hovering over it shows how that battle's hours were sourced.
+
+**Checks:**
+- **Audit:** a new rule, A-BTSUN, checks the sun's position against known values and requires every day's hour to name its source. All 33 hulls pass with 0 problems. Run alone, the rule passes on the new code, fails the old code on 2 counts, and catches each of nine deliberately broken versions.
+- **Frame ratchet:** 32 frames captured and none left for next round.
+  - The 5 Action frames this round was predicted to move did move. I looked at each against its old version: the sun's glare on the water and the shading on the sails now match where the sun is. They were accepted with written reasons.
+  - One new frame, `action-night`, shows the fireships at half past midnight.
+  - Of the 26 frames carried over from round 403, 25 were unchanged. The other, `sea-ever-given`, warmed by about one colour level across the whole image. That is round 403's sunset-colour change, which round 403 predicted; this round's code does not touch the Sea view.
+
+**Not done:**
+- **Gravelines has no hour**, and it is the main Armada frame. The record gives nine hours of fighting but no start time, and the one search I ran found no primary source. It is drawn at the 10:00 fallback, and the card says so. Portland needs its hour too. Both are first in the handoff list for round 405.
+- **A date in the Myeongnyang text looks wrong.** It says Chilcheollyang was "five weeks earlier", but that battle was on 28 August 1597, about eight and a half weeks before. I left the text alone and noted it in the handoff.
+- **Foam at night** stays fairly bright. Every Sea view shader keeps about a third of its daylight brightness at night (a level set in round 403), and I did not change that.
+- **The disk filled at 17:04**, and the first capture run failed every frame after ship-junk. Space came back to 3.2 GB two minutes later and the captures were rerun. The disk is nearly full and needs freeing before next round's captures.
+2026-12-01 17:52:59  round finished; HEAD is 1cdd4168 Round 404: receipt count — 32 frames, not 33
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 56523 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-01 18:02:59  round starting
+Round 405 is done and live (stamp 1796178260). August's second list has been finished since r57, so I took r404's queue: items 1 and 4, then the item r404 had pushed to r406.
+
+**What changed: every Armada day except one now has an hour from its own source.** 12 of the 13 days are drawn at an hour a source gives (7 clock times, 5 read from the source's words). Before this round two days had one.
+- **English papers** (Laughton, *State Papers relating to the Defeat of the Spanish Armada*, 1894):
+  - Gravelines at 09:00: Wynter, "about 9 of the clock in the morning … thwart of Gravelines".
+  - Portland at 05:00, from the Declaration of the Proceeding of the two Fleets.
+  - The Isle of Wight fight at 05:00: Carey, watching from Carisbrooke, "from five of the clock until ten".
+  - The Armada sighted at 15:00 on 30 July: Howard.
+- **Medina Sidonia's diary** (*Calendar of State Papers, Spain*, vol. 4):
+  - Clock times: San Salvador reported foundering at 11:00 on 1 August, and anchors dropped off Calais at 17:00.
+  - "Dawn" or "daybreak" on 3, 9 and 12 August, drawn at sunrise.
+  - "In the afternoon" on 10 August, drawn at 15:00.
+- **5 August** has no hour in either source and stays the 10:00 fallback, which the card names.
+- **Disagreements are now marked.** The diary says the English attacked "at daybreak" at Gravelines, and the fireships are given as eleven in one source and about midnight in others. Both chips now say "(contested)", and the tooltip says who says what.
+
+**Errors in the record, corrected:**
+- **The fireships were drawn on the wrong night.** All three sources put them on the night of 7–8 August; the model drew 00:30 on 7 August, the night before. They are now drawn at 23:30 on 7 August.
+- **Two events were on the wrong days.** San Salvador blew up on 31 July and Drake took the Rosario on 1 August; the record had them the other way round. Both now follow Howard's account.
+- **Myeongnyang's card** said Chilcheollyang was five weeks before the battle; it was two months (28 August to 26 October). It also said Yi Sun-sin was "freshly out of prison"; he had been out since May.
+
+**Checks:**
+- **Audit:** two new checks. A recorded hour must name its source, and a "contested" mark must say how the sources differ. The audit passes: 33 hulls, 0 problems. Each fault I injected was caught, including r404's own Plymouth hour, which had no source.
+- **Frames:** I captured nine. The three I predicted would move did, and I looked at each and accepted it with a reason. The six controls were unchanged to the pixel.
+- **Not captured:** the other 59 frames. Nothing changed this round is used by the Sea, globe or Shipwright views.
+- **Rule 0:** yes, it reads as a rendered world. At Portland at 05:00 the horizon is orange, the sails are lit warm and low, and whitecaps show a moderate wind.
+
+**Next round:** the globe's day/night boundary taking the sun's colour by its height, r402's items, and the Lepanto days still at the fallback.
+2026-12-01 18:38:47  round finished; HEAD is dfd1aee3 Round 405: web/index.html carries the published stamp 1796178260
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 68106 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-01 18:48:47  round starting
+Round 406 is done and live (stamp 1796180659, checked at 19:17). The published `shaders.js` contains the new law.
+
+**What I took:** August's second list has been fully worked since r57, so I took the next item the handoff chain left: the globe's terminator should take the sun's colour by its height.
+
+**What changed:**
+- **The globe's light now has a colour.** Before, it was the same grey at every sun height. Now it is the colour the close-up's land shader gives flat ground at that sun height: a sun beam reddened by the air it passes through, plus light from the sky. Where the sun is 3–10° up, the ground is about 6% redder and 5% less blue. From 46° up nothing changes.
+- **The clouds' own warm band is gone.** It had no basis in any law; the clouds now get the same light as the ground.
+
+**What I measured along the way:**
+- **The first version was wrong, and I replaced it.** It tinted all the sunlit ground with a low sun's full colour, which drew a vivid orange stripe down Africa and an olive-green band on the North Atlantic. The close-up's own law says why that's wrong: when the sun is low, flat ground gets most of its light from the sky, not the red beam. One pixel on the terminator went to (117, 86, 58) in the first version and goes to (97, 90, 84) in this one, from (92, 91, 86) before.
+- **The first-paint budget went 513 bytes over.** The cause was where the shared-atmosphere include sits in the file: the same text costs 66,382 bytes in one place and 63,717 in another. I moved it, and the build is under budget again.
+- **A shader trap.** An `#include` with a comment after it on the same line passes `glsl.py check`, but `glsl.py bundle` leaves it as plain text, so the globe would have failed to draw. The audit passed it too, because the audit never draws the globe.
+
+**Checks:**
+- **Audit:** 33 hulls, 0 problems. New rule A-GLOBESUN checks the globe's law against the close-up land shader's numbers and fails any bundled shader that still contains an `#include`. Run on its own, it passes the current code and catches all eight faults I planted.
+- **Frame ratchet:** I captured 11 frames and looked at them.
+  - The five globe frames moved under the gate (mean change 0.10–0.146), all on the half of the disc where the sun is under 46°. I accepted them with that reason, so the drift doesn't sit unexplained in the baselines for a later round.
+  - Six controls (close-up, board, Shipwright, Action) read 0.000%.
+  - I didn't capture the other 58 frames. They are close-up, Shipwright and Action frames, which don't draw the globe shader.
+- **Rule 0:** the witness frame reads as a rendered planet. You can see the sun over the east from the glint at the right edge, Greenland under ice beside the bare Sahara, and wide continental shelves off Newfoundland against narrow ones off West Africa.
+
+**Not done:** the globe's brightness through twilight is unchanged; it lights the ground at 71% of noon when the sun is on the horizon, a choice made for legibility. Cloud tops staying lit after the ground below goes dark is not modelled, and the haze at the globe's edge has no sun colour. These are queued in HANDOFF.md for r407, with the other battles' days that still have no recorded hour.
+2026-12-01 19:17:33  round finished; HEAD is ac090c77 Round 406: the globe's ground takes the close-up's light at the local sun height
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 74797 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-01 19:27:33  round starting
+Round 407 is done and live at stamp 1796185776. The audit passes (33 hulls, 0 problems), the ratchet receipt is written, and only the loop driver's own log is uncommitted.
+
+**1. The battles' fallback hours (r406's item 1).** Six of the eight days that had no hour now have one:
+- **Lepanto, 16 September:** the fleet left Messina "at break of day" (Sereno, p. 157).
+- **Lepanto, 4 October:** the news of Famagusta came "in the afternoon" (the Escorial relation, which Sereno agrees with). The card had said 5 October. Contarini does say the 5th, so the day is marked contested.
+- **Lepanto, 6 October:** the card said the fleet anchored at Petala. None of the four accounts read says so. The fleet was held by weather in Val d'Alessandria on Cephalonia and left at nightfall, so the text and the hour are corrected.
+- **Salamis, the days after:** Xerxes' fleet left Phalerum "in the night" (Herodotus 8.107).
+- **Myeongnyang, 25 October:** Yi's draft diary says he moved to Usuyeong "riding the tide". The hour, about 08:10, is inferred from the tide and labelled as inferred. The draft's text came from a transcription on a private blog, and the record says so.
+- **Still fallbacks:** Lepanto 27 September (no hour in the accounts read), and Salamis's week before and Myeongnyang's month before, which each cover several days.
+
+**2. The Action's land now runs past its fine patch (r401's item 4).** Each battle has a second, coarser elevation raster (150 m per pixel) covering 42 km round every day of the fight. The detailed patch takes over smoothly inside its own edge. Coasts are no longer cut in straight lines.
+- On Lepanto's 4 October the fleet now lies between Cephalonia and Ithaca. That day used to be drawn on open sea.
+- I rejected a first, coarser bake: its noise put a flat strip of land down the Ithaca channel.
+- I moved that day's anchor about 1.6 km into the channel, because it sat on Cephalonia's beach.
+- A new audit rule, A-BTWIDE, checks all this. On the previous version of the code it fails 20 times, across all four battles.
+
+**3. A bug on the published site, carried since r405.** The hour chip's sources and "contested" label are moved into a separate file at build time, to be merged back when the page loads. Nothing ever called the merge, so on the live site the chip lost "(contested)" and its tooltip was empty. No frame could show this, because frames are captured from the unbuilt source, where nothing is split out.
+- My fix failed on the first push because of a bad guard in the code. A live check caught it, and the second push fixed it.
+- On the built site, Gravelines now reads "(contested)" with its full tooltip.
+- On the live site the merge works and the tooltip is filled, but the check landed on a day that isn't contested.
+- That load also opened on day 0 when the link asked for day 9. I didn't look into why; it is queued for r408.
+
+**Ratchet.** Five Action frames moved, each only in a thin band on the horizon where the new distant land appears. I looked at each one and accepted it with a written reason. All six controls, including two close-up sea frames that share the changed sea shader, are at 0.000%.
+
+**Not done, and queued for r408:**
+- The staircase coast in the Action's distance. It was already there before this round; it comes from the land mesh, not the elevation data.
+- Coast data for the Armada's Channel days (Plymouth, Portland, the Isle of Wight).
+- A check of the Lepanto card's Kara Hodja paragraph, which puts his night count of the fleet at Petala; most accounts put it earlier, at Gomenizza.
+2026-12-01 20:32:10  round finished; HEAD is 72498b75 Round 407: HANDOFF — the live chip check
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 80285 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-01 20:42:10  round starting
+Round 408 is done and live (stamp 1796187605, checked at 21:27). August's second list was already finished, so I took the previous round's first leftover item: the Action's coasts drawn as a staircase.
+
+**What the staircase was.** The previous round blamed the 3D mesh, and my first fix acted on that guess. It moved under 1% of pixels and the staircase stayed. Two debug renders showed the steps are in the elevation data itself. The source tiles' land data is about 90 m per cell. The bake copied it onto a 30 m grid, so every coast stepped roughly 200 m at a time.
+
+**What changed**
+- **The coastline.** A new step in the bake tool (`Research/smooth-coast.py`, also wired into `bake-shore.py`) smooths each coast at the source's 90 m cell. All four battle sites were re-baked. The steps are gone at Gravelines, Salamis, Lepanto and Myeongnyang, and the Myeongnyang strait is now one channel. Before, land crossed it in two places.
+- **The land shader.** Land drawn out over the water now stays only where the line of sight actually meets the ground. The sand band follows the true ground height instead of the coarse mesh. This is the smaller of the two fixes.
+- **New audit rule, A-OPENSEA.** The water a fleet is drawn in must connect to the open sea. Before, a fleet's own position counted as sea, so a fleet drawn in a pond made the pond sea, and the old check passed it.
+  - Run against the previous version, it caught 4 cases. Yi's fleet on the evening after the battle sat in a pond 1.5 km inland, and the Japanese base at Eoranjin was a cut-off pool on three days.
+  - I moved Yi's fleet to the nearest open water, 1.7 km east. The record says the point is inferred.
+- **Checks.** The audit passes: 33 hulls, 0 problems. I captured 11 frames; 5 battle frames moved, only where land meets water, and I looked at each and accepted it with a written reason. The 6 control frames were unchanged (0.000%).
+
+**What it cost, and what's left (all in HANDOFF.md for round 409)**
+- **Lost islands.** The smoothing removes land and water narrower than about 120 m.
+  - Most of the islands it removed are low flats, shoals and what look like modern dikes.
+  - Two need a check against a chart: a 13.7 m dune fragment at Gravelines, and two unidentified islets north of the Myeongnyang fleet.
+  - Gravelines' horizon now shows farmland where it showed polder ponds as open sea. In 1588 part of that ground was marsh, which neither version draws.
+- **Page-load budget.** The page's initial download now sits about 25 bytes under its limit. The next shader change has to free space first.
+- **Yi's real anchorage.** His destination, Dangsa-do, is 26 km north. Drawing it needs the wide elevation patch re-baked further north.
+- **Not looked into:** the live page opening on the wrong battle day on a fresh load (round 407's item 5).
+2026-12-01 21:27:41  round finished; HEAD is 1933fbdd Round 408: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 90302 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-01 21:37:41  round starting
+───────────────────────────────────────────────────────────────────────────
+2026-12-01 22:23:11  round starting
+Round 410 is done and live. Stamp 1796194953 was read at 23:04, and the published rasters and battles.json match the tree byte for byte.
+
+**What changed:** I took r409's item 1: cutting the Action's coasts back to OpenStreetMap's coastline.
+- The new tool is `Research/osm-coast-cut.py`, and `bake-shore.py --osm-coast` runs it, so a re-bake keeps the cut.
+- It works in one direction only. Where OSM has sea and the elevation data has land, the land becomes water. Where OSM has land and the elevation data has water, the water stays, because OSM's land on these coasts includes seawalls, reclaimed ground and an advancing delta the period didn't have.
+- The land within 90 m of a cut slopes down to the shore. Without that, every coast would have stood behind a 5–12 m wall.
+- The cut removed 6,121 ha of land at Myeongnyang, 391 ha at Lepanto and 340 ha at Salamis. Yangdo is now an island 140 m off the Haenam shore. The Uldolmok neck now measures about 320 m of water; the surveyed width is 293 m.
+
+**Gravelines was cut, then put back.** The first capture showed water channels running inland behind the Flemish shore. OSM's sea there runs up to 1.5 km up Dunkirk's Port Ouest docks, the canalised Aa and Calais harbour. All three were land or marsh in 1588. Distance from the shore can't tell those channels from the genuine overhanging land at Wissant, which reaches 1.1 km, so Gravelines keeps its old raster. Separating dug water from real sea is item 1 for r411.
+
+**r409's "dune" at the mouth of the Aa was a misreading.** It sits 550 m out in OSM's sea, with nothing mapped within 250 m of it. r409 had read the middle of a coastline's bounding box as a feature at that spot. I removed its probe and saved a memory note about the mistake.
+
+**Checks:**
+- **Audit:** 33 hulls, 0 problems. Two new probes at Yangdo fail against the old rasters, which shows they catch the fault.
+- **Frames:** three Action frames moved and were accepted with written reasons: Myeongnyang 9.2%, Salamis 1.8%, Lepanto 0.13%. Four control frames scored 0.000%, including both Gravelines frames re-shot after the revert.
+- **First paint:** 475 bytes under budget.
+- **Credit:** the About page and each patch's record now credit OpenStreetMap (ODbL).
+
+**Problems found, not fixed:**
+- In the Lepanto frame a galley stands on a low islet. It's in the old baseline too, so it predates this round.
+- The Acheloos delta plain is drawn as water. The original bake dropped every patch of land under 2 m, and the delta went with it.
+- OSM's coastline is the high-water line, so on flat beaches and mudflats the strip down to the drawn sea level now shows as water.
+
+All three are on r411's list in HANDOFF.md.
+2026-12-01 23:05:12  round finished; HEAD is 927756e8 Round 410: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85:  6144 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-01 23:15:12  round starting
+Round 411 is done and live: Gravelines's coast is now cut by OpenStreetMap's coastline, as the other three battles' coasts were in r410, but the water dug after 1588 is left alone. Live stamp **1796197136** was read at 23:47. The published raster and battles.json match `docs/` byte for byte, and nothing is still running.
+
+**Queue:** August's second list has been fully worked since r57, so I took r410's next item, "cut Gravelines".
+
+**What changed**
+- **Dug water left out of the cut.** OSM records which water is a harbour, dock, canal, lock, pier or breakwater, so I fetched those features for the patch and drew them into a mask. OSM's sea inside the mask is not cut. Port Ouest, Calais harbour and the Aa above its mouth stay land. The extract is committed in `Research/osm-coast/`, and the bake passes it through with `--osm-dug`.
+- **Two problems found by looking, and fixed:**
+  - OSM's Port de Calais outline follows the quays and leaves out the 150 m channel between them, so the first run cut it. The mask is now widened across gaps of about 120 m.
+  - Groynes on the open beach at Sangatte made the mask keep the smeared land between them, so groynes are out of the mask.
+- **What was cut:** 2,413 ha. Most of it is a ramp of land, up to 41 m high, that the raster ran as far as 1.2 km out from the cliffs below Cap Blanc-Nez. The rest is a 1–3 m strip along the Flemish beaches. The false 13.7 m island off the Aa (r409's misreading) went with it.
+- **New rule:** a cut has to connect to the raster's existing sea, so it can never open a pond inland.
+- **Reproducible:** the tool, run with the two committed extracts, gives the shipped raster byte for byte.
+
+**Checks**
+- **Audit:** 33 hulls, 0 problems. Two new probes:
+  - The Port Ouest dock must stay land. It fails on r410's unmasked cut.
+  - The sea below Cap Blanc-Nez must be water. It fails on the old raster, which reads 17.8 m there.
+- **Frames:** two moved, both looked at and accepted with written reasons.
+  - action-gravelines moved 2.18%: the beach pulls back and the Aa's mouth opens between its jetties.
+  - action-night moved 0.60%: Calais's harbour entrance now shows behind its west jetty.
+  - Both mouths existed in 1588. I placed them by computing the bearing from the camera.
+  - action and action-lepanto, captured as controls, did not change at all.
+- **Rule 0:** the frame reads as a rendered world. Three things a viewer can read off it: a low pale beach with farmland behind it, the Aa's mouth at the right, and the Armada's crescent on a sea full of whitecaps.
+
+**Not done**
+- **Sangatte:** its seawall is tagged as a pier, so a strip of the old smeared land, 30–60 m wide and 1.5 km long, stays behind it. Piers have to stay in the mask, because without them 206 cells of the Aa's channel get cut.
+- **The other three coasts:** I tried the same mask on Salamis, Myeongnyang and Lepanto and rejected it. At Salamis it would keep land in Piraeus's harbours, which were natural bays and open water in 480 BC. At Myeongnyang it would put 58 cells back to land beside Yangdo, in the channel r410 opened. The no-pond rule also means re-running r410's command now changes Salamis and Myeongnyang; Lepanto still comes out byte for byte. All of this is the first item for r412 in HANDOFF.md.
+- **Cliffs:** the 90 m slope that blends land down to a new shore now turns the Blanc-Nez chalk cliffs into slopes of about 50°, where the real face is near vertical. That is r412 item 5.
+2026-12-01 23:50:56  round finished; HEAD is 9055281a Round 411: the dug mask tried on the other three patches and rejected (Piraeus's harbours are natural bays that were water in 480 BC; 58 cells beside Yangdo would go back to land); the pond rule's reach recorded; HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 12399 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-02 00:00:56  round starting
+Round 412 is done and live: stamp **1796201276**, checked at 01:06. The published rasters and battle.js match docs/ byte for byte. August's second list has been fully worked since r57, so I took three items from r411's list.
+
+**1. No ship in the Action has part of her hull on land.**
+- **The cause:** the placement checked only each ship's centre point.
+- **The new audit rule:** A-FLEET now reads fifteen points across each hull's waterplane. On r411's placement it found 9 problems: hulls on land on nine days across Salamis, Lepanto and Myeongnyang, between 0.2 and 3.3 m up. One was the galley on the islet in action-lepanto that r410 had noticed.
+- **The fix:** in `web/js/battle.js`, a ship's station must now keep her whole waterplane half a metre under water. A ship under way can no longer move further onto land.
+- **Result:** the audit passes, 33 hulls with 0 problems. In the Myeongnyang frame, the Korean line's westernmost ship had her hull on the headland's sand; all five ships there now lie in the water. I accepted that frame (0.211%) with a written reason.
+
+**2. The rule against inland ponds now applies to all four battles.**
+- **The fault:** r411's rule held back two inlets at Myeongnyang whose sea lies just outside the map's edge. A cut that reaches the map's edge now counts as reaching the sea.
+- **What's still held back:** two small docks at Perama (Salamis) and five tiny creek heads (Myeongnyang). Each creek head is cut off by a single coastline cell, so keeping them as land is correct.
+- **Reproducibility:** a new script, `Research/osm-coast/recut.sh`, rebuilds all four coast rasters exactly from r410's inputs.
+
+**3. Cliffs are no longer sloped down to the beach.**
+- **Measured first:** neither the height of the ground behind the shore nor the height of the land the cut removed separates cliffs from beaches, so any threshold on them would just be a guessed number.
+- **The rule:** the cliff now comes from OpenStreetMap's own map of cliffs. Within 120 m of a mapped cliff, the land keeps its own height.
+- **Result:** under Cap Blanc-Nez the first land cell now stands 23–29 m, where the old slope had lowered it to 8–10 m.
+- **Limits:** the cliff face is still only as steep as the raster's 30 m cells can draw it, and no frame shows this coast. The evidence is the raster's own profiles and a hillshade image.
+
+**Also this round:**
+- The fix pushed the first-load download 72 bytes over budget. The publishing build now writes `0.5` as `.5`; I checked that every published script parses to the same code as before. That leaves 5,423 bytes of room.
+- Three ASSETS.json entries still said Gravelines hadn't been cut, which r411 made false. They're corrected.
+
+**Frames:** I captured the seven battle frames twice, once after the coast changes and once after the placement fix. Only action-myeongnyang moved past the threshold. action-lepanto (0.029%) and action-salamis (0.030%) moved but stayed under it, and the other four didn't change. I didn't capture the other 62 frames, which nothing this round touches.
+
+The next round's list in HANDOFF.md starts with drawing the shoreline at each battle's tide, then a true vertical face for mapped cliffs.
+2026-12-02 01:07:17  round finished; HEAD is c28c590a Round 412: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 17427 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-02 01:17:17  round starting
+Round 413 is live: stamp 1796206286, read at 02:13. The live Gravelines raster matches docs/ byte for byte, and the live battles.json carries 8 August's tide. Everything is committed and nothing is still running.
+
+**Queue:** August's second list has been fully worked since round 57, so I took item 1 from round 412's list: the tide.
+
+**The beach between high and low water** (Gravelines patch only)
+- **Before:** the drawn sea stood at mean sea level, but OSM's coastline is the spring high-water line, so the beach between them was drawn as water.
+- **Now:** where OSM maps beach, sand or tidal flat seaward of its coastline, the ground slopes from spring high water at the land to spring low water at the open sea. The levels are the official French tide tables (SHOM, 2019) for Calais, Gravelines and Dunkirk.
+- **Size:** 43,164 cells change, and 1,761 ha of them are dry at mid-tide. `recut.sh` still rebuilds all four battle rasters byte for byte.
+- **Four faults, found by looking at the raster and each fixed as a class:**
+  - stripes of land across the flat at Oye;
+  - 8 m-deep slots between the beaches that groynes divide;
+  - ponds behind the dunes holding the slope flat near 0 m;
+  - a beach on the modern Dunkirk port dike standing 400 m out at sea as a sandbar.
+
+**The tide at each day's hour**
+- **Method:** a two-component tide (moon and sun), sized from SHOM's spring and neap ranges and timed from each port's tabulated lag between the moon crossing overhead and high water. The moon's position is computed for the date. Checked against two 2024 new and full moons, it was within 0.12°.
+- **What it gives:** the moon was full on 6 August 1588, so these were spring tides.
+  - At 09:00 on 8 August, at Gravelines, the water was 1.1 m below mean level and rising.
+  - At 23:30 on 7 August, when the fireships came down, it was 3.0 m above, 40 minutes before high water.
+  - At 17:00 on 6 August, off Calais, it was near low water.
+- **How it's drawn:** the raster's blue channel marks the beach cells, and both the renderer and the ship placement take the tide off those cells only. Polder fields and cliff feet don't move with it.
+- **On the card:** the time chip reads "water 1.1 m below mean level, rising, derived". Its tooltip gives the day's high and low waters and the caveats, labelled as derived.
+- **Not modelled:** the day or two by which spring tides lag the full moon in the Channel, and any change to the coast since 1588. The tide tables are today's.
+
+**Verification**
+- **Audit:** 33 hulls, 0 problems. I added a new audit rule for the tide but did not test it against a planted fault. The audit also ran before the last shader change (beach colour), which no rule reads.
+- **Frames:**
+  - action-gravelines moved 11.9% and action-night 1.6%. Both were accepted with written reasons.
+  - Three controls held at 0.000%: the open-sea Action frame, Myeongnyang and the Shipwright.
+  - At Gravelines the Platier d'Oye now lies exposed as a broad sand plain where the old baseline drew a bay of water.
+- **A capture that tested nothing:** I put the raster in web/ before adding the code that writes the beach flag. One full capture therefore drew no tide, and its 9% movement was only card text. I caught it by counting flagged cells in the served file, which was 0, then rebuilt and captured again. I saved this as a memory.
+- **Two faults caught on screen and fixed:** the tide text wrapped the card's date onto two lines, and exposed flats rendered as green fields. Both fixed before acceptance.
+
+**Next:** Myeongnyang has no beach data in OSM and I found no sourced tide levels for the strait. The next round should also add the lag of spring tides behind the full moon, and derive the tidal current off Calais from the same model. These are in HANDOFF.md under "FOR r414".
+2026-12-02 02:13:58  round finished; HEAD is 853ff3b3 Round 413: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 26744 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-02 02:23:58  round starting
+───────────────────────────────────────────────────────────────────────────
+2026-12-02 02:56:28  round starting
+Round 415 is live: the Action now has a tidal stream off Calais and Gravelines on the three days of 6–8 August 1588. It was the first unfinished item on the queue r414 left. The pages show stamp 1796210534, and the live battles.json carries the new fields.
+
+**The source.** r414 had found nothing for the French side. NGA Pub. 191, *Sailing Directions (Enroute) English Channel* (2010), is free from [govinfo.gov](https://www.govinfo.gov/content/pkg/GOVPUB-D5-PURL-gpo10259/pdf/GOVPUB-D5-PURL-gpo10259.pdf). For Calais (§6.21), Dunkerque (§6.24) and Gravelines (§6.26) it gives when the flood and ebb begin or run hardest, in hours from local high water, and their spring rates. Four other sources refused scripts with a 403: the French regional environment office's sheet, Ifremer's and HAL's copies of the radar papers, and the Southampton thesis.
+
+**The model.** `Research/tide-establishment.py` counts those hours from the high water of the existing tide-height model, so the stream and the height use one clock. The rate rises and falls as a quarter sine between the given hours, and the spring rate is scaled by the day's range.
+- **6 Aug, 17:00:** ebb, 1.7 kn WSW.
+- **7 Aug, 23:30:** flood, 2.4 kn ENE. That is the flood the record says the fireships were sent down on.
+- **8 Aug, 09:00, off Gravelines:** ebb, 1.4 kn W, turning at 10:18.
+
+**The engine.**
+- The stream now replaces the "holds the weather gauge" line only at Myeongnyang. At Gravelines the gauge line stays, as r414 required.
+- On 6 and 7 Aug both fleets lie at anchor, as Howard's Relation says (Laughton I, p. 15). Each ship lies head to the combined pull of stream and wind. Until now they lay on the track's bearing, which off Calais pointed south at the shore.
+- The wind/weather line at the top of the battle card reads "flood 2.4 kn ENE, derived", and hovering over it shows how the stream was derived.
+- The stream-versus-wind weighting rests on an assumption I chose: the wind acts on three times the area the stream does. No source gives that number, and the provenance text says so.
+
+**Checks**
+- The audit gives 33 hulls, 0 problems. The new audit rule finds exactly 3 problems when run on r414's data.
+- `action-night` moved 0.628% and `action-gravelines` 0.082%. I looked at both and accepted them with written reasons. The Myeongnyang control moved 0.010%, under the gate.
+- In the close Calais witness every ship lies bow to the east, into the ebb.
+
+**Not done, and first for r416.** The anchored ships still have every sail set. Each fleet's sails are built once when the battle opens, so furling them by day needs a second, furled model per ship. That roughly doubles the Armada's build time, so it needs its own round.
+
+**Watch:** first paint is now 2,667 bytes under budget. The next field added to battles.json needs space made first.
+
+Sources:
+- [NGA Pub. 191 (govinfo)](https://www.govinfo.gov/content/pkg/GOVPUB-D5-PURL-gpo10259/pdf/GOVPUB-D5-PURL-gpo10259.pdf)
+- [DREAL Hauts-de-France POLMAR sheet (403)](https://www.hauts-de-france.developpement-durable.gouv.fr/static/polmar62/PasdeCalais/conditions_meteo_oceaniques.pdf)
+- [Sentchev et al. 2009 (403)](https://data-ww3.ifremer.fr/BIB/Sentchev_etal_ECSS2009.pdf)
+- [HAL record (403)](https://hal.archives-ouvertes.fr/hal-00482322)
+- [Southampton eprint (403)](https://eprints.soton.ac.uk/392325/1/1189611-1001.pdf)
+2026-12-02 03:26:00  round finished; HEAD is 3dce2e39 Round 415: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 42354 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-02 03:36:00  round starting
+Round 416 is done and live (stamp 1796212690, checked at 04:00). August's second list was already worked in full, so I took the first item r415 left: the fleets at anchor off Calais were drawn with every sail set.
+
+**What changed**
+- **Sails by the day.** Each fleet's sails used to be built once, when the battle opened, and no day could change them. Now, the first time a day puts a fleet at anchor, each of its ship models is built a second time with the sails furled. A ship shows that version on any day the record puts her side at anchor (6 and 7 August 1588). A furled ship also heels less in the wind.
+- **No change for fleets already furled every day.** Salamis, Lepanto and Myeongnyang keep their single build.
+- **Cost.** The first switch to an anchored day builds the nine Armada models in 1.35 s on the real GPU, so a visitor gets that pause the first time they reach 6 or 7 August. Later switches take under a millisecond, and opening the app is no slower.
+- **7 August text.** It ended "a fleet without anchors on a lee shore is already beaten", the register August has rejected. It now says each ship cut her cable and left an anchor on the bottom, the Armada was strung out toward Gravelines by daylight, and it never returned to the anchorage.
+- **A correction to r415.** The dark streaks r415 read as wakes from the ebb running past the anchored ships were the sails' shadows. They disappeared when the sails were furled, and the code that draws the wake did not change. The handoff says so.
+
+**Checks**
+- **Looked at the frames.** The yards are bare with the sails rolled on them, the topsail yards are lowered and the lateen yards are bare. The before/after crop is `build/staging/r416/wit/calais6near-ba.jpg`, and the night frame reads correctly.
+- **New audit rule (A-FURL).** It flags any ship on an anchored day that still has her sails set. The full audit gives 33 hulls, 0 problems. With r415's `battle.js` swapped in, it flags exactly 2 problems, the Armada and Myeongnyang, which is expected because that code is shared by every battle.
+- **Frame check.** `action-night` moved 0.733% and was accepted with a written reason. The two controls stayed under the gate: `action-gravelines` 0.000% and `action-myeongnyang` 0.010%. The other 65 frames were not captured, because nothing they show uses the new code.
+
+**For next round**
+- **Byte budget.** The first-load size is now only 1,995 bytes under its budget (it was 2,667). Room has to be made before anything else is added to `battles.json` or the first-load scripts.
+- **The fireships.** The night of 7 August is drawn at 23:30, before the fireships arrive. The Action has no fireships and no moment where the cables are cut. A scene at 00:30 on 8 August would show what the text describes.
+- **Myeongnyang's tidal stream** is still entered by hand and cites no source.
+2026-12-02 04:01:20  round finished; HEAD is fba9c4c3 Round 416: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 47589 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-02 04:11:20  round starting
+Round 417 is done and live (stamp 1796216672, checked on the site). August's second list was already finished, so I took the two items round 416 left at the top of its list.
+
+**1. Room on first paint.** The minifier kept a space on both sides of every `/`. It now keeps one only where dropping it would start a comment, or where a letter after a regex would be read as its flags. All 34 shipped scripts parse to the same tree as before. That saved about 4.4 KB, but this round spent most of it: **first paint is now only 708 bytes under budget**, so the next round has to make room again before adding anything.
+
+**2. The fireships.**
+- **The record:** Howard's Relation, Medina Sidonia's diary, and the purser Calderon ("burning furiously in the bows, with the mainsails and foresails set, and the rudders lashed"). The Admiralty's allowance for the eight ships burned lists them at 90 to 200 tons, £5,111 10s in all. The sources are in the data.
+- **7 Aug, 23:30:** the eight ships come down in a line across the flood on the anchored Armada.
+- **New hour, 00:30 on 8 Aug:** they burn where the Armada had lain. The Armada is scattered under sail to the north-east, and the English are still at anchor to the west. Gravelines moves from day 9 to day 10.
+- **How they're drawn:** the flames and smoke depend only on the clock, so a frozen capture always gives the same picture. Each fire lights the water with the same reflection rule the sun's glitter uses. Its brightness was set by eye, and the comment and the data both say so.
+- **What it looks like:** in the new `action-fireships` frame, eight burning ships stand in a line off a dark coast, each with smoke going away north-east and a road of firelight on the water. The English are at anchor beyond them, and the Armada is out of formation in the foreground.
+
+**Bugs this round found:**
+- **Ships turning back:** on the new hour, every Armada ship turned to head back into the 2.9-knot flood. The fleet's speed is over the ground, but the cap on it was a through-the-water speed, and the flood was faster than what the cap left. The cap now adds the stream, ships start at the right speed through the water, and an audit rule that made the same mistake is corrected. With no stream, all three behave as before.
+- **A stray glint:** the frame check showed an orange road of light at Salamis, where there are no fireships. Three.js defaults the fourth value of a `Vector4` to 1, so every empty fire slot was a fire at the fleet's centre. That's fixed, and every frame captured before the fix was thrown away and captured again.
+
+**Checks:**
+- **Audit:** 33 hulls, 0 problems. The new A-FIRE rule catches the fault when run against round 416's code.
+- **Frames:** `action-night` moved 8.1% (the fireships) and the new frame was added, both looked at and accepted with reasons. Four control frames (`action`, Salamis, Gravelines, Myeongnyang) stayed under the threshold. The other 60 frames weren't captured: nothing else in this round's changes reaches them.
+
+**Not done:** the fire lights only the water, not nearby hulls or sails, and the fireships carry their whole rig of sails where Calderon names only two. Both are in HANDOFF with the next round's list, which starts with first paint.
+2026-12-02 05:25:05  round finished; HEAD is 2131227d Round 417: web/index.html carries the live stamp 1796216672
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 51425 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-02 05:35:05  round starting
+Round 418 is done and live (stamp 1796220892, read at 06:17).
+
+**What changed**
+- **First paint was nearly out of room (r417's item 1).** `ports.json` was publishing coordinates like Abadan's 48.28333300000003 where the source says 48.283333; the extra digits are floating-point rounding error, not data. The published copy (docs/, the folder GitHub Pages serves) now writes every number to 15 significant digits, and whole numbers without a decimal (24.0 becomes 24). That saved 6.4 KB, and no value moved by more than 4.7e-15 of itself. First paint is now 6,222 bytes under budget, up from 715. The source files in web/ keep their original digits.
+- **The fireships' fire now lights ships as well as the water (item 2).** It uses the same colour, strength and falloff with distance as the sea's firelight, and it reaches every ship shader through one shared lighting function. Sails take it on both faces, so a fire behind the cloth shows through. Any scene that passes no fires (the Shipwright, the Sea, the Yard) switches the fire off when it sets its own light.
+
+**What it looks like**
+- At 23:30 on 7 August, each fireship's sails now stand orange and bright over her flames; before, they were white.
+- The Armada shows nothing visible. Its anchored ships are 700 m from the fire line, so they get about a twentieth of the light the fireships' own sails do, and the sides facing the fire point away from every camera used. At 00:30 the scattered Armada is 1–3 km off, and the before/after witness from the south-west differs by a mean of 0.005. That is what the falloff with distance gives at r417's strength setting, not a bug.
+
+**Checks**
+- **Audit:** 33 hulls, 0 problems. The new rule, A-FIRE-LIGHT, fails r417's code with exactly one problem, so it catches what it should. In the Action it reads 8 fires lit on both fire days and 0 at Gravelines.
+- **Frames:** action-night moved 0.139% and I accepted it with a written reason in FRAME-LOG.md. action-fireships (0.020%) and action-salamis (0.029%) stayed under the gate. The Shipwright, Titanic and aboard-clipper frames are pixel-identical. The other 64 frames were not captured.
+
+**Not done**, written into HANDOFF's list for r419:
+- The fireships still set every sail, where the record names only the main course and fore course. The ship builder has one furl switch for the whole ship, so this needs a per-sail option.
+- Parts drawn with three.js's standard material get none of the fire.
+- A hull is lit even where another hull stands between it and the fire.
+2026-12-02 06:18:16  round finished; HEAD is 4589800e Round 418: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 61844 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-02 06:28:16  round starting
+Round 419 is done and live: the eight fireships now come down with only their fore course and main course set. Their topsails and mizzen lateen are furled on the yards. The live site carries the new stamp, 1796223608 (checked at 07:03).
+
+**Why.** Calderon, the Armada's purser, saw them "with the mainsails and foresails set". Until now every sail of the merchantman's rig was drawn set, because a ship's sails could only be all set or all furled. August's second list is still worked in full, so this round took item 1 from r418's queue.
+
+**The change.**
+- A ship can now be built with some sails set and the rest furled. The caller lists the set sails by mast and tier, for example `["0:course", "1:course"]`.
+- Every sail type takes the option: square sails, lateen, gaff, junk, crab-claw, staysails and head sails.
+- A furled sail on a partly set ship is drawn the same way as on a fully furled one, so the topsail yards come down onto their caps.
+- The battle data gives the set sails in a new `fireSet` field. The note on the record says that drawing the other three sails furled is inference, since Calderon doesn't mention them.
+
+**Checks.**
+- **Nothing else moved.** All 33 hulls were built with the old and new `hull.js` in three ways each, and the geometry is identical. Only the Action's fire days use the new option. Two hulls (cog, ever-given) can't be built outside the browser, so they weren't compared.
+- **Audit:** 33 hulls, 0 problems. The new rule A-FIRE-SET caught both test faults I planted: r418's code, and the new battle code over r418's hull builder.
+- **Frames:**
+
+| Frame | Change | Result |
+|---|---|---|
+| `action-night` | 0.060%, all in the fireships' box | Accepted |
+| `action-fireships` | 0.016% | Under the gate |
+| `shipwright` | none | Identical |
+| `action-gravelines` | 0.020%, the same as r417 measured | Under the gate |
+
+The other 62 frames weren't captured; the identical-geometry result covers them.
+
+In the before/after crop (`build/staging/r419/f7near-ba.png`), each fireship had two tiers of canvas and now has one, with bare topmasts above it.
+
+**Not done.**
+- The Action's camera can't be aimed at the fire line, so the nearest view of the fireships is about 700 m off. At that range a course is about 12 px wide. A camera target for the Action is item 2 for r420.
+- The courses stay whole while the bows burn, and no source says how long they lasted.
+
+Item 1 for r420 is still Myeongnyang's tidal stream, which is entered by hand with no source given. First paint is 5,674 bytes under budget.
+
+I also saved a memory note on the identical-geometry check, so later rounds can reuse it.
+2026-12-02 07:05:44  round finished; HEAD is 2fdd0d10 Round 419: receipt — action-night accepted, shipwright pixel-identical, action-gravelines under the gate; live stamp 1796223608
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 68130 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-02 07:15:44  round starting
