@@ -19,9 +19,11 @@ the 20th century; the coast at Gravelines has built out since 1588; the Acheloos
 ⚠ OSM'S SEA ALSO HOLDS WATER DUG AFTER THE PERIOD. At Gravelines it runs 1.5 km inland up Dunkirk's Port Ouest docks, the
 canalised Aa and Calais harbour (r410 wit/gravelines-deep.png), all land or marsh in 1588, and the cut opened them as channels
 in the Action. Distance from the raster's water does not tell them from a real smear: the smear in Wissant bay reaches 1.1 km,
-the docks 1.5 km. So the cut is applied to Myeongnyang, Lepanto and Salamis only, where no cut reaches 1 km. A coast with
-dug harbours needs them excluded first: by OSM's harbour, port and canal features, or because a dug channel ends inland
-and a strait joins sea to sea.
+the docks 1.5 km. r411: the dug water is excluded by OSM's own record of it (--dug, dug_mask below): its harbours, docks,
+basins, canals, locks and harbour works, closed across 120 m to take in the water between quays. A cut that does not reach the
+raster's own water is not made, since it would open a pond inland. Gravelines is cut with them: python3 Research/osm-coast-cut.py
+web/data/terrain/gravelines.png OUT.png Research/osm-coast/coast-gravelines.json.gz --lon0 1.55 --lat0 50.85 --lon1 2.55
+--lat1 51.15 --dug Research/osm-coast/dug-gravelines.json.gz, run on the r410 raster, gives the shipped one byte for byte.
 
 Sides: OSM draws every coastline way with the land on its LEFT. The line is drawn into the grid as a 4-connected barrier;
 the cells between barriers are labelled by 4-connected flood; each segment casts a vote, land on its left and sea on its
@@ -45,6 +47,8 @@ def main():
     for k in ('lon0', 'lat0', 'lon1', 'lat1'): ap.add_argument('--' + k, type=float, required=True)
     ap.add_argument('--grade', type=float, default=90.0, help='grade the land within this many metres of a cut down to the shore; 0 = off')
     ap.add_argument('--mask', help='write the OSM sea mask (bool, row 0 = north) here')
+    ap.add_argument('--dug', help="r411: Overpass extract of the patch's harbours, docks, canals, locks and piers (fetch_dug.py); "
+                                  "OSM sea inside them is not cut, being water dug after the period")
     a = ap.parse_args()
     px = np.asarray(Image.open(a.inp).convert('RGB')).astype(np.int64)
     H, W = px.shape[:2]
@@ -131,6 +135,28 @@ def main():
         cnt = np.bincount(lab[ok], minlength=nlab)
         for c in close: print(f'  CLOSE VOTE: component {c}, {cnt[c]} cells, sea {int(sea_v[c])} land {int(land_v[c])}')
     cut = sea & known & (e > 0)
+    n_dug = n_iso = 0
+    if a.dug:
+        dug = dug_mask(a.dug, W, H, P)
+        n_dug = int((cut & dug).sum()); cut &= ~dug
+        print(f'  OSM sea in a harbour, dock, canal, lock or pier ({int(dug.sum())} cells), not cut: {n_dug} cells')
+    # A cut that does not reach the raster's own water would open a pond inland: the sea it belongs to is a dug channel whose
+    # mouth was excluded above, or water behind a lock. Only cut cells 4-connected through cut cells to the raster's water are cut.
+    reach = (e <= 0) | cut
+    rl = np.full((H, W), -1, np.int32); comp_wet = []
+    rf = rl.reshape(-1); rr = reach.reshape(-1); ef = (e <= 0).reshape(-1); nr = 0
+    for s0 in np.flatnonzero(rr):
+        if rf[s0] != -1: continue
+        rf[s0] = nr; dq = deque([s0]); wet = False
+        while dq:
+            i = dq.popleft(); wet |= bool(ef[i]); y, x = divmod(i, W)
+            for j, ok2 in ((i - 1, x > 0), (i + 1, x < W - 1), (i - W, y > 0), (i + W, y < H - 1)):
+                if ok2 and rr[j] and rf[j] == -1: rf[j] = nr; dq.append(j)
+        comp_wet.append(wet); nr += 1
+    comp_wet = np.array(comp_wet, bool)
+    iso = cut & ~comp_wet[np.maximum(rl, 0)]
+    n_iso = int(iso.sum()); cut &= ~iso
+    print(f'  cut cells that reach none of the raster\'s water, not cut: {n_iso} cells')
     newer = (~sea) & known & (e <= 0)
     mxm = (a.lon1 - a.lon0) * 111195 * math.cos(math.radians(0.5 * (a.lat0 + a.lat1))) / W
     mym = (a.lat1 - a.lat0) * 111195 / H
@@ -163,6 +189,69 @@ def main():
     o[ch, 0] = (v[ch] >> 8); o[ch, 1] = (v[ch] & 255)
     Image.fromarray(o).save(a.out, optimize=True)
     if a.mask: np.save(a.mask, np.stack([sea, known, cut, newer]))
+
+
+def dug_mask(path, W, H, P):
+    """r411: the cells OSM draws as dug water or as a harbour work. Areas (closed ways, multipolygon outer rings) with
+    water=harbour|dock|canal|lock|basin, waterway=dock|canal, harbour=*, landuse=harbour|port, industrial=port, and piers,
+    breakwaters and quays, are filled. Groynes are not: they stand on open beaches, and at Sangatte, 120-200 m apart, the closing
+    below filled the beach between them and kept the raster's smear there (r411 wit/sangatte.png). Piers stay in: Gravelines's
+    jetties are what keep the Aa's channel, and without them 206 cells of it are cut. The cost is Sangatte's seawall, which OSM
+    tags as a pier: a strip of smear 1-2 cells wide and 1.5 km long behind it is kept (r411 wit/sangatte2.png); the same features drawn as lines are drawn 3 cells wide. Then closed across
+    4 cells and dilated by one."""
+    import gzip
+    from PIL import ImageDraw
+    els = []
+    for f in path.split(','):
+        src = gzip.open(f, 'rt') if f.endswith('.gz') else open(f)
+        els += json.load(src)['elements']
+    def is_dug(t):
+        return (t.get('water') in ('harbour', 'dock', 'canal', 'lock', 'basin') or t.get('waterway') in ('dock', 'canal', 'lock')
+                or 'harbour' in t or t.get('landuse') in ('harbour', 'port') or t.get('industrial') == 'port'
+                or t.get('man_made') in ('pier', 'breakwater', 'quay'))
+    im = Image.new('L', (W, H), 0); dr = ImageDraw.Draw(im)
+    def pts(g): return [tuple(c - 0.5 for c in P(p['lon'], p['lat'])) for p in g]
+    def rings(members):
+        segs = [list(m['geometry']) for m in members if m.get('role', 'outer') == 'outer' and m.get('geometry')]
+        out = []
+        while segs:
+            r = segs.pop(0)
+            grown = True
+            while grown and (r[0]['lon'], r[0]['lat']) != (r[-1]['lon'], r[-1]['lat']):
+                grown = False
+                for k, sg in enumerate(segs):
+                    a0, a1 = (sg[0]['lon'], sg[0]['lat']), (sg[-1]['lon'], sg[-1]['lat'])
+                    if a0 == (r[-1]['lon'], r[-1]['lat']): r += sg[1:]
+                    elif a1 == (r[-1]['lon'], r[-1]['lat']): r += sg[::-1][1:]
+                    else: continue
+                    segs.pop(k); grown = True; break
+            out.append(r)
+        return out
+    for el in els:
+        t = el.get('tags', {})
+        if not is_dug(t): continue
+        if el['type'] == 'way' and el.get('geometry'):
+            g = el['geometry']
+            if len(g) >= 4 and (g[0]['lon'], g[0]['lat']) == (g[-1]['lon'], g[-1]['lat']) and t.get('waterway') != 'canal':
+                dr.polygon(pts(g), fill=1, outline=1)
+            else:
+                dr.line(pts(g), fill=1, width=3)
+        elif el['type'] == 'relation' and el.get('members'):
+            for r in rings(el['members']):
+                if len(r) >= 4 and (r[0]['lon'], r[0]['lat']) == (r[-1]['lon'], r[-1]['lat']): dr.polygon(pts(r), fill=1, outline=1)
+                else: dr.line(pts(r), fill=1, width=3)
+    m = np.asarray(im).astype(bool)
+    def grow(x, inv=False):
+        x = ~x if inv else x
+        d = x.copy(); d[1:] |= x[:-1]; d[:-1] |= x[1:]; d[:, 1:] |= x[:, :-1]; d[:, :-1] |= x[:, 1:]
+        return ~d if inv else d
+    # OSM draws a port's land as a polygon that follows the quays, and leaves the water between them out of it: Calais's
+    # avant-port, 150 m wide, lies in a notch of the Port de Calais polygon and was cut (r411 wit/calais-dug.png). A closing of
+    # 4 cells (about 120 m each side) takes in water that lies between harbour works.
+    c = m
+    for _ in range(4): c = grow(c)
+    for _ in range(4): c = grow(c, inv=True)
+    return grow(c | m)
 
 
 if __name__ == '__main__':

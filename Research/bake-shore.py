@@ -21,6 +21,7 @@ Treatments, both stated in ASSETS.json when the patch ships:
     (r409) an island whose top stands 5 m or more keeps its cells through the smoothing (--relief).
   * (r410) the land the raster draws in OpenStreetMap's sea is cut to water, and the ground within 90 m of the cut graded to
     the shore (osm-coast-cut.py, --osm-coast). OSM's land where the raster has water stays water: it may be newer than the period.
+    (r411) OSM's sea in its harbours, docks and canals is not cut (--osm-dug): at Gravelines it runs 1.5 km inland up water dug after 1588.
 A speck is a connected component of land (elev > 0) with no cell reaching
 --speck-max metres — shoal noise in the raster's nearshore gap. Real land
 (Psyttaleia at Salamis, a dune line at Gravelines) contains ground above the bar
@@ -64,6 +65,7 @@ def main():
     ap.add_argument("--coast-sigma", type=float, default=90.0,
                     help="r408: smooth the land/water line at the land source's cell (m); 0 = off. Wide (150 m) patches gain nothing")
     ap.add_argument("--osm-coast", help="r410: cut the land in OpenStreetMap's sea (osm-coast-cut.py); Research/osm-coast/coast-<patch>.json.gz")
+    ap.add_argument("--osm-dug", help="r411: OSM harbours, docks and canals whose sea is not cut (Research/osm-coast/dug-<patch>.json.gz)")
     ap.add_argument("--cache", default="build/staging/tiles")
     a = ap.parse_args()
 
@@ -146,7 +148,8 @@ def main():
         # r410: the land the raster draws in OpenStreetMap's sea is cut to water, never the other way (osm-coast-cut.py says why)
         import subprocess
         subprocess.run([sys.executable, str(Path(__file__).with_name("osm-coast-cut.py")), a.out, a.out, a.osm_coast,
-                        "--lon0", str(a.lon0), "--lat0", str(a.lat0), "--lon1", str(a.lon1), "--lat1", str(a.lat1)], check=True)
+                        "--lon0", str(a.lon0), "--lat0", str(a.lat0), "--lon1", str(a.lon1), "--lat1", str(a.lat1)]
+                       + (["--dug", a.osm_dug] if a.osm_dug else []), check=True)
 
 
 if __name__ == "__main__":
