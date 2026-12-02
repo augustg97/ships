@@ -1311,7 +1311,7 @@ if(eraFleet&&!PSGV.on)eraFleet.visible=true;
 }
 if((PSGV.on&&window.SHIPS_PSG.PSG.on)||descending){
 const NP=window.SHIPS_PSG.PSG;
-const nearLight=()=>window.SHIPS_HULL.setLight(NP.sun.position.clone().sub(NP.sun.target.position),null,NP.sun.intensity / 3.0,NP.hemi.intensity / 1.55);
+const nearLight=()=>window.SHIPS_HULL.setLight(NP.sun.position.clone().sub(NP.sun.target.position),null,NP.sun.intensity / 3.0,NP.hemi.intensity / 1.55,NP.tint);
 window.SHIPS_PSG.psgShadow();
 renderer.shadowMap.autoUpdate=false;
 nearLight();

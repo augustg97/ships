@@ -22,6 +22,6 @@ void main(){
   vec3 lit = shipLit(uCol, N, sunVis, 1.0);
   vec3 Hv = normalize(L + V);
   float spec = pow(max(dot(N, Hv), 0.0), 22.0) * 0.16;
-  lit += vec3(1.0, 0.97, 0.90) * spec * lam;
+  lit += vec3(1.0, 0.97, 0.90) * uSunC * spec * lam;
   gl_FragColor = vec4(pow(clamp(lit, 0.0, 1.6), vec3(0.4545)), 1.0);
 }

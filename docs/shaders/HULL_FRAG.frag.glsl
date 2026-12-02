@@ -408,7 +408,7 @@ void main(){
   vec3 Hv = normalize(L + V);
   float shin = underwater ? 46.0 : 22.0;
   float spec = pow(max(dot(N, Hv), 0.0), shin) * (underwater ? 0.55 : 0.16);
-  lit += vec3(1.0, 0.97, 0.90) * spec * lam;
+  lit += vec3(1.0, 0.97, 0.90) * uSunC * spec * lam;
 
   /* the boot-top: a hard, wet line exactly at the load waterline */
   float wl = smoothstep(0.012, 0.0, abs(v - uWaterline));

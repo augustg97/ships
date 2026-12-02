@@ -28,13 +28,17 @@ void main() {
   float h = clamp(D.y, -0.10, 1.0);
 
   /* pow shapes how fast the wash-out falls off with altitude; 0.42 is a clear, dry day */
-  vec3 col = skyClear(h);
-
   vec3 L = normalize(uSun);
   float cosA = dot(D, L);
+  vec3 tint = mix(vec3(1.0), sunTint(L.y), dusk(L.y));   // r403: and the beam as strong as the rig has it
+  float beam = dusk(L.y) * min(1.0, 0.35 + 1.5 * max(L.y, 0.0));
+  vec3 col = skyLit(h, cosA, L);
   /* the aureole: broad, white, and centred on the sun */
-  col += vec3(1.0, 0.94, 0.82) * pow(max(cosA, 0.0), 7.0) * 0.34;
-  col += vec3(1.0, 0.97, 0.90) * pow(max(cosA, 0.0), 220.0) * 1.1;
+  col += vec3(1.0, 0.94, 0.82) * tint * pow(max(cosA, 0.0), 7.0) * 0.34 * beam;
+  col += vec3(1.0, 0.97, 0.90) * tint * pow(max(cosA, 0.0), 220.0) * 1.1 * beam;
+
+  /* r403: the disc itself, 0.53 degrees across; the clouds stand in front of it */
+  col += 3.0 * tint * beam * (1.0 - smoothstep(0.0042, 0.0051, length(D - L)));
 
   /* ── FAIR-WEATHER CUMULUS ───────────────────────────────────────────────────────────
      Flat-bottomed, because they form at the lifting condensation level and that altitude is
@@ -46,11 +50,14 @@ void main() {
   float cover = smoothstep(0.52, 0.78, c) * cloudBand;
   /* lit on the sun side, grey and flat underneath */
   float lit = 0.5 + 0.5 * cosA;
-  vec3 cloud = mix(vec3(0.62, 0.66, 0.72), vec3(1.0, 0.99, 0.96), lit);
+  vec3 cloud = mix(vec3(0.62, 0.66, 0.72), vec3(1.0, 0.99, 0.96) * tint, lit);
   col = mix(col, cloud, cover * 0.92);
 
   /* night — the one hour the whole near field keeps; see ATMO.chunk.glsl */
   col *= atmoBright(uSun);
 
+  /* r403: what is brighter than white keeps its colour before it whitens; clipped channel by channel, a sunset was yellow-green */
+  float m = max(col.r, max(col.g, col.b));
+  if (m > 1.0) col = mix(col / m, vec3(1.0), 1.0 - exp(mix(-1.3, -3.0, smoothstep(0.0, 0.20, L.y)) * (m - 1.0)));
   gl_FragColor = vec4(pow(clamp(col, 0.0, 1.6), vec3(0.4545)), 1.0);
 }

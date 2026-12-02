@@ -1,0 +1,10 @@
+ok gebco_2026_n0.0_s-90.0_w-180.0_e-90.0_geotiff.tif 933257 KB -> 567189
+ok gebco_2026_n0.0_s-90.0_w-90.0_e0.0_geotiff.tif 933257 KB -> 559202
+ok gebco_2026_n0.0_s-90.0_w0.0_e90.0_geotiff.tif 933257 KB -> 542760
+ok gebco_2026_n0.0_s-90.0_w90.0_e180.0_geotiff.tif 933257 KB -> 528490
+ok gebco_2026_n90.0_s0.0_w-180.0_e-90.0_geotiff.tif 933257 KB -> 576565
+ok gebco_2026_n90.0_s0.0_w-90.0_e0.0_geotiff.tif 933257 KB -> 599056
+already gebco_2026_n90.0_s0.0_w0.0_e90.0_geotiff.tif
+ok gebco_2026_n90.0_s0.0_w90.0_e180.0_geotiff.tif 933257 KB -> 586088
+/dev/disk3s1    471482 429522      2946   100% 3007978 30167960    9%   /System/Volumes/Data
+ALLDONE

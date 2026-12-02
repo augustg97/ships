@@ -2444,7 +2444,7 @@ function frame(now) {
        colour is what destroyed it. */
     const NP = window.SHIPS_PSG.PSG;
     /* r394: two scenes, two frames of axes, one ship's light: each pass sets its own */
-    const nearLight = () => window.SHIPS_HULL.setLight(NP.sun.position.clone().sub(NP.sun.target.position), null, NP.sun.intensity / 3.0, NP.hemi.intensity / 1.55);
+    const nearLight = () => window.SHIPS_HULL.setLight(NP.sun.position.clone().sub(NP.sun.target.position), null, NP.sun.intensity / 3.0, NP.hemi.intensity / 1.55, NP.tint);
     window.SHIPS_PSG.psgShadow();                      // r395: the sun's map, about the ship the viewer is with
     renderer.shadowMap.autoUpdate = false;             // drawn once, for the pass that shows her
     nearLight();

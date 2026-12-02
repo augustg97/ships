@@ -148,6 +148,11 @@
    "note": "The near-field GROUND: the Strait of Gibraltar at 260 m, looking south at the Moroccan coast. The globe sphere is 192x128 — a 209 km facet — so at this eye height the backdrop is a flat plate with a polygon edge for a horizon and can never show a coast. This frame watches the displaced land patch that can."
   },
   {
+   "name": "sea-sundown",
+   "path": "/?frozen=72#e=6&f=preussenvoy&fd=6&fz=260&fb=230",
+   "note": "r403: THE SUN'S COLOUR BY ITS HEIGHT. Preussen at 3.4 degrees of sun, looking into it: the disc on the horizon, the low sky lit by the reddened beam, the gold road of glitter, and her sails lit warm on the sunward side. The sun is white from 46 degrees up, so most frames do not show this law."
+  },
+  {
    "name": "coast-desert",
    "path": "/?frozen=1#e=2&v=sea&c=27.9,31.12&z=1200",
    "note": "r402: THE LAND'S COVER BY ITS CLIMATE, on the coast of the western desert of Egypt at 1,200 m: sand and stone, a pale beach where the ground is low beside the water and a smooth shore. It is the dry end of groundCover, descent-coast (Tangier, oak scrub) being the middle."

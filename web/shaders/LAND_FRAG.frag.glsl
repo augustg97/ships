@@ -90,9 +90,9 @@ void main(){
   /* ── r402: LIT BY THE SCENE'S SUN, as the ship and the water are. The sun's share falls with the height it stands at, and at night the
      moon's light comes from where the rig has it (psgDescent). It had been a fixed key from the south-west by day and by night,
      with a tone curve of its own on top. */
-  vec3 L = normalize(uSun), K = L.y < 0.06 ? normalize(vec3(L.x, 0.10, L.z)) : L;
+  vec3 L = normalize(uSun), K = normalize(vec3(L.x, max(L.y, 0.06 + 0.04 * moonlit(L.y)), L.z));
   float lam = max(dot(nrm, K), 0.0) * min(1.0, 0.35 + 1.5 * max(L.y, 0.0));
-  col *= 0.80 * lam * vec3(1.06, 1.0, 0.90) + 0.26 * (0.5 + 0.5 * nrm.y) * vec3(0.80, 0.96, 1.22);
+  col *= 0.80 * lam * vec3(1.06, 1.0, 0.90) * mix(sunTint(L.y), vec3(1.0), moonlit(L.y)) + 0.26 * (0.5 + 0.5 * nrm.y) * vec3(0.80, 0.96, 1.22);
 
   /* ── ⚠ ONE ATMOSPHERE, OR THE HORIZON CAN NEVER JOIN ────────────────────────────────
      The ground hazed toward a pale blue-grey over 90 km while the water beside it hazed toward
@@ -103,7 +103,7 @@ void main(){
      is the sky's own near-horizon value — and the hour arrives afterwards, as the one factor
      the sky and the sea also apply, so a night coast is a moonlit coast against a moonlit
      sky rather than a black strip under a noon one. See ATMO.chunk.glsl. */
-  col = pow(mix(col * atmoBright(uSun), skyClear(0.0) * atmoBright(uSun), haze(dist)), vec3(0.4545));
+  col = pow(mix(col * atmoBright(uSun), skyLit(0.0, dot(normalize(vP - uCam), L), L) * atmoBright(uSun), haze(dist)), vec3(0.4545));
 
   gl_FragColor = vec4(col, 1.0);
 }

@@ -1,0 +1,1 @@
+cd ~/Ships/build/staging/r403; python3 scripts/r403_edit.py || exit 1; PY="$HOME/Modeling Studio/.venv/bin/python"; "$PY" "$HOME/Modeling Studio/tools/glsl.py" check --project $PWD/proj | tail -2;  "$PY" "$HOME/Modeling Studio/tools/glsl.py" bundle --project $PWD/proj --global >/dev/null

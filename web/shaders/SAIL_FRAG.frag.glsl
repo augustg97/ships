@@ -77,8 +77,8 @@ void main(){
   const float SAIL_TAU = 0.38;
   vec3 warm = vec3(1.06, 0.96, 0.80);                       // transmitted light runs amber
   float sunVis = shadowOn(vP, N);   // r395: a shadow on the sunward face shows through as one
-  float E0 = SUN_K * uLightK.x * sunOn(N) * sunVis + SKY_K * uLightK.y * skyOn(N);
-  float E1 = SUN_K * uLightK.x * sunOn(-N) * sunVis + SKY_K * uLightK.y * skyOn(-N);
+  vec3 E0 = SUN_K * uLightK.x * sunOn(N) * sunVis * uSunC + SKY_K * uLightK.y * skyOn(N);
+  vec3 E1 = SUN_K * uLightK.x * sunOn(-N) * sunVis * uSunC + SKY_K * uLightK.y * skyOn(-N);
   col = col * (E0 + warm * SAIL_TAU * E1);
   gl_FragColor = vec4(pow(clamp(col,0.0,1.4), vec3(0.4545)), 1.0);
 }

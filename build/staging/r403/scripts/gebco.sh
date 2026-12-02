@@ -1,0 +1,1 @@
+cd ~/Ships/data/gebco; for f in *.tif; do "/Users/augustgweon/Modeling Studio/.venv/bin/python" -B ~/Ships/build/staging/r403/scripts/afs.py --zip gebco_2026_geotiff.zip $f; done; df -m /System/Volumes/Data | tail -1; echo ALLDONE

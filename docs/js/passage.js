@@ -19,6 +19,7 @@ PSG.sun=new THREE.DirectionalLight(0xfff4e2,3.0);
 PSG.sun.castShadow=true;
 PSG.sun.shadow.mapSize.set(2048,2048);
 PSG.scene.add(PSG.sun,PSG.sun.target);
+PSG.tint=new THREE.Vector3(1,1,1);
 PSG.hemi=new THREE.HemisphereLight(0xcfe4ff,0x2c4756,1.55);
 PSG.scene.add(PSG.hemi);
 const skyG=new THREE.SphereGeometry(PATCH_M*1.3,40,24);
@@ -166,6 +167,24 @@ psgClearShip();
 PSG.track=null;PSG.vessel=null;
 PSG.ref=null;
 }
+const SUN_WARM=new THREE.Color(0xfff4e2);
+const sstep=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a) / (b-a)));return t*t*(3-2*t);};
+const moonlit=(h)=>1-sstep(-0.02,0.06,h);
+const airMass=(h)=>1 / (h+0.50572*Math.pow(Math.asin(h)*180 / Math.PI+6.07995,-1.6364));
+function sunTint(h){
+const m=Math.max(airMass(Math.max(0.04,Math.min(1,h)))-1.387,0);
+const T=[0.10,0.15,0.24].map((k)=>Math.exp(-k*m)),l=0.2126*T[0]+0.7152*T[1]+0.0722*T[2];
+return T.map((x)=>x / l);
+}
+function keyK(h){return Math.min(1,0.35+1.5*Math.max(h,0))*(1-moonlit(h))+0.10*moonlit(h);}
+function sunRig(L,far){
+const n=moonlit(L.y);
+PSG.sun.position.set(L.x,Math.max(L.y,0.06+0.04*n),L.z).normalize().multiplyScalar(far);
+PSG.sun.intensity=3.0*keyK(L.y);
+PSG.hemi.intensity=1.55+(0.55-1.55)*n;
+PSG.tint.fromArray(sunTint(L.y).map((x)=>x+(1-x)*n));
+PSG.sun.color.copy(SUN_WARM).multiply(new THREE.Color().setRGB(PSG.tint.x,PSG.tint.y,PSG.tint.z));
+}
 function psgStep(t,u,lon,lat,hdgRad,R,sun,wind,globeCamera,drag){
 if(!PSG.on||!PSG.ship)return;
 if(PSG.land)PSG.land.visible=false;
@@ -177,7 +196,6 @@ PSG.anchor.quaternion.setFromRotationMatrix(m);
 PSG.anchor.updateMatrixWorld(true);
 const sl=sun.clone();
 const lsun=new THREE.Vector3(sl.dot(fr.west),sl.dot(fr.up),sl.dot(fr.north)).normalize();
-PSG.sun.position.copy(lsun).multiplyScalar(PATCH_M*0.5);
 PSG.sun.target.position.set(0,0,0);
 PSG.sky.material.uniforms.uSun.value.copy(lsun);
 PSG.sky.material.uniforms.uTime.value=t;
@@ -185,14 +203,7 @@ PSG.sea.material.uniforms.uSun.value.copy(lsun);
 PSG.sea.material.uniforms.uTime.value=t;
 PSG.sea.material.uniforms.uWind.value=wind;
 SHIPS_SEA.updateWaveUniform(PSG.sea.material.uniforms.uWave.value,wind);
-if(lsun.y<0.06){
-PSG.sun.intensity=0.30;
-PSG.hemi.intensity=0.55;
-PSG.sun.position.set(lsun.x,0.10,lsun.z).normalize().multiplyScalar(PATCH_M*0.5);
-}else{
-PSG.sun.intensity=3.0*Math.min(1,0.35+lsun.y*1.5);
-PSG.hemi.intensity=1.55;
-}
+sunRig(lsun,PATCH_M*0.5);
 PSG.sea.position.set(0,0,0);
 const yaw=-hdgRad;
 PSG.ship.rotation.set(0,0,0);
@@ -242,11 +253,8 @@ PSG.cam.updateProjectionMatrix();
 PSG.cam.updateMatrixWorld(true);
 PSG.sky.scale.setScalar(PSG.cam.far*0.5 / (PATCH_M*1.3));
 const lsun=new THREE.Vector3(sun.dot(fr.west),sun.dot(fr.up),sun.dot(fr.north)).normalize();
-PSG.sun.position.copy(lsun).multiplyScalar(hor);
 PSG.sun.target.position.set(0,0,0);
-if(lsun.y<0.06)PSG.sun.position.set(lsun.x,0.10,lsun.z).normalize().multiplyScalar(hor);
-PSG.sun.intensity=lsun.y<0.06?0.30:3.0*Math.min(1,0.35+lsun.y*1.5);
-PSG.hemi.intensity=lsun.y<0.06?0.55:1.55;
+sunRig(lsun,hor);
 PSG.sky.material.uniforms.uSun.value.copy(lsun);
 PSG.sky.material.uniforms.uTime.value=t;
 PSG.sky.position.copy(PSG.cam.position);
@@ -417,6 +425,6 @@ e.holder.visible=false;
 if(e.mates)e.mates.forEach(m=>{m.visible=false;});
 }
 }
-window.SHIPS_PSG={rideSea,discMesh,psgShadow,PSG,psgInit,psgOpen,psgClose,psgStep,psgFrame,PATCH_M,SEA_R,
+window.SHIPS_PSG={sunTint,keyK,moonlit,rideSea,discMesh,psgShadow,PSG,psgInit,psgOpen,psgClose,psgStep,psgFrame,PATCH_M,SEA_R,
 psgDescent,psgDescentActive,psgFleet,psgFleetClear,psgPrebuild,
 DESCENT_M,radialDisc};

@@ -114,6 +114,6 @@ void main(){
   vec3 Hv = normalize(L + V);
   float specK = uMode > 1.5 ? 0.16 : 0.09;       // oiled wood sheens broader than paint
   float spec = pow(max(dot(N, Hv), 0.0), 22.0) * specK;
-  lit += vec3(1.0, 0.97, 0.90) * spec * lam;   // lam carries sunVis: no sheen under a deck
+  lit += vec3(1.0, 0.97, 0.90) * uSunC * spec * lam;   // lam carries sunVis: no sheen under a deck
   gl_FragColor = vec4(pow(clamp(lit, 0.0, 1.6), vec3(0.4545)), 1.0);
 }

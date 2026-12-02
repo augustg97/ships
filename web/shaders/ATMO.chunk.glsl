@@ -17,6 +17,21 @@ const float ATMO_NIGHT = 0.32;
 float atmoBright(vec3 L){ return mix(ATMO_NIGHT, 1.0, atmoDay(L)); }
 /* r401: the clear sky at a height (the sine of its elevation), for the dome that is drawn and for the water that reflects it */
 vec3 skyClear(float h){ return mix(vec3(0.760, 0.845, 0.930), vec3(0.185, 0.395, 0.740), pow(clamp(h, 0.0, 1.0), 0.42)); }
+/* r403: THE SUN'S COLOUR IS ITS PATH THROUGH THE AIR. The air mass at a height (its sine) is Kasten and Young's (1989); SUN_TAU is the
+   optical depth of one air mass in red, green and blue (r401's figures, class). sunTint is the colour alone, of luminance 1: how much
+   light there is belongs to the rig. It is white from 46 degrees up, where the scene's colours were set. dusk goes out as the sun
+   sinks 12 degrees under the horizon. passage.js has the same law for the lamps (sunTint, A-SUNTINT compares them). */
+const vec3 SUN_TAU = vec3(0.10, 0.15, 0.24);
+float airMass(float h){ return 1.0 / (h + 0.50572 * pow(degrees(asin(h)) + 6.07995, -1.6364)); }
+vec3 sunTint(float h){ vec3 T = exp(-SUN_TAU * max(airMass(clamp(h, 0.04, 1.0)) - 1.387, 0.0)); return T / dot(T, vec3(0.2126, 0.7152, 0.0722)); }
+float dusk(float h){ return smoothstep(-0.208, 0.0, h); }
+/* how far the moon has taken the sun's place as the key light. Until r403 the sun was put out in one step at 3.4 degrees. */
+float moonlit(float h){ return 1.0 - smoothstep(-0.02, 0.06, h); }
+/* the sky with that sun in it: the low sky is lit by the reddened beam, most of all under the sun, and the sky overhead by the blue */
+vec3 skyLit(float h, float cosA, vec3 L){
+  float low = 1.0 - pow(clamp(h, 0.0, 1.0), 0.42), toward = 0.5 + 0.5 * cosA;
+  return skyClear(h) * mix(vec3(1.0), sunTint(L.y), low * (0.18 + 0.62 * toward * toward) * dusk(L.y));
+}
 /* and the air between the eye and the thing: 38 km of it keeps a third. What it puts in the way is the light of the sky at the
    horizon, on the water, on the near land and on the Action's shore. Until r401 that was a colour half as bright as the sky's
    horizon, so the far sea ended in a dark band under it, and the Action's shore and spars had another haze of 2.4 km. */

@@ -383,7 +383,7 @@ void main(){
   /* r401: the sky it reflects is the sky that is drawn over it (skyClear, ATMO), and all of it that Fresnel returns. Until r401 the
      water had a sky of its own, half as bright, and gave back seven tenths of that. */
   vec3 R = reflect(-V, N);
-  vec3 sky = skyClear(sqrt(R.y * R.y + 2.0 * s2));
+  vec3 sky = skyLit(sqrt(R.y * R.y + 2.0 * s2), dot(R, L), L);
   vec3 col = mix(body, sky, fres);
 
   /* ── SUN GLITTER ───────────────────────────────────────────────────────────────────
@@ -402,7 +402,7 @@ void main(){
     vec2 g = max((1.0 - 1.259 * al + 0.396 * al * al) / (3.535 * al + 2.181 * al * al), 0.0) * step(al, vec2(1.6));
     float F = 0.02 + 0.98 * pow(1.0 - clamp(dot(V, Hv), 0.0, 1.0), 5.0);
     float glit = F * exp(-t2 / s2) / (3.14159 * s2 * nh * nh * nh * nh * 4.0 * mv * (1.0 + g.x + g.y));
-    col += 3.0 * exp(-vec3(0.10, 0.15, 0.24) / max(L.y, 0.04)) * smoothstep(0.0, 0.03, L.y) * glit * vis;
+    col += 3.0 * exp(-SUN_TAU * airMass(max(L.y, 0.04))) * smoothstep(0.0, 0.03, L.y) * glit * vis;
   }
 
   /* ── FOAM WHERE THE CREST OUTRUNS ITSELF ───────────────────────────────────────────
@@ -430,7 +430,7 @@ void main(){
      deck: the ocean became a featureless dark plate a kilometre from the ship while the coast
      behind it stayed bright. Distance haze is a property of the AIR, not of how high you are
      standing, and 38 km is clear-air visibility over water. */
-  col = mix(col, skyClear(0.0), haze(dist));
+  col = mix(col, skyLit(0.0, dot(-V, L), L), haze(dist));
   /* night — one factor on the finished water, the same the sky and the ground hold, so a
      moonlit sea sits under a moonlit sky instead of keeping its noon body. The old form
      dimmed only the haze TARGET, and to 0.10 — darker than anything else in the frame kept
