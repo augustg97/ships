@@ -34298,7 +34298,7 @@ Results:
 - **Moved, accepted with a reason** (each written in FRAME-LOG.md and looked at): action-myeongnyang 0.58% (the Korean line, `action-myeongnyang-ba.jpg`), action-ebb 0.17% (the Korean line, `ebb-crop.jpg`), action-gravelines 2.1% (both fronts off the Flemish shore, plus the day slider from a 14th Armada day added after the r415 baseline; `action-gravelines-ba.jpg`).
 - **Controls:** action-neck and action-salamis pixel-identical; action-fireships 0.016%, in the flames, the same bbox as r423–r426.
 - **Not captured:** the other 61 frames. battle.js runs only in the Action. The Action frames not captured (action, action-night, action-lepanto) have no fit (the audit's LINEFIT reads `fits: {}` on 30 July, 7 Aug and Lepanto), and no stream field, so btRides reads the same heading at every berth.
-- Live stamp __STAMP__, read at __TIME__ at https://augustg97.github.io/ships/index.html.
+- Live stamp **1796248182**, read at 13:53 at https://augustg97.github.io/ships/index.html (Pages deploy 46978590566, success). The live battle.js carries btFleetFits.
 
 **RULE 0** (`run1/action-myeongnyang.png`, the full frame looked at, `action-myeongnyang-ba.jpg`). It reads as a rendered world, not a chart. Three facts a viewer can read off it:
 1. The Korean line is one row of thirteen ships at even spacing. It runs from the tip of the western point across the basin and out of the frame to the right.
