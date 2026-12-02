@@ -33793,4 +33793,4 @@ Sources that failed: the DREAL Hauts-de-France POLMAR sheet, Ifremer's copy of S
 - **Witness, not a baseline:** `calais6` and `calais6near` (6 Aug, 17:00, at cd 1500 and 500). Before (r414 `wit/calais6-after.jpg`) the ships lay end-on to the camera, on a heading of 180°. After (`wit/calais6-ba.jpg`) they lie broadside to it, bows to the east.
 - ⚠ During the capture a tooltip-only edit to battle.js was made on the live :8149 tree. It changes no pixel, since the title attribute is not drawn.
 - **Not captured:** the other 65 frames. Nothing else reads `ck`, `anc`, `streamGauge` or `btRides`, and the other battles have no stream.
-- Live stamp **__STAMP__**.
+- Live stamp **1796210534**, read at 03:25 at https://augustg97.github.io/ships/index.html. The live battles.json carries the three streams and Myeongnyang's streamGauge.
