@@ -34079,3 +34079,50 @@ Results:
 - **Controls, pixel-identical:** action-night and action-myeongnyang (no `ct`, so the camera's target is the origin, as before), and shipwright.
 - **Not captured:** the other 63 frames. The change is in the Action's camera and in the Action branch of the hash; no frame in the Sea, the globe or the Shipwright opens the Action, and no existing Action frame names `ct`.
 - Live stamp **1796228040**, read at 08:18 at https://augustg97.github.io/ships/index.html. The live battle.js carries btTarget.
+
+## Round 422 — 2026-12-02 — At Myeongnyang the tidal stream now runs faster through the neck than in the basin, and the race is drawn where it runs fastest. At mid-morning on 26 October the flood runs at 2.8 knots in the basin where the fleets lie and 8.9 knots (4.6 m/s) in the neck. The Korea Hydrographic and Oceanographic Agency's hindcast for the neck gives 4.0 m/s at 10:10. On the ebb, 1.9 knots in the basin gives 6.1 knots (3.1 m/s) in the neck, against the hindcast's 2.7 m/s. In the water faster than about 1 m/s the sea now shows smooth boils, foam streaks along the stream, standing waves across it, and the roughness of turbulent water. From 2 km up the strait (`action-neck`), the glitter through the neck is broken by boils and the basin's is not. Until this round the whole battle had one stream, the basin's, and the neck's water looked like the basin's.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r421's item 1. It opened at 08:29 with 3.0 GB free and a load of 3.2.
+
+**THE MODEL** (`web/js/battle.js` btStreamField, btStreamAt, btStreamVel, btStreamPeak).
+- The field is the flow of an ideal fluid of one depth through the wet cells of the shore raster. Its potential φ satisfies Laplace's equation on the water, with no flow through land and with the day's uniform stream wherever the grid's edge is water. The velocity is ∇φ, scaled so that the day's anchor runs at the day's rate (`ck`). The grid is 128 cells of 50 m square about the anchor. It is solved by red-black successive over-relaxation until the largest change is under 1 mm (1,050 sweeps, 69 ms) and cached per anchor and set.
+- This is r420's step from the neck's rate to the basin's (335 m against 920 m, equal depths), taken at every point. It also splits the flow round islands and turns it with the channel. Only a battle whose record makes its stream a flow through a strait carries `streamSections: true` (Myeongnyang). Off Calais the stream is the Channel's tide, set along an open coast.
+- **Check against the record.** The field gives the neck 3.2 times the basin's rate. r420's width ratio gives 2.75, so the neck runs 15 per cent faster than the hindcast's 4.0 m/s (flood) and 2.7 m/s (ebb). Two causes are plausible: the raster's 50 m cells across a 335 m neck, and an ideal fluid running fastest at the corners where a real one is slowed by its banks. streamProvenance item (4) says how the field is made; the chip's tooltip gives the rate at the anchor and at the fastest water.
+- **The first version was wrong and was not shipped.** It took each point's rate as the basin's width over the width of a straight section through that point. That peaked at 11.2 knots at the grid's edge, where a section through a gap between two islands counts only the gap, and it jumped from 3.3 to 1.1 knots and back along the axis wherever a section met a headland obliquely.
+
+**THE DRAWING** (`web/shaders/SEA_FRAG.frag.glsl`, BT_TIDE only; uStream R = rate, GB = direction; uStreamTo = the day's set).
+- Standing waves: a wave whose phase speed upstream equals the stream stands still over the ground, so its length is 2πU²/g (10 m at 4 m/s). Boils: smooth patches 60 m by 40 that drift with the stream. Streaks: foam 4 m wide and 120 m long, wandering 15 m either way. Their drift is two layers 20 s out of step, faded before shear can stretch them, so the picture is the same at any hour of the clock. How rough, how much foam and how many boils are drawn values and not measurements, and streamProvenance says so.
+- ⚠ **The first drawing made the race a contour map** (`neckhi-v1.jpg`, `neck700.jpg`): concentric bands, polygonal at the texel scale. The phase was `dot(position, local direction)`, and with 8-bit directions 1 km from the origin every half-degree step moved it by tens of metres. The phases now run along the day's uniform set. The standing waves blend between lengths 0.25 m/s apart, because a continuously varying k times a kilometre of distance chirps. The local direction only tilts the normals.
+
+**FIRST PAINT.** This round's 6.4 KB put the build 2,461 bytes over budget. `build/minify.py` now drops a line break after `;`, `{` or `,` in code. Automatic semicolon insertion never acts after those three tokens, so the change cannot alter a program. Every one of the 14 published scripts parses to the same acorn tree as before (`build/staging/r422/ast.js` against `oldmin/`: 14 same, 0 differ). First paint is now **14,311 bytes under**.
+
+**AUDIT.** A-STREAMFIELD (new). Where `streamSections` is set, the field must exist, be read by SEA_FRAG and carry provenance (4). The anchor must run at ck within 3 per cent. The discharge through five sections across the set, from the anchor to the fastest water, summed bank to bank, must agree to a ratio of 1.35. That bound is the grid's: the field's banks are 50 m cells and the sections are read on the raster, so each bank can stand half a cell (25 m) off, 15 per cent of the 335 m neck each way. A uniform stream fails, because its discharge grows with the section's width.
+- The first threshold, 15 per cent, was chosen before measuring and convicted the real field (`a1.out`: 1,101 to 1,329, a ratio of 1.21). It was replaced by the resolution bound above, not by the measured spread.
+- `a2.out` (headed Metal, `#v=action&bt=myeongnyang&day=3`, the final tree): 33 hulls. The only problems are the two that every Action-view run reports.
+- Planted fault, `a3.out` (the field set uniform before the audit): "A-STREAMFIELD water made or lost", discharge 1,213 down to 696, a ratio of 1.74. With every cell equal, the "fastest water" is the first interior cell, so these sections run toward the grid's corner and not the neck. A sharper fault test would aim the sections at a named place (the neck's lon/lat) and not at the field's own peak.
+
+**RULE 0** (`run3/action-neck.png`, full frame looked at). Does this read as a rendered world rather than a chart? Yes. Three facts a viewer can read off it:
+1. The strait narrows to the neck at the centre of the frame between the Jindo and Haenam hills.
+2. The water through the neck is broken into smooth dark boils across the sun's glitter, and the wider water either side of it is not, so the fast water is where the strait is narrowest.
+3. The sun stands in the south-east, 31° up at 09:30, and the header gives the flood at 2.8 knots setting north-west.
+
+**WITNESSES, not baselines** (`build/staging/r422/`). `neckhi-v3.jpg` (cd 450, ch 35): standing-wave crests across the stream, smooth boils and foam streaks along it. `neckebb-v3.jpg` (day 6, cb 310, cd 700, ch 14): the ebb's race shows only faintly, because at 14:20 the neck lies in the sun's glitter under a force 3.
+
+**NOT DONE.**
+- The ships still drift with the day's uniform stream. `btStreamVel` gives the field's velocity anywhere, and btFrame (strX/strZ, line ~860 + the r422 offset) could advect each hull with the water she is in. That would move the vanguard's ships in and near the neck, which the record has drifting back through their own fleet on the ebb.
+- From 450 m (`neckhi`), the foam streaks are too straight and too even, and read as rain. Real foam lines gather where water converges. Their density could follow the field's convergence (∇·u of the surface flow, or the edges of the boils).
+- Depth is uniform in the field. The raster has depths, and ∇·(h∇φ) = 0 would give the neck's rate from its section's area. That would change r420's basin rate, which rests on equal depths.
+
+**FOR r423:**
+1. Ships ride the field (btStreamVel in btFrame), and the audit checks that a hull's drift matches the water under her.
+2. Foam lines from the flow's convergence, not from noise (`neckhi`).
+3. The fireships' smoke at close range (r421's item 2, `fire160`).
+4. r412's items 2–4.
+5. First paint is 14,311 bytes under budget.
+
+**RATCHET RECEIPT (r422).** Captured with `build/staging/r422/cap.py` (r421's script), scored by `ba.py` (pixels changed by more than 8).
+- **Moved, accepted with a reason:** action-myeongnyang 3.35% (mean 1.06), all in the water between the fleet and the neck; action-neck 6.00% (mean 1.83), all on the strait's water. Both are in FRAME-LOG.md.
+- **Controls, pixel-identical:** action-night (Armada, no `streamSections`) and shipwright (SEA_FRAG without BT_TIDE).
+- **Not captured:** the other 62 frames. The field exists only for a battle with `streamSections`, and the shader's race only under BT_TIDE with a field; the Sea and the Shipwright do not define BT_TIDE. build/minify.py changes docs/ only, which no frame loads.
+- ⚠ battle.js in web/ was edited once while run3 was capturing: btStreamVel was added for the audit and exported. Nothing that draws calls it.
+- Live stamp __STAMP__.

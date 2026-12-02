@@ -15248,6 +15248,42 @@
                 }
                 B.tgt = keep;
               }
+              /* r422 A-STREAMFIELD: where the record makes the stream a flow through a strait (`streamSections`), the rate varies over
+                 the water: btStreamField solves an ideal fluid's flow through the shore raster's wet cells and scales it so the anchor
+                 runs at the day's rate. Two tests. The anchor must run at ck, within 3 per cent. And the water must be conserved: the
+                 discharge (the stream's component across a section, summed over the section from bank to bank) through five sections
+                 across the set, from the anchor to the fastest water, must agree to a ratio of 1.35. That is the grid's own bound: the
+                 field's banks are 50 m cells and the sections are read on the raster, so each bank can stand half a cell off, 15 per cent
+                 of the 335 m neck each way. A uniform stream fails it by far, because its discharge grows with the section's width (about
+                 2.7 from the basin to the neck). Until r422 the neck ran at the basin's rate. */
+              if (b.streamSections) {
+                if (typeof SHIPS_BT.btStreamField !== 'function' || !/uStream/.test((window.SHADERS || {})['SEA_FRAG.frag'] || '') || !/btStreamField\(/.test(String(SHIPS_BT.btSetDay)))
+                  say(bid, 'A-STREAMFIELD no field', 'btSetDay must call btStreamField, and SEA_FRAG must read uStream');
+                else if (!/\(4\)/.test(b.streamProvenance || '')) say(bid, 'A-STREAMFIELD a field with no provenance', 'streamProvenance (4)');
+                else if (B.spec && B.spec.id === b.id && B.shoreGrid && B.curMs > 0) {
+                  const day = b.campaign[B.day], a0 = SHIPS_BT.btStreamAt(0, 0), pk = SHIPS_BT.btStreamPeak();
+                  if (!pk || Math.abs(a0 / B.curMs - 1) > 0.03) say(bid, 'A-STREAMFIELD the anchor off the day\'s rate', `${day.d}: ${(a0 / 0.5144).toFixed(2)} kn at the anchor, ck ${day.ck}`);
+                  else {
+                    const sx = -Math.sin(B.curTo), sz = Math.cos(B.curTo), px = sz, pz = -sx, Q = [];
+                    for (let f = 0; f <= 1.001; f += 0.25) {
+                      const cx = pk.x * f, cz = pk.z * f; let q = 0, open = false;
+                      for (const sg of [1, -1]) {
+                        let t = 0;
+                        for (; t < 3000; t += 10) {
+                          const x = cx + sg * px * t, z = cz + sg * pz * t;
+                          if (SHIPS_BT.btElevLocal(x, z) > 0) break;
+                          const v = SHIPS_BT.btStreamVel(x, z); q += (v[0] * sx + v[1] * sz) * 10 * (t === 0 ? 0.5 : 1);
+                        }
+                        if (t >= 3000) open = true;
+                      }
+                      if (!open) Q.push([f, q]);
+                    }
+                    const lo = Math.min(...Q.map(e => e[1])), hi = Math.max(...Q.map(e => e[1]));
+                    if (Q.length < 3) say(bid, 'A-STREAMFIELD no closed section', `${day.d}: ${Q.length} sections close on both banks`);
+                    else if (hi > 1.35 * lo) say(bid, 'A-STREAMFIELD water made or lost', `${day.d}: discharge ${Q.map(e => e[0] + ':' + e[1].toFixed(0)).join(', ')} m2/s per metre of depth`);
+                  }
+                }
+              }
               /* r417 A-FIRE: a day the record gives fireships (`fire`: lon, lat, reach) draws them, from a model and a record the battle
                  names (fireShip, fireProvenance), within 5 km of the day's fleet. btSetDay must place them (btFire) and btFrame step
                  them (btStepFire) from the clock alone, never Math.random, or a frozen frame is a different picture each capture; and

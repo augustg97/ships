@@ -75628,3 +75628,54 @@ I also saved a memory note on the identical-geometry check, so later rounds can 
 /Users/augustgweon/Ships/build/loop-round.sh: line 85: 68130 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
 ───────────────────────────────────────────────────────────────────────────
 2026-12-02 07:15:44  round starting
+Round 420 is done and live at stamp **1796225125**, which I read off the site at 07:43; the live `battles.json` carries the new streams. August's second list was finished back in round 57, so I took the first item round 419 left: Myeongnyang's tidal stream had been typed in by hand with no source.
+
+**What changed**
+- **The source.** The Korea Hydrographic and Oceanographic Agency (KHOA) measured the stream at the narrowest point of the strait (the neck) for six months in 2009–10. From that it worked out the battle day, 26 October 1597:
+  - the flood began at 06:30, ran at 4.0 m/s (7.8 kn) at 10:10, and turned at 12:21;
+  - the ebb then ran at 2.7 m/s (5.2 kn) at 14:40.
+- **Not read: the paper itself.** I took these five times and speeds from Yonhap's report of the agency's 2010 announcement.
+- **The model.** A new script, `Research/myeongnyang-stream.py`, writes each battle day's stream from those five events. Three steps are my inference, and the new provenance note on the battle says so:
+  - **The clock.** The times are assumed to be Korean Standard Time, which is 18.8 minutes ahead of the sun there. On that assumption the turn falls at 12:02, which matches the diary's "about midday".
+  - **Neck to basin.** The fleets fought in the wider basin north of the neck, where the same water runs slower. The basin rate is the neck's times 0.36: the neck is 335 m wide and the fight's water 920 m, measured on the battle's own terrain map. This assumes both are equally deep, which the map can't check.
+  - **Between the times.** The rate rises and falls smoothly from one listed time to the next.
+- **New rates in the basin:** 0.4, 2.8, 1.1 and 0.1 kn on the flood, and 1.9 kn on the ebb. The old typed-in values were 2, 3.5, 2, 1 and 4 kn.
+- **Hours moved:** the ebb scene is now at the ebb's strongest (14:21 sun time, was 15:00). 25 October moves to 09:00 (was 08:12), and its note had the 50-minute daily shift of the tide backwards; that is fixed.
+- **The battle's text.** It said the stream "reverses every three hours"; it reverses about every six. The opening line "The water did most of the work" is gone, and the paragraph now gives plain facts. The Current row said the stream ran "11.5 knots at high tide", but it is fastest midway through each flood and ebb, not at high water. That row, the "ten knots and more" line and the ebb scene's "four knots" now give the hindcast's numbers.
+- **Code.** The Action header now reads the stream through one function, `btStreamOf`, for both the Channel days and Myeongnyang.
+
+**Checks**
+- **Audit:** 33 hulls, 0 problems. A new rule catches any day whose stream was typed in with no record behind it. Run against the previous `battles.json`, it reports exactly the 5 old Myeongnyang days.
+- **Frames:** only `action-myeongnyang` moved (1.43%). The header now reads "flood 2.8 kn NW, derived" and wraps the date onto two lines, and the anchored Korean ships' wakes are drawn at the lower rate. I looked at it and accepted it with a written reason. The two control frames, `action-night` and `shipwright`, are pixel-identical. I didn't recapture the other 63 frames, because nothing outside the Action reads this data.
+- **Rule 0** (the ebb scene): it reads as a rendered world. Three things you can read off it: the strait winding south-east between green hills, the five Korean ships in a row across the basin with the Japanese crowded off the headland, and "ebb 1.9 kn SE" in the header.
+
+**Still open:** reading the paper itself, which would settle whether the times are Korean Standard Time or local, and would let 25 October carry a stream of its own. The basin rate needs real depths for both cross-sections. No camera view can yet be aimed at the neck. The page's first-load budget now has 4,559 bytes of headroom.
+2026-12-02 07:44:20  round finished; HEAD is 062760ec Round 420: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 74027 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-02 07:54:20  round starting
+Round 421 is done and live (stamp 1796228040, read at 08:18). Your second list is still fully worked, so this round took the first item on r420's queue: a way to aim the Action's camera.
+
+**What changed**
+- **Aiming a frame.** `&ct=<lon>,<lat>` points the Action's camera at a fixed place, and `&ct=fire` points it at the middle of the fireship line as it drifts. The existing `cb`, `cd` and `ch` then set bearing, distance and height around that point. Until now the camera always circled the first fleet's centre. The fireships, 700 m from that centre, and the neck of Myeongnyang, 1.4 km from it, could only be seen from far enough back to include the fleet.
+- **Shadows.** The shadow map is now centred on the new target too. Otherwise a subject 1.4 km away would sit outside the shadowed area.
+- **New audit rule.** For every campaign day it reads the elevation at the enemy's position two ways: through the new targeting and directly from the elevation data. I tested it by flipping the east–west sign on a second server, as a deliberate fault. It caught that on all eight days, and the mirrored neck landed on land 7.6 m high. On the real code, the only problems are the two false ones every Action audit reports.
+- **New baseline, `action-neck`.** It looks down the strait from 2 km north-west of the neck at mid-morning, 26 October 1597. Rule 0, from the full frame:
+  - The strait narrows to the neck at the centre, between green hills, with islands and open sea beyond.
+  - The sun's glitter runs straight down the strait, with the sun 31° up in the south-east.
+  - The Japanese vanguard lies in the basin at lower left, and the header shows a 2.8-knot flood setting north-west.
+
+**Ratchet**
+- I captured only the frames this change could affect. `action-night`, `action-myeongnyang` and `shipwright` came out pixel-identical to their baselines.
+- The other 63 frames were not captured: none of them uses the new camera parameter or the code it changed.
+- First paint is 3,896 bytes under budget.
+
+**What the close frames showed, queued for r422 in HANDOFF.md**
+1. **The neck's water looks the same as the basin's.** The model has one stream rate for the whole battle. KHOA's hindcast puts the flood through the neck at 7.8 knots, nearly three times the basin's rate. That rate and the race it would raise are not drawn there.
+2. **The fireship smoke breaks down up close.** At 160 m it is drawn as large soft brown blobs. At 1,500 m it reads correctly as black plumes.
+
+Not done: `ct` cannot target a ship by name, and r412's items 2–4 are still open.
+2026-12-02 08:19:14  round finished; HEAD is 0e692111 Round 421: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 77810 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-02 08:29:14  round starting

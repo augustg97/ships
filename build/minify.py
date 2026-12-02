@@ -25,9 +25,11 @@ SPACES BETWEEN TOKENS GO (round 383): first paint stood at 8.58 MB of 8.6, and t
 operators were about 70 KB of it. They are dropped in code only, never inside a string, template,
 regex or shader, and kept wherever the two neighbours could read as one token.
 
-⚠ NEWLINES ARE KEPT. Joining lines would need automatic-semicolon-insertion analysis to be
-safe, and the byte saving from removing them is small next to the comments. Not worth the risk
-of a fault that appears only on one code path.
+⚠ NEWLINES ARE KEPT, except after ; { and , in code (round 422). Joining lines in general would
+need automatic-semicolon-insertion analysis. But ASI only ever inserts a semicolon where a line
+break separates two tokens that cannot continue each other, and a token after ; { or , always can,
+so a break after one of those three changes nothing. First paint stood 2,461 bytes over. Proved
+by parsing every published file both ways (acorn) and comparing the trees: build/staging/r422/ast.js.
 """
 import re
 
@@ -125,6 +127,9 @@ def minify_js(src: str) -> str:
                 i += 1
                 continue
 
+        if c == '\n' and out and out[-1] and out[-1][-1] in ';{,' and len(out[-1]) == 1:
+            i += 1                                       # after ; { or , in code, a line break is nothing (round 422)
+            continue
         out.append(c)
         if not c.isspace():
             prev = c

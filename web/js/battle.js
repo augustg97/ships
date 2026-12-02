@@ -121,7 +121,12 @@ function btInit() {
                 uWakePose: { value: Array.from({ length: BT_WAKES }, () => new THREE.Vector4()) }, uWakeBody: { value: Array.from({ length: BT_WAKES }, () => new THREE.Vector4()) }, uWakeN: { value: 0 }, uWakeHub: { value: new THREE.Vector3() }, uWakeGrid: { value: new THREE.DataTexture(new Uint8Array(64 * 64 * 4), 64, 64) }, uWakeTab: { value: new THREE.DataTexture(new Float32Array(BT_WAKES * 2 * 4), BT_WAKES, 2, THREE.RGBAFormat, THREE.FloatType) },   // the two seas share one program: a uniform one of them leaves out is the other's
                 uDepth: { value: null }, uAnchor: { value: new THREE.Vector2() }, uSeaLevel: { value: 0 }, uFire: { value: Array.from({ length: BT_FIRE }, () => new THREE.Vector4(0, 0, 0, 0)) },   // ⚠ a Vector4's w defaults to 1: a fire at the origin   // r396: the sea ends where the shore's raster is land
                 uHasDepth: { value: 0 }, uShoreB: { value: new THREE.Vector4() },
-                uShoreW: { value: null }, uBW: { value: new THREE.Vector4() } },   // r407: BTSHORE's wide patch; uBW all 0 is none
+                uShoreW: { value: null }, uBW: { value: new THREE.Vector4() },   // r407: BTSHORE's wide patch; uBW all 0 is none
+                /* r422: the stream's field (btStreamField): R is the rate over the day's, over 4; uStreamB the corner, the span and the
+                   day's rate in m/s, its z 0 where there is no field; uStreamTo the day's set */
+                uStream: { value: (() => { const t = new THREE.DataTexture(new Uint8Array(STRM_N * STRM_N * 4), STRM_N, STRM_N);   // R the rate, GB the direction
+                  t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })() },
+                uStreamB: { value: new THREE.Vector4() }, uStreamTo: { value: new THREE.Vector2(0, 1) } },
   }));
   BT.sea.rotation.x = -Math.PI / 2; BT.sea.frustumCulled = false; BT.sea.receiveShadow = true;
   /* after the open-hull depth plug (renderOrder 1), so the sea cannot render inside an
@@ -379,8 +384,10 @@ function btSetDay() {
        + '. ' + (BT.spec.tideProvenance || '') : '');
     /* r415: a stream derived from the sailing directions (tide.s) says how on the wind chip; streamProvenance, like the tide's, is
        in provenance.json on the published site, so this is drawn again once it is merged */
+    const PK = BT.strm && BT.strm.day === d ? btStreamPeak() : null;
     document.getElementById('btWind').title = ST ? 'The ' + ST[0] + ' began at ' + ST[1] + ' sun time and turns at '
-      + ST[2] + '.\n\n' + (BT.spec.streamProvenance || '') : '';
+      + ST[2] + '.' + (PK ? ' It runs ' + d.ck + ' kn here and ' + (PK.ms / KN).toFixed(1) + ' kn where it runs fastest.' : '')
+      + '\n\n' + (BT.spec.streamProvenance || '') : '';
   }; BT.curDay = d; chip();
   /* ⚠ APP is a script-scope const in app.js, not a window property (the FROZEN trap): window.APP is undefined */
   if (typeof APP !== 'undefined' && APP.loadProvenance) APP.loadProvenance().then(() => { if (BT.curDay === d) chip(); });
@@ -402,6 +409,7 @@ function btSetDay() {
   BT.dayLonR = d.lon * Math.PI / 180; BT.dayLatR = d.lat * Math.PI / 180;
   if (BT.land) BT.land.material.uniforms.uDay.value.set(BT.dayLonR, BT.dayLatR);
   BT.sea.material.uniforms.uAnchor.value.set(BT.dayLonR, BT.dayLatR);
+  btStreamField(d); BT.chip = chip; chip();   // r422: the field, and the chip that names its fastest water
   const FL = BT.spec.fleets;
   let gaugeFleet = engSep > 0 ? FL[1] : FL[0];
   BT.gauge = gaugeFleet.name + ' holds the weather gauge';
@@ -605,6 +613,113 @@ function btTarget() {
   const R = 6371000.0, lat = T.lat * Math.PI / 180;
   return [-(T.lon * Math.PI / 180 - BT.dayLonR) * R * Math.cos(lat), (lat - BT.dayLatR) * R];
 }
+/* ── r422: THE STREAM RUNS FASTER WHERE THE STRAIT IS NARROWER ─────────────────────────────────────────────────────────────────
+   The day's rate (ck) is the stream in the basin at the day's anchor. The water that passes the basin passes the neck, so where the
+   strait narrows it runs faster, and it turns with the channel. The field is the flow of an ideal fluid of one depth through the
+   wet cells of the shore raster: a potential phi with laplacian 0 on the water, no flow through land, and the day's stream, uniform
+   along its set, where the grid's edge is water. The velocity is grad phi, scaled so the anchor runs at ck. It is r420's step from
+   the neck's rate to the basin's (335 m against 920 m, equal depths) taken at every point, with islands that split the flow and
+   bends that turn it. Only a battle whose record makes its stream a flow through a strait has one (`streamSections`); off Calais
+   the stream is the Channel's tide, set along an open coast.
+   BT.strm.F holds the rate over ck on 128 cells of 50 m square about the anchor, and D its direction; SEA_FRAG reads both as
+   uStream to draw the race. Solved by successive over-relaxation, red and black, until the largest change is under a millimetre. */
+const STRM_N = 128, STRM_CELL = 50;
+const STRM_CACHE = new Map();
+function btStreamField(d) {
+  const sp = BT.spec, U = BT.sea && BT.sea.material.uniforms;
+  BT.strm = null;
+  if (U && U.uStreamB) U.uStreamB.value.set(0, 0, 0, 0);
+  if (!sp || !sp.streamSections || !d || !BT.shoreGrid || !(BT.curMs > 0)) return null;
+  const N = STRM_N, C = STRM_CELL, x0 = -N * C / 2, to = BT.curTo, sx = -Math.sin(to), sz = Math.cos(to);
+  const key = [sp.id, d.lon, d.lat, to].join();
+  let S = STRM_CACHE.get(key);
+  if (!S) {
+    const R = 6371000.0, lonA = d.lon * Math.PI / 180, latA = d.lat * Math.PI / 180;
+    const wet = new Uint8Array(N * N), P = new Float64Array(N * N);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const x = x0 + (i + 0.5) * C, z = x0 + (j + 0.5) * C, lat = latA + z / R;
+      const e = btShoreElev((lonA - x / (R * Math.max(0.05, Math.cos(lat)))) * 180 / Math.PI, lat * 180 / Math.PI);
+      const k = j * N + i; wet[k] = e <= 0 ? 1 : 0; P[k] = x * sx + z * sz;   // the uniform stream's potential, the edge's condition and the start
+    }
+    const om = 2 / (1 + Math.sin(Math.PI / N));
+    let it = 0, big = 1;
+    for (; it < 4000 && big > 1e-3; it++) {
+      big = 0;
+      for (let c = 0; c < 2; c++) for (let j = 1; j < N - 1; j++) for (let i = 1 + ((j + c) & 1); i < N - 1; i += 2) {
+        const k = j * N + i; if (!wet[k]) continue;
+        let a = 0, n = 0;
+        if (wet[k - 1]) { a += P[k - 1]; n++; } if (wet[k + 1]) { a += P[k + 1]; n++; }
+        if (wet[k - N]) { a += P[k - N]; n++; } if (wet[k + N]) { a += P[k + N]; n++; }
+        if (!n) continue;
+        const dp = om * (a / n - P[k]); P[k] += dp; if (Math.abs(dp) > big) big = Math.abs(dp);
+      }
+    }
+    /* the velocity, cell by cell, from the wet neighbours on each axis */
+    const F = new Float32Array(N * N), Dx = new Float32Array(N * N), Dz = new Float32Array(N * N);
+    const g = (k, o, ok) => ok && wet[k + o] ? 1 : 0;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const k = j * N + i; if (!wet[k]) continue;
+      const l = g(k, -1, i > 0), r = g(k, 1, i < N - 1), b = g(k, -N, j > 0), t = g(k, N, j < N - 1);
+      const gx = l + r ? ((r ? P[k + 1] : P[k]) - (l ? P[k - 1] : P[k])) / ((l + r) * C) : 0;
+      const gz = b + t ? ((t ? P[k + N] : P[k]) - (b ? P[k - N] : P[k])) / ((b + t) * C) : 0;
+      F[k] = Math.hypot(gx, gz); if (F[k] > 0) { Dx[k] = gx / F[k]; Dz[k] = gz / F[k]; }
+    }
+    /* a land cell takes its wet neighbours' mean, so the texture's filtering does not pull the race down at the bank */
+    const fill = wet.slice();
+    for (let pass = 0; pass < 3; pass++) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const k = j * N + i; if (fill[k]) continue; let a = 0, ax = 0, az = 0, n = 0;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        const ii = i + di, jj = j + dj, q = jj * N + ii; if (ii < 0 || jj < 0 || ii >= N || jj >= N || !fill[q] || fill[q] === 3 + pass) continue;
+        a += F[q]; ax += Dx[q]; az += Dz[q]; n++;
+      }
+      if (n) { F[k] = a / n; const m = Math.hypot(ax, az) || 1; Dx[k] = ax / m; Dz[k] = az / m; fill[k] = 3 + pass; }
+    }
+    S = { F, Dx, Dz, wet, N, x0, cell: C, it, resid: big };
+    const f0 = btStrmLerp(S, S.F, 0, 0);
+    if (!(f0 > 0)) return null;
+    for (let k = 0; k < N * N; k++) F[k] /= f0;                       // the anchor runs at the day's rate
+    STRM_CACHE.set(key, S);
+  }
+  BT.strm = Object.assign({ day: d }, S);
+  if (U && U.uStream) {
+    const T = U.uStream.value, px = T.image.data;
+    for (let k = 0; k < N * N; k++) {
+      px[k * 4] = Math.round(Math.min(1, S.F[k] / 4) * 255);
+      px[k * 4 + 1] = Math.round((S.Dx[k] * 0.5 + 0.5) * 255); px[k * 4 + 2] = Math.round((S.Dz[k] * 0.5 + 0.5) * 255); px[k * 4 + 3] = 255;
+    }
+    T.needsUpdate = true;
+    U.uStreamB.value.set(x0, x0, N * C, BT.curMs); U.uStreamTo.value.set(sx, sz);
+  }
+  return BT.strm;
+}
+function btStrmLerp(S, A, x, z) {
+  const N = S.N, u = Math.min(N - 1.001, Math.max(0, (x - S.x0) / S.cell - 0.5)), v = Math.min(N - 1.001, Math.max(0, (z - S.x0) / S.cell - 0.5));
+  const i = u | 0, j = v | 0, fu = u - i, fv = v - j;
+  return (A[j * N + i] * (1 - fu) + A[j * N + i + 1] * fu) * (1 - fv) + (A[(j + 1) * N + i] * (1 - fu) + A[(j + 1) * N + i + 1] * fu) * fv;
+}
+/* r422: the stream's rate in m/s at a point in the day's local metres: the field where there is one, the day's rate where there is not */
+function btStreamAt(x, z) {
+  const S = BT.strm;
+  if (!S) return BT.curMs;
+  const u = (x - S.x0) / S.cell - 0.5, v = (z - S.x0) / S.cell - 0.5;
+  if (u < 0 || v < 0 || u > S.N - 1 || v > S.N - 1) return BT.curMs;
+  return BT.curMs * btStrmLerp(S, S.F, x, z);
+}
+/* r422: the stream's velocity [west, north] in m/s at a point: the field's rate along its direction, or the day's stream uniform */
+function btStreamVel(x, z) {
+  const S = BT.strm, u = btStreamAt(x, z);
+  if (!S || x < S.x0 || z < S.x0 || x > -S.x0 || z > -S.x0) return [-Math.sin(BT.curTo) * u, Math.cos(BT.curTo) * u];
+  const dx = btStrmLerp(S, S.Dx, x, z), dz = btStrmLerp(S, S.Dz, x, z), m = Math.hypot(dx, dz) || 1;
+  return [dx / m * u, dz / m * u];
+}
+/* r422: the fastest the day's stream runs in the field, and where */
+function btStreamPeak() {
+  const S = BT.strm; if (!S) return null;
+  let k = -1; const M = 16;
+  for (let j = M; j < S.N - M; j++) for (let i = M; i < S.N - M; i++) { const q = j * S.N + i; if (S.wet[q] && (k < 0 || S.F[q] > S.F[k])) k = q; }
+  if (k < 0) return null;
+  return { ms: BT.curMs * S.F[k], x: S.x0 + (k % S.N + 0.5) * S.cell, z: S.x0 + ((k / S.N | 0) + 0.5) * S.cell };
+}
 /* r420: [which stream, the sun time it began, the sun time it turns], or null where the day's stream has no record */
 function btStreamOf(d) {
   const s = d && (d.stream || (d.tide && d.tide.s));
@@ -775,6 +890,7 @@ function btShoreLoad(battle) {
       U.uRockS.value.fromArray(pal.rockS); U.uBare.value.fromArray(pal.bare);
       U.uShoreHi.value = pal.shoreHi;
       BT.land.visible = true;
+      if (BT.curDay) { btStreamField(BT.curDay); if (BT.chip) BT.chip(); }   // r422: the field needs the raster
       BT.shoreReady = true;
       /* re-place onto grounded-checked stations: a snap under ?frozen so the capture is the
          constrained picture; a re-target live, so ships sail clear rather than teleport.
@@ -1120,4 +1236,4 @@ function btStepSmoke(dt, windTo) {
 }
 
 addEventListener('resize', btResize);
-window.SHIPS_BT = { btTarget, btStreamOf, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };
+window.SHIPS_BT = { btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };

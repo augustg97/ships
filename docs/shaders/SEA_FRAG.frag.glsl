@@ -68,6 +68,11 @@ uniform vec2  uAnchor;         // lon, lat of the patch's origin, RADIANS
 uniform float uSeaLevel;       // metres relative to today, for deep time
 uniform float uHasDepth;       // 0 in the Shipwright, where there is no globe behind the water
 #ifdef BT_TIDE
+#ifdef BT_TIDE
+uniform sampler2D uStream;     // r422: R the stream's rate over the day's, over 4; GB its direction (battle.js btStreamField)
+uniform vec4 uStreamB;         // its corner (x, z), its span, and the day's rate in m/s; span 0 where there is no field
+uniform vec2 uStreamTo;        // the day's set, a unit vector in local metres: the axis the race's patterns run along
+#endif
 uniform vec4 uFire[8];         // r417: the Action's fireships: the centre of each one's flames, and w 1 where she burns
 #endif
 
@@ -342,6 +347,61 @@ void main(){
   }
 #endif
   wn = normalize(wn - vec3(wakeS.x, 0.0, wakeS.y));     // both are small: the swell's slopes and the wakes' add
+  /* ── r422: THE RACE, WHERE THE STREAM RUNS FASTEST ──────────────────────────────────────────────────────────────────────────────
+     U is the stream here in m/s and sd its direction (btStreamField: an ideal fluid's flow through the strait). A stream over
+     about a metre a second over a rough bed is turbulent to the surface, and three things show on it.
+     (1) Standing waves. A wave whose phase speed upstream equals the stream stands still over the ground: c = sqrt(g / k) = U, so
+     its length is 2 pi U^2 / g, 10 m at 4 m/s and 4.7 m at 2.7. They stand in patches, crests across the set.
+     (2) Boils: water welling up from the bed spreads in smooth patches some tens of metres across that drift down with the stream.
+     (3) Foam in streaks along the set, drifting at the stream's speed.
+     How rough, how much foam and how many boils are drawn, not measured: the unresolved slope rises as (U - 0.8)^2 to that of a
+     force-7 sea at 4 m/s, and foam covers up to a tenth of the race. Until r422 the neck's water was the basin's. */
+  float raceS2 = 0.0, raceFoam = 0.0, raceAk = 0.0;
+  vec2 raceN = vec2(0.0);
+#ifdef BT_TIDE
+  if (uStreamB.z > 0.0) {
+    vec2 su = (vRest - uStreamB.xy) / uStreamB.z;
+    if (su.x > 0.0 && su.y > 0.0 && su.x < 1.0 && su.y < 1.0) {
+      vec4 sT = texture2D(uStream, su);
+      float U = sT.r * 4.0 * uStreamB.w;
+      float r = smoothstep(1.0, 3.5, U);
+      if (r > 0.0) {
+        /* ⚠ THE PHASES RUN ALONG THE DAY'S AXIS (uStreamTo), NOT THE LOCAL DIRECTION. dot(position, a direction that varies) moves
+           by the position's length times the turn, 24 m a degree a kilometre from the anchor, and the texture's 8-bit directions
+           step by half a degree: the first version drew the race as contour lines. The local direction (GB) tilts the normals only. */
+        vec2 sd = uStreamTo, sc = vec2(-sd.y, sd.x), sl = normalize(sT.gb * 2.0 - 1.0 + vec2(1e-4, 0.0));
+        float al = dot(vRest, sd), ac = dot(vRest, sc);
+        float sAl = abs(dot(sd, hv)) * fr + abs(dot(sd, vec2(-hv.y, hv.x))) * px;   // a pixel's reach along the set
+        float sAc = abs(dot(sc, hv)) * fr + abs(dot(sc, vec2(-hv.y, hv.x))) * px;   // and across it
+        /* the water's drift, as two layers 20 s out of step, each carried at the local rate and faded out before the shear between a
+           fast and a slow line of water can stretch it: the same picture at any hour of the clock */
+        float ph1 = fract(uTime / 20.0), ph2 = fract(uTime / 20.0 + 0.5), wt = abs(2.0 * ph1 - 1.0);
+        float a1 = al - U * ph1 * 20.0, a2 = al - U * ph2 * 20.0 + 37.0;
+        /* (2) boils, 60 m by 40, drifting */
+        float bS = 1.0 - smoothstep(10.0, 40.0, max(sAl, sAc));
+        float bN = bS > 0.0 ? mix(noise(vec2(a1 / 60.0, ac / 40.0) + 3.7), noise(vec2(a2 / 60.0, ac / 40.0) + 8.1), wt) : 0.5;
+        float calm = bS * smoothstep(0.60, 0.72, bN);
+        /* (3) streaks along the set, 4 m wide and 120 long, wandering 15 m either way over 200 m as the eddies push them;
+           unresolved, their share of the surface */
+        float tS = 1.0 - smoothstep(2.0, 8.0, sAc);
+        float st = 0.5;
+        if (tS > 0.0) {
+          float m1 = ac + 30.0 * (noise(vec2(a1 / 200.0, ac / 80.0) + 2.1) - 0.5), m2 = ac + 30.0 * (noise(vec2(a2 / 200.0, ac / 80.0) + 6.4) - 0.5);
+          st = mix(fbm(vec2(a1 / 120.0, m1 / 4.0)), fbm(vec2(a2 / 120.0, m2 / 4.0) + 5.3), wt);
+        }
+        raceFoam = r * mix(0.08, smoothstep(0.58, 0.78, st) * 0.4, tS) * (1.0 - calm);
+        /* (1) standing waves, fixed over the ground, between the two lengths a quarter of a metre a second apart that bracket U */
+        float n = floor(U / 0.25), t = U / 0.25 - n;
+        float k1 = 9.81 / max(n * n * 0.0625, 0.5), k2 = 9.81 / ((n + 1.0) * (n + 1.0) * 0.0625);
+        float c = mix(cos(k1 * al), cos(k2 * al), t), seen = 1.0 - smoothstep(0.9, 5.0, k2 * sAl);
+        float wPatch = smoothstep(0.35, 0.75, noise(vec2(al / 90.0, ac / 30.0) + 11.0));
+        raceAk = 0.22 * r * wPatch * (1.0 - calm);
+        raceN = -sl * raceAk * c * seen;
+        raceS2 = 0.006 * max(U - 0.8, 0.0) * max(U - 0.8, 0.0) * (1.0 - 0.85 * calm) + 0.5 * raceAk * raceAk * (1.0 - seen * seen);
+      }
+    }
+  }
+#endif
   vec2 rp = vP.xz * 0.42;
   float rippleFade = 1.0 - smoothstep(uRip * 0.22, uRip, dist);
   float rs = (0.10 + 0.030 * uWind) * rippleFade * (1.0 - 0.6 * air);
@@ -349,6 +409,7 @@ void main(){
      multiplied by nought over most of the sea; what is drawn is the same to a level in 255. */
   vec3 N = wn;
   if (rs > 0.0) N = normalize(wn + vec3((fbm(rp + vec2(drift, drift * 0.4)) - 0.5) * rs, 0.0, (fbm(rp * 2.9 - vec2(drift * 1.7, 0.0)) - 0.5) * rs));
+  if (raceAk > 0.0) N = normalize(N + vec3(raceN.x, 0.0, raceN.y));   // r422: the race's standing waves
 
   /* ── WATER COLOUR IS TRANSMITTED, NOT REFLECTED ────────────────────────────────────
      Deep water is dark because almost nothing comes back. What little does is the blue-green
@@ -378,7 +439,7 @@ void main(){
      glitter. The waves and the ripple drawn above hold some of it, and s2 is the rest: what is finer than a pixel. A third
      of it is capillary waves that no wave here stands for (class); water full of bubbles is smoother (class). */
   float s2all = 0.003 + 0.00512 * uWind;
-  float s2 = min((max(s2all - shownS - 0.030 * rs * rs, 0.33 * s2all)) * (1.0 - 0.65 * air) + lost, 0.25);
+  float s2 = min((max(s2all - shownS - 0.030 * rs * rs, 0.33 * s2all)) * (1.0 - 0.65 * air) + lost + raceS2, 0.25);   // r422: and the race's
   float nv = max(dot(N, V), 0.0);
   float fres = 0.02 + 0.98 * pow(1.0 - min(1.0, sqrt(nv * nv + 0.5 * s2)), 5.0);
   /* r401: the sky it reflects is the sky that is drawn over it (skyClear, ATMO), and all of it that Fresnel returns. Until r401 the
@@ -419,7 +480,7 @@ void main(){
   float streakFade = 1.0 - smoothstep(uRip * 0.35, uRip * 1.2, dist);
   float foam = capFoam(uWind, crest / max(sqrt(varAll), 0.02), varSeen / max(varAll, 1e-6), patchN, patchSeen);
   if (foam > 2e-5) foam *= streakFade > 0.0 ? mix(0.485, smoothstep(0.36, 0.62, fbm(vP.xz * 0.9 + vec2(drift * 1.2, 0.0))), streakFade) : 0.485;
-  col = mix(col, vec3(0.86, 0.90, 0.92) * sunless, clamp(foam, 0.0, 0.9));
+  col = mix(col, vec3(0.86, 0.90, 0.92) * sunless, clamp(foam + raceFoam, 0.0, 0.9));   // r422: and the race's
 
   /* ── THE WHITE OF THEIR WAKES, summed above with their waves ── */
   w = clamp(w, 0.0, 0.85);
