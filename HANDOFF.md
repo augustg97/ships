@@ -33746,3 +33746,51 @@ Also Laughton, *State Papers relating to the Defeat of the Spanish Armada* (Navy
 - **Witness, not a baseline:** `calais6` (`#v=action&bt=armada&day=7&cb=15&cd=1500&ch=11`), 6 August at 17:00. It was captured before (`run0/`, r413's battles.json swapped in and restored) and after (`run1/`): 0.019% of pixels change, all in the beach band. The sand under the Calais shore is a few metres narrower at −2.89 m (`wit/calais6-ba.png`, old above). The chip reads "water 2.9 m below mean level, falling, derived".
 - **Not captured:** the other 66 frames. Nothing else reads the battles' `tide`.
 - Live stamp **1796208187**, read at 02:46 at https://augustg97.github.io/ships/index.html. The live battles.json carries the three new heights (−2.89, +2.92, −1.07).
+
+## Round 415 — 2026-12-02 — The tidal stream off Calais and Gravelines now runs on the three days that carry a tide, and it comes from the sailing directions. At half past eleven on the night of 7 August the flood was setting ENE at 2.4 knots, two hours after it began. That is the stream the record says the fireships were sent down on. At five in the afternoon of 6 August the ebb was setting WSW at 1.7 knots. At nine in the morning of 8 August, off Gravelines, the ebb was setting west at 1.4 knots, with the turn to the flood at 10:18. On 6 and 7 August both fleets lie at anchor, as Howard's Relation says, and each ship lies head to the stream. Until this round they lay on the track's bearing, which off Calais was south, toward the shore. The weather-gauge line is unchanged: the stream replaces it only at Myeongnyang, where the record makes the stream the contest.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r414's item 1 (the tidal stream off Calais). It opened at 02:56 with 5.8 GB free and a load of 2.8.
+
+**THE SOURCE.** NGA Pub. 191, *Sailing Directions (Enroute) English Channel*, 16th ed. (2010), a US government publication on govinfo.gov (`build/staging/r415/dl6/pub191.pdf`, text in `pub191raw.txt`). It gives the French side, which r414 could not find:
+- §6.21, Calais, 0.5 mile NW of the jetty heads: the flood runs ENE from 2 h 45 min before HW and the ebb WSW from 3 h 30 min after it, at 3 kn and 2 kn at springs.
+- §6.26, off Gravelines: the east-going flood is strongest about local HW and the west-going ebb about 5 h before it, at 1.7 to 2.2 kn.
+- §6.24, Dunkerque, 0.5 mile off the jetties: the flood ENE from HW −2 h 30 min, strongest 10 min before HW at 2 kn; slack about HW +3 h; the ebb WSW, strongest from HW +4 h 50 min to +5 h 50 min at 1.7 kn.
+- §6.20 (Cap Gris-Nez, HW Dover −2 h and +3 h 45 min, 4 kn) and §6.22 (the Flemish banks offshore, where the stream turns slowly anticlockwise) are not used.
+Sources that failed: the DREAL Hauts-de-France POLMAR sheet, Ifremer's copy of Sentchev et al. 2009, HAL and the Southampton thesis all refuse scripts with 403s. The 1878 *Channel Pilot* (archive.org `channelpilotptn03changoog`) describes the Strait's intermediate tide but gives no rates off Calais, and its hourly table did not survive OCR.
+
+**THE MODEL** (`Research/tide-establishment.py`, `STREAMS` and `stream_at`).
+1. Each port carries four hours, counted from its own HW: when the flood begins, when it is strongest, when the ebb begins and when it is strongest. Any hour the text does not give is put halfway between its neighbours. At Gravelines that puts the flood's start at HW −2 h 30 min, the hour §6.24 gives for Dunkerque.
+2. Between those hours the rate follows a quarter sine, up from nought and back down to it.
+3. The spring rate is scaled by the day's range divided by the port's mean spring range (PMVE − BMVE). The Calais text gives no neap rate.
+4. The hours are counted from the high water of the same M2+S2 model that gives the height, so the stream and the height share one clock.
+5. Each day gets `cs` (the set, degrees toward), `ck` (knots), and `tide.s` = [which stream, when it began, when it turns], in sun time. The Action has drifted hulls by `cs`/`ck` since r158.
+6. **The three days:**
+   - 6 Aug, 17:00: the ebb, 247.5°, 1.7 kn, from 14:36 to 20:46, on a range of 5.78 m.
+   - 7 Aug, 23:30: the flood, 67.5°, 2.4 kn, from 21:33 to 03:48, on a range of 6.37 m.
+   - 8 Aug, 09:00, Gravelines: the ebb, 270°, 1.4 kn, from 04:05 to 10:18.
+
+**THE ENGINE** (`web/js/battle.js`).
+1. **The gauge line.** The stream replaces "X holds the weather gauge" only when the battle carries `streamGauge`, which Myeongnyang now does. At Gravelines the gauge line stays, as r414 required.
+2. **Anchored ships.** `anc: [0, 1]` is set on 6 and 7 August. Howard's Relation (Laughton I, p. 15) has the Spanish fleet "came to an anchor" between Calais and the cliffs, "and our English fleet anchored short of them within culverin shot".
+3. **How an anchored ship lies** (`btRides`). She lies head to the sum of two pulls: the stream's, 1025·U², and the wind's, 1.2·V² on three times the area. The factor of three is an assumption, not a source, and `streamProvenance` says so. Off Calais the stream wins on both days: the bow lies at 81° on 6 August and 242° on 7 August. At Myeongnyang the stream and the wind both come from 140°, so the bow is 140°, as before. An anchored ship swings to her heading at 0.05 rad/s.
+4. **The header.** The wind chip reads "flood 2.4 kn ENE, derived" or "ebb 1.4 kn W, derived" where the stream is derived. Its tooltip gives when the stream began and when it turns, followed by `streamProvenance`, which is published in provenance.json and drawn again once it is merged. Myeongnyang's authored stream still reads "tide N kn".
+
+**AUDIT.** The new rule A-STREAM convicts four faults: a derived tide with no stream; a stream with no `streamProvenance`; a `btSetDay` that does not check `streamGauge`; and a `btFrame` that does not swing anchored ships to `btRides`. `a1.out` (headed Metal, :8149, the final tree): **33 hulls, 0 problems**. Proven against the planted fault: `a2.out`, with r414's battles.json, gives exactly 3 problems, "A-STREAM a tide with no stream" on 6, 7 and 8 Aug.
+
+**RULE 0** (`run1/calais6near.png`, `wit/calais6near.jpg`). Does this read as a rendered world rather than a chart? Yes. Three facts a viewer can read off it: (1) the Armada lies in a crescent a few kilometres off a low green shore, with the cliffs out of frame; (2) every ship lies with her bow to the east, into the ebb, and each trails a dark wake to the west where the stream runs past her; (3) the header gives a south-westerly of force 5 and the ebb at 1.7 kn WSW, derived.
+
+**NOT DONE — the first item for r416.** The anchored ships have every sail set (`wit/calais6near.jpg`). A ship at anchor has her canvas furled. The Action builds each fleet's canvas once, in `btOpen` (`furled: !!F.furled`, per fleet). A day's `anc` cannot furl it without a second, furled prototype for each model, swapped in by day. That doubles the build for the Armada's fleets, so it needs its own round and a measure of its boot cost.
+
+**FOR r416:**
+1. Furl the canvas of a fleet at anchor (above).
+2. ⚠ **First paint is 2,667 bytes under budget** (r414 left 3,556; this round's `ck`/`cs`/`anc`/`tide.s` took 889). The next field added to battles.json needs room made first.
+3. Myeongnyang's stream (`ck`/`cs`) is still authored by hand, with no `streamProvenance`. A-STREAM requires provenance only for a derived stream. r413's item 1 (the tide at Myeongnyang from a KHOA source) would give it one.
+4. r412's items 2–4.
+
+**RATCHET RECEIPT (r415, 03:22).** Predicted movers: action-gravelines and action-night, the two frames on stream days. Control: action-myeongnyang, the only other battle with a stream. Captured in one process (`build/staging/r415/cap.py`, `run1/`) and scored with r277's offline scorer.
+- **Moved, and accepted with reasons:** action-night 0.628% (mean 0.193). Both fleets swing from the track's bearing to lie head to the flood, and the header gains "flood 2.4 kn ENE, derived". action-gravelines 0.082% (0.070). The frame is frozen at t = 0, so the hulls stand on their stations and only the header moves.
+- **Control under the gate:** action-myeongnyang 0.010% (0.002).
+- **Witness, not a baseline:** `calais6` and `calais6near` (6 Aug, 17:00, at cd 1500 and 500). Before (r414 `wit/calais6-after.jpg`) the ships lay end-on to the camera, on a heading of 180°. After (`wit/calais6-ba.jpg`) they lie broadside to it, bows to the east.
+- ⚠ During the capture a tooltip-only edit to battle.js was made on the live :8149 tree. It changes no pixel, since the title attribute is not drawn.
+- **Not captured:** the other 65 frames. Nothing else reads `ck`, `anc`, `streamGauge` or `btRides`, and the other battles have no stream.
+- Live stamp **__STAMP__**.

@@ -24,6 +24,18 @@ period. The levels are today's. The hour itself comes from the record, and the r
 
   python3 Research/tide-establishment.py web/data/battles.json            prints each day's tide
   python3 Research/tide-establishment.py web/data/battles.json --write    writes `tide` into each day it applies to
+
+r415: THE TIDAL STREAM. Each port carries its stream as the sailing directions give it: NGA Pub. 191, Sailing Directions
+(Enroute) English Channel, 16th ed. (2010), §6.21 (Calais), §6.24 (Dunkerque) and §6.26 (Gravelines). They give the stream's
+set each way, the hours (from the port's own high water) at which each stream begins or runs hardest, and its rate at springs.
+  * Between those hours the rate follows a quarter sine: from nought where a stream begins to its maximum, and down again to
+    nought where the other begins. An hour the text does not give is put halfway between its neighbours.
+  * The rate scales with the day's range against the port's mean spring range, which is how a spring rate is carried to
+    another day (Admiralty practice; the Calais text gives no neap rate).
+  * The hour is counted from the high water the height model above gives on that day, so the stream and the height share
+    one clock and cannot disagree about which way the water is going.
+The day gets `cs` (the set, degrees toward) and `ck` (knots), which the Action already drifts every hull by (r158), and
+`tide.s` = [which stream, the sun time it began, the sun time it turns].
 """
 import json, math, sys
 
@@ -39,6 +51,18 @@ PORTS = {
 AGE_H = 51.0
 PATCH = {'armada': (1.55, 50.85, 2.55, 51.15)}
 R = math.pi / 180
+# r415: NGA Pub. 191 (2010). fb/eb the hours from local high water at which the flood (ENE or E-going) and ebb begin, fm/em the
+# hours at which each runs hardest, fk/ek the spring rates in knots, fs/es the sets (degrees toward). None = not given.
+STREAMS = {
+    # §6.21, 0.5 mile NW of the jetty heads: flood ENE from HW -2 h 45 min, ebb WSW from HW +3 h 30 min; 3 kn and 2 kn at springs
+    'Calais':     dict(fs=67.5, es=247.5, fb=-2.75, fm=None, eb=3.5, em=None, fk=3.0, ek=2.0, src='§6.21'),
+    # §6.26: the E flood runs hardest about local HW, the W ebb about 5 h before it; 1.7 to 2.2 kn off Gravelines
+    'Gravelines': dict(fs=90.0, es=270.0, fb=None, fm=0.0, eb=None, em=-5.0, fk=2.0, ek=2.0, src='§6.26'),
+    # §6.24, 0.5 mile off the jetties: flood ENE from HW -2 h 30 min, hardest 10 min before HW at 2 kn; slack 15 min about
+    # HW +3 h, then the ebb WSW, hardest from HW +4 h 50 min to +5 h 50 min at 1.7 kn
+    'Dunkerque':  dict(fs=67.5, es=247.5, fb=-2.5, fm=-1 / 6, eb=3.125, em=5.33, fk=2.0, ek=1.7, src='§6.24'),
+}
+PERIOD = 360 / 28.984
 
 
 def jd_greg(y, m, d):
@@ -96,6 +120,33 @@ def phases(m2, s2, age):
     return dl, (lo + hi) / 2
 
 
+def stream_at(port, t_hw, range_m):
+    """t_hw: hours since the nearest local high water (negative before it). Returns (which, set, knots, began, turns), the
+    last two in hours from the same high water."""
+    S = STREAMS[port]; T = PERIOD
+    fb, fm, eb, em = S['fb'], S['fm'], S['eb'], S['em']
+    # put every given hour in one cycle starting at the flood's beginning (or its maximum if the beginning is not given)
+    if fb is None: fb = (fm + em) / 2 if em < fm else (fm + em - T) / 2      # halfway between the ebb's max and the flood's
+    while fm is not None and fm < fb: fm += T
+    while em is not None and em < fb: em += T
+    if eb is None: eb = (fm + em) / 2
+    while eb < fb: eb += T
+    if fm is None: fm = (fb + eb) / 2
+    if em is None: em = (eb + fb + T) / 2
+    t = t_hw
+    while t < fb: t += T
+    while t >= fb + T: t -= T
+    scale = range_m / (PORTS[port]['pmve'] - PORTS[port]['bmve'])
+    if t < eb:
+        q = math.sin(math.pi / 2 * (t - fb) / (fm - fb)) if t < fm else math.cos(math.pi / 2 * (t - fm) / (eb - fm))
+        which, st, k, began, turns = 'flood', S['fs'], S['fk'] * q * scale, fb, eb
+    else:
+        q = math.sin(math.pi / 2 * (t - eb) / (em - eb)) if t < em else math.cos(math.pi / 2 * (t - em) / (fb + T - em))
+        which, st, k, began, turns = 'ebb', S['es'], S['ek'] * q * scale, eb, fb + T
+    off = t_hw - t                                       # back to hours from the caller's high water
+    return which, st, k, began + off, turns + off
+
+
 def nearest_port(lon):
     return min(PORTS, key=lambda k: abs(PORTS[k]['lon'] - lon))
 
@@ -121,22 +172,33 @@ def main():
     D = json.load(open(path))
     for b in D['battles']:
         box = PATCH.get(b['id'])
+        if box is None: continue          # a battle with no tidal patch keeps whatever stream its record authors (Myeongnyang)
         for c in b.get('campaign', []):
             if box is None: continue
             s = c.get('sun') or {}
             inside = box[0] < c['lon'] < box[2] and box[1] < c['lat'] < box[3]
             if not inside or not s.get('md') or not isinstance(s.get('h'), (int, float)) or s.get('at'):
-                c.pop('tide', None); continue
+                for k in ('tide', 'cs', 'ck'): c.pop(k, None)
+                continue
             port = nearest_port(c['lon'])
             h, rate, el, m2, s2 = tide_at(port, b['year'], s['md'][0], s['md'][1], s['h'])
             ev = hw_times(port, b['year'], s['md'][0], s['md'][1], s['h'])
+            # r415: the stream, counted from the nearest high water of the same height model, scaled by the day's range
+            hws = [e for e in hw_times(port, b['year'], s['md'][0], s['md'][1], s['h']) if e[0] == 'high water']
+            hw = min(hws, key=lambda e: abs(e[1] - s['h']))
+            ext = hw_times(port, b['year'], s['md'][0], s['md'][1], hw[1])
+            rng = hw[2] - min(v for k, _, v in ext if k == 'low water')
+            which, st, kn, began, turns = stream_at(port, s['h'] - hw[1], rng)
             phase = 'new' if el < 45 or el > 315 else 'full' if 135 < el < 225 else 'first quarter' if el < 180 else 'last quarter'
             print(f"{b['id']} {c['d']:>8} {clock(s['h'])} {port:10} h {h:+.2f} m, {'rising' if rate > 0 else 'falling'} "
                   f"{abs(rate):.2f} m/h; moon {el:.0f} deg from the sun ({phase}); "
-                  + '; '.join(f'{k} {clock(t)} {v:+.1f}' for k, t, v in ev))
+                  + '; '.join(f'{k} {clock(t)} {v:+.1f}' for k, t, v in ev)
+                  + f"; range {rng:.2f} m; the {which} sets {st:.1f} at {kn:.2f} kn, began {clock(hw[1] + began)}, turns {clock(hw[1] + turns)}")
             if write:
                 c['tide'] = {'h': round(h, 2), 'rise': 1 if rate > 0 else -1, 'port': port,
-                             'ev': [[k, clock(t), round(v, 1)] for k, t, v in ev]}
+                             'ev': [[k, clock(t), round(v, 1)] for k, t, v in ev],
+                             's': [which, clock(hw[1] + began), clock(hw[1] + turns)]}
+                c['cs'] = st; c['ck'] = round(kn, 1)
     if write:
         open(path, 'w').write(json.dumps(D, ensure_ascii=False, separators=(',', ':')))
 

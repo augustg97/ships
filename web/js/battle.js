@@ -352,7 +352,7 @@ function btSetDay() {
   document.getElementById('btDate').textContent = d.d + ' ' + btYear(BT.spec.year);
   document.getElementById('btWind').innerHTML =
     '<b>' + CARD[Math.round(d.w / 22.5) % 16] + '</b> force ' + d.f
-    + (isFinite(d.ck) ? ' · tide ' + d.ck + ' kn ' + CARD[Math.round(d.cs / 22.5) % 16] : '');
+    + (isFinite(d.ck) ? (d.tide && d.tide.s ? ' · ' + d.tide.s[0] + ' ' : ' · tide ') + d.ck + ' kn ' + CARD[Math.round(d.cs / 22.5) % 16] + (d.tide && d.tide.s ? ', derived' : '') : '');
   document.getElementById('btText').textContent = d.t;
   /* r404: the day's sun, from its date and hour (battles.json `sun`, sunProvenance); the card says where the hour came from */
   const SN = btSunOf(BT.spec, d); btSunRig(SN.dir);
@@ -370,6 +370,10 @@ function btSetDay() {
     /* r413: and the tide's: its high and low waters, and how it was derived (tideProvenance, in provenance.json on the published site) */
     + (d.tide ? '\n\nThe tide at ' + d.tide.port + ': ' + d.tide.ev.map(e => e[0] + ' ' + e[1] + ' sun time, ' + (e[2] >= 0 ? '+' : '') + e[2] + ' m').join('; ')
        + '. ' + (BT.spec.tideProvenance || '') : '');
+    /* r415: a stream derived from the sailing directions (tide.s) says how on the wind chip; streamProvenance, like the tide's, is
+       in provenance.json on the published site, so this is drawn again once it is merged */
+    document.getElementById('btWind').title = d.tide && d.tide.s ? 'The ' + d.tide.s[0] + ' began at ' + d.tide.s[1] + ' sun time and turns at '
+      + d.tide.s[2] + '.\n\n' + (BT.spec.streamProvenance || '') : '';
   }; BT.curDay = d; chip();
   /* ⚠ APP is a script-scope const in app.js, not a window property (the FROZEN trap): window.APP is undefined */
   if (typeof APP !== 'undefined' && APP.loadProvenance) APP.loadProvenance().then(() => { if (BT.curDay === d) chip(); });
@@ -397,7 +401,9 @@ function btSetDay() {
   /* in a tide race the gauge that matters is the STREAM's: it runs with whichever fleet
      it carries toward its enemy. At Myeongnyang that exchange — flood against ebb — IS
      the battle, so on a day that states a stream the card states the water, not the wind. */
-  if (BT.curMs > 0) {
+  /* r415: ONLY WHERE THE RECORD MAKES THE STREAM THE CONTEST (streamGauge). At Gravelines the record's point is the wind, and a
+     derived stream there is a fact of the water, not the gauge. */
+  if (BT.curMs > 0 && BT.spec.streamGauge) {
     const withF0 = (-Math.sin(BT.curTo)) * BT.sep.x + Math.cos(BT.curTo) * BT.sep.z > 0;
     gaugeFleet = withF0 ? FL[0] : FL[1];
     BT.gauge = 'the tide runs with the ' + gaugeFleet.name;
@@ -465,7 +471,7 @@ function btPlace(snap) {
        the ship takes the nearest afloat point back along the line to her fleet's anchor,
        which is validated water for every day. The line compresses against the coast, which
        at Salamis is not a compromise: it is the battle. */
-    const lies = btLies(s, h + s.face);
+    const lies = btAnchored(s) ? btRides() : btLies(s, h + s.face);
     if (BT.shoreGrid && !btAfloat(s, s.tx, s.tz, lies)) {
       const vx = ox - s.tx, vz = oz - s.tz;
       const len = Math.hypot(vx, vz), n = Math.max(1, Math.ceil(len / 25));
@@ -485,8 +491,21 @@ function btPlace(snap) {
       if (!clear()) { s.tx = x0; s.tz = z0; }
     }
     set.push({ s, h: lies });
-    if (snap) { s.x = s.tx; s.z = s.tz; s.hd = btLies(s, h + s.face); s.spd = s.thru = BT.way * Math.max(0, Math.cos(s.hd - h)); }
+    if (snap) { s.x = s.tx; s.z = s.tz; s.hd = lies; s.spd = s.thru = BT.way * Math.max(0, Math.cos(s.hd - h)); }
   });
+}
+
+/* r415: A SHIP AT ANCHOR LIES TO THE PULL ON HER. The stream drags on her underwater body and the wind on her topsides and rig;
+   she swings until her cable leads into the sum, so her head points into it. The pull of each is its dynamic pressure on the area
+   it meets: water 1025·U², air 1.2·V² on three times the area (a hull with her castles and rig above water presents about three
+   times her underwater profile: an assumption, not a source, and streamProvenance says so).
+   So a two-knot stream (1,050 Pa) outweighs a force-5 breeze (315 Pa) and she lies tide-rode; in slack water she lies to the wind.
+   Until r415 an anchored ship lay on the fleet's heading, which at Calais was the track's bearing, south, toward the shore. */
+function btAnchored(s) { return BT.anc.length > 0 && BT.anc.indexOf(s.side) >= 0; }
+function btRides() {
+  const w = 1025 * BT.curMs * BT.curMs, a = 1.2 * 3 * BT.tws * BT.tws, wTo = (BT.wind + 180) * Math.PI / 180;
+  const fx = -Math.sin(BT.curTo) * w - Math.sin(wTo) * a, fz = Math.cos(BT.curTo) * w + Math.cos(wTo) * a;
+  return Math.atan2(fx, -fz);                         // the bearing of -F: x is WEST, so bearing = atan2(-(-fx), -fz)
 }
 
 /* r398: a heading she can lie on. A ship with nothing but sails, put head to the wind, falls to the nearer limb of her beat; one
@@ -775,10 +794,9 @@ function btFrame(now, dt) {
   BT.ships.forEach(s => {
     /* the record can say a fleet lies to its anchors (`anc`, by side): the cable holds
        her against a stream her own oar floor could not, her way comes off, and she lies
-       as she snapped — bow on the fleet heading, which on a stream day is head to the
-       tide, which at Myeongnyang is toward the enemy. She still fights: the gunfire
-       path below never asks the helm. */
-    const anchored = BT.anc.length > 0 && BT.anc.indexOf(s.side) >= 0;
+       head to the pull of the stream and the wind together (btRides, r415). She still
+       fights: the gunfire path below never asks the helm. */
+    const anchored = btAnchored(s);
     /* steer for the station — but the helm knows the gate. If the direct course would make
        no way (a square rig ordered dead upwind), she falls to the nearer beat limb and
        holds it, which is what a helmsman with a station to windward actually does. A hull
@@ -815,6 +833,8 @@ function btFrame(now, dt) {
     while (rel < -180) rel += 360;
     if (anchored) {
       s.spd += (0 - s.spd) * Math.min(1, dt * 0.6);
+      let e = btRides() - s.hd; while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI;
+      s.hd += Math.max(-0.05 * dt, Math.min(0.05 * dt, e));                 // r415: she swings to her cable, slowly
       s.thru = BT.curMs * Math.cos(s.hd - BT.curTo + Math.PI);          // the stream goes by a ship at anchor
     } else {
       const kn = Math.min(wantKn, polarSpeed(s.P, BT.tws, rel));
@@ -949,4 +969,4 @@ function btStepSmoke(dt, windTo) {
 }
 
 addEventListener('resize', btResize);
-window.SHIPS_BT = { btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };
+window.SHIPS_BT = { btRides, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };

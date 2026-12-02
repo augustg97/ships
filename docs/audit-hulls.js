@@ -10960,6 +10960,14 @@ const tp=b.tideProvenance,nm=tp.indexOf('Not modelled');
 if(!/age of the tide/.test(nm<0?tp:tp.slice(0,nm))||(nm>=0&& /age of the tide/.test(tp.slice(nm))))
 say(bid,'A-TIDE springs on the full moon','tideProvenance must state the age of the tide as modelled (S2 lagging M2)');
 }
+for(const d of tidal)
+if(!(Array.isArray(d.tide.s)&&d.tide.s.length===3&&isFinite(d.ck)&&isFinite(d.cs)&&d.ck>=0&&d.ck<6))
+say(bid,'A-STREAM a tide with no stream',`${d.d}: tide.s ${JSON.stringify(d.tide.s)}, ck ${d.ck}, cs ${d.cs}`);
+if(tidal.some(d=>d.tide.s)&&!b.streamProvenance)say(bid,'A-STREAM a stream with no provenance','streamProvenance');
+if(SHIPS_BT.btSetDay&&!/streamGauge/.test(String(SHIPS_BT.btSetDay)))
+say(bid,'A-STREAM the stream takes the weather gauge on every day','btSetDay must ask streamGauge before replacing the gauge line');
+if(!/btRides/.test(String(SHIPS_BT.btFrame)))
+say(bid,'A-STREAM an anchored ship on the fleet heading','btFrame must swing an anchored ship to btRides');
 }
 }
 if(B.spec&&B.spec.id===b.id&&B.shoreFor===b.id&&B.shoreGrid){

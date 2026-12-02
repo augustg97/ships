@@ -206,7 +206,7 @@ const CARD=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','
 document.getElementById('btDate').textContent=d.d+' '+btYear(BT.spec.year);
 document.getElementById('btWind').innerHTML=
 '<b>'+CARD[Math.round(d.w / 22.5)%16]+'</b> force '+d.f
-+(isFinite(d.ck)?' · tide '+d.ck+' kn '+CARD[Math.round(d.cs / 22.5)%16]:'');
++(isFinite(d.ck)?(d.tide&&d.tide.s?' · '+d.tide.s[0]+' ':' · tide ')+d.ck+' kn '+CARD[Math.round(d.cs / 22.5)%16]+(d.tide&&d.tide.s?', derived':''):'');
 document.getElementById('btText').textContent=d.t;
 const SN=btSunOf(BT.spec,d);btSunRig(SN.dir);
 const el=Math.asin(SN.dir.y)*180 / Math.PI,az=(Math.atan2(-SN.dir.x,SN.dir.z)*180 / Math.PI+360)%360;
@@ -218,6 +218,8 @@ const chip=()=>{const SN=btSunOf(BT.spec,d);se.textContent=(SN.kind==='fallback'
 se.title=(SN.contested?'Contested: '+SN.contested+'\n\n':'')+(SN.src?'This hour: '+SN.src+'.\n\n':'')+(BT.spec.sunProvenance||'')
 +(d.tide?'\n\nThe tide at '+d.tide.port+': '+d.tide.ev.map(e=>e[0]+' '+e[1]+' sun time, '+(e[2]>=0?'+':'')+e[2]+' m').join('; ')
 +'. '+(BT.spec.tideProvenance||''):'');
+document.getElementById('btWind').title=d.tide&&d.tide.s?'The '+d.tide.s[0]+' began at '+d.tide.s[1]+' sun time and turns at '
++d.tide.s[2]+'.\n\n'+(BT.spec.streamProvenance||''):'';
 };BT.curDay=d;chip();
 if(typeof APP!=='undefined'&&APP.loadProvenance)APP.loadProvenance().then(()=>{if(BT.curDay===d)chip();});
 const toWind=(d.w)*Math.PI / 180;
@@ -229,7 +231,7 @@ BT.sea.material.uniforms.uAnchor.value.set(BT.dayLonR,BT.dayLatR);
 const FL=BT.spec.fleets;
 let gaugeFleet=engSep>0?FL[1]:FL[0];
 BT.gauge=gaugeFleet.name+' holds the weather gauge';
-if(BT.curMs>0){
+if(BT.curMs>0&&BT.spec.streamGauge){
 const withF0=(-Math.sin(BT.curTo))*BT.sep.x+Math.cos(BT.curTo)*BT.sep.z>0;
 gaugeFleet=withF0?FL[0]:FL[1];
 BT.gauge='the tide runs with the '+gaugeFleet.name;
@@ -271,7 +273,7 @@ const h=BT.fleetHd*Math.PI / 180;
 const ox=s.side===0?0:BT.sep.x,oz=s.side===0?0:BT.sep.z;
 s.tx=ox-(s.sx*Math.cos(h)+s.sz*Math.sin(h));
 s.tz=oz-s.sx*Math.sin(h)+s.sz*Math.cos(h);
-const lies=btLies(s,h+s.face);
+const lies=btAnchored(s)?btRides():btLies(s,h+s.face);
 if(BT.shoreGrid&&!btAfloat(s,s.tx,s.tz,lies)){
 const vx=ox-s.tx,vz=oz-s.tz;
 const len=Math.hypot(vx,vz),n=Math.max(1,Math.ceil(len / 25));
@@ -289,8 +291,14 @@ s.tx=x0-Math.sin(a)*r;s.tz=z0+Math.cos(a)*r;if(clear())break;}
 if(!clear()){s.tx=x0;s.tz=z0;}
 }
 set.push({s,h:lies});
-if(snap){s.x=s.tx;s.z=s.tz;s.hd=btLies(s,h+s.face);s.spd=s.thru=BT.way*Math.max(0,Math.cos(s.hd-h));}
+if(snap){s.x=s.tx;s.z=s.tz;s.hd=lies;s.spd=s.thru=BT.way*Math.max(0,Math.cos(s.hd-h));}
 });
+}
+function btAnchored(s){return BT.anc.length>0&&BT.anc.indexOf(s.side)>=0;}
+function btRides(){
+const w=1025*BT.curMs*BT.curMs,a=1.2*3*BT.tws*BT.tws,wTo=(BT.wind+180)*Math.PI / 180;
+const fx=-Math.sin(BT.curTo)*w-Math.sin(wTo)*a,fz=Math.cos(BT.curTo)*w+Math.cos(wTo)*a;
+return Math.atan2(fx,-fz);
 }
 function btLies(s,want){
 let rw=(want*180 / Math.PI-BT.wind)%360;
@@ -489,7 +497,7 @@ BT.cam.lookAt(cx,12,cz);
 BT.over.x+=BT.wayX*dt;BT.over.y+=BT.wayZ*dt;
 const strX=-Math.sin(BT.curTo)*BT.curMs,strZ=Math.cos(BT.curTo)*BT.curMs,hd0=BT.fleetHd*Math.PI / 180;
 BT.ships.forEach(s=>{
-const anchored=BT.anc.length>0&&BT.anc.indexOf(s.side)>=0;
+const anchored=btAnchored(s);
 const dx=s.tx-s.x,dz=s.tz-s.z,dist=Math.hypot(dx,dz);
 let wantKn=0;
 if(!anchored){
@@ -512,6 +520,8 @@ while(rel>180)rel-=360;
 while(rel<-180)rel+=360;
 if(anchored){
 s.spd+=(0-s.spd)*Math.min(1,dt*.6);
+let e=btRides()-s.hd;while(e>Math.PI)e-=2*Math.PI;while(e<-Math.PI)e+=2*Math.PI;
+s.hd+=Math.max(-.05*dt,Math.min(.05*dt,e));
 s.thru=BT.curMs*Math.cos(s.hd-BT.curTo+Math.PI);
 }else{
 const kn=Math.min(wantKn,polarSpeed(s.P,BT.tws,rel));
@@ -613,4 +623,4 @@ al.setX(i,Math.sin(Math.min(1,f*3.2)*Math.PI*.5)*(1-f));
 p.needsUpdate=true;sz.needsUpdate=true;al.needsUpdate=true;
 }
 addEventListener('resize',btResize);
-window.SHIPS_BT={btSunOf,sunDecl,closeBasins,btOpen,btClose,btFrame,btGoDay,btYear,formStation,fleetShip,btShoreElev,btElevLocal,btShoreLoad,SHORE_PALS,BT};
+window.SHIPS_BT={btRides,btSetDay,btSunOf,sunDecl,closeBasins,btOpen,btClose,btFrame,btGoDay,btYear,formStation,fleetShip,btShoreElev,btElevLocal,btShoreLoad,SHORE_PALS,BT};
