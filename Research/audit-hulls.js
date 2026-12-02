@@ -15320,6 +15320,32 @@
                 if (bad.length) say(bid, 'A-STREAMRIDE a hull off the water she is in', `${day.d}: ${bad.length} of ${B.ships.length} (${far.length} in water the field runs 5 cm/s off the day's stream); ${bad.slice(0, 4).join('; ')}`);
                 window.__STREAMRIDE = { day: day.d, ships: B.ships.length, read, held, anchored: anc.filter(a => a).length, far: far.length, bad: bad.length };
               }
+              /* r425 A-STREAMSET: where the stream is a field, the day's set (BT.curTo, which the header names and every uniform reading of
+                 the stream takes) is the field's direction at the anchor, to 1 degree, and the header's compass word is that direction's.
+                 The battle names where its record was measured (`streamAt`); that place is water, and the field there sets within half a
+                 compass quarter (22.5 degrees) of the record's set. Until r425 the day's set was the record's, the strait's axis at the
+                 neck, while the field drawn at the Korean anchor ran 21 degrees north of it on the flood and on the ebb. */
+              if (b.streamSections && B.spec && B.spec.id === b.id && B.strm) {
+                const day = b.campaign[B.day], dg = a => ((a % 360) + 540) % 360 - 180, CARD = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+                const v = SHIPS_BT.btStreamVel(0, 0), fa = Math.atan2(-v[0], v[1]) * 180 / Math.PI, set = B.curTo * 180 / Math.PI, P = [];
+                if (Math.abs(dg(set - fa)) > 1) P.push(`the day's set ${Math.round((set + 360) % 360)}° where the field at the anchor sets ${Math.round((fa + 360) % 360)}°`);
+                const word = CARD[Math.round(fa / 22.5 + 16) % 16], hdr = (document.getElementById('btWind') || {}).textContent || '';
+                if (isFinite(day.ck) && !new RegExp(' kn ' + word + '\\b').test(hdr)) P.push(`the header reads "${hdr}" where the anchor's water sets ${word}`);
+                /* the record's place is read here off the field itself, not through the app's btStreamRecordAt */
+                let RA = null;
+                if (b.streamAt) {
+                  const A = b.streamAt, R = 6371000, x = -(A.lon - day.lon) * Math.PI / 180 * R * Math.cos(A.lat * Math.PI / 180), z = (A.lat - day.lat) * Math.PI / 180 * R;
+                  const w = SHIPS_BT.btStreamVel(x, z); RA = { to: Math.atan2(-w[0], w[1]) * 180 / Math.PI, kn: Math.hypot(w[0], w[1]) / 0.514444 };
+                }
+                if (!b.streamAt) P.push('no place named for the record (streamAt)');
+                else {
+                  const e = SHIPS_BT.btShoreElev(b.streamAt.lon, b.streamAt.lat);
+                  if (!(e <= 0)) P.push(`the record's place (${b.streamAt.w}) is on land, ${e.toFixed(1)} m`);
+                  if (Math.abs(dg(RA.to - day.cs)) > 22.5) P.push(`at ${b.streamAt.w} the field sets ${Math.round((RA.to + 360) % 360)}°, ${Math.round(Math.abs(dg(RA.to - day.cs)))}° off the record's ${day.cs}°`);
+                }
+                if (P.length) say(bid, 'A-STREAMSET the set off the water', `${day.d}: ${P.join('; ')}`);
+                window.__STREAMSET = { day: day.d, set: +((set + 360) % 360).toFixed(1), anchor: +((fa + 360) % 360).toFixed(1), word, hdr, at: RA && [+((RA.to + 360) % 360).toFixed(1), +RA.kn.toFixed(2)], cs: day.cs, bad: P.length };
+              }
               /* r424 A-RANKS-ASTERN: a `ranks` fleet's rows stand astern of its own bows. Where the Action has the battle open, no ship of a
                  ranks fleet whose formation has no rows ahead (back >= 0) may have her station more than 100 m ahead of her fleet's centre,
                  along the way her fleet faces (the day's heading turned by `face`). Until r424 a faced fleet's ranks were laid astern of

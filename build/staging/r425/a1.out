@@ -1,0 +1,16 @@
+HDR ['NW force 2 · flood 2.8 kn NNW, derived', "The flood began at 06:11 sun time and turns at 12:02. It runs 2.8 kn here, setting 341°, and 8.9 kn where it runs fastest. In the neck of Uldolmok, where the hindcast was measured it sets 314° at 8.3 kn; the record's set there is 320°."]
+SET [-18.947950014084082, -18.947950014084082, 'the tide runs with the Japanese vanguard', 0]
+[
+ {
+  "id": "every ship",
+  "rule": "a ship lit by no scene",
+  "detail": "SHIPS_HULL.setLight is missing"
+ },
+ {
+  "id": "shipwright.js",
+  "rule": "water that takes no shadow",
+  "detail": "the sea of the Shipwright"
+ }
+]
+checked 33 hulls, 2 problems
+STREAMSET {"day": "Mid-morning", "set": 341.1, "anchor": 341.1, "word": "NNW", "hdr": "NW force 2 \u00b7 flood 2.8 kn NNW, derived", "at": [314, 8.35], "cs": 320, "bad": 0} STREAMRIDE {'day': 'Mid-morning', 'ships': 44, 'read': 29, 'held': 2, 'anchored': 13, 'far': 43, 'bad': 0}

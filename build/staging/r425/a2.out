@@ -1,0 +1,16 @@
+HDR ['NW force 3 · ebb 1.9 kn SSE, derived', "The ebb began at 12:02 sun time and turns at 18:37. It runs 1.9 kn here, setting 161°, and 6.1 kn where it runs fastest. In the neck of Uldolmok, where the hindcast was measured it sets 134° at 5.7 kn; the record's set there is 140°."]
+SET [161.05204998591591, 161.05204998591591, 'the tide runs with the Korean fleet', 0]
+[
+ {
+  "id": "every ship",
+  "rule": "a ship lit by no scene",
+  "detail": "SHIPS_HULL.setLight is missing"
+ },
+ {
+  "id": "shipwright.js",
+  "rule": "water that takes no shadow",
+  "detail": "the sea of the Shipwright"
+ }
+]
+checked 33 hulls, 2 problems
+STREAMSET {"day": "The ebb", "set": 161.1, "anchor": 161.1, "word": "SSE", "hdr": "NW force 3 \u00b7 ebb 1.9 kn SSE, derived", "at": [134, 5.66], "cs": 140, "bad": 0} STREAMRIDE {'day': 'The ebb', 'ships': 44, 'read': 44, 'held': 0, 'anchored': 0, 'far': 43, 'bad': 0}

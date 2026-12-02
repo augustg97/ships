@@ -364,9 +364,11 @@ function btSetDay() {
   /* r420: the day's stream record. Off Calais it rides on the height (tide.s, r415); at Myeongnyang the record is a dated hindcast
      of the stream alone (`stream`, Research/myeongnyang-stream.py), on a patch with no drawn flats to carry a height. */
   const ST = btStreamOf(d);
-  document.getElementById('btWind').innerHTML =
+  /* r425: the set the header names is BT.curTo, which on a day with a field is the field's direction at the anchor (btStreamField),
+     so the header is written in chip(), which runs again once the field is solved */
+  const windChip = () => { document.getElementById('btWind').innerHTML =
     '<b>' + CARD[Math.round(d.w / 22.5) % 16] + '</b> force ' + d.f
-    + (isFinite(d.ck) ? (ST ? ' · ' + ST[0] + ' ' : ' · tide ') + d.ck + ' kn ' + CARD[Math.round(d.cs / 22.5) % 16] + (ST ? ', derived' : '') : '');
+    + (isFinite(d.ck) ? (ST ? ' · ' + ST[0] + ' ' : ' · tide ') + d.ck + ' kn ' + CARD[Math.round(BT.curTo * 180 / Math.PI / 22.5 + 16) % 16] + (ST ? ', derived' : '') : ''); };
   document.getElementById('btText').textContent = d.t;
   /* r404: the day's sun, from its date and hour (battles.json `sun`, sunProvenance); the card says where the hour came from */
   const SN = btSunOf(BT.spec, d); btSunRig(SN.dir);
@@ -387,8 +389,12 @@ function btSetDay() {
     /* r415: a stream derived from the sailing directions (tide.s) says how on the wind chip; streamProvenance, like the tide's, is
        in provenance.json on the published site, so this is drawn again once it is merged */
     const PK = BT.strm && BT.strm.day === d ? btStreamPeak() : null;
+    /* r425: and where the record was measured (`streamAt`), the field's set and rate there beside the record's set */
+    const RA = PK ? btStreamRecordAt(d) : null, deg = a => Math.round((a % 360 + 360) % 360) + '°';
+    windChip();
     document.getElementById('btWind').title = ST ? 'The ' + ST[0] + ' began at ' + ST[1] + ' sun time and turns at '
-      + ST[2] + '.' + (PK ? ' It runs ' + d.ck + ' kn here and ' + (PK.ms / KN).toFixed(1) + ' kn where it runs fastest.' : '')
+      + ST[2] + '.' + (PK ? ' It runs ' + d.ck + ' kn here, setting ' + deg(BT.curTo * 180 / Math.PI) + ', and ' + (PK.ms / KN).toFixed(1) + ' kn where it runs fastest.' : '')
+      + (RA ? ' In ' + RA.w + ', it sets ' + deg(RA.to) + ' at ' + RA.kn.toFixed(1) + ' kn; the record\'s set there is ' + deg(d.cs) + '.' : '')
       + '\n\n' + (BT.spec.streamProvenance || '') : '';
   }; BT.curDay = d; chip();
   /* ⚠ APP is a script-scope const in app.js, not a window property (the FROZEN trap): window.APP is undefined */
@@ -718,7 +724,8 @@ function btStreamField(d) {
   BT.strm = null;
   if (U && U.uStreamB) U.uStreamB.value.set(0, 0, 0, 0);
   if (!sp || !sp.streamSections || !d || !BT.shoreGrid || !(BT.curMs > 0)) return null;
-  const N = STRM_N, C = STRM_CELL, x0 = -N * C / 2, to = BT.curTo, sx = -Math.sin(to), sz = Math.cos(to);
+  /* r425: the edge is driven along the RECORD's set (d.cs), not BT.curTo, which this function replaces with the anchor's set */
+  const N = STRM_N, C = STRM_CELL, x0 = -N * C / 2, to = d.cs * Math.PI / 180, sx = -Math.sin(to), sz = Math.cos(to);
   const key = [sp.id, d.lon, d.lat, to].join();
   let S = STRM_CACHE.get(key);
   if (!S) {
@@ -769,6 +776,13 @@ function btStreamField(d) {
     STRM_CACHE.set(key, S);
   }
   BT.strm = Object.assign({ day: d }, S);
+  /* ── r425: THE DAY'S SET IS THE WATER'S AT THE ANCHOR ─────────────────────────────────────────────────────────────────────────
+     The record's set (cs) is the strait's axis, which is where KHOA measured (streamAt, the neck). The field turns with the banks,
+     and at the Korean anchor it runs 21° off that axis, on the flood and on the ebb: 341° and 161° against 320° and 140°. Turning
+     the edge's set from 280° to 360° moves the anchor's direction by 0.4° (r425 p1.out), so the turn is the basin's shape, not
+     the edge's condition. Until r425 the header named the axis and every uniform reading of the day's stream (the gauge, the
+     way's allowance, a hull past the field's edge) took it, while the water drawn at the anchor ran 21° to the north of it. */
+  BT.curTo = Math.atan2(-btStrmLerp(S, S.Dx, 0, 0), btStrmLerp(S, S.Dz, 0, 0));
   if (U && U.uStream) {
     const T = U.uStream.value, px = T.image.data;
     for (let k = 0; k < N * N; k++) {
@@ -776,7 +790,7 @@ function btStreamField(d) {
       px[k * 4 + 1] = Math.round((S.Dx[k] * 0.5 + 0.5) * 255); px[k * 4 + 2] = Math.round((S.Dz[k] * 0.5 + 0.5) * 255); px[k * 4 + 3] = 255;
     }
     T.needsUpdate = true;
-    U.uStreamB.value.set(x0, x0, N * C, BT.curMs); U.uStreamTo.value.set(sx, sz);
+    U.uStreamB.value.set(x0, x0, N * C, BT.curMs); U.uStreamTo.value.set(sx, sz);   // the race is drawn in the neck, along the record's set
   }
   return BT.strm;
 }
@@ -813,6 +827,13 @@ function btStreamPeak() {
   for (let j = M; j < S.N - M; j++) for (let i = M; i < S.N - M; i++) { const q = j * S.N + i; if (S.wet[q] && (k < 0 || S.F[q] > S.F[k])) k = q; }
   if (k < 0) return null;
   return { ms: BT.curMs * S.F[k], x: S.x0 + (k % S.N + 0.5) * S.cell, z: S.x0 + ((k / S.N | 0) + 0.5) * S.cell };
+}
+/* r425: the field where the record was measured (the battle's `streamAt`): { w, x, z, to (degrees toward), kn }, or null */
+function btStreamRecordAt(d) {
+  const A = BT.spec && BT.spec.streamAt; if (!A || !BT.strm || !d) return null;
+  const R = 6371000.0, x = -(A.lon - d.lon) * Math.PI / 180 * R * Math.cos(A.lat * Math.PI / 180), z = (A.lat - d.lat) * Math.PI / 180 * R;
+  const v = btStreamVel(x, z);
+  return { w: A.w, x, z, to: Math.atan2(-v[0], v[1]) * 180 / Math.PI, kn: Math.hypot(v[0], v[1]) / KN };
 }
 /* r420: [which stream, the sun time it began, the sun time it turns], or null where the day's stream has no record */
 function btStreamOf(d) {
@@ -1335,4 +1356,4 @@ function btStepSmoke(dt, windTo) {
 }
 
 addEventListener('resize', btResize);
-window.SHIPS_BT = { btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };
+window.SHIPS_BT = { btStreamRecordAt, btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };

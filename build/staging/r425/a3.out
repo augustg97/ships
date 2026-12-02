@@ -1,0 +1,21 @@
+HDR ['NW force 2 · flood 2.8 kn NW, derived', 'The flood began at 06:11 sun time and turns at 12:02. It runs 2.8 kn here and 8.9 kn where it runs fastest.']
+SET [320, -18.947950014084082, 'the tide runs with the Japanese vanguard', 0]
+[
+ {
+  "id": "battle-myeongnyang",
+  "rule": "A-STREAMSET the set off the water",
+  "detail": "Mid-morning: the day's set 320\u00b0 where the field at the anchor sets 341\u00b0; the header reads \"NW force 2 \u00b7 flood 2.8 kn NW, derived\" where the anchor's water sets NNW"
+ },
+ {
+  "id": "every ship",
+  "rule": "a ship lit by no scene",
+  "detail": "SHIPS_HULL.setLight is missing"
+ },
+ {
+  "id": "shipwright.js",
+  "rule": "water that takes no shadow",
+  "detail": "the sea of the Shipwright"
+ }
+]
+checked 33 hulls, 3 problems
+STREAMSET {"day": "Mid-morning", "set": 320, "anchor": 341.1, "word": "NNW", "hdr": "NW force 2 \u00b7 flood 2.8 kn NW, derived", "at": [314, 8.35], "cs": 320, "bad": 2} STREAMRIDE {'day': 'Mid-morning', 'ships': 44, 'read': 29, 'held': 2, 'anchored': 13, 'far': 43, 'bad': 0}
