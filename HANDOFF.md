@@ -33988,3 +33988,52 @@ Results:
 - **Controls:** shipwright is pixel-identical (mean 0.000). action-gravelines is under the gate at 0.020% (mean 0.025). That is day 10, with no fire, and r417 measured the same 0.020% when no change could reach it.
 - **Not captured:** the other 62 frames. The hash proof shows every build without `set` to be identical, and only a fire day passes `set`.
 - Live stamp **1796223608**, read at 07:03 at https://augustg97.github.io/ships/index.html. The live battle.js carries `fireSet`.
+
+## Round 420 — 2026-12-02 — The tidal stream at Myeongnyang now comes from a source. The Korea Hydrographic and Oceanographic Agency (KHOA) measured the stream at the neck of Uldolmok for six months and hindcast the battle day by harmonic analysis. On 26 October 1597 the flood began about 06:30, ran at 4.0 m/s (7.8 knots) through the neck at 10:10 and turned at 12:21, and the ebb ran at 2.7 m/s (5.2 knots) at 14:40, Korean Standard Time. In the basin north of the neck, where the fleets lay, the model now runs the flood at 2.8 knots at mid-morning and the ebb at 1.9 knots at its strongest. Until this round the five battle-day streams (2, 3.5, 2, 1 and 4 knots) were typed in with no source, and the card said the strait's stream reverses every three hours. It reverses about every six.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r419's item 1. It opened at 07:15 with 3.0 GB free and a load of 2.0.
+
+**THE SOURCE.** Byun Do-seong et al. (KHOA), *The Sea* (바다), November 2010, and Byun, Lee Min-woong and Lee Hojeong, "A Revisit to the Myungryang Naval Battle through Hindcasting Tidal Currents and Tides", *J. Korea Inst. Military Sci. Tech.* 14 (2), 2011, pp. 189–197 (KCI ART001544937). The paper itself was not read. The five events come from the agency's release as Yonhap reported it on 21 October 2010 (yna.co.kr AKR20101021102400003): slack 06:30, flood strongest 10:10 at 4 m/s, turn to the ebb 12:21, ebb strongest 14:40 at 2.7 m/s, slack 18:56. The same release puts the strait's maximum at about 5 m/s.
+
+**THE MODEL** (`Research/myeongnyang-stream.py`, new; it writes `stream`, `ck` and `cs` into each battle day).
+1. **The clock.** The hours are taken to be Korean Standard Time, the clock KHOA's predictions use; the release does not say. At 126.30° E the sun runs 18.8 minutes behind KST on 26 October (34.8 minutes of longitude, less 16.0 minutes of the equation of time). The turn falls at 12:02 sun time. The diary has it "about midday".
+2. **The water.** The hindcast is for the neck. Measured on the battle's own shore raster across the stream (`build/staging/r420/xsec.py`), the neck is 335 m wide and the fight's water (126.296° E, 34.582° N) 920 m. The strait is the basin's only opening, so the same water passes both sections, and the basin's rate is the neck's times 335/920 = 0.36. This assumes the two sections are equally deep. The raster cannot test that: its depths at the neck are about 5 m, a quarter to a third of the charted ones.
+3. **The curve.** Between the five events the rate rises and falls as a quarter sine, as r415's Channel streams do. The sets are the strait's axis: 320° on the flood, 140° on the ebb.
+4. **The days** (sun time, basin rate): dawn 06:31, flood 0.4 kn; mid-morning 09:30, flood 2.8 kn; toward noon 11:30, flood 1.1 kn; the turn 12:00, flood 0.1 kn; the ebb, now at 14:21 (KHOA's strongest ebb, where it was put at 15:00 by "three hours after the turn"), ebb 1.9 kn. Before: 2, 3.5, 2, 1 (ebb) and 4 kn.
+5. **25 October.** The day before is shifted by the hindcast too: the flood ran strongest about 09:00 (50 minutes earlier than on the 26th), so the frame's hour is 09:00 where it was 08:12. The old provenance said a tide "comes about 50 minutes earlier each day"; it comes about 50 minutes later each day, which is why the day before is earlier. That sentence is corrected. The 25th still carries no stream: the hindcast is for the 26th only.
+
+**THE ENGINE** (`web/js/battle.js`). `btStreamOf(d)` returns a day's stream record, `d.stream` or, off Calais, `d.tide.s`. The header and its tooltip read it. A stream at Myeongnyang cannot ride on a `tide` object: A-TIDE requires a tide to stand on a patch with drawn flats, and OSM does not map Myeongnyang's (r413).
+
+**THE CARD** (`battles.json`, in the plain register):
+- The opening paragraph said "an 11.5-knot tide running through it that reverses every three hours. The water did most of the work." It now says who held the strait against whom, its width, which way each stream runs and for how long, the hindcast's hours and rates, and where the Korean line lay.
+- The "Current" row said "11.5 knots at high tide, reversing about every 3 hours". The stream is fastest at mid-flood and mid-ebb, not at high water. It now gives the hindcast's two maxima and the six-hour streams.
+- The month before: "a tidal race through it that reverses about every three hours" → six hours each way, 5 m/s at springs. 25 October: "where the race runs ten knots and more" → "ten knots at spring tides".
+- The ebb: "water making four against them" → 2.7 m/s (5.2 kn) through the neck and about 1.9 kn in the basin.
+- `streamProvenance` (new) says each of the three inferences above. `sunProvenance` gives the ebb's hour from the hindcast.
+
+**AUDIT.** A-STREAM gains three convictions: a day that drifts the hulls (`ck`) with no stream record ("a stream entered by hand"); a malformed `stream`; a `btSetDay` that does not read the stream through `btStreamOf`. The provenance check now covers any battle with a stream record, not only one with a tide.
+- `a1.out` (headed Metal, `#v=ship`, the final tree): **33 hulls, 0 problems.**
+- Live branch, `act1.out` (`#v=action&bt=myeongnyang`, days 2–6): the header reads "flood 0.4 / 2.8 / 1.1 / 0.1 kn NW, derived" and "ebb 1.9 kn SE, derived"; the gauge line says the tide runs with the Japanese vanguard until the turn and with the Korean fleet on the ebb. The only problems are the two every Action-view run reports.
+- Planted fault, `a2.out` (HEAD's battles.json on :8150 from `w150/`, this round's code and audit): exactly 5 problems, "A-STREAM a stream entered by hand", one for each battle day.
+
+**RULE 0** (`run1/mebb.png`, the ebb, 26 Oct 14:21, cb 45, cd 1100; full frame looked at). Does this read as a rendered world rather than a chart? Yes. Three facts a viewer can read off it:
+1. The strait winds south-east between hilly green shores, with a chain of low islands and the open sea beyond.
+2. The five ships of the Korean line lie in a row across the basin to the right, and the Japanese ships crowd the water off the headland to the left.
+3. The header gives a north-westerly of force 3 and "ebb 1.9 kn SE, derived", at 14:20 sun time with the sun 33° up in the south-west.
+
+**NOT DONE.**
+- The KHOA paper was not read; the five events are the agency's release as the press reported it. The paper would settle the clock (KST or local) and give the harmonic constants, which would let the 25th carry a stream of its own.
+- The basin's rate scales by width alone. A charted depth for both sections would replace the equal-depth assumption.
+- A frame can still not be aimed at the neck itself, where the stream runs at 7.8 kn (r419 item 2, a camera target for the Action).
+
+**FOR r421:**
+1. A camera target for the Action (`&ct=<lon>,<lat>`), so a frame can be taken of the fireships at 150 m (r419 item 2), and of the neck at Myeongnyang.
+2. r412's items 2–4.
+3. First paint is 4,559 bytes under budget (r419 left 5,674; this round's text and streams took 1,115).
+
+**RATCHET RECEIPT (r420).** Captured with `build/staging/r420/cap.py` (r419's script) in one process, scored by `ba.py` (pixels changed by more than 8).
+- **Moved, and accepted with a reason:** action-myeongnyang 1.429% (mean 1.360). The header reads "flood 2.8 kn NW, derived" where it read "tide 3.5 kn NW", and the longer chip wraps the date onto two lines; the anchored Korean ships' stream wakes are drawn at 2.8 kn where they were drawn at 3.5 (`mm-crop.jpg`, old above, new below; `mm-diff.png`).
+- **Controls, pixel-identical:** action-night (the Armada's stream, read through `btStreamOf` from `tide.s`) and shipwright.
+- **Witnesses, not baselines:** `mebb` (day 6) and `mdawn` (day 2, flood 0.4 kn, 06:30 sun time).
+- **Not captured:** the other 63 frames. Nothing outside the Action reads `ck` or the battle text, and the only other battle with a stream is the control.
+- Live stamp __STAMP__.

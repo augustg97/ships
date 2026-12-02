@@ -1,0 +1,10 @@
+5 frames to capture
+    · shipwright                   http://localhost:8149/?frozen=1#v=ship
+    · action-night                 http://localhost:8149/?frozen=1#v=action&bt=armada&day=8&cb=15&cd=1500&ch=11
+    · action-myeongnyang           http://localhost:8149/?frozen=1#v=action&bt=myeongnyang&day=3&cb=45&cd=1100&ch=13
+    · mebb                         http://localhost:8149/?frozen=1#v=action&bt=myeongnyang&day=6&cb=45&cd=1100&ch=13
+    · mdawn                        http://localhost:8149/?frozen=1#v=action&bt=myeongnyang&day=2&cb=45&cd=1100&ch=13
+
+    browser console errors seen during capture (these do not fail the run, but read them):
+      ! Failed to load resource: the server responded with a status of 404 (File not found)
+captured 5
