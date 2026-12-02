@@ -2,6 +2,7 @@
 const BT={
 on:false,renderer:null,scene:null,cam:null,sea:null,
 ships:[],day:0,t:0,playing:true,lon:.6,lat:.10,dist:900,eye:26,
+tgt:null,tgtXZ:[0,0],
 spec:null,wind:225,force:5,smoke:null,sp:[],mats:[],
 land:null,shoreReady:false,shoreFor:null,shoreGrid:null,
 shoreW:0,shoreH:0,shoreB:null,dayLonR:0,dayLatR:0,
@@ -146,6 +147,7 @@ function btOpen(battle){
 btInit();
 if(!battle||!battle.campaign||!battle.fleets)return false;
 BT.spec=battle;
+BT.tgt=null;
 BT.ships.forEach(s=>BT.scene.remove(s.obj));
 BT.ships=[];
 const V=(APP.vessels&&APP.vessels.vessels)||[];
@@ -353,6 +355,17 @@ const a=G[yi*W+xi]*(1-fx)+G[yi*W+xi+1]*fx;
 const b=G[(yi+1)*W+xi]*(1-fx)+G[(yi+1)*W+xi+1]*fx;
 return a*(1-fy)+b*fy;
 }
+function btTarget(){
+const T=BT.tgt;
+if(!T)return[0,0];
+if(T.fire){
+const F=BT.fire&&BT.fire.on?BT.fire.ships.filter(f=>isFinite(f.x)):[];
+if(!F.length)return[0,0];
+return[F.reduce((q,f)=>q+f.x,0)/ F.length,F.reduce((q,f)=>q+f.z,0)/ F.length];
+}
+const R=6371000.0,lat=T.lat*Math.PI/180;
+return[-(T.lon*Math.PI/180-BT.dayLonR)*R*Math.cos(lat),(lat-BT.dayLatR)*R];
+}
 function btStreamOf(d){
 const s=d&&(d.stream||(d.tide&&d.tide.s));
 return Array.isArray(s)&&s.length===3?s:null;
@@ -517,11 +530,12 @@ BT.t+=dt;
 const windTo=(BT.wind+180)*Math.PI/180;
 const fromWind=windTo+Math.PI;
 const action=!!BT.spec.campaign[BT.day].a&&!!BT.spec.powder;
-const cx=0,cz=0;
+const[cx,cz]=btTarget();
 BT.cam.position.set(cx+BT.dist*Math.cos(BT.lat)*Math.sin(BT.lon),
 BT.eye+BT.dist*Math.sin(BT.lat)+Math.sin(BT.t*.5)*1.2,
 cz+BT.dist*Math.cos(BT.lat)*Math.cos(BT.lon));
 BT.cam.lookAt(cx,12,cz);
+BT.tgtXZ=[cx,cz];
 BT.over.x+=BT.wayX*dt;BT.over.y+=BT.wayZ*dt;
 const strX=-Math.sin(BT.curTo)*BT.curMs,strZ=Math.cos(BT.curTo)*BT.curMs,hd0=BT.fleetHd*Math.PI/180;
 BT.ships.forEach(s=>{
@@ -614,8 +628,8 @@ document.getElementById('btDay').value=BT.day;
 btSetDay();
 }
 }
-window.SHIPS_HULL.fitSun(BT.sun,BT.keyDir,new THREE.Vector3(0,12,0),Math.max(60,Math.min(1500,BT.dist*.6)));
-const key=[BT.spec.id,BT.day,BT.t,BT.dist,BT.ships.length,BT.shoreReady,BT.ships.reduce((q,s)=>q+s.x+s.z,0)].join();
+window.SHIPS_HULL.fitSun(BT.sun,BT.keyDir,new THREE.Vector3(BT.tgtXZ[0],12,BT.tgtXZ[1]),Math.max(60,Math.min(1500,BT.dist*.6)));
+const key=[BT.spec.id,BT.day,BT.t,BT.dist,BT.tgtXZ[0],BT.tgtXZ[1],BT.ships.length,BT.shoreReady,BT.ships.reduce((q,s)=>q+s.x+s.z,0)].join();
 BT.renderer.shadowMap.autoUpdate=false;
 if(key!==BT.shadowKey){BT.shadowKey=key;BT.renderer.shadowMap.needsUpdate=true;}
 window.SHIPS_HULL.setLight(BT.keyDir,null,BT.sunK,BT.skyK,BT.tint,BT.fire&&BT.fire.on&&BT.sea.material.uniforms.uFire.value);
@@ -727,4 +741,4 @@ al.setX(i,Math.sin(Math.min(1,f*3.2)*Math.PI*.5)*(1-f));
 p.needsUpdate=true;sz.needsUpdate=true;al.needsUpdate=true;
 }
 addEventListener('resize',btResize);
-window.SHIPS_BT={btStreamOf,btRides,btCanvas,btFire,btStepFire,btSetDay,btSunOf,sunDecl,closeBasins,btOpen,btClose,btFrame,btGoDay,btYear,formStation,fleetShip,btShoreElev,btElevLocal,btShoreLoad,SHORE_PALS,BT};
+window.SHIPS_BT={btTarget,btStreamOf,btRides,btCanvas,btFire,btStepFire,btSetDay,btSunOf,sunDecl,closeBasins,btOpen,btClose,btFrame,btGoDay,btYear,formStation,fleetShip,btShoreElev,btElevLocal,btShoreLoad,SHORE_PALS,BT};

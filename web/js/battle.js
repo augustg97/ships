@@ -23,6 +23,7 @@
 const BT = {
   on: false, renderer: null, scene: null, cam: null, sea: null,
   ships: [], day: 0, t: 0, playing: true, lon: 0.6, lat: 0.10, dist: 900, eye: 26,
+  tgt: null, tgtXZ: [0, 0],                            // r421: the camera's subject (btTarget)
   spec: null, wind: 225, force: 5, smoke: null, sp: [], mats: [],
   land: null, shoreReady: false, shoreFor: null, shoreGrid: null,
   shoreW: 0, shoreH: 0, shoreB: null, dayLonR: 0, dayLatR: 0,
@@ -260,6 +261,7 @@ function btOpen(battle) {
   btInit();
   if (!battle || !battle.campaign || !battle.fleets) return false;
   BT.spec = battle;
+  BT.tgt = null;                                       // r421: a camera target is the hash's, for one battle
   BT.ships.forEach(s => BT.scene.remove(s.obj));
   BT.ships = [];
 
@@ -588,6 +590,21 @@ function btGridAt(G, W, H, B, lonDeg, latDeg) {
   return a * (1 - fy) + b * fy;
 }
 /* r407: BTSHORE.chunk.glsl's rule. The wide patch outside the fine one; inside, the fine takes over across 1.5 km */
+/* r421: WHAT THE CAMERA ORBITS, in local metres. `null` is fleet 0's centre, the origin. `{ fire: true }` is the
+   middle of the fireship line where it burns now (it drifts with the wind and the stream), or the origin on a day
+   with no fireships. `{ lon, lat }` is a fixed place, carried into the day's frame as btElevLocal carries it out:
+   +x is WEST, so a place east of the anchor has negative x. */
+function btTarget() {
+  const T = BT.tgt;
+  if (!T) return [0, 0];
+  if (T.fire) {
+    const F = BT.fire && BT.fire.on ? BT.fire.ships.filter(f => isFinite(f.x)) : [];
+    if (!F.length) return [0, 0];
+    return [F.reduce((q, f) => q + f.x, 0) / F.length, F.reduce((q, f) => q + f.z, 0) / F.length];
+  }
+  const R = 6371000.0, lat = T.lat * Math.PI / 180;
+  return [-(T.lon * Math.PI / 180 - BT.dayLonR) * R * Math.cos(lat), (lat - BT.dayLatR) * R];
+}
 /* r420: [which stream, the sun time it began, the sun time it turns], or null where the day's stream has no record */
 function btStreamOf(d) {
   const s = d && (d.stream || (d.tide && d.tide.s));
@@ -827,11 +844,15 @@ function btFrame(now, dt) {
      Armada sighting's 7 km: both fleets 3.5 km away at right angles to a view centred
      on the water between them. A fleet is the subject; the range to the other one is
      the card's number and the background's business. */
-  const cx = 0, cz = 0;
+  /* r421: UNLESS THE HASH NAMES ANOTHER SUBJECT (`&ct=`, btTarget). The fleet is the default, and a frame could not be
+     aimed at anything else: the fireships 700 m off or the neck of Myeongnyang 1.5 km off could only be seen from far
+     enough away to take in fleet 0 as well. */
+  const [cx, cz] = btTarget();
   BT.cam.position.set(cx + BT.dist * Math.cos(BT.lat) * Math.sin(BT.lon),
                       BT.eye + BT.dist * Math.sin(BT.lat) + Math.sin(BT.t * 0.5) * 1.2,
                       cz + BT.dist * Math.cos(BT.lat) * Math.cos(BT.lon));
   BT.cam.lookAt(cx, 12, cz);
+  BT.tgtXZ = [cx, cz];
 
   /* the water goes by a fleet under way: the waves are the sea's, and the frame is the fleet's */
   BT.over.x += BT.wayX * dt; BT.over.y += BT.wayZ * dt;
@@ -973,9 +994,9 @@ function btFrame(now, dt) {
       btSetDay();
     }
   }
-  window.SHIPS_HULL.fitSun(BT.sun, BT.keyDir, new THREE.Vector3(0, 12, 0), Math.max(60, Math.min(1500, BT.dist * 0.6)));   // r398
+  window.SHIPS_HULL.fitSun(BT.sun, BT.keyDir, new THREE.Vector3(BT.tgtXZ[0], 12, BT.tgtXZ[1]), Math.max(60, Math.min(1500, BT.dist * 0.6)));   // r398; r421 on the target
   /* the map is drawn again when a ship has moved or the eye has come nearer, and not for the same scene twice */
-  const key = [BT.spec.id, BT.day, BT.t, BT.dist, BT.ships.length, BT.shoreReady, BT.ships.reduce((q, s) => q + s.x + s.z, 0)].join();
+  const key = [BT.spec.id, BT.day, BT.t, BT.dist, BT.tgtXZ[0], BT.tgtXZ[1], BT.ships.length, BT.shoreReady, BT.ships.reduce((q, s) => q + s.x + s.z, 0)].join();
   BT.renderer.shadowMap.autoUpdate = false;
   if (key !== BT.shadowKey) { BT.shadowKey = key; BT.renderer.shadowMap.needsUpdate = true; }
   window.SHIPS_HULL.setLight(BT.keyDir, null, BT.sunK, BT.skyK, BT.tint, BT.fire && BT.fire.on && BT.sea.material.uniforms.uFire.value);   // r394; r404 the hour's key, strength and colour; r418 the fireships
@@ -1099,4 +1120,4 @@ function btStepSmoke(dt, windTo) {
 }
 
 addEventListener('resize', btResize);
-window.SHIPS_BT = { btStreamOf, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };
+window.SHIPS_BT = { btTarget, btStreamOf, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };

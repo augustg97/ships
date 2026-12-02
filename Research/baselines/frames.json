@@ -328,6 +328,11 @@
    "note": "Myeongnyang mid-morning, 26 October 1597 — the anchored Korean line across the basin north of the neck, Kurushima's sekibune vanguard crowding the flats' edge at 350 m, the strait winding SE between the Jindo and Haenam banks. Watches the r158 stream mechanism (tide on the wind line, 'the tide runs with the Japanese vanguard' as the gauge), the anc anchored-fleet rule, the myeongnyang.png DEM render and the mudflat shore palette."
   },
   {
+   "name": "action-neck",
+   "path": "/?frozen=1#v=action&bt=myeongnyang&day=3&ct=126.3039,34.5711&cb=40&cd=2000&ch=12",
+   "note": "The neck of Myeongnyang from the north-west at mid-morning, 26 October 1597 (r421). The camera is aimed at the neck (126.3039 E, 34.5711 N) by `&ct=` and stands 2 km up the strait's axis. The Japanese vanguard lies in the basin below, and the strait narrows to its 335 m neck between the Jindo and Haenam shores. Guards btTarget (a lon/lat carried into the day's frame, +x west) and the shadow fit on the target."
+  },
+  {
    "name": "wake-plan",
    "path": "/?frozen=1200#e=7&f=boxroute&fb=255&fd=18&fz=800",
    "note": "THE WAKE FROM OFF HER BOW - the container ship at 20 kn in daylight, 800 m off and 18 degrees down, the wake clear of the panels (r400; it stood at 2600 m and 60 degrees, where the wake was white paint; a wave is a slope and shows at a low angle). Watches the divergent crests under the wedge's edge on both sides, their spacing from the dispersion, foam in patches thinning astern over pale water, and a bow wave of three metres with dark water ahead of her."

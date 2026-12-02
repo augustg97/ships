@@ -15231,6 +15231,23 @@
                     if (SHIPS_BT.BT.anc.indexOf(s.side) >= 0 && !s.fleetFurled && !(s.furl && s.furl.visible && !s.set.visible))
                       say(bid, 'A-FURL an anchored ship under sail', `${s.id}, side ${s.side}, on ${b.campaign[B.day].d}`);
               }
+              /* r421 A-CAMTARGET: a frame can be aimed at a place (`&ct=<lon>,<lat>`) or at the fireships (`&ct=fire`), and the place
+                 lands where the shore raster has it. btTarget carries a lon/lat into the day's local frame, where +x is WEST; a sign
+                 the other way puts the camera's subject on the mirror-image shore, and a frame of "the neck" shows open water. The
+                 test reads the raster both ways at every day's enemy position: through btTarget and btElevLocal, and straight from
+                 btShoreElev. btFrame must orbit btTarget, and the shadow map must be fitted on the same point, or the subject stands
+                 in a frame whose shadows end 1,500 m short of it. */
+              if (typeof SHIPS_BT.btTarget !== 'function' || !/btTarget\(\)/.test(String(SHIPS_BT.btFrame)) || !/tgtXZ\[0\], 12, BT\.tgtXZ\[1\]/.test(String(SHIPS_BT.btFrame)))
+                say(bid, 'A-CAMTARGET the camera cannot be aimed', 'btFrame must orbit btTarget() and fit the sun on BT.tgtXZ');
+              else if (B.spec && B.spec.id === b.id && B.shoreGrid) {
+                const keep = B.tgt;
+                for (const d of b.campaign) if (isFinite(d.elon) && isFinite(d.elat)) {
+                  B.tgt = { lon: d.elon, lat: d.elat };
+                  const [x, z] = SHIPS_BT.btTarget(), e1 = SHIPS_BT.btElevLocal(x, z), e0 = SHIPS_BT.btShoreElev(d.elon, d.elat);
+                  if (Math.abs(e1 - e0) > 0.5) say(bid, 'A-CAMTARGET a target off its place', `${d.d}: ${d.elon}, ${d.elat} reads ${e0.toFixed(1)} m on the raster and ${e1.toFixed(1)} m through btTarget`);
+                }
+                B.tgt = keep;
+              }
               /* r417 A-FIRE: a day the record gives fireships (`fire`: lon, lat, reach) draws them, from a model and a record the battle
                  names (fireShip, fireProvenance), within 5 km of the day's fleet. btSetDay must place them (btFire) and btFrame step
                  them (btStepFire) from the clock alone, never Math.random, or a frozen frame is a different picture each capture; and

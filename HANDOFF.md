@@ -34037,3 +34037,45 @@ Results:
 - **Witnesses, not baselines:** `mebb` (day 6) and `mdawn` (day 2, flood 0.4 kn, 06:30 sun time).
 - **Not captured:** the other 63 frames. Nothing outside the Action reads `ck` or the battle text, and the only other battle with a stream is the control.
 - Live stamp **1796225125**, read at 07:43 at https://augustg97.github.io/ships/index.html. The live battles.json carries the five Myeongnyang streams.
+
+## Round 421 — 2026-12-02 — A frame of the Action can now be aimed at a place or at the fireships. `&ct=<lon>,<lat>` points the camera at a fixed place, and `&ct=fire` at the middle of the fireship line as it drifts. `cb`, `cd` and `ch` then set the bearing, distance and height angle around that point. Until this round the camera always orbited the centre of the first fleet. The fireships, 700 m from that centre, and the neck of Myeongnyang, 1.4 km from it, could be seen only from far enough away to take in the fleet as well. A new baseline, `action-neck`, looks down the strait from 2 km north-west of the neck at mid-morning on 26 October 1597.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r420's item 1 (r419's item 2). It opened at 07:54 with 2.9 GB free and a load of 2.1.
+
+**THE ENGINE** (`web/js/battle.js`, `web/js/app.js`).
+- `btTarget()` returns the camera's subject in local metres. With no `ct` it returns the origin, fleet 0's centre, so every existing frame takes the old path. For a place, it converts lon/lat to the day's frame with the inverse of `btElevLocal`'s formula: +x is west, so a place east of the anchor has negative x. For `fire`, it averages the eight fireships' current positions, or returns the origin on a day with none.
+- `btFrame` orbits the target and looks at it at 12 m. The sun's shadow map is now fitted on the target. Fitted on the origin, a subject 1.4 km away would stand outside the shadowed area, whose half-width is at most 1,500 m. The shadow key includes the target, so the map is redrawn when it moves.
+- `btOpen` clears the target, so a target applies only to the battle the hash opened. Dragging and the wheel change bearing, height and distance around the target, as they did around the fleet.
+
+**AUDIT.** A-CAMTARGET (new). It convicts a `btFrame` that does not orbit `btTarget()` or fit the sun on `BT.tgtXZ`. Where the battle is open with its shore loaded, it reads the raster at every campaign day's enemy position (`elon`, `elat`) twice, once through `btTarget` and `btElevLocal` and once straight from `btShoreElev`, and convicts a difference of more than 0.5 m.
+- `a1.out` (headed Metal, `#v=action&bt=myeongnyang&day=3&ct=126.3039,34.5711`, the final tree): 33 hulls. The only problems are the two that every Action-view run reports. The target lands at x −723, z −1,212 (723 m east and 1,212 m south of the anchor), on water 8.0 m deep; the camera stands north-east of it.
+- Planted fault, `a2.out` (on :8150 from `w150/`, `btTarget` with the sign of x flipped): eight convictions of "A-CAMTARGET a target off its place", one per campaign day. The mirrored neck stands on land at 7.6 m.
+
+**RULE 0** (`run2/neckax.png`, the new `action-neck` baseline; full frame looked at). Does this read as a rendered world rather than a chart? Yes. Three facts a viewer can read off it:
+1. The strait narrows from the basin to the neck at the centre of the frame, between hilly green shores, with a chain of islands and open sea beyond to the south-east.
+2. The sun stands in the south-east, 31° up at 09:30 sun time, and its glitter runs straight down the strait.
+3. The Japanese vanguard's ships lie in the basin at lower left, and the header gives the flood at 2.8 knots setting north-west.
+
+**WITNESSES, not baselines.**
+- `fire160.jpg` (`#v=action&bt=armada&day=8&ct=fire&cb=290&cd=160&ch=8`): two fireships at about 160 m, burning in the bows under their courses, with smoke going away down the wind. The water is as bright as it is in `action-night` at 1,500 m (mean RGB 60/75/86 against 64/77/88 over the same band), so the close view is the same moonlit night seen nearer.
+- `neck.jpg` (`ct` at the neck, cb 310, cd 700, ch 14): across the neck from the north-east toward the Jindo hills.
+
+**WHAT THE CLOSE FRAMES SHOW THAT THE FAR ONES COULD NOT** (for the next rounds):
+- The neck's water looks the same as the basin's. The model has one stream for the whole battle, the basin's rate. At the neck the hindcast gives 4.0 m/s (7.8 kn) on the flood, nearly three times the basin's, and the strait is known for its race, with standing waves and eddies at mid-flood. Neither the rate nor the race is drawn there.
+- At 160 m each fireship's smoke is drawn as large soft brown sprites with no edge or internal structure. At 1,500 m (`action-night`) they read as black plumes.
+
+**NOT DONE.**
+- `ct` does not take a ship by name. A frame of one named ship would need the ships' ids in the hash.
+- r412's items 2–4 stand (r420's item 2).
+
+**FOR r422:**
+1. The stream at the neck. Give the stream a rate that varies across the battle's water, scaled by the section's width as r420 scaled the basin's (neck 335 m, basin 920 m), and draw the race where it runs fastest. `action-neck` is the frame that would show it.
+2. The fireships' smoke at close range (`fire160`).
+3. r412's items 2–4.
+4. First paint is 3,896 bytes under budget (r420 left 4,559; this round took 663).
+
+**RATCHET RECEIPT (r421).** Captured with `build/staging/r421/cap.py` (r420's script), scored by `ba.py` (pixels changed by more than 8).
+- **New, accepted with a reason:** action-neck.
+- **Controls, pixel-identical:** action-night and action-myeongnyang (no `ct`, so the camera's target is the origin, as before), and shipwright.
+- **Not captured:** the other 63 frames. The change is in the Action's camera and in the Action branch of the hash; no frame in the Sea, the globe or the Shipwright opens the Action, and no existing Action frame names `ct`.
+- Live stamp __STAMP__.

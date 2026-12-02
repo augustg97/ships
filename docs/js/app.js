@@ -265,6 +265,9 @@ if(dm)window.SHIPS_BT.btGoDay(+dm[1]);
 const cb=/[#&]cb=(-?[\d.]+)/.exec(location.hash);
 const cd=/[#&]cd=([\d.]+)/.exec(location.hash);
 const ch=/[#&]ch=([\d.]+)/.exec(location.hash);
+const ct=/[#&]ct=(fire|-?[\d.]+,-?[\d.]+)/.exec(location.hash);
+BTs.tgt=!ct?null:ct[1]==='fire'?{fire:true}
+:{lon:parseFloat(ct[1].split(',')[0]),lat:parseFloat(ct[1].split(',')[1])};
 if(cb)BTs.lon=parseFloat(cb[1])*Math.PI/180;
 if(cd)BTs.dist=Math.max(90,Math.min(6000,parseFloat(cd[1])));
 if(ch)BTs.lat=Math.max(.012,Math.min(.85,parseFloat(ch[1])*Math.PI/180));

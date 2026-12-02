@@ -623,6 +623,10 @@ function applyHashView() {
           const cb = /[#&]cb=(-?[\d.]+)/.exec(location.hash);
           const cd = /[#&]cd=([\d.]+)/.exec(location.hash);
           const ch = /[#&]ch=([\d.]+)/.exec(location.hash);
+          /* r421: `&ct=fire` or `&ct=<lon>,<lat>` — what the camera orbits (btTarget); fleet 0's centre without it */
+          const ct = /[#&]ct=(fire|-?[\d.]+,-?[\d.]+)/.exec(location.hash);
+          BTs.tgt = !ct ? null : ct[1] === 'fire' ? { fire: true }
+            : { lon: parseFloat(ct[1].split(',')[0]), lat: parseFloat(ct[1].split(',')[1]) };
           if (cb) BTs.lon = parseFloat(cb[1]) * Math.PI / 180;
           if (cd) BTs.dist = Math.max(90, Math.min(6000, parseFloat(cd[1])));
           if (ch) BTs.lat = Math.max(0.012, Math.min(0.85, parseFloat(ch[1]) * Math.PI / 180));

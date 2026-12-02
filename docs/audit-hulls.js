@@ -10984,6 +10984,17 @@ for(const s of B.ships)
 if(SHIPS_BT.BT.anc.indexOf(s.side)>=0&&!s.fleetFurled&&!(s.furl&&s.furl.visible&&!s.set.visible))
 say(bid,'A-FURL an anchored ship under sail',`${s.id}, side ${s.side}, on ${b.campaign[B.day].d}`);
 }
+if(typeof SHIPS_BT.btTarget!=='function'||!/btTarget\(\)/.test(String(SHIPS_BT.btFrame))||!/tgtXZ\[0\], 12, BT\.tgtXZ\[1\]/.test(String(SHIPS_BT.btFrame)))
+say(bid,'A-CAMTARGET the camera cannot be aimed','btFrame must orbit btTarget() and fit the sun on BT.tgtXZ');
+else if(B.spec&&B.spec.id===b.id&&B.shoreGrid){
+const keep=B.tgt;
+for(const d of b.campaign)if(isFinite(d.elon)&&isFinite(d.elat)){
+B.tgt={lon:d.elon,lat:d.elat};
+const[x,z]=SHIPS_BT.btTarget(),e1=SHIPS_BT.btElevLocal(x,z),e0=SHIPS_BT.btShoreElev(d.elon,d.elat);
+if(Math.abs(e1-e0)>.5)say(bid,'A-CAMTARGET a target off its place',`${d.d}: ${d.elon}, ${d.elat} reads ${e0.toFixed(1)} m on the raster and ${e1.toFixed(1)} m through btTarget`);
+}
+B.tgt=keep;
+}
 const fd=b.campaign.filter(d=>d.fire);
 if(fd.length){
 if(!b.fireShip||!b.fireProvenance)say(bid,'A-FIRE fireships with no model or record','fireShip, fireProvenance');
