@@ -16,6 +16,13 @@ the 20th century; the coast at Gravelines has built out since 1588; the Acheloos
   * where OSM has LAND and the raster has water, the cell stays water. That land may be newer than the period (a seawall,
     a polder, a harbour mole), and this tool does not decide.
 
+⚠ OSM'S SEA ALSO HOLDS WATER DUG AFTER THE PERIOD. At Gravelines it runs 1.5 km inland up Dunkirk's Port Ouest docks, the
+canalised Aa and Calais harbour (r410 wit/gravelines-deep.png), all land or marsh in 1588, and the cut opened them as channels
+in the Action. Distance from the raster's water does not tell them from a real smear: the smear in Wissant bay reaches 1.1 km,
+the docks 1.5 km. So the cut is applied to Myeongnyang, Lepanto and Salamis only, where no cut reaches 1 km. A coast with
+dug harbours needs them excluded first: by OSM's harbour, port and canal features, or because a dug channel ends inland
+and a strait joins sea to sea.
+
 Sides: OSM draws every coastline way with the land on its LEFT. The line is drawn into the grid as a 4-connected barrier;
 the cells between barriers are labelled by 4-connected flood; each segment casts a vote, land on its left and sea on its
 right, into the component on each side; a component is sea when its sea votes win. A component with no votes is left as
