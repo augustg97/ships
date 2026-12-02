@@ -34125,4 +34125,4 @@ Results:
 - **Controls, pixel-identical:** action-night (Armada, no `streamSections`) and shipwright (SEA_FRAG without BT_TIDE).
 - **Not captured:** the other 62 frames. The field exists only for a battle with `streamSections`, and the shader's race only under BT_TIDE with a field; the Sea and the Shipwright do not define BT_TIDE. build/minify.py changes docs/ only, which no frame loads.
 - ⚠ battle.js in web/ was edited once while run3 was capturing: btStreamVel was added for the audit and exported. Nothing that draws calls it.
-- Live stamp __STAMP__.
+- Live stamp **1796232283**, read at 09:27 at https://augustg97.github.io/ships/index.html (Pages deploy 46933205418, success). The live Action at the neck loaded on Metal with no page error on the newly minified scripts. btStreamPeak read 8.95 kn and the race is drawn (`build/staging/r422/live-neck.jpg`, looked at).
