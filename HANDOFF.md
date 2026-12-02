@@ -34165,4 +34165,4 @@ Results:
 - **Controls, pixel-identical:** shipwright, action-night, action-neck. At 2 km the anchored line in action-neck is too small for the heading change to reach a pixel.
 - **Under the gate:** action-fireships 0.016% (mean 0.008), in the flames (bbox 685–1053 × 612–631). The Armada has no field.
 - **Not captured:** the other 61 frames. The change acts only where `BT.strm` exists, which is only in the Action on a battle with `streamSections` (Myeongnyang).
-- Live stamp **1796234273** (see the HANDOFF commit for the read).
+- Live stamp **1796234273**, read at 10:06 at https://augustg97.github.io/ships/index.html (Pages deploy 46935525406, success). The live battle.js carries btStreamHere.
