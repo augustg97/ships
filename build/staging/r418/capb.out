@@ -1,0 +1,6 @@
+1 frames to capture
+    · f9sw                         http://127.0.0.1:8150/?frozen=1#v=action&bt=armada&day=9&cb=135&cd=1300&ch=11
+
+    browser console errors seen during capture (these do not fail the run, but read them):
+      ! Failed to load resource: the server responded with a status of 404 (File not found)
+captured 1

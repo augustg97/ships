@@ -15255,7 +15255,7 @@
                 });
                 if (lightless.length || !/uFire/.test(String(SHIPS_BT.btFrame).match(/setLight\([^;]*/) || '') || !/fire/.test(String(H.setLight)))
                   say(bid, 'A-FIRE-LIGHT the fire does not light the ships', lightless.length ? lightless.join(', ') + ' without fireOn' : 'btFrame must pass the sea\'s uFire to setLight, and setLight write it');
-                const litShips = H.SHIP_LIGHT.uFire.value.filter(v => v.w > 0).length;
+                const litShips = ((H.SHIP_LIGHT.uFire || {}).value || []).filter(v => v.w > 0).length;
                 if (litShips && !(B.spec && B.fire && B.fire.on)) say(bid, 'A-FIRE-LIGHT a fire lights a scene that has none', `${litShips} lit in SHIP_LIGHT`);
               }
             }

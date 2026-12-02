@@ -33892,3 +33892,48 @@ Results:
 - **Controls captured after the first push (05:24):** action-myeongnyang 0.010% (mean 0.002), the other stream day, and the plain `action` frame 0.000%. Both are under the gate.
 - **Not captured:** the other 60 frames. The minifier change is AST-identical and :8149 serves web/, so it cannot move a frame; the SEA_FRAG change is Action-only (`BT_TIDE`).
 - Live stamp **1796216672**, read at 05:18 at https://augustg97.github.io/ships/index.html.
+
+## Round 418 — 2026-12-02 — The fireships' fire now lights ships as well as the water. On 7 August at 23:30 each fireship's sails stand orange over her flames; until this round they were drawn white, lit only by the night sky. The light falls off with the square of the distance, so a ship 700 m from the fire line (the Armada at anchor that night) takes about a twentieth of what a fireship's own sails take, and the change on her is too small to see in any frame. Separately, the published data now carries every number to 15 significant digits. That removed 6.4 KB of floating-point noise and leaves first paint 6,222 bytes under budget, where r417 left 715.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r417's items 1 and 2. It opened at 05:35 with 2.9 GB free and a load of 3.0.
+
+**ITEM 1, FIRST PAINT** (`build/build_site.py`, `_num15`). ports.json published Abadan's longitude as 48.28333300000003, where the source value is 48.283333. The digits after the 15th come from binary floating-point arithmetic in the script that wrote the file; a double holds only 15 significant decimal digits reliably. The docs/ JSON step now writes every float at 15 significant digits, and a float with no fractional part as an integer (24.0 as 24). JSON.parse gives the same Number for both forms.
+- Saving: 4,422 bytes in ports.json, 1,038 in vessels.json, 834 in voyages.json, 144 in battles.json, 6,438 in all.
+- The largest change to any value is 4.7e-15 of the value, which is 25 nm on a longitude.
+- web/data keeps the source digits. Only the browser reads docs/data.
+- `build.out`: **first paint 8.59 MB, 6,222 bytes under budget.** The fire-light code below is already counted in that figure.
+
+**ITEM 2, THE FIRE LIGHTS THE SHIPS** (`web/shaders/LIGHT.chunk.glsl`, `SAIL_FRAG`, `hull.js` setLight, `battle.js` btFrame).
+- `LIGHT.chunk` declares `uFire[8]` and defines `fireOn(P, N)`. Each burning ship lights a surface by the cosine between the surface normal and the direction to her flames, divided by (d² + 900 m²). It uses the colour (1, 0.48, 0.16) and the strength (3000) that SEA_FRAG uses for the water, so the hulls and the sea take the same light from the same fire. The constant was chosen by eye in r417, and this round keeps it.
+- `shipLit` adds `col * fireOn(vP, N)`. That gives the light to every caller at once (HULL_FRAG, DECK_FRAG and STEEL_FRAG). Each of these shaders declares `vP` before the include. The sail adds `fireOn(vP, N)` to its front face and `fireOn(vP, -N)` to its back face, so fire behind the cloth shows through it at the sail's transmission.
+- `SHIP_LIGHT` gains `uFire`, an array of eight Vector4s that every ship material shares (a cloned material copies the array but keeps the same vectors). `setLight(..., fire)` copies the scene's fires into it. A scene that passes no fires zeroes them, so the Shipwright, the Sea and the Yard each turn the fire off when they set their own light. The Action passes the sea's `uFire`. setLight runs after btStepFire in the same frame, so the ships and the water are lit from the same positions.
+- **What it shows.** On 7 Aug 23:30 (`run1/f7e.png` against r417's `run3/f7e.png`, `f7e-crop.jpg`), the sails standing over each fireship's bow fire are lit bright warm white and orange. Before, they were grey. `night-crop.jpg` shows the same in the baseline frame. The Armada's ships show no visible change. The anchored ships 700 m from the fire line take about 0.05 of light from all eight fires on their sides facing the fire, and in `f7near` those sides face away from the camera. At 00:30 (`before/after f9sw`, from the south-west at 1.3 km), the scattered Armada is 1 to 3 km from the fire, and before and after differ by a mean of 0.005. That is the inverse square at this constant. It is not a fault.
+
+**AUDIT.** The new rule A-FIRE-LIGHT convicts a battle with fireships when any of the four ship shaders lacks `fireOn`, or when shipLit or either face of the sail does not add it. It also convicts when btFrame's setLight call does not pass `uFire`, or when setLight does not take a fire argument. Separately, it convicts any `SHIP_LIGHT` fire that is lit while the Action shows none, which is the case of light leaking from one scene into another.
+- `a1.out` (headed Metal, `#v=ship`, the final tree): **33 hulls, 0 problems.**
+- Planted fault: `a2.out` runs the new audit against r417's hull.js, battle.js and shaders.js, served on :8150 from `w150/`. It gives exactly 1 problem: "A-FIRE-LIGHT the fire does not light the ships", naming all four shaders. The first version of the rule threw on old code that has no `SHIP_LIGHT.uFire`; it now reads that case as no lit fires.
+- Live branch: `act1.out` (`#v=action`, read after a drawn frame on each day). On 7 Aug 8 fires are lit in the sea and 8 in SHIP_LIGHT; at Gravelines 0 and 0; at 00:30 8 and 8. The two sets of positions agree. The only problems are the two that every audit run in the Action view reports (setLight, the Shipwright's sea).
+
+**RULE 0** (`run1/f7near.png`, 7 Aug 23:30, from the east at 300 m; full frame looked at). Does this read as a rendered world rather than a chart? Yes. Three facts a viewer can read off it:
+1. Eight ships burn in a line across the water, each with a column of black smoke going away north-east and a column of reflected firelight on the sea toward the viewer.
+2. The fireships' sails stand bright over their flames, while the Armada's sails are furled on their yards.
+3. The Armada's ships lie at anchor in a curved line in the foreground, and a long, low hull with lateen yards, a galleass, lies among them.
+
+**NOT DONE.**
+- The parts hull.js draws with three.js's `MeshStandardMaterial` (19 uses) are lit by the scene's three.js lights and get none of the fire. They would need a PointLight per fireship, which recompiles every standard material in the Action.
+- No occlusion: the fire lights a hull even where another hull stands between them.
+- The fireships still set every sail of the merchantman's rig, where Calderon names the main course and fore course only. buildShip has one canvas switch for the whole ship (`FURLED`). Setting some sails and furling the rest needs a per-tier canvas option in buildRig.
+
+**FOR r419:**
+1. The fireships' canvas: main course and fore course set, the rest furled. This needs a per-tier option in buildRig (`opts.set`: a list of the tiers to set), with the furled branch drawing every other tier.
+2. Myeongnyang's stream (`ck`/`cs`) is still entered by hand with no `streamProvenance` (r415 item 3; r413 item 1).
+3. r412's items 2–4.
+4. First paint is 6,222 bytes under budget.
+
+**RATCHET RECEIPT (r418, 06:15).** Captured with `build/staging/r418/cap.py` (r417's script, plus a `BASE` override for the :8150 witness) and scored by `ba.py` (pixels changed by more than 8, the gate's own measure).
+- **Moved, and accepted with a reason:** action-night 0.139% (mean 0.089). All of it falls inside the fireships' box, where their sails are now lit by their own fire.
+- **Under the gate, not accepted:** action-fireships 0.020% (mean 0.011), the fireships at 1.8 km.
+- **Controls, pixel-identical (mean 0.000):** shipwright, ship-titanic, aboard-clipper. In these scenes every fire slot has w 0, so fireOn adds exactly zero.
+- **Control under the gate:** action-salamis 0.029% (mean 0.014). r417 measured it at 0.030% with no change that could reach it, so this is that capture's own variation.
+- **Not captured:** the other 64 frames. The docs/ number change cannot reach a frame, because :8149 serves web/.
+- Live stamp **1796220892** (built 06:15; read below after the push).

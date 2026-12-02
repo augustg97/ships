@@ -1,0 +1,7 @@
+[
+ {
+  "id": "battle-armada",
+  "rule": "A-FIRE-LIGHT the fire does not light the ships",
+  "detail": "HULL_FRAG.frag, DECK_FRAG.frag, STEEL_FRAG.frag, SAIL_FRAG.frag without fireOn"
+ }
+]

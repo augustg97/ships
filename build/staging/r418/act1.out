@@ -1,0 +1,13 @@
+{"d8": [8, 8], "d10": [0, 0], "d9": [8, 8], "same": true}
+[
+ {
+  "id": "every ship",
+  "rule": "a ship lit by no scene",
+  "detail": "SHIPS_HULL.setLight is missing"
+ },
+ {
+  "id": "shipwright.js",
+  "rule": "water that takes no shadow",
+  "detail": "the sea of the Shipwright"
+ }
+]
