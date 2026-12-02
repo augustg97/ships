@@ -34078,4 +34078,4 @@ Results:
 - **New, accepted with a reason:** action-neck.
 - **Controls, pixel-identical:** action-night and action-myeongnyang (no `ct`, so the camera's target is the origin, as before), and shipwright.
 - **Not captured:** the other 63 frames. The change is in the Action's camera and in the Action branch of the hash; no frame in the Sea, the globe or the Shipwright opens the Action, and no existing Action frame names `ct`.
-- Live stamp __STAMP__.
+- Live stamp **1796228040**, read at 08:18 at https://augustg97.github.io/ships/index.html. The live battle.js carries btTarget.
