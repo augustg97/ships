@@ -33823,4 +33823,4 @@ Sources that failed: the DREAL Hauts-de-France POLMAR sheet, Ifremer's copy of S
 - **Controls under the gate:** action-gravelines 0.000%, action-myeongnyang 0.010% (mean 0.002).
 - **Witness, not a baseline:** `calais6near` (6 Aug, 17:00, cd 500): before and after in `wit/calais6near-ba.jpg`.
 - **Not captured:** the other 65 frames. Nothing else reads `btCanvas`, and no other battle has an anchored day with a fleet under sail.
-- Live stamp __STAMP__, read at __TIME__ at https://augustg97.github.io/ships/index.html.
+- Live stamp **1796212690**, read at 04:00 at https://augustg97.github.io/ships/index.html. The live battles.json carries 7 August's new text, and the live battle.js carries btCanvas.
