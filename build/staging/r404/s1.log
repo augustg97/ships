@@ -1,0 +1,79 @@
+16:54:42 globe-default
+16:55:35 globe-crossing
+16:56:08 globe-steam
+16:56:48 globe-modern
+16:57:18 globe-era-card
+16:57:44 shipwright
+16:59:59 ship-dhow
+17:01:41 ship-junk
+17:04:51 ship-canoe
+  FAILED ship-canoe
+mkdir: lock/ship-dugout: No space left on device
+17:04:51 ship-dugout
+./run-skip.sh:6: no space left on device: logs/cap-ship-dugout.log
+  FAILED ship-dugout
+mkdir: lock/ship-trireme: No space left on device
+17:04:51 ship-trireme
+./run-skip.sh:6: no space left on device: logs/cap-ship-trireme.log
+  FAILED ship-trireme
+mkdir: lock/ship-galley: No space left on device
+17:04:51 ship-galley
+./run-skip.sh:6: no space left on device: logs/cap-ship-galley.log
+  FAILED ship-galley
+mkdir: lock/ship-queen-mary-2: No space left on device
+17:04:51 ship-queen-mary-2
+./run-skip.sh:6: no space left on device: logs/cap-ship-queen-mary-2.log
+  FAILED ship-queen-mary-2
+mkdir: lock/ship-preussen: No space left on device
+17:04:51 ship-preussen
+./run-skip.sh:6: no space left on device: logs/cap-ship-preussen.log
+  FAILED ship-preussen
+mkdir: lock/ship-steamer: No space left on device
+17:04:51 ship-steamer
+./run-skip.sh:6: no space left on device: logs/cap-ship-steamer.log
+  FAILED ship-steamer
+mkdir: lock/ship-dreadnought: No space left on device
+17:04:51 ship-dreadnought
+./run-skip.sh:6: no space left on device: logs/cap-ship-dreadnought.log
+  FAILED ship-dreadnought
+mkdir: lock/ship-wyoming: No space left on device
+17:04:51 ship-wyoming
+./run-skip.sh:6: no space left on device: logs/cap-ship-wyoming.log
+  FAILED ship-wyoming
+mkdir: lock/ship-treasure: No space left on device
+17:04:51 ship-treasure
+./run-skip.sh:6: no space left on device: logs/cap-ship-treasure.log
+  FAILED ship-treasure
+mkdir: lock/ship-clipper: No space left on device
+17:04:51 ship-clipper
+./run-skip.sh:6: no space left on device: logs/cap-ship-clipper.log
+  FAILED ship-clipper
+mkdir: lock/shipwright-ahead: No space left on device
+17:04:51 shipwright-ahead
+./run-skip.sh:6: no space left on device: logs/cap-shipwright-ahead.log
+  FAILED shipwright-ahead
+mkdir: lock/shipwright-astern: No space left on device
+17:04:51 shipwright-astern
+./run-skip.sh:6: no space left on device: logs/cap-shipwright-astern.log
+  FAILED shipwright-astern
+mkdir: lock/wake-plan: No space left on device
+17:04:51 wake-plan
+./run-skip.sh:6: no space left on device: logs/cap-wake-plan.log
+  FAILED wake-plan
+mkdir: lock/sea-ever-given: No space left on device
+17:04:52 sea-ever-given
+./run-skip.sh:6: no space left on device: logs/cap-sea-ever-given.log
+  FAILED sea-ever-given
+mkdir: lock/passage-sahul: No space left on device
+17:04:52 passage-sahul
+./run-skip.sh:6: no space left on device: logs/cap-passage-sahul.log
+  FAILED passage-sahul
+mkdir: lock/sea-canoe-floor: No space left on device
+17:04:52 sea-canoe-floor
+./run-skip.sh:6: no space left on device: logs/cap-sea-canoe-floor.log
+  FAILED sea-canoe-floor
+mkdir: lock/board-salamis: No space left on device
+17:04:52 board-salamis
+./run-skip.sh:6: no space left on device: logs/cap-board-salamis.log
+  FAILED board-salamis
+EACH-DONE 17:04:52

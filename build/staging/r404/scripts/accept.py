@@ -7,6 +7,7 @@ WHY={
  'action-gravelines':"r404, a correction: the record gives no hour, so the fallback 10:00 is drawn and the card says so; the sun is 48 degrees up at bearing 134 (it was the same height in the north-west), so the ships and the coast are lit from the south-east",
  'action-lepanto':"r404, a correction: 13:30 on 17 October 1571 (Gregorian) at 38.4 N, the sun 38 degrees up in the SSW, behind a camera to the south; the hills' near faces take the light",
  'action-myeongnyang':"r404, a correction: 09:30 on 26 October 1597 at 34.6 N, the sun 31 degrees up at bearing 136",
+ 'sea-ever-given':"carried from r403 and predicted there: the sun's colour by its height (sunTint); the whole frame warms by under a level and a half (red +0.8, blue -1.5 on the mean, at most 10 levels), sky and hull alike; nothing of r404 reaches the Sea view (wit/seg-diff.jpg)",
  'action':"r404, a correction: the default battle's first day has its own sun (fallback 10:00, card says so); it was 48 degrees up in the north-west",
 }
 log=S+'accepted.txt'; done=open(log).read().split() if os.path.exists(log) else []
