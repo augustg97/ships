@@ -118,7 +118,7 @@ function btInit() {
                 uWind: { value: 9 }, uScale: { value: 240 }, uRip: { value: 3000 },
                 uWave: { value: SHIPS_SEA.seaWaveUniform() }, uMesh: { value: BT.mesh }, uBack: { value: 0 }, uDrift: { value: BT.over },
                 uWakePose: { value: Array.from({ length: BT_WAKES }, () => new THREE.Vector4()) }, uWakeBody: { value: Array.from({ length: BT_WAKES }, () => new THREE.Vector4()) }, uWakeN: { value: 0 }, uWakeHub: { value: new THREE.Vector3() }, uWakeGrid: { value: new THREE.DataTexture(new Uint8Array(64 * 64 * 4), 64, 64) }, uWakeTab: { value: new THREE.DataTexture(new Float32Array(BT_WAKES * 2 * 4), BT_WAKES, 2, THREE.RGBAFormat, THREE.FloatType) },   // the two seas share one program: a uniform one of them leaves out is the other's
-                uDepth: { value: null }, uAnchor: { value: new THREE.Vector2() }, uSeaLevel: { value: 0 }, uFire: { value: Array.from({ length: BT_FIRE }, () => new THREE.Vector4()) },   // r396: the sea ends where the shore's raster is land
+                uDepth: { value: null }, uAnchor: { value: new THREE.Vector2() }, uSeaLevel: { value: 0 }, uFire: { value: Array.from({ length: BT_FIRE }, () => new THREE.Vector4(0, 0, 0, 0)) },   // ⚠ a Vector4's w defaults to 1: a fire at the origin   // r396: the sea ends where the shore's raster is land
                 uHasDepth: { value: 0 }, uShoreB: { value: new THREE.Vector4() },
                 uShoreW: { value: null }, uBW: { value: new THREE.Vector4() } },   // r407: BTSHORE's wide patch; uBW all 0 is none
   }));

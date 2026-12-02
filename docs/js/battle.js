@@ -43,7 +43,7 @@ uCam:{value:new THREE.Vector3()},uTime:{value:0},
 uWind:{value:9},uScale:{value:240},uRip:{value:3000},
 uWave:{value:SHIPS_SEA.seaWaveUniform()},uMesh:{value:BT.mesh},uBack:{value:0},uDrift:{value:BT.over},
 uWakePose:{value:Array.from({length:BT_WAKES},()=>new THREE.Vector4())},uWakeBody:{value:Array.from({length:BT_WAKES},()=>new THREE.Vector4())},uWakeN:{value:0},uWakeHub:{value:new THREE.Vector3()},uWakeGrid:{value:new THREE.DataTexture(new Uint8Array(64*64*4),64,64)},uWakeTab:{value:new THREE.DataTexture(new Float32Array(BT_WAKES*2*4),BT_WAKES,2,THREE.RGBAFormat,THREE.FloatType)},
-uDepth:{value:null},uAnchor:{value:new THREE.Vector2()},uSeaLevel:{value:0},uFire:{value:Array.from({length:BT_FIRE},()=>new THREE.Vector4())},
+uDepth:{value:null},uAnchor:{value:new THREE.Vector2()},uSeaLevel:{value:0},uFire:{value:Array.from({length:BT_FIRE},()=>new THREE.Vector4(0,0,0,0))},
 uHasDepth:{value:0},uShoreB:{value:new THREE.Vector4()},
 uShoreW:{value:null},uBW:{value:new THREE.Vector4()}},
 }));
