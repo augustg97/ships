@@ -33450,3 +33450,10 @@ Also Laughton, *State Papers relating to the Defeat of the Spanish Armada* (Navy
 3. r402's items 1, 2, 4, 5 and 6. r406's item 3 (the globe's limb haze and the cloud tops' sun).
 4. The Lepanto card's Kara Hodja paragraph, against Contarini and Sereno.
 
+**RULE 0** (`build/staging/r407/wit/lep2-z12.png`). Does this read as a rendered world rather than a chart? Yes. Three facts a viewer can read off it: (1) the fleet lies in a channel between two hilly islands, Cephalonia on the left and Ithaca on the right, with open water beyond the gap between them; (2) it is a galley fleet, long low hulls with lateen yards and no canvas set, in loose lines; (3) the wind is light and the sun is high behind the camera, because the sea has a fine ripple, no whitecaps, and glitter only in the near water.
+
+**RATCHET RECEIPT (r407, 20:22).** Predicted movers: the Action frames whose view reaches past a fine patch's edge; nothing in the Sea, the globe or the Shipwright. The sea shader is shared with the close-up, but only its `uHasDepth > 1.5` branch changed, which only the Action sets. 11 frames were captured one process each (`run-skip.sh`, `order.txt`) and scored with r277's offline scorer (`score1.out`, `score2.out`), and each moved frame was looked at over its baseline with the difference amplified 8 times (`wit/ba-action4.jpg`, `wit/ba-action-rest.jpg`).
+- **Moved and accepted with reasons:** action-night 1.536%, action-gravelines 1.143%, action-lepanto 1.029%, action-myeongnyang 0.581%, action-salamis 0.495%. In every one the moved pixels lie in a band on the horizon, where land past the fine patch's edge is now drawn; nothing nearer moved.
+- **Controls at 0.000%:** action (30 July off the Lizard, no shore), board-salamis, aboard, sea-ever-given, shipwright, globe-default.
+- **Not captured:** the other 58 frames. They are close-up, Shipwright and globe frames, and the controls above show that this round's code does not reach them.
+- Live stamp **1796184050**, read at 20:02 at https://augustg97.github.io/ships/index.html; the published battles.json carries the four `wide` patches and the published battle.js calls `APP.loadProvenance`.
