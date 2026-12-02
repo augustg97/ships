@@ -250,7 +250,7 @@ def gate_budget(man, root=None):
     first = (lv0 + app + data + months) / 1e6
     total = sum(os.path.getsize(os.path.join(r, f))
                 for r, _, fs in os.walk(W) for f in fs) / 1e6
-    log(f"   first paint {first:.2f} MB (budget {BUDGET_FIRST_PAINT_MB})")
+    log(f"   first paint {first:.2f} MB (budget {BUDGET_FIRST_PAINT_MB}; {round((BUDGET_FIRST_PAINT_MB - first) * 1e6):,} bytes under)")   # r409: the margin in bytes
     if lazy:
         log(f"   on demand   {lazy/1e6:.2f} MB ({', '.join(LAZY_DATA)}; fetched by "
             f"{', '.join(LAZY_DATA.values())}, not at first paint)")
@@ -273,6 +273,8 @@ def _prov_walk(o, path, out):
                     fail(f"provenance path through an ambiguous key {k!r} at {path}")
             if k == "contested" and isinstance(x, str):      # r390: the audit is its only reader too
                 out.append((f"{path}.{k}" if path else k, x))
+            elif k == "n" and isinstance(x, str) and ".probes[" in path:   # r409: a shore probe's name; the audit is its only reader
+                out.append((f"{path}.{k}", x))
             elif "rovenance" in k:
                 if not isinstance(x, str):
                     fail(f"{path}.{k} names a provenance but holds a {type(x).__name__}")

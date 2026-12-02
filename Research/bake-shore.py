@@ -18,6 +18,7 @@ Treatments, both stated in ASSETS.json when the patch ships:
 
   * (r408) the coastline smoothed at the land source's ~90 m cell (smooth-coast.py) —
     the bake's 30 m grid copied the source's cells and drew the coast as 200 m steps.
+    (r409) an island whose top stands 5 m or more keeps its cells through the smoothing (--relief).
 A speck is a connected component of land (elev > 0) with no cell reaching
 --speck-max metres — shoal noise in the raster's nearshore gap. Real land
 (Psyttaleia at Salamis, a dune line at Gravelines) contains ground above the bar
