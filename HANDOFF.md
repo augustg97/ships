@@ -33666,4 +33666,4 @@ Also Laughton, *State Papers relating to the Defeat of the Spanish Armada* (Navy
   - **Under the gate:** action-lepanto 0.029%. The galley by the islet lies a little further south, with water showing on her near side (`wit/lep-islet-ba.png`). action-salamis 0.030%, the same figure as in `run1/`, so it comes from the Salamis raster and not from the placement.
   - **Controls at 0.000%:** action, board-salamis, action-gravelines, action-night.
 - **Not captured:** the other 62 frames (close-up, Shipwright and globe). Nothing this round changed reaches them. The docs/ minifier change is checked by AST, and the harness serves web/.
-- Live stamp **1796201276**, read at __LIVE__ at https://augustg97.github.io/ships/index.html.
+- Live stamp **1796201276**, read at 01:06 at https://augustg97.github.io/ships/index.html. The published myeongnyang.png, gravelines.png and battle.js match docs/ byte for byte (sha1).
