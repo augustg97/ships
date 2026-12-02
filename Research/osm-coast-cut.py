@@ -24,6 +24,9 @@ basins, canals, locks and harbour works, closed across 120 m to take in the wate
 raster's own water is not made, since it would open a pond inland. Gravelines is cut with them: python3 Research/osm-coast-cut.py
 web/data/terrain/gravelines.png OUT.png Research/osm-coast/coast-gravelines.json.gz --lon0 1.55 --lat0 50.85 --lon1 2.55
 --lat1 51.15 --dug Research/osm-coast/dug-gravelines.json.gz, run on the r410 raster, gives the shipped one byte for byte.
+⚠ --dug is for a coast whose harbours were dug out of land. At Salamis OSM tags Piraeus's natural bays as harbours, which were
+water in 480 BC, and the mask would keep the raster's smear in them as land (r411 HANDOFF). The pond rule runs on every patch, so
+this tool no longer reproduces r410's Salamis and Myeongnyang rasters; Lepanto still does.
 
 Sides: OSM draws every coastline way with the land on its LEFT. The line is drawn into the grid as a 4-connected barrier;
 the cells between barriers are labelled by 4-connected flood; each segment casts a vote, land on its left and sea on its
