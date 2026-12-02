@@ -15171,6 +15171,21 @@
                   say(bid, 'A-BTWIDE a shader without the two-raster rule', k);
               if (!/\/ 1500/.test(SHIPS_BT.btShoreElev.toString()) || !/wideGrid/.test(SHIPS_BT.btShoreElev.toString()))
                 say(bid, 'A-BTWIDE the grounding grid without the two-raster rule', 'btShoreElev must blend the wide patch over 1500 m as BTSHORE does');
+              /* r413 A-TIDE: the tide is drawn on the intertidal ground the raster's B channel marks, by the GPU (BTSHORE's
+                 BT_TIDE_OF) and by the grounding grid (btShoreElev's tideGrid) alike; a tide only one of them reads puts ships
+                 aground on water or afloat on sand. A day's tide is derived, so the battle must say how (tideProvenance), and a
+                 day can carry one only on a patch that marks its flats: elsewhere the number would move nothing. */
+              for (const k of ['BT_LAND_VERT.vert', 'BT_LAND_FRAG.frag', 'SEA_FRAG.frag'])
+                if (!/BT_TIDE_OF\(tf\)/.test(SHADERS[k] || '')) say(bid, 'A-TIDE a shader that does not take the tide off the flats', k);
+              if (!/tideGrid/.test(SHIPS_BT.btShoreElev.toString()))
+                say(bid, 'A-TIDE the grounding grid without the tide', 'btShoreElev must take BT.tide off the cells tideGrid marks');
+              const tidal = (b.campaign || []).filter(d => d.tide);
+              if (tidal.length && !b.tideProvenance) say(bid, 'A-TIDE a tide with no provenance', `${tidal.length} days carry tide`);
+              if (tidal.length && !(B.tideGrid && B.tideGrid.some(v => v > 0.5)))
+                say(bid, 'A-TIDE a tide on a patch with no flats', `${tidal.length} days carry tide; the shore raster marks no intertidal cell`);
+              for (const d of tidal)
+                if (!(Math.abs(d.tide.h) < 4 && (d.tide.rise === 1 || d.tide.rise === -1) && Array.isArray(d.tide.ev)))
+                  say(bid, 'A-TIDE a malformed tide', `${d.d}: ${JSON.stringify(d.tide)}`);
             }
           }
           /* and every staged ship floats — only when the Action itself has THIS battle

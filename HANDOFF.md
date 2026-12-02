@@ -33667,3 +33667,52 @@ Also Laughton, *State Papers relating to the Defeat of the Spanish Armada* (Navy
   - **Controls at 0.000%:** action, board-salamis, action-gravelines, action-night.
 - **Not captured:** the other 62 frames (close-up, Shipwright and globe). Nothing this round changed reaches them. The docs/ minifier change is checked by AST, and the harness serves web/.
 - Live stamp **1796201276**, read at 01:06 at https://augustg97.github.io/ships/index.html. The published myeongnyang.png, gravelines.png and battle.js match docs/ byte for byte (sha1).
+
+---
+
+## Round 413 — 2026-12-02 — The beach between high and low water is drawn on the Calais–Dunkirk shore, and the sea on it stands at the tide of the day's hour. At nine in the morning of 8 August 1588, the hour the English came up with the Armada off Gravelines, the water was 1.1 m below mean level and rising, two and a half hours after low water. A band of sand up to several hundred metres wide lies dry between the dunes and the sea. At half past eleven on the night of 7 August, when the fireships came down on the Armada off Calais, the water was 3.0 m above mean level, forty minutes before high water, and the sand is covered to the dune foot. The moon was full on 6 August 1588 (New Style), so these were spring tides. Until this round the sea stood at mean sea level on every day, and the strip between OSM's coastline (mean high water springs) and the sea was drawn as water.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r412's item 1 (the tide). It opened at 01:17 with 6.0 GB free and a load of 1.9.
+
+**THE INTERTIDAL GROUND** (`Research/osm-coast-cut.py --flats --tide`; `Research/osm-coast/fetch_flats.py`, `flats-gravelines.json.gz`, all new).
+1. **The record.** OSM maps the ground the tide uncovers, seaward of its coastline, as `natural=beach`, `natural=sand` and `wetland=tidalflat`. Gravelines has 67 features; Myeongnyang has one tidal flat and 32 small sand and beach features, so its flats are not mapped in OSM. Fetched from maps.mail.ru, committed gzipped with the ODbL attribution.
+2. **The levels.** SHOM, *Références Altimétriques Maritimes*, 2019 edition, §3.1.2 and §3.2.2 (downloaded to `build/staging/r413/dl/ram.pdf`), give PMVE (MHWS), NM (mean level) and BMVE (MLWS) above chart datum. About mean level: Calais +3.27/−3.23 m, Gravelines +3.01/−2.84 m, Dunkerque +2.81/−2.64 m. They are interpolated in longitude.
+3. **The profile.** OSM's coastline is mean high water springs, and a flat's seaward edge is about mean low water springs. Each water cell under a flat, on OSM's sea side of the coastline, is drawn as a plane: h = MLWS + (MHWS − MLWS) · dO / (dL + dO), where dL is the distance to drawn land and dO the distance to open water on OSM's sea side beyond the flat. Ground that is already land is not touched. The plane is a model, not a survey.
+4. **Four faults found by looking at it, each fixed as a class** (`wit/oye-zoom.png` to `wit/flats-zoom6.png`):
+   - Measuring dO to the flat area's own edge read the landward edge as low water, and drew stripes of land across the Platier d'Oye. dO now runs to open water.
+   - Beaches between groynes are separate OSM areas, and the gaps between them were 8 m slots across the sand. A closing of 120 m, the dug mask's, joins them; at 60 m three slots stayed.
+   - The ponds behind the dunes counted as "open water" and held the plane near 0 m up to the dune foot. Only water on OSM's sea side counts now.
+   - Plage du Braek lies along the Port Ouest dike, which the raster draws as sea, and it stood 400 m out in open water as a sandbar. A flat cell nearer to harbour works the raster draws as water (`newer & dug`) than to drawn land is left as water: 3,361 cells. Taken as all of the raster's water on OSM land, that rule also cut a wedge out of the Oye flat, because the inland ponds counted.
+5. **Result.** 43,164 cells change (`B` = 255 marks them). At mean sea level 19,566 of them are dry, 1,761 ha. Per tenth of the patch, the mean dry width is 74 to 348 m. `recut.sh` rebuilds all four rasters byte for byte (Salamis, Lepanto and Myeongnyang unchanged).
+
+**THE TIDE AT THE HOUR** (`Research/tide-establishment.py`, new; `battles.json` `tide`, `tideProvenance`).
+1. **The model.** Two constituents, M2 and S2. Their amplitudes come from the spring and neap ranges (M2 + S2 = (MHWS − MLWS)/2, M2 − S2 = (MHWN − MLWN)/2; at Gravelines M2 2.40 m, S2 0.53 m). Their phases come from SHOM's *établissement du port* (RAM §2.3.1): the hour of high water, in true solar time, on a day of new or full moon that transits at true noon. On that day both constituents peak Et hours after noon. The moon's hour angle is the sun's plus the sun's right ascension less the moon's. The moon is placed by the main terms of Meeus ch. 47.
+2. **The check on the moon:** elongation 359.92° at the new moon of 11 January 2024, 11:57 UT, and 179.88° at the full moon of 25 January 2024, 17:54 UT.
+3. **The three days on the patch:**
+   - 6 August, 17:00, off Calais: −3.18 m, falling, with low water at 17:24.
+   - 7 August, 23:30, the fireships: +2.98 m, rising, with high water at 00:18.
+   - 8 August, 09:00, Gravelines: −1.05 m, rising, with low water at 06:36 and high water at 12:48.
+4. **Not modelled:** the age of the tide (springs lag the full moon by a day or two in the Channel), the diurnal and shallow-water tides, and every change to the coast since 1588. The levels are today's. The hours are rounded, so the height can be half a metre out. `tideProvenance` says all of this and calls the figure DERIVED.
+5. **Drawing it.** `BTSHORE.chunk.glsl` takes `uTide · B` off the fine patch's ground, behind a `BT_TIDE` define that only the Action's sea, back sea and land materials set. Other SEA_FRAG materials therefore compile a different program, and the shared-program uniform leak cannot reach them. `btShoreElev` does the same on the CPU from `BT.tideGrid`, so the placement and the helm see the shore that is drawn. The tide moves the shore across the flats and nowhere else: a polder at 2 m behind the dunes stays dry at high water, as its dike keeps it, and a cliff foot does not move. Days off the patch have no `tide`, and their sea stays at mean level.
+6. **The colour of the flats.** BT_LAND_FRAG coloured ground as sand only within 4 m of the water. At low water the upper flats stand higher than that, and the Platier d'Oye read as fields (`wit/grav-base-vs-final.png`). Flagged ground is now sand at any height (`btTidalAt`, BTSHORE). After the change: `wit/grav-final-ba.png`, baseline above.
+7. **The card.** The hour chip carries "water 1.1 m below mean level, rising, derived". Its tooltip gives the day's high and low waters and `tideProvenance`, and is drawn again when provenance.json merges. The first version put this text in the header, where it wrapped the date onto two lines (`wit/grav-tide-ba.png`).
+8. ⚠ **A capture that tested nothing.** The first raster installed in web/ predated the code that writes `B`. run2's "tide" frames therefore drew no tide, and their 9.3% was the card text. Counting the flagged cells in the shipped PNG (0) is what found it. The rasters were rebuilt and installed, and the frames captured again.
+
+**AUDIT** — A-TIDE (new, `Research/audit-hulls.js`): every shader that reads the shore takes the tide off the flats (`BT_TIDE_OF(tf)`); `btShoreElev` reads `tideGrid`; a battle with tide days has `tideProvenance`; a tide day's patch marks at least one intertidal cell; each `tide` is well formed. `a1.out` (headed Metal, :8149, the tree before the flat-colour shader change, which no rule reads): **33 hulls, 0 problems**. A-TIDE was not proven against a planted fault this round.
+
+**RULE 0** (`run5/action-gravelines.png`). Does this read as a rendered world rather than a chart? Yes. Three facts a viewer can read off it: (1) a broad band of pale sand lies between the green coastal plain and the sea along the whole Flemish shore, wider than the dunes behind it; (2) the Armada's crescent and the English line lie in open water a few kilometres off that beach, with the English to the east; (3) the morning sun stands in the east-south-east, and the water is choppy under a north-westerly of force 6.
+
+**FOR r414:**
+1. **The tide on the other patches.** Myeongnyang: OSM does not map its flats, and the strait's levels need a KHOA source; the diary's own tide (the turn about midday) could check the phase. Salamis and Lepanto have under 0.4 m of tide.
+2. **The age of the tide.** SHOM RAM §2.3.2 gives it. Folding it into S2's phase would put springs a day or two after the full moon, as the Channel has them.
+3. **The tidal stream from the same model.** `ck`/`cs` are authored by hand at Myeongnyang; off Calais the fireships' flood could come from the height's own derivative and the Channel's stream atlas.
+4. r412's items 2 (the cliff face), 3 and 4.
+
+**RATCHET RECEIPT (r413, 02:11).** Predicted movers: action-gravelines and action-night, which show the Calais–Dunkirk shore. The shader change compiles out (`BT_TIDE_OF` is 0.0) for every material without the define. Captured one process each (`run-skip.sh`) and scored with r277's offline scorer.
+- **Moved, and accepted with reasons** (`run5/`, the final tree):
+  - action-gravelines 11.896%. The Platier d'Oye's flats and the Flemish beach lie dry at 1.1 m below mean level, a sand plain where the baseline drew a bay of water. The English line is re-placed clear of the new ground. The hour chip carries the tide.
+  - action-night 1.612%. At high water the flats are covered, and the sand band under the Calais cliffs narrows. The chip runs to three lines and the date stays on one. No intertidal cell is dry at +2.98 m, so run5 matches run3 to the pixel.
+- **Steps on the way** (each scored): `run1/`, the flats with no tide: gravelines 7.482%, night 0.502%. `run2/`, a raster without the flag: the tide drew nothing, and the extra movement was card text. `run3/` and `run4/`, the flag before the flat colour.
+- **Controls at 0.000%** (`run2/`, with the BT_TIDE shader and the tide days in battles.json): action (30 July, no shore patch), action-myeongnyang (the define with no flagged cell), shipwright (SEA_FRAG without the define).
+- **Not captured:** the other 64 frames. Nothing else reads the Gravelines raster or sets BT_TIDE, and the shipwright control covers the SEA_FRAG source change.
+- Live stamp __STAMP__.

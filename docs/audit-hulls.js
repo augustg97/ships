@@ -10944,6 +10944,17 @@ if(!/float btShoreAt\(/.test(SHADERS[k]||'')||!/smoothstep\(0\.0, 1500\.0/.test(
 say(bid,'A-BTWIDE a shader without the two-raster rule',k);
 if(!/\/ 1500/.test(SHIPS_BT.btShoreElev.toString())||!/wideGrid/.test(SHIPS_BT.btShoreElev.toString()))
 say(bid,'A-BTWIDE the grounding grid without the two-raster rule','btShoreElev must blend the wide patch over 1500 m as BTSHORE does');
+for(const k of['BT_LAND_VERT.vert','BT_LAND_FRAG.frag','SEA_FRAG.frag'])
+if(!/BT_TIDE_OF\(tf\)/.test(SHADERS[k]||''))say(bid,'A-TIDE a shader that does not take the tide off the flats',k);
+if(!/tideGrid/.test(SHIPS_BT.btShoreElev.toString()))
+say(bid,'A-TIDE the grounding grid without the tide','btShoreElev must take BT.tide off the cells tideGrid marks');
+const tidal=(b.campaign||[]).filter(d=>d.tide);
+if(tidal.length&&!b.tideProvenance)say(bid,'A-TIDE a tide with no provenance',`${tidal.length} days carry tide`);
+if(tidal.length&&!(B.tideGrid&&B.tideGrid.some(v=>v>.5)))
+say(bid,'A-TIDE a tide on a patch with no flats',`${tidal.length} days carry tide; the shore raster marks no intertidal cell`);
+for(const d of tidal)
+if(!(Math.abs(d.tide.h)<4&&(d.tide.rise===1||d.tide.rise===-1)&&Array.isArray(d.tide.ev)))
+say(bid,'A-TIDE a malformed tide',`${d.d}: ${JSON.stringify(d.tide)}`);
 }
 }
 if(B.spec&&B.spec.id===b.id&&B.shoreFor===b.id&&B.shoreGrid){

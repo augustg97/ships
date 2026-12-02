@@ -58,6 +58,10 @@ def main():
     ap.add_argument('--cliff', help="r412: Overpass extract of the patch's natural=cliff (fetch_cliff.py); the grade is not applied "
                                     "within --cliff-reach metres of a mapped cliff")
     ap.add_argument('--cliff-reach', type=float, default=120.0)
+    ap.add_argument('--flats', help="r413: Overpass extract of the patch's intertidal ground (fetch_flats.py: natural=beach|sand|shoal, "
+                                    "wetland=tidalflat); the water under those areas is drawn as a slope from high water to low water")
+    ap.add_argument('--tide', help="r413: the tidal levels the slope runs between, as lon:MHWS:MLWS,... in metres about mean sea "
+                                   "level, interpolated in longitude between the stations")
     a = ap.parse_args()
     px = np.asarray(Image.open(a.inp).convert('RGB')).astype(np.int64)
     H, W = px.shape[:2]
@@ -145,6 +149,7 @@ def main():
         for c in close: print(f'  CLOSE VOTE: component {c}, {cnt[c]} cells, sea {int(sea_v[c])} land {int(land_v[c])}')
     cut = sea & known & (e > 0)
     n_dug = n_iso = 0
+    dug = None
     if a.dug:
         dug = dug_mask(a.dug, W, H, P)
         n_dug = int((cut & dug).sum()); cut &= ~dug
@@ -211,9 +216,54 @@ def main():
         out[graded] = 0.3 + (out[graded] - 0.3) * d[graded] / a.grade
         print(f'  land within {a.grade:.0f} m of a cut graded to the shore: {int(graded.sum())} cells')
     ch = cut | graded
+    if a.flats:
+        # r413: OSM's coastline is mean high water springs and the drawn sea stands at mean sea level, so the strip of beach
+        # between them was drawn as sea: at Gravelines the cut put the shore at the dune foot, 3 m above the sea it meets
+        # (r410 HANDOFF item 2). OSM maps the ground the tide uncovers seaward of the coastline as beach, sand, shoal or tidal
+        # flat, out to about low water springs. Water cells under those areas are drawn as a plane from MHWS at the land to MLWS
+        # at the area's seaward edge: h = MLWS + (MHWS - MLWS) * dO / (dL + dO), dL the distance to drawn land, dO the distance
+        # to the area's edge. Cells above mean sea level are dry at mid-tide; the rest are shallows. Ground already land is not
+        # touched. The levels are SHOM's (--tide); they are today's, and the profile between them is a plane, not a survey.
+        assert a.tide, '--flats needs --tide'
+        st = sorted(tuple(map(float, t.split(':'))) for t in a.tide.split(','))
+        lon = a.lon0 + (np.arange(W) + 0.5) / kx
+        hi = np.interp(lon, [t[0] for t in st], [t[1] for t in st])[None, :] * np.ones((H, 1))
+        lo = np.interp(lon, [t[0] for t in st], [t[2] for t in st])[None, :] * np.ones((H, 1))
+        fm = area_mask(a.flats, W, H, P)
+        # Beaches between groynes are separate areas, and the cells between two of them drew as -8 m slots across the beach
+        # (r413 wit/oye-zoom.png). A closing of 4 cells (120 m), the dug mask's, joins them; at 2 cells three slots stayed
+        # (wit/oye-zoom2.png). The harbour mouths it could close across are dug water, which the raster keeps as land.
+        for _ in range(4): fm = grow(fm)
+        for _ in range(4): fm = grow(fm, inv=True)
+        fl = fm & sea & known & (out <= 0)   # seaward of the coastline only: a pond in the dunes is not intertidal
+        # dO runs to the open water beyond the flat. To the area's edge it read the landward edge and the edges between
+        # neighbouring areas as low water, and drew stripes of land across the flat at Oye (r413 wit/oye-zoom.png).
+        # And it is open water on OSM's sea side: the ponds behind the dunes are water too, and as targets they held the slope
+        # near 0 m right up to the dune foot at Oye (r413 wit/flats-zoom5.png).
+        dL = chamfer(out > 0, mxm, mym); dO = chamfer((out <= 0) & ~fm & sea & known, mxm, mym)
+        # A beach in front of land the raster leaves as water belongs to that land, which OSM has and the period did not:
+        # Plage du Braek lies along the Port Ouest dike, which the raster draws as sea, and it stood 400 m out in open water
+        # as a sandbar (r413 wit/flats-zoom3.png). A flat cell nearer to such land than to drawn land is left as the raster
+        # has it. "Such land" is the raster's water on OSM land inside the harbour works (--dug): taken as all of the raster's
+        # water on OSM land it also took in the ponds behind the Platier d'Oye and cut a wedge out of the flat (wit/flats-zoom4.png).
+        made = newer & dug if dug is not None else np.zeros((H, W), bool)
+        dN = chamfer(made, mxm, mym)
+        ok = fl & np.isfinite(dL) & (dL <= dN)
+        print(f'  intertidal cells nearer newer land than drawn land, left as water: {int((fl & (dL > dN)).sum())}')
+        if a.mask: np.save(a.mask.replace('.npy', '-flats.npy'), np.stack([fm, fl, ok]))
+        h = lo + (hi - lo) * dO / np.maximum(dL + dO, 1e-6)
+        out[ok] = np.minimum(h[ok], hi[ok])
+        ch = ch | ok
+        print(f'  intertidal ground (OSM {int(fm.sum())} cells): {int(ok.sum())} water cells drawn as a slope from MHWS to MLWS, '
+              f'{int((ok & (out > 0)).sum())} of them dry at mean sea level ({(ok & (out > 0)).sum() * ha:.0f} ha)')
     v = np.clip(np.round((out + 11000) / 20000 * 65535), 0, 65535).astype(np.int64)
     o = px.astype(np.uint8).copy()
     o[ch, 0] = (v[ch] >> 8); o[ch, 1] = (v[ch] & 255)
+    if a.flats:
+        # r413: B marks the intertidal cells (255). The Action takes the day's tide off the ground there and nowhere else
+        # (BTSHORE.chunk.glsl, battle.js btShoreElev), so the tide moves the shore across the flats; a polder at 2 m behind
+        # the dunes stays dry at high water, as its dike keeps it, and a cliff foot does not move.
+        o[..., 2] = 0; o[ok, 2] = 255
     Image.fromarray(o).save(a.out, optimize=True)
     if a.mask: np.save(a.mask, np.stack([sea, known, cut, newer]))
 
@@ -231,6 +281,67 @@ def cliff_mask(path, W, H, P):
             if len(pts) >= 2: dr.line(pts, fill=1, width=1)
             elif pts: dr.point(pts, fill=1)
     return np.asarray(im).astype(bool)
+
+
+def rings(members, role='outer'):
+    """A multipolygon's rings of one role, joined from its member ways."""
+    segs = [list(m['geometry']) for m in members if m.get('role', 'outer') == role and m.get('geometry')]
+    out = []
+    while segs:
+        r = segs.pop(0)
+        grown = True
+        while grown and (r[0]['lon'], r[0]['lat']) != (r[-1]['lon'], r[-1]['lat']):
+            grown = False
+            for k, sg in enumerate(segs):
+                a0, a1 = (sg[0]['lon'], sg[0]['lat']), (sg[-1]['lon'], sg[-1]['lat'])
+                if a0 == (r[-1]['lon'], r[-1]['lat']): r += sg[1:]
+                elif a1 == (r[-1]['lon'], r[-1]['lat']): r += sg[::-1][1:]
+                else: continue
+                segs.pop(k); grown = True; break
+        out.append(r)
+    return out
+
+
+def area_mask(path, W, H, P):
+    """r413: the cells inside a file's areas: closed ways, and multipolygons' outer rings less their inner rings. Lines and
+    nodes carry no area and are skipped."""
+    import gzip
+    from PIL import ImageDraw
+    src = gzip.open(path, 'rt') if path.endswith('.gz') else open(path)
+    def pts(g): return [tuple(c - 0.5 for c in P(p['lon'], p['lat'])) for p in g]
+    def closed(g): return len(g) >= 4 and (g[0]['lon'], g[0]['lat']) == (g[-1]['lon'], g[-1]['lat'])
+    im = Image.new('L', (W, H), 0); dr = ImageDraw.Draw(im)
+    holes = []
+    for el in json.load(src)['elements']:
+        if el['type'] == 'way' and el.get('geometry') and closed(el['geometry']): dr.polygon(pts(el['geometry']), fill=1, outline=1)
+        elif el['type'] == 'relation' and el.get('members'):
+            for r in rings(el['members']):
+                if closed(r): dr.polygon(pts(r), fill=1, outline=1)
+            holes += [r for r in rings(el['members'], 'inner') if closed(r)]
+    for r in holes: dr.polygon(pts(r), fill=0, outline=0)
+    return np.asarray(im).astype(bool)
+
+
+def grow(x, inv=False):
+    """One 4-neighbour dilation (or, with inv, erosion)."""
+    x = ~x if inv else x
+    d = x.copy(); d[1:] |= x[:-1]; d[:-1] |= x[1:]; d[:, 1:] |= x[:, :-1]; d[:, :-1] |= x[:, 1:]
+    return ~d if inv else d
+
+
+def chamfer(src, mx, my):
+    """r413: distance in metres from every cell to the nearest True cell of src, by 8-neighbour relaxation (inf if none)."""
+    H, W = src.shape
+    d = np.where(src, 0.0, np.inf)
+    steps = [(dy, dx, math.hypot(dx * mx, dy * my)) for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dy or dx]
+    while True:
+        n = d.copy()
+        for dy, dx, w in steps:
+            sh = np.full((H, W), np.inf)
+            sh[max(dy, 0):H + min(dy, 0), max(dx, 0):W + min(dx, 0)] = d[max(-dy, 0):H + min(-dy, 0), max(-dx, 0):W + min(-dx, 0)]
+            np.minimum(n, sh + w, out=n)
+        if np.array_equal(n, d): return d
+        d = n
 
 
 def dug_mask(path, W, H, P):
@@ -253,22 +364,6 @@ def dug_mask(path, W, H, P):
                 or t.get('man_made') in ('pier', 'breakwater', 'quay'))
     im = Image.new('L', (W, H), 0); dr = ImageDraw.Draw(im)
     def pts(g): return [tuple(c - 0.5 for c in P(p['lon'], p['lat'])) for p in g]
-    def rings(members):
-        segs = [list(m['geometry']) for m in members if m.get('role', 'outer') == 'outer' and m.get('geometry')]
-        out = []
-        while segs:
-            r = segs.pop(0)
-            grown = True
-            while grown and (r[0]['lon'], r[0]['lat']) != (r[-1]['lon'], r[-1]['lat']):
-                grown = False
-                for k, sg in enumerate(segs):
-                    a0, a1 = (sg[0]['lon'], sg[0]['lat']), (sg[-1]['lon'], sg[-1]['lat'])
-                    if a0 == (r[-1]['lon'], r[-1]['lat']): r += sg[1:]
-                    elif a1 == (r[-1]['lon'], r[-1]['lat']): r += sg[::-1][1:]
-                    else: continue
-                    segs.pop(k); grown = True; break
-            out.append(r)
-        return out
     for el in els:
         t = el.get('tags', {})
         if not is_dug(t): continue

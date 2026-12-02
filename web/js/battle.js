@@ -112,8 +112,8 @@ function btInit() {
      sea is now the disc the Shipwright and the close-up have, 40 m to 26 km, as many vertices as the square. */
   BT.mesh = window.SHIPS_PSG.discMesh(20, 70000, 300, 288);   // r397: 2.8 per cent, so a 60 m wave stands whole in the mesh to 430 m and a 120 m swell to 860. 70 km: the horizon of an eye 380 m up; at 26 km the water stopped short of it and the sky showed between
   BT.sea = new THREE.Mesh(window.SHIPS_PSG.radialDisc(20, 70000, 300, 288, 6371000), new window.SHIPS_HULL.ShipMaterial({
-    vertexShader: SEA_VERT, fragmentShader: SEA_FRAG, defines: { WAKES: BT_WAKES, WAKE_HUB: 1 },
-    uniforms: { uSun: { value: BT.sunDir },
+    vertexShader: SEA_VERT, fragmentShader: SEA_FRAG, defines: { WAKES: BT_WAKES, WAKE_HUB: 1, BT_TIDE: 1 },
+    uniforms: { uSun: { value: BT.sunDir }, uTide: { value: 0 },   // r413: the day's tide on the intertidal ground (BTSHORE)
                 uCam: { value: new THREE.Vector3() }, uTime: { value: 0 },
                 uWind: { value: 9 }, uScale: { value: 240 }, uRip: { value: 3000 },
                 uWave: { value: SHIPS_SEA.seaWaveUniform() }, uMesh: { value: BT.mesh }, uBack: { value: 0 }, uDrift: { value: BT.over },
@@ -129,7 +129,7 @@ function btInit() {
   BT.scene.add(BT.sea);
   /* r396: the whole of the water once more, behind the land and writing no depth. Where the sea stops at the shore's raster and
      the land stands a metre above or below it, a sight line passes between the two, and what it finds is water. */
-  BT.seaBack = new THREE.Mesh(BT.sea.geometry, new window.SHIPS_HULL.ShipMaterial({ vertexShader: SEA_VERT, fragmentShader: SEA_FRAG, defines: { WAKES: BT_WAKES, WAKE_HUB: 1 },
+  BT.seaBack = new THREE.Mesh(BT.sea.geometry, new window.SHIPS_HULL.ShipMaterial({ vertexShader: SEA_VERT, fragmentShader: SEA_FRAG, defines: { WAKES: BT_WAKES, WAKE_HUB: 1, BT_TIDE: 1 },
     depthWrite: false, uniforms: { ...BT.sea.material.uniforms, uHasDepth: { value: 0 }, uBack: { value: 1 } } }));
   BT.seaBack.rotation.x = -Math.PI / 2; BT.seaBack.frustumCulled = false; BT.seaBack.renderOrder = 3; BT.seaBack.visible = false; BT.seaBack.receiveShadow = true;
   BT.scene.add(BT.seaBack);
@@ -324,6 +324,13 @@ function btOpen(battle) {
 function btSetDay() {
   const C = BT.spec.campaign, d = C[BT.day];
   BT.wind = d.w; BT.force = d.f;
+  /* r413: THE TIDE'S HEIGHT AT THE DAY'S HOUR. A day on a shore whose intertidal ground is drawn carries `tide` (metres about
+     mean sea level, from the port's establishment and its spring and neap levels at the day's hour: Research/tide-establishment.py,
+     tideProvenance). The water stands that much higher on the flats; every other day's sea stands at mean sea level. Set before
+     the placement, which reads the ground through btShoreElev. */
+  BT.tide = d.tide && isFinite(d.tide.h) ? d.tide.h : 0;
+  BT.sea.material.uniforms.uTide.value = BT.tide;
+  if (BT.land) BT.land.material.uniforms.uTide.value = BT.tide;
   /* Beaufort to m/s once per day — v = 0.836·B^1.5, the scale's defining relation — so the
      frame loop hands polarSpeed a true wind speed, not a force number. */
   BT.tws = 0.836 * Math.pow(d.f, 1.5);
@@ -356,8 +363,13 @@ function btSetDay() {
   /* r407: the hour's source (srcProvenance), `contested` and sunProvenance are published in data/provenance.json and merged by
      APP.loadProvenance, which until r407 nothing called: the live chip had no "(contested)" and its tooltip no account. The chip is
      drawn now and drawn again once they are merged, if this day is still the one shown. */
-  const chip = () => { const SN = btSunOf(BT.spec, d); se.textContent = (SN.kind === 'fallback' ? 'hour not recorded, drawn at ' + clock : clock + ' sun time, ' + (SN.kind === 'inferred' ? 'inferred: ' : '') + SN.w + (SN.contested ? ' (contested)' : '')) + ' · ' + at;
-  se.title = (SN.contested ? 'Contested: ' + SN.contested + '\n\n' : '') + (SN.src ? 'This hour: ' + SN.src + '.\n\n' : '') + (BT.spec.sunProvenance || '');   // r405: the day's own source first
+  const chip = () => { const SN = btSunOf(BT.spec, d); se.textContent = (SN.kind === 'fallback' ? 'hour not recorded, drawn at ' + clock : clock + ' sun time, ' + (SN.kind === 'inferred' ? 'inferred: ' : '') + SN.w + (SN.contested ? ' (contested)' : '')) + ' · ' + at
+    /* r413: the tide's height at this hour rides the hour's chip; in the header it wrapped the date onto two lines (r413 wit/grav-tide-ba.png) */
+    + (d.tide ? ' · water ' + Math.abs(d.tide.h).toFixed(1) + ' m ' + (d.tide.h >= 0 ? 'above' : 'below') + ' mean level, ' + (d.tide.rise > 0 ? 'rising' : 'falling') + ', derived' : '');
+  se.title = (SN.contested ? 'Contested: ' + SN.contested + '\n\n' : '') + (SN.src ? 'This hour: ' + SN.src + '.\n\n' : '') + (BT.spec.sunProvenance || '')   // r405: the day's own source first
+    /* r413: and the tide's: its high and low waters, and how it was derived (tideProvenance, in provenance.json on the published site) */
+    + (d.tide ? '\n\nThe tide at ' + d.tide.port + ': ' + d.tide.ev.map(e => e[0] + ' ' + e[1] + ' sun time, ' + (e[2] >= 0 ? '+' : '') + e[2] + ' m').join('; ')
+       + '. ' + (BT.spec.tideProvenance || '') : '');
   }; BT.curDay = d; chip();
   /* ⚠ APP is a script-scope const in app.js, not a window property (the FROZEN trap): window.APP is undefined */
   if (typeof APP !== 'undefined' && APP.loadProvenance) APP.loadProvenance().then(() => { if (BT.curDay === d) chip(); });
@@ -520,7 +532,8 @@ function btShoreElev(lonDeg, latDeg) {
   const B = BT.shoreB;
   if (!B || !BT.shoreGrid) return -30;
   const e = BT.wideGrid ? btGridAt(BT.wideGrid, BT.wideW, BT.wideH, BT.wideB, lonDeg, latDeg) : null;
-  const f = btGridAt(BT.shoreGrid, BT.shoreW, BT.shoreH, B, lonDeg, latDeg);
+  let f = btGridAt(BT.shoreGrid, BT.shoreW, BT.shoreH, B, lonDeg, latDeg);
+  if (f !== null && BT.tide && BT.tideGrid) f -= BT.tide * btGridAt(BT.tideGrid, BT.shoreW, BT.shoreH, B, lonDeg, latDeg);   // r413
   if (f === null) return e === null ? -30 : e;
   if (!BT.wideGrid) return f;
   const m = Math.min(Math.min(lonDeg - B.lon0, B.lon1 - lonDeg) * 111195 * Math.cos(latDeg * Math.PI / 180),
@@ -617,8 +630,11 @@ function btShoreLoad(battle) {
          back to, and the live helm refused every step. The byte form of the same decode: */
       for (let i = 0; i < G.length; i++)
         G[i] = (px[i * 4] * 256 + px[i * 4 + 1]) / 65535 * 20000 - 11000;
+      /* r413: B marks the intertidal ground, where btShoreElev takes the day's tide off as BTSHORE does */
+      const TG = new Float32Array(G.length);
+      for (let i = 0; i < G.length; i++) TG[i] = px[i * 4 + 2] / 255;
       if (closeBasins(G, cv.width, cv.height, battle, sh, px)) cx.putImageData(im, 0, 0);
-      BT.shoreGrid = G; BT.shoreW = cv.width; BT.shoreH = cv.height;
+      BT.shoreGrid = G; BT.tideGrid = TG; BT.shoreW = cv.width; BT.shoreH = cv.height;
       BT.shoreB = { lon0: sh.lon0, lat0: sh.lat0, lon1: sh.lon1, lat1: sh.lat1 };
       /* the GPU half needs the Action's scene; the audit drives this loader headless
          (ship view, no scene) to make the shore witnesses testify on every run, and it
@@ -627,8 +643,9 @@ function btShoreLoad(battle) {
       if (!BT.land) {
         BT.land = new THREE.Mesh(radialDisc(6, 42000, 240, 288, 6371000.0),
           new THREE.ShaderMaterial({
-            vertexShader: SHADERS['BT_LAND_VERT.vert'], fragmentShader: SHADERS['BT_LAND_FRAG.frag'],
+            vertexShader: SHADERS['BT_LAND_VERT.vert'], fragmentShader: SHADERS['BT_LAND_FRAG.frag'], defines: { BT_TIDE: 1 },
             uniforms: {
+              uTide: { value: BT.tide || 0 },
               uShore: { value: null }, uB: { value: new THREE.Vector4() },
               uDay: { value: new THREE.Vector2() },
               uSun: { value: BT.sunDir },

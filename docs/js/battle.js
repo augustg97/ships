@@ -37,8 +37,8 @@ BT.scene.add(sun);BT.sun=sun;
 sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);BT.scene.add(sun.target);
 BT.mesh=window.SHIPS_PSG.discMesh(20,70000,300,288);
 BT.sea=new THREE.Mesh(window.SHIPS_PSG.radialDisc(20,70000,300,288,6371000),new window.SHIPS_HULL.ShipMaterial({
-vertexShader:SEA_VERT,fragmentShader:SEA_FRAG,defines:{WAKES:BT_WAKES,WAKE_HUB:1},
-uniforms:{uSun:{value:BT.sunDir},
+vertexShader:SEA_VERT,fragmentShader:SEA_FRAG,defines:{WAKES:BT_WAKES,WAKE_HUB:1,BT_TIDE:1},
+uniforms:{uSun:{value:BT.sunDir},uTide:{value:0},
 uCam:{value:new THREE.Vector3()},uTime:{value:0},
 uWind:{value:9},uScale:{value:240},uRip:{value:3000},
 uWave:{value:SHIPS_SEA.seaWaveUniform()},uMesh:{value:BT.mesh},uBack:{value:0},uDrift:{value:BT.over},
@@ -50,7 +50,7 @@ uShoreW:{value:null},uBW:{value:new THREE.Vector4()}},
 BT.sea.rotation.x=-Math.PI / 2;BT.sea.frustumCulled=false;BT.sea.receiveShadow=true;
 BT.sea.renderOrder=2;
 BT.scene.add(BT.sea);
-BT.seaBack=new THREE.Mesh(BT.sea.geometry,new window.SHIPS_HULL.ShipMaterial({vertexShader:SEA_VERT,fragmentShader:SEA_FRAG,defines:{WAKES:BT_WAKES,WAKE_HUB:1},
+BT.seaBack=new THREE.Mesh(BT.sea.geometry,new window.SHIPS_HULL.ShipMaterial({vertexShader:SEA_VERT,fragmentShader:SEA_FRAG,defines:{WAKES:BT_WAKES,WAKE_HUB:1,BT_TIDE:1},
 depthWrite:false,uniforms:{ ...BT.sea.material.uniforms,uHasDepth:{value:0},uBack:{value:1}}}));
 BT.seaBack.rotation.x=-Math.PI / 2;BT.seaBack.frustumCulled=false;BT.seaBack.renderOrder=3;BT.seaBack.visible=false;BT.seaBack.receiveShadow=true;
 BT.scene.add(BT.seaBack);
@@ -191,6 +191,9 @@ return true;
 function btSetDay(){
 const C=BT.spec.campaign,d=C[BT.day];
 BT.wind=d.w;BT.force=d.f;
+BT.tide=d.tide&&isFinite(d.tide.h)?d.tide.h:0;
+BT.sea.material.uniforms.uTide.value=BT.tide;
+if(BT.land)BT.land.material.uniforms.uTide.value=BT.tide;
 BT.tws=.836*Math.pow(d.f,1.5);
 BT.curMs=isFinite(d.ck)?d.ck*KN:0;
 BT.curTo=(isFinite(d.cs)?d.cs:0)*Math.PI / 180;
@@ -210,8 +213,11 @@ const el=Math.asin(SN.dir.y)*180 / Math.PI,az=(Math.atan2(-SN.dir.x,SN.dir.z)*18
 const mins=Math.round((((SN.hr%24)+24)%24)*12)*5%1440,clock=String(mins / 60|0).padStart(2,'0')+':'+String(mins%60).padStart(2,'0');
 const at=el>.5?'sun '+Math.round(el)+'° up in the '+CARD[Math.round(az / 22.5)%16]:el>-.5?'sun on the horizon':'sun '+Math.round(-el)+'° under the horizon';
 const se=document.getElementById('btSun');
-const chip=()=>{const SN=btSunOf(BT.spec,d);se.textContent=(SN.kind==='fallback'?'hour not recorded, drawn at '+clock:clock+' sun time, '+(SN.kind==='inferred'?'inferred: ':'')+SN.w+(SN.contested?' (contested)':''))+' · '+at;
-se.title=(SN.contested?'Contested: '+SN.contested+'\n\n':'')+(SN.src?'This hour: '+SN.src+'.\n\n':'')+(BT.spec.sunProvenance||'');
+const chip=()=>{const SN=btSunOf(BT.spec,d);se.textContent=(SN.kind==='fallback'?'hour not recorded, drawn at '+clock:clock+' sun time, '+(SN.kind==='inferred'?'inferred: ':'')+SN.w+(SN.contested?' (contested)':''))+' · '+at
++(d.tide?' · water '+Math.abs(d.tide.h).toFixed(1)+' m '+(d.tide.h>=0?'above':'below')+' mean level, '+(d.tide.rise>0?'rising':'falling')+', derived':'');
+se.title=(SN.contested?'Contested: '+SN.contested+'\n\n':'')+(SN.src?'This hour: '+SN.src+'.\n\n':'')+(BT.spec.sunProvenance||'')
++(d.tide?'\n\nThe tide at '+d.tide.port+': '+d.tide.ev.map(e=>e[0]+' '+e[1]+' sun time, '+(e[2]>=0?'+':'')+e[2]+' m').join('; ')
++'. '+(BT.spec.tideProvenance||''):'');
 };BT.curDay=d;chip();
 if(typeof APP!=='undefined'&&APP.loadProvenance)APP.loadProvenance().then(()=>{if(BT.curDay===d)chip();});
 const toWind=(d.w)*Math.PI / 180;
@@ -319,7 +325,8 @@ function btShoreElev(lonDeg,latDeg){
 const B=BT.shoreB;
 if(!B||!BT.shoreGrid)return-30;
 const e=BT.wideGrid?btGridAt(BT.wideGrid,BT.wideW,BT.wideH,BT.wideB,lonDeg,latDeg):null;
-const f=btGridAt(BT.shoreGrid,BT.shoreW,BT.shoreH,B,lonDeg,latDeg);
+let f=btGridAt(BT.shoreGrid,BT.shoreW,BT.shoreH,B,lonDeg,latDeg);
+if(f!==null&&BT.tide&&BT.tideGrid)f-=BT.tide*btGridAt(BT.tideGrid,BT.shoreW,BT.shoreH,B,lonDeg,latDeg);
 if(f===null)return e===null?-30:e;
 if(!BT.wideGrid)return f;
 const m=Math.min(Math.min(lonDeg-B.lon0,B.lon1-lonDeg)*111195*Math.cos(latDeg*Math.PI / 180),
@@ -382,15 +389,18 @@ const im=cx.getImageData(0,0,cv.width,cv.height),px=im.data;
 const G=new Float32Array(cv.width*cv.height);
 for(let i=0;i<G.length;i++)
 G[i]=(px[i*4]*256+px[i*4+1]) / 65535*20000-11000;
+const TG=new Float32Array(G.length);
+for(let i=0;i<G.length;i++)TG[i]=px[i*4+2] / 255;
 if(closeBasins(G,cv.width,cv.height,battle,sh,px))cx.putImageData(im,0,0);
-BT.shoreGrid=G;BT.shoreW=cv.width;BT.shoreH=cv.height;
+BT.shoreGrid=G;BT.tideGrid=TG;BT.shoreW=cv.width;BT.shoreH=cv.height;
 BT.shoreB={lon0:sh.lon0,lat0:sh.lat0,lon1:sh.lon1,lat1:sh.lat1};
 if(!BT.scene){BT.shoreReady=true;return;}
 if(!BT.land){
 BT.land=new THREE.Mesh(radialDisc(6,42000,240,288,6371000.0),
 new THREE.ShaderMaterial({
-vertexShader:SHADERS['BT_LAND_VERT.vert'],fragmentShader:SHADERS['BT_LAND_FRAG.frag'],
+vertexShader:SHADERS['BT_LAND_VERT.vert'],fragmentShader:SHADERS['BT_LAND_FRAG.frag'],defines:{BT_TIDE:1},
 uniforms:{
+uTide:{value:BT.tide||0},
 uShore:{value:null},uB:{value:new THREE.Vector4()},
 uDay:{value:new THREE.Vector2()},
 uSun:{value:BT.sunDir},

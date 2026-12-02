@@ -95,6 +95,9 @@ void main(){
     by += 1.0 - step(0.0, shoreElevF(vLL + vec2(cos(a) / cl, sin(a)) * r / BTL_R) - 0.001);
   }
   col = mix(uShoreC, col, max(smoothstep(0.8, uShoreHi, e0), 1.0 - smoothstep(0.0, 2.0, by)));
+  /* r413: the ground the tide uncovers is sand or mud however far the water has fallen below it. By height above the water the
+     band went to grass more than 4 m up, and at low water the Platier d'Oye's flats read as fields (r413 wit/grav-base-vs-final.png). */
+  col = mix(col, uShoreC, btTidalAt(uShore, uB, vLL * 57.29577951));
   col *= 0.88 + 0.24 * g2;
 
   /* underwater ground: wet dark rock, so the seabed seen through a wave trough is not beige */
