@@ -325,12 +325,17 @@
   {
    "name": "action-myeongnyang",
    "path": "/?frozen=1#v=action&bt=myeongnyang&day=3&cb=45&cd=1100&ch=13",
-   "note": "Myeongnyang mid-morning, 26 October 1597 — the anchored Korean line across the basin north of the neck, Kurushima's sekibune vanguard crowding the flats' edge at 350 m, the strait winding SE between the Jindo and Haenam banks. Watches the r158 stream mechanism (tide on the wind line, 'the tide runs with the Japanese vanguard' as the gauge), the anc anchored-fleet rule, the myeongnyang.png DEM render and the mudflat shore palette."
+   "note": "Myeongnyang mid-morning, 26 October 1597 — the anchored Korean line across the basin north of the neck, Kurushima's sekibune vanguard strung from 350 m off it back into the neck (r424), the strait winding SE between the Jindo and Haenam banks. Watches the r158 stream mechanism (tide on the wind line, 'the tide runs with the Japanese vanguard' as the gauge), the anc anchored-fleet rule, the myeongnyang.png DEM render and the mudflat shore palette."
   },
   {
    "name": "action-neck",
    "path": "/?frozen=1#v=action&bt=myeongnyang&day=3&ct=126.3039,34.5711&cb=40&cd=2000&ch=12",
    "note": "The neck of Myeongnyang from the north-west at mid-morning, 26 October 1597 (r421). The camera is aimed at the neck (126.3039 E, 34.5711 N) by `&ct=` and stands 2 km up the strait's axis. The Japanese vanguard lies in the basin below, and the strait narrows to its 335 m neck between the Jindo and Haenam shores. Guards btTarget (a lon/lat carried into the day's frame, +x west) and the shadow fit on the target."
+  },
+  {
+   "name": "action-ebb",
+   "path": "/?frozen=1#v=action&bt=myeongnyang&day=6&ct=126.3000,34.5766&cb=135&cd=2200&ch=22",
+   "note": "Myeongnyang on the ebb, 14:20 sun time, 26 October 1597, from 2.2 km south-west and 22 degrees up: the Korean line off the western point, and the Japanese vanguard strung along the fairway from 400 m off it back into the neck (r424 btFile), where the race is drawn. Watches the vanguard's stations (A-FILE, A-RANKS-ASTERN) and the ebb's field."
   },
   {
    "name": "wake-plan",

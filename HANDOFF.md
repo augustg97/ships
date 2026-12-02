@@ -34166,3 +34166,40 @@ Results:
 - **Under the gate:** action-fireships 0.016% (mean 0.008), in the flames (bbox 685–1053 × 612–631). The Armada has no field.
 - **Not captured:** the other 61 frames. The change acts only where `BT.strm` exists, which is only in the Action on a battle with `streamSections` (Myeongnyang).
 - Live stamp **1796234273**, read at 10:06 at https://augustg97.github.io/ships/index.html (Pages deploy 46935525406, success). The live battle.js carries btStreamHere.
+
+## Round 424 — 2026-12-02 — At Myeongnyang the Japanese vanguard now stands in a column from 350–400 m off the Korean line back into the neck of Uldolmok, and on the ebb its ships in the neck are carried back down the strait. Until this round its eight rows stood within 450 m of its front, and the seven rear rows stood between the two fleets: the vanguard was drawn in and through the Korean line, with no ship in the neck. The same fault put the Persian rows at Salamis up to 280 m into the Greek line. Both fleets now lie astern of their own leading row.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r423's item 1. It opened at 10:17 with 4.3 GB free and a load of 6.5.
+
+**THE CHANGES** (`web/js/battle.js`, `web/data/battles.json`).
+- **A fleet's ranks lie astern of its own bows.** btPlace laid every fleet's rows astern of the day's heading. A fleet with `face: 180` (the Japanese vanguard; the Persians at Salamis) has its bows the other way, so its rows were laid ahead of its bows, toward the enemy. A `ranks` fleet's stations now turn with its facing (`hf = h + face`). A crescent keeps the day's heading. Lepanto's Ottoman fleet is a faced crescent, and whether its horns should lead or trail is a question for the record (item 3 below). That frame is unchanged.
+- **A fleet can stand in file along a fairway.** A day may carry `file: {side, lon, lat, w}`. btFile finds the fairway from that fleet's centre to the named place: the cheapest path through the stream field's 50 m wet cells, where each step costs its length × (1 + 9/c²) and c is the cell's distance to land in cells. The cost keeps the path in mid-channel. The path is smoothed over five cells, and both ends are exact. Each row of the fleet stands at its share of the fairway's length, starting at the formation's `back`. Each ship stands across the fairway at her place in the front. A station on land is moved back toward her row's place on the fairway. On a day with no field the fairway is a straight line.
+- Myeongnyang days 3–6 (mid-morning to the ebb) carry `file` to the neck of Uldolmok, mid-channel (126.3039, 34.5711, the shore probe), because the record has the vanguard coming out of the neck a few ships at a time. The fairway is 1,133 m long on the flood and 1,071 m on the ebb.
+
+**MEASURED** (`build/staging/r424/a1.out`, the ebb, 300 s of simulated time at dt 0.5 s).
+- The vanguard's rows now stand from 400 m to 1,410 m from the Korean anchor. The water under them runs from 1.6 kn at the front row to 4.5–5.3 kn in the neck. A sekibune rows at most 2.6 kn.
+- After 300 s the four ships in the neck (ships 20, 28, 36, 43) have been carried 166–199 m back down the strait. The ships near the neck, in 3.0–3.6 kn of water, have been carried 80–96 m. The rows in the basin, in under 2.7 kn, hold their stations to within 40 m. This is the day's text ("oared ships in and near the neck cannot hold their place against five knots") as arithmetic. They drift back toward where the rest of the Japanese fleet would be. That fleet is not drawn: the Action has only the 31 ships of the vanguard.
+
+**AUDIT** (headed Metal on :8149; `a2.out` the ebb, `a4.out` Salamis mid-morning, `a5.out` Myeongnyang mid-morning). 33 hulls. The only problems are the two that every Action-view run reports.
+- A-RANKS-ASTERN (new). In an open battle, no ship of a `ranks` fleet with `back` >= 0 may have her station more than 100 m ahead of her fleet's centre, measured along the way the fleet faces. Result: 0 ahead on all three days.
+- A-FILE (new). A day with `file` must name its place, and the place must be water. The fairway must run on water and end within 60 m of the place. Every ship of the fleet must stand within half the front plus 150 m of the fairway. The rear row must stand within 150 m of the fairway's end. A day without `file` must have no fairway. Result: passes on the ebb and at mid-morning.
+- Planted fault (`a3.out`): HEAD's battle.js with this round's data, on :8150. A-RANKS-ASTERN convicts 27 of 31 sekibune (ship 17 is 211 m ahead of her bows). A-FILE convicts with "no fairway".
+
+**RULE 0** (`Research/baselines/frames/action-ebb.png`, the full frame looked at). It reads as a rendered world, not a chart. Three facts a viewer can read off it:
+1. The Korean line stands off the western point of the basin, in a short row along the shore.
+2. The Japanese vanguard is a column of small hulls running from the Korean line east across the basin to where the strait narrows.
+3. The last of the column stands in the narrows, on water broken by the race's standing waves and streaks. The header gives the ebb at 1.9 kn SE.
+
+**FOR r425:**
+1. The field's direction at the anchor against the record's set: 21° off on both flood and ebb (r423's item 2).
+2. Lepanto's Ottoman fleet is a faced crescent (`face: 180`), and its horns are laid relative to the day's heading. Decide from the record whether the horns led toward the League or trailed, then turn the crescent with its facing, or leave it and record why.
+3. btPlace's search for clear water starts "from right astern" of the day's heading. For a faced fleet that is ahead of its bows. The search should start astern of the fleet's own facing.
+4. Foam lines from the flow's convergence (r422's item 2), and the fireships' smoke at close range.
+5. First paint is 10,226 bytes under budget.
+
+**RATCHET RECEIPT (r424).** Captured with `build/staging/r424/cap.py` and scored by `ba.py` (pixels changed by more than 8).
+- **Moved, accepted with a reason** (each written in FRAME-LOG.md and looked at): action-salamis 1.02%, action-myeongnyang 0.41%, action-neck 0.44%. All the change is in the fleets.
+- **New:** action-ebb.
+- **Controls, pixel-identical:** shipwright, action-night.
+- **Not captured:** the other 59 frames. The change acts only in the Action, on a battle with a faced `ranks` fleet (Salamis, Myeongnyang) or a `file` day (Myeongnyang). Armada and Lepanto have neither; Lepanto's galleasses are a ranks fleet with no face.
+- Live stamp __STAMP__.

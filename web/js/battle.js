@@ -310,6 +310,8 @@ function btOpen(battle) {
         /* bare spars barely heel: most of the heeling moment IS the canvas */
         heelK: F.furled ? 0.2 : 1,
         sx: st.x, sz: st.z,
+        /* r424: her row in a `ranks` fleet, which the day can string out along a fairway (btFile) */
+        ranks: F.form.shape === 'ranks', row: F.form.shape === 'ranks' ? i % F.form.rows : 0, rows: F.form.rows || 1, back: F.form.back || 0,
       });
     }
   });
@@ -410,6 +412,7 @@ function btSetDay() {
   if (BT.land) BT.land.material.uniforms.uDay.value.set(BT.dayLonR, BT.dayLatR);
   BT.sea.material.uniforms.uAnchor.value.set(BT.dayLonR, BT.dayLatR);
   btStreamField(d); BT.chip = chip; chip();   // r422: the field, and the chip that names its fastest water
+  BT.file = btFile(d);                         // r424: a fleet strung out along its fairway, after the field it is laid on
   const FL = BT.spec.fleets;
   let gaugeFleet = engSep > 0 ? FL[1] : FL[0];
   BT.gauge = gaugeFleet.name + ' holds the weather gauge';
@@ -479,10 +482,24 @@ function btPlace(snap) {
   BT.ships.forEach(s => {
     const h = BT.fleetHd * Math.PI / 180;
     const ox = s.side === 0 ? 0 : BT.sep.x, oz = s.side === 0 ? 0 : BT.sep.z;
+    /* ── r424: A FLEET'S RANKS LIE ASTERN OF ITS OWN BOWS ─────────────────────────────────
+       A fleet turned on the day's heading (`face`) was turned ship by ship, and its ranks were still laid astern of the day's
+       heading, which for a fleet facing the other way is ahead of its own bows. At Myeongnyang the Japanese vanguard faced the
+       Korean line from 400 m and its seven rear rows stood between the two fleets, the last of them 80 m past the Korean anchor;
+       at Salamis the Persian rows stood up to 280 m into the Greek line. A `ranks` fleet's stations now turn with its facing.
+       A crescent keeps the day's heading: whether a faced crescent's horns lead or trail is a question of the record. */
+    const hf = s.ranks ? h + s.face : h;
     /* station rotated into the fleet's heading: forward is (-sin h, cos h), the ship's own
        starboard (+sx) is (-cos h, -sin h) — the compass-to-local map, west-positive x */
-    s.tx = ox - (s.sx * Math.cos(h) + s.sz * Math.sin(h));
-    s.tz = oz - s.sx * Math.sin(h) + s.sz * Math.cos(h);
+    s.tx = ox - (s.sx * Math.cos(hf) + s.sz * Math.sin(hf));
+    s.tz = oz - s.sx * Math.sin(hf) + s.sz * Math.cos(hf);
+    /* r424: on a day that strings her fleet out along a fairway, her row stands at its place along it and she at her place across it */
+    let px = ox, pz = oz;
+    const FI = BT.file && BT.file.side === s.side && s.ranks ? BT.file : null;
+    if (FI) {
+      const at = s.back + s.row * Math.max(0, FI.L - s.back) / Math.max(1, s.rows - 1), P = btFileAt(FI, at);
+      s.tx = P[0] + P[3] * s.sx; s.tz = P[1] - P[2] * s.sx; px = P[0]; pz = P[1];
+    }
     /* r417: A FLEET OUT OF ITS STATION. A day may say its fleet was scattered (`scat`, metres): each ship stands that far at most off
        her place in the formation, by a fixed draw per ship. After the fireships the Armada had cut its cables in the dark. */
     const sc = BT.curDay && BT.curDay.scat, k = BT.ships.indexOf(s);
@@ -495,7 +512,7 @@ function btPlace(snap) {
        at Salamis is not a compromise: it is the battle. */
     const lies = btAnchored(s) ? btRides(btStreamHere(s.tx, s.tz)) : btLies(s, h + s.face);
     if (BT.shoreGrid && !btAfloat(s, s.tx, s.tz, lies)) {
-      const vx = ox - s.tx, vz = oz - s.tz;
+      const vx = px - s.tx, vz = pz - s.tz;            // r424: toward her row's place on the fairway, where she has one
       const len = Math.hypot(vx, vz), n = Math.max(1, Math.ceil(len / 25));
       for (let k = 1; k <= n; k++) {
         const px = s.tx + vx * k / n, pz = s.tz + vz * k / n;
@@ -519,6 +536,70 @@ function btPlace(snap) {
       s.x = s.tx; s.z = s.tz; s.hd = lies; s.spd = s.thru = Math.max(0, -Math.sin(s.hd) * (BT.wayX - sX) + Math.cos(s.hd) * (BT.wayZ - sZ));
     }
   });
+}
+
+/* ── r424: A FLEET IN A STRAIT STANDS IN FILE ALONG ITS FAIRWAY ─────────────────────────────────────────────────────────────
+   A day may string one fleet's rows out from its front back to a place the record names (`file`: side, lon, lat, w). At
+   Myeongnyang the Japanese came out of the neck of Uldolmok a few ships at a time, so on the battle days the vanguard's front
+   stands at the day's range from the Korean line and its rear in the neck, 1.4 km from the Korean anchor. Until r424 its eight
+   rows stood 60 m apart within 450 m of its front, all of them in the basin, so the ebb's six knots through the neck had no ship
+   to carry back through the fleet.
+   The fairway is the cheapest way through the stream field's wet cells (50 m), each step costing its length times
+   1 + 9/c², c the cell's distance to the nearest land in cells: it keeps to mid-channel, and through the neck, 293 m wide,
+   it runs down the middle. Smoothed over five cells, with its two ends exact. A day with no field is a straight line.
+   Each row stands at its share of the fairway's length, the first at the formation's `back`; each ship stands across the
+   fairway at her place across the front, and a station on land is taken back toward the row's place, mid-channel. */
+function btFile(d) {
+  const f = d && d.file;
+  if (!f || !BT.sep) return null;
+  const R = 6371000.0, la = f.lat * Math.PI / 180;
+  const tx = -(f.lon * Math.PI / 180 - BT.dayLonR) * R * Math.cos(la), tz = (la - BT.dayLatR) * R;
+  const ox = f.side ? BT.sep.x : 0, oz = f.side ? BT.sep.z : 0;
+  let pts = [[ox, oz], [tx, tz]];
+  const S = BT.strm;
+  if (S) {
+    const N = S.N, C = S.cell, W = S.wet, clr = new Float32Array(N * N).fill(1e9), q = [];
+    for (let k = 0; k < N * N; k++) if (!W[k]) { clr[k] = 0; q.push(k); }
+    for (let h = 0; h < q.length; h++) { const k = q[h], i = k % N, j = (k / N) | 0;
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ii = i + di, jj = j + dj, n = jj * N + ii;
+        if (ii >= 0 && jj >= 0 && ii < N && jj < N && clr[n] > clr[k] + 1) { clr[n] = clr[k] + 1; q.push(n); } } }
+    const cellOf = (x, z) => { const i = Math.floor((x - S.x0) / C), j = Math.floor((z - S.x0) / C);
+      if (i < 0 || j < 0 || i >= N || j >= N) return -1;
+      let b = -1, bd = 1e9;                                       // the nearest wet cell, should the point lie on land
+      for (let r = 0; r < 6 && b < 0; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) {
+        const ii = i + di, jj = j + dj, n = jj * N + ii; if (ii < 0 || jj < 0 || ii >= N || jj >= N || !W[n]) continue;
+        if (di * di + dj * dj < bd) { bd = di * di + dj * dj; b = n; } }
+      return b; };
+    const a = cellOf(ox, oz), z = cellOf(tx, tz);
+    if (a >= 0 && z >= 0) {
+      const cost = new Float64Array(N * N).fill(Infinity), from = new Int32Array(N * N).fill(-1), H = [];
+      const push = (k, c) => { H.push([c, k]); let i = H.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (H[p][0] <= H[i][0]) break; [H[p], H[i]] = [H[i], H[p]]; i = p; } };
+      const pop = () => { const t = H[0], e = H.pop(); if (H.length) { H[0] = e; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i;
+        if (l < H.length && H[l][0] < H[m][0]) m = l; if (r < H.length && H[r][0] < H[m][0]) m = r; if (m === i) break; [H[m], H[i]] = [H[i], H[m]]; i = m; } } return t; };
+      cost[a] = 0; push(a, 0);
+      while (H.length) { const [c, k] = pop(); if (c > cost[k]) continue; if (k === z) break;
+        const i = k % N, j = (k / N) | 0;
+        for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { if (!di && !dj) continue;
+          const ii = i + di, jj = j + dj, n = jj * N + ii; if (ii < 0 || jj < 0 || ii >= N || jj >= N || !W[n]) continue;
+          const nc = c + Math.hypot(di, dj) * (1 + 9 / (clr[n] * clr[n]));
+          if (nc < cost[n]) { cost[n] = nc; from[n] = k; push(n, nc); } } }
+      if (from[z] >= 0 || z === a) {
+        const cells = []; for (let k = z; k >= 0; k = from[k]) cells.unshift([S.x0 + (k % N + 0.5) * C, S.x0 + (((k / N) | 0) + 0.5) * C]);
+        const sm = cells.map((p, i) => { let x = 0, zz = 0, n = 0; for (let o = -2; o <= 2; o++) { const c = cells[Math.min(cells.length - 1, Math.max(0, i + o))]; x += c[0]; zz += c[1]; n++; } return [x / n, zz / n]; });
+        pts = [[ox, oz], ...sm.slice(1, -1), [tx, tz]];
+      }
+    }
+  }
+  const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  return { side: f.side, pts, cum, L: cum[cum.length - 1], to: [tx, tz] };
+}
+/* [x, z, ux, uz]: the point `at` metres along the fairway, and the way it runs there (unit, over 120 m) */
+function btFileAt(FI, at) {
+  const pt = a => { a = Math.max(0, Math.min(FI.L, a)); let i = 1; while (i < FI.cum.length - 1 && FI.cum[i] < a) i++;
+    const s = FI.cum[i] - FI.cum[i - 1], u = s > 0 ? (a - FI.cum[i - 1]) / s : 0, p = FI.pts[i - 1], q = FI.pts[i];
+    return [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]; };
+  const P = pt(at), A = pt(at - 60), B = pt(at + 60), m = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1;
+  return [P[0], P[1], (B[0] - A[0]) / m, (B[1] - A[1]) / m];
 }
 
 /* r415: A SHIP AT ANCHOR LIES TO THE PULL ON HER. The stream drags on her underwater body and the wind on her topsides and rig;
@@ -1254,4 +1335,4 @@ function btStepSmoke(dt, windTo) {
 }
 
 addEventListener('resize', btResize);
-window.SHIPS_BT = { btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };
+window.SHIPS_BT = { btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };

@@ -15320,6 +15320,50 @@
                 if (bad.length) say(bid, 'A-STREAMRIDE a hull off the water she is in', `${day.d}: ${bad.length} of ${B.ships.length} (${far.length} in water the field runs 5 cm/s off the day's stream); ${bad.slice(0, 4).join('; ')}`);
                 window.__STREAMRIDE = { day: day.d, ships: B.ships.length, read, held, anchored: anc.filter(a => a).length, far: far.length, bad: bad.length };
               }
+              /* r424 A-RANKS-ASTERN: a `ranks` fleet's rows stand astern of its own bows. Where the Action has the battle open, no ship of a
+                 ranks fleet whose formation has no rows ahead (back >= 0) may have her station more than 100 m ahead of her fleet's centre,
+                 along the way her fleet faces (the day's heading turned by `face`). Until r424 a faced fleet's ranks were laid astern of
+                 the day's heading: the Japanese vanguard's rear rows stood up to 480 m ahead of its bows at Myeongnyang, the last of
+                 them past the Korean anchor, and the Persian rows up to 280 m into the Greek line at Salamis.
+                 r424 A-FILE: a day that strings a fleet along a fairway (`file`) names its place (`w`) and the place is water; the fairway
+                 (BT.file) runs on water from the fleet's front to within 60 m of that place; every ship of that fleet stands within
+                 half the front and 150 m of it; and the rear row's station is within 150 m of its end. A day without `file` has none. */
+              if (B.spec && B.spec.id === b.id && B.ships && B.ships.length && B.sep) {
+                const day = b.campaign[B.day], h = B.fleetHd * Math.PI / 180, ahead = [];
+                b.fleets.forEach((F, side) => {
+                  if (!F.form || F.form.shape !== 'ranks' || (F.form.back || 0) < 0) return;
+                  const ox = side ? B.sep.x : 0, oz = side ? B.sep.z : 0, hf = h + (F.face || 0) * Math.PI / 180;
+                  B.ships.forEach((s, i) => { if (s.side !== side) return;
+                    const a = (s.tx - ox) * -Math.sin(hf) + (s.tz - oz) * Math.cos(hf);
+                    if (a > 100) ahead.push(`ship ${i} (${F.id}) ${a.toFixed(0)} m ahead`); });
+                });
+                if (ahead.length) say(bid, 'A-RANKS-ASTERN a fleet\'s ranks ahead of its bows', `${day.d}: ${ahead.length} ships; ${ahead.slice(0, 4).join('; ')}`);
+                window.__RANKS = { day: day.d, ahead: ahead.length };
+                const f = day.file, FI = B.file;
+                if (f) {
+                  const F = b.fleets[f.side], bad = [];
+                  if (!f.w || !F || !F.form || F.form.shape !== 'ranks') bad.push('the day must name its place (w) and a ranks fleet');
+                  else if (!FI || typeof SHIPS_BT.btFileAt !== 'function') bad.push('no fairway (BT.file)');
+                  else {
+                    const R = 6371000, la = f.lat * Math.PI / 180, tx = -(f.lon * Math.PI / 180 - B.dayLonR) * R * Math.cos(la), tz = (la - B.dayLatR) * R;
+                    if (SHIPS_BT.btElevLocal(tx, tz) > 0) bad.push('the named place is on land');
+                    const end = FI.pts[FI.pts.length - 1];
+                    if (Math.hypot(end[0] - tx, end[1] - tz) > 60) bad.push(`the fairway ends ${Math.hypot(end[0] - tx, end[1] - tz).toFixed(0)} m from the place`);
+                    const dry = FI.pts.filter(p => SHIPS_BT.btElevLocal(p[0], p[1]) > 0).length;
+                    if (dry) bad.push(`${dry} of ${FI.pts.length} fairway points on land`);
+                    const off = (x, z) => { let m = 1e9; for (let k = 1; k < FI.pts.length; k++) { const p = FI.pts[k - 1], q = FI.pts[k], vx = q[0] - p[0], vz = q[1] - p[1], L2 = vx * vx + vz * vz || 1;
+                      const u = Math.max(0, Math.min(1, ((x - p[0]) * vx + (z - p[1]) * vz) / L2)); m = Math.min(m, Math.hypot(p[0] + vx * u - x, p[1] + vz * u - z)); } return m; };
+                    const lim = F.form.front / 2 + 150, far = [];
+                    B.ships.forEach((s, i) => { if (s.side === f.side) { const o = off(s.tx, s.tz); if (o > lim) far.push(`ship ${i} ${o.toFixed(0)} m off`); } });
+                    if (far.length) bad.push(`${far.length} ships off the fairway (over ${lim} m): ${far.slice(0, 3).join(', ')}`);
+                    const rear = B.ships.filter(s => s.side === f.side && s.row === F.form.rows - 1);
+                    const rm = rear.length ? Math.min(...rear.map(s => Math.hypot(s.tx - end[0], s.tz - end[1]))) : 1e9;
+                    if (rm > 150) bad.push(`the rear row stands ${rm.toFixed(0)} m from the fairway's end`);
+                  }
+                  if (bad.length) say(bid, 'A-FILE a fleet off its fairway', `${day.d}: ${bad.join('; ')}`);
+                  window.__FILE = { day: day.d, L: FI && FI.L, bad };
+                } else if (FI) say(bid, 'A-FILE a fairway on a day without one', day.d);
+              }
               /* r417 A-FIRE: a day the record gives fireships (`fire`: lon, lat, reach) draws them, from a model and a record the battle
                  names (fireShip, fireProvenance), within 5 km of the day's fleet. btSetDay must place them (btFire) and btFrame step
                  them (btStepFire) from the clock alone, never Math.random, or a frozen frame is a different picture each capture; and
