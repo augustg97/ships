@@ -213,7 +213,7 @@ const se=document.getElementById('btSun');
 const chip=()=>{const SN=btSunOf(BT.spec,d);se.textContent=(SN.kind==='fallback'?'hour not recorded, drawn at '+clock:clock+' sun time, '+(SN.kind==='inferred'?'inferred: ':'')+SN.w+(SN.contested?' (contested)':''))+' · '+at;
 se.title=(SN.contested?'Contested: '+SN.contested+'\n\n':'')+(SN.src?'This hour: '+SN.src+'.\n\n':'')+(BT.spec.sunProvenance||'');
 };BT.curDay=d;chip();
-if(window.APP&&APP.loadProvenance)APP.loadProvenance().then(()=>{if(BT.curDay===d)chip();});
+if(typeof APP!=='undefined'&&APP.loadProvenance)APP.loadProvenance().then(()=>{if(BT.curDay===d)chip();});
 const toWind=(d.w)*Math.PI / 180;
 const engSep=lonLatUpwind(d);
 BT.sep={x:-Math.sin(toWind)*d.rng*engSep,z:Math.cos(toWind)*d.rng*engSep};

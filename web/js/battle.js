@@ -359,7 +359,8 @@ function btSetDay() {
   const chip = () => { const SN = btSunOf(BT.spec, d); se.textContent = (SN.kind === 'fallback' ? 'hour not recorded, drawn at ' + clock : clock + ' sun time, ' + (SN.kind === 'inferred' ? 'inferred: ' : '') + SN.w + (SN.contested ? ' (contested)' : '')) + ' · ' + at;
   se.title = (SN.contested ? 'Contested: ' + SN.contested + '\n\n' : '') + (SN.src ? 'This hour: ' + SN.src + '.\n\n' : '') + (BT.spec.sunProvenance || '');   // r405: the day's own source first
   }; BT.curDay = d; chip();
-  if (window.APP && APP.loadProvenance) APP.loadProvenance().then(() => { if (BT.curDay === d) chip(); });
+  /* ⚠ APP is a script-scope const in app.js, not a window property (the FROZEN trap): window.APP is undefined */
+  if (typeof APP !== 'undefined' && APP.loadProvenance) APP.loadProvenance().then(() => { if (BT.curDay === d) chip(); });
 
   /* ── WHERE THE OTHER FLEET IS ──────────────────────────────────────────────────────
      Distance comes from the record — `rng`, the day's engagement range in metres. DIRECTION
