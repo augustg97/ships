@@ -33745,4 +33745,4 @@ Also Laughton, *State Papers relating to the Defeat of the Spanish Armada* (Navy
 - **Under the gate:** action-gravelines 0.042% (mean 0.028). The water is 2 cm lower, and the chip still reads "1.1 m below". action-night 0.011% (0.005); the chip now reads 2.9 m above mean level where it read 3.0.
 - **Witness, not a baseline:** `calais6` (`#v=action&bt=armada&day=7&cb=15&cd=1500&ch=11`), 6 August at 17:00. It was captured before (`run0/`, r413's battles.json swapped in and restored) and after (`run1/`): 0.019% of pixels change, all in the beach band. The sand under the Calais shore is a few metres narrower at −2.89 m (`wit/calais6-ba.png`, old above). The chip reads "water 2.9 m below mean level, falling, derived".
 - **Not captured:** the other 66 frames. Nothing else reads the battles' `tide`.
-- Live stamp: __STAMP__
+- Live stamp **1796208187**, read at 02:46 at https://augustg97.github.io/ships/index.html. The live battles.json carries the three new heights (−2.89, +2.92, −1.07).
