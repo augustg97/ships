@@ -33985,6 +33985,6 @@ Results:
 **RATCHET RECEIPT (r419).** Captured with `build/staging/r419/cap.py` (r418's script) and scored by `ba.py` (pixels changed by more than 8).
 - **Moved, and accepted with a reason:** action-night 0.060% (mean 0.047). All of it is in the fireships' box (x 2369–2879, y 783–953). The fireships' topsails and lateen are furled there, where they were set.
 - **Under the gate, not accepted:** action-fireships 0.016% (mean 0.008), the fireships at 1.8 km.
-- **Controls:** __CONTROLS__
+- **Controls:** shipwright is pixel-identical (mean 0.000). action-gravelines is under the gate at 0.020% (mean 0.025). That is day 10, with no fire, and r417 measured the same 0.020% when no change could reach it.
 - **Not captured:** the other 62 frames. The hash proof shows every build without `set` to be identical, and only a fire day passes `set`.
-- Live stamp __STAMP__.
+- Live stamp **1796223608**, read at 07:03 at https://augustg97.github.io/ships/index.html. The live battle.js carries `fireSet`.
