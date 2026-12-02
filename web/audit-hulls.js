@@ -15221,6 +15221,30 @@
                     if (SHIPS_BT.BT.anc.indexOf(s.side) >= 0 && !s.fleetFurled && !(s.furl && s.furl.visible && !s.set.visible))
                       say(bid, 'A-FURL an anchored ship under sail', `${s.id}, side ${s.side}, on ${b.campaign[B.day].d}`);
               }
+              /* r417 A-FIRE: a day the record gives fireships (`fire`: lon, lat, reach) draws them, from a model and a record the battle
+                 names (fireShip, fireProvenance), within 5 km of the day's fleet. btSetDay must place them (btFire) and btFrame step
+                 them (btStepFire) from the clock alone, never Math.random, or a frozen frame is a different picture each capture; and
+                 the sea must take their light (uFire in SEA_FRAG). Where the Action has the battle open: on a fire day all eight
+                 burn, afloat, and light the water; on any other day none does. Until r417 the Action had no fireships, and 7 August
+                 drew the Armada at anchor at the hour the record has eight ships burning down on it. */
+              const fd = b.campaign.filter(d => d.fire);
+              if (fd.length) {
+                if (!b.fireShip || !b.fireProvenance) say(bid, 'A-FIRE fireships with no model or record', 'fireShip, fireProvenance');
+                for (const d of fd) {
+                  const f = d.fire, km = Array.isArray(f) && Math.hypot((f[0] - d.lon) * 70 * Math.cos(d.lat * Math.PI / 180) / .629, (f[1] - d.lat) * 111.1);
+                  if (!(Array.isArray(f) && f.every(isFinite) && km < 5)) say(bid, 'A-FIRE fireships out of the day', `${d.d}: ${JSON.stringify(f)}`);
+                }
+                const sf = String(SHIPS_BT.btStepFire || '');
+                if (!/btFire\(/.test(String(SHIPS_BT.btSetDay)) || !/btStepFire\(/.test(String(SHIPS_BT.btFrame)) || !sf || /Math\.random/.test(sf) || !/uFire/.test(SHADERS['SEA_FRAG.frag'] || ''))
+                  say(bid, 'A-FIRE fireships not drawn', 'btSetDay must call btFire, btFrame btStepFire (no Math.random), and SEA_FRAG must carry uFire');
+                else if (B.spec && B.spec.id === b.id) {
+                  const day = b.campaign[B.day], lit = B.sea.material.uniforms.uFire.value.filter(v => v.w > 0).length;
+                  const shown = B.fire ? B.fire.ships.filter(f => f.obj.visible) : [];
+                  if (day.fire && (lit !== 8 || shown.length !== 8)) say(bid, 'A-FIRE fireships not drawn', `${day.d}: ${shown.length} shown, ${lit} lit`);
+                  if (!day.fire && (lit || shown.length)) say(bid, 'A-FIRE fireships on a day without them', `${day.d}: ${shown.length} shown, ${lit} lit`);
+                  if (day.fire && B.shoreGrid) for (const f of shown) if (SHIPS_BT.btElevLocal(f.x, f.z) > -2) say(bid, 'A-FIRE a fireship on land', `${day.d} at (${f.x.toFixed(0)}, ${f.z.toFixed(0)})`);
+                }
+              }
             }
           }
           /* and every staged ship floats — only when the Action itself has THIS battle
@@ -15637,7 +15661,8 @@
         const sw = B.ships.filter((s, i) => Math.abs(Math.atan2(Math.sin(s.hd - h0[i]), Math.cos(s.hd - h0[i]))) > 0.6).length;
         if (sw) say(b.id, 'a ship that leaves her course on her station', `${b.campaign[d].d}: ${sw} ships`);
         const under = B.ships.filter(s => s.thru > 0.08).length, U = B.sea.material.uniforms;
-        if ((b.campaign[d].way || 0) > 0.3 && B.way > 0.15 && B.ships.filter(q => q.thru > 0.7 * B.way).length < B.ships.length / 2) say(b.id, 'a fleet that lies stopped under sail', b.campaign[d].d);
+        /* r417: through the water a ship makes the fleet's way less the stream (wayX/Z over the ground, the stream at curTo/curMs) */
+        if ((b.campaign[d].way || 0) > 0.3 && B.way > 0.15 && B.ships.filter(q => q.thru > 0.7 * Math.hypot(B.wayX + Math.sin(B.curTo) * B.curMs, B.wayZ - Math.cos(B.curTo) * B.curMs)).length < B.ships.length / 2) say(b.id, 'a fleet that lies stopped under sail', b.campaign[d].d);
         if (!U.uWakeN || U.uWakeN.value !== Math.min(under, U.uWakePose.value.length)) say(b.id, 'a ship with no wake', `${b.campaign[d].d}: ${under} under way`);
         else for (let i = 0; i < U.uWakeN.value; i++) { const P = U.uWakePose.value[i], Q = U.uWakeBody.value[i], s = B.ships.find(q => Math.hypot(q.x - P.x, q.z - P.y) < 0.01), f = s && new THREE.Vector3(0, 0, 1).applyQuaternion(s.obj.quaternion);
           if (!s || f.x * P.z + f.z * P.w < 0.95) { say(b.id, 'a wake that is not behind its ship', b.campaign[d].d); break; }

@@ -24,7 +24,7 @@ uniforms:{uSun:{value:new THREE.Vector3(.5,.72,.42).normalize()},
 uCam:{value:new THREE.Vector3()},uTime:{value:0},
 uWind:{value:8},uScale:{value:60},uRip:{value:3000},uMesh:{value:YARD.mesh},uWave:{value:SHIPS_SEA.seaWaveUniform(8.5)}},
 }));
-YARD.sea.rotation.x=-Math.PI / 2;
+YARD.sea.rotation.x=-Math.PI/2;
 YARD.scene.add(YARD.sea);
 let drag=null;
 cv.addEventListener('pointerdown',e=>{
@@ -57,9 +57,9 @@ const U=YARD.ship.userData;
 YARD.rigTop=U.rigTop;
 const look=U.rigTop*.26;
 const halfV=Math.max(U.rigTop-look,look-U.keelBottom);
-const tanV=Math.tan(YARD.cam.fov*Math.PI / 360);
+const tanV=Math.tan(YARD.cam.fov*Math.PI/360);
 const tanH=tanV*Math.max(1.2,YARD.cam.aspect||1.78);
-YARD.dist=1.14*Math.max(halfV / tanV,U.extentX / 2 / tanH) / L;
+YARD.dist=1.14*Math.max(halfV/ tanV,U.extentX/2/ tanH)/ L;
 YARD.spin=true;
 YARD.t0=performance.now();
 const cm=window.SHIPS_HULL.superellipseFullness(
@@ -71,7 +71,7 @@ const dims=[
 ['Length overall',H.loa.toFixed(1)+' m'],
 ['Beam',H.beam.toFixed(2)+' m'],
 ['Draught',H.draught.toFixed(2)+' m'],
-['L : B',(H.loa / H.beam).toFixed(2)],
+['L : B',(H.loa/ H.beam).toFixed(2)],
 ['Midship coeff.',cm.toFixed(3)],
 ];
 if(H.masts.length)dims.push(['Masts',String(H.masts.length)]);
@@ -93,7 +93,7 @@ if(!YARD.renderer)return;
 const el=document.getElementById('yard');
 const w=el.clientWidth||innerWidth,h=el.clientHeight||innerHeight;
 YARD.renderer.setSize(w,h,false);
-YARD.cam.aspect=w / h;
+YARD.cam.aspect=w/ h;
 YARD.cam.updateProjectionMatrix();
 }
 function yardFrame(now){
@@ -108,9 +108,9 @@ d*Math.cos(YARD.lat)*Math.sin(YARD.lon),
 d*Math.sin(YARD.lat)+eye,
 d*Math.cos(YARD.lat)*Math.cos(YARD.lon));
 YARD.cam.lookAt(0,YARD.rigTop*.26,0);
-const t=(now-YARD.t0) / 1000;
+const t=(now-YARD.t0)/1000;
 const wind=8.5;
-const heel=H.masts.length?-.055*Math.min(1,wind / 10):-.012;
+const heel=H.masts.length?-.055*Math.min(1,wind/10):-.012;
 SHIPS_SEA.rideWater(YARD.ship,0,0,0,'x',L,t,wind,H.beam,H.draught,null,0,YARD.mesh);
 YARD.ship.rotation.x+=heel;
 YARD.sea.material.uniforms.uTime.value=t;

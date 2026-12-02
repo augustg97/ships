@@ -13,14 +13,14 @@ say(m.split(':')[0],'a provenance string with no home',
 `${m} — the path finds no object in the record to hold it`);
 const SIDE_WORD=['starboard','centreline','port'];
 const sideOf=z=>SIDE_WORD[Math.sign(+z)+1];
-const sweptForeX=(H,y)=>{const wl=18+4 / 12,h=y>=0?wl+y / .3048:wl*(1+y / H.draught),d=Math.max(0,23.75-h);
-return H.stem.fpX+.3048*(24-Math.sqrt(Math.pow(25+2 / 12,2)-d*d));};
+const sweptForeX=(H,y)=>{const wl=18+4/12,h=y>=0?wl+y/.3048:wl*(1+y/ H.draught),d=Math.max(0,23.75-h);
+return H.stem.fpX+.3048*(24-Math.sqrt(Math.pow(25+2/12,2)-d*d));};
 const loftDeckX=(H,u)=>{
-if(H.stem&&H.stem.form==='swept'&&u<H.forefoot){const k=(H.forefoot-u) / H.forefoot;return(u-.5)*H.lwl+(sweptForeX(H,5)+17*.0254+H.lwl / 2)*k*k;}
-const rs=Math.min(1,Math.max(0,H.loa-H.lwl) / (((H.stemRake||0)+(H.sternRake||0))*H.loa||1));
+if(H.stem&&H.stem.form==='swept'&&u<H.forefoot){const k=(H.forefoot-u)/ H.forefoot;return(u-.5)*H.lwl+(sweptForeX(H,5)+17*.0254+H.lwl/2)*k*k;}
+const rs=Math.min(1,Math.max(0,H.loa-H.lwl)/(((H.stemRake||0)+(H.sternRake||0))*H.loa||1));
 let r=0;
-if(u<H.forefoot){const k=(H.forefoot-u) / H.forefoot;r=-(H.stemRake||0)*rs*k*k*H.loa;}
-else if(u>1-H.run){const k=(u-(1-H.run)) / H.run;r=(H.sternRake||0)*rs*k*k*H.loa;}
+if(u<H.forefoot){const k=(H.forefoot-u)/ H.forefoot;r=-(H.stemRake||0)*rs*k*k*H.loa;}
+else if(u>1-H.run){const k=(u-(1-H.run))/ H.run;r=(H.sternRake||0)*rs*k*k*H.loa;}
 return(u-.5)*H.lwl+r;
 };
 const islandsBuilt=new WeakMap();
@@ -29,8 +29,8 @@ if(!(H&&H.islands&&Array.isArray(H.islands.list)))return null;
 if(!islandsBuilt.has(grp)){let f=false;grp.traverse(o=>{const p=o.userData&&o.userData.part;if(p&&p.key==='forecast')f=true;});islandsBuilt.set(grp,f);}
 if(!islandsBuilt.get(grp))return null;
 let a=0,b=1;
-for(let i=0;i<40;i++){const m=(a+b) / 2;if(loftDeckX(H,m)<xq)a=m;else b=m;}
-{const Ht=SHIPS_HULL.hullSurface(H);return(Ht.topDeck||Ht.islandDeck)((a+b) / 2);}
+for(let i=0;i<40;i++){const m=(a+b)/2;if(loftDeckX(H,m)<xq)a=m;else b=m;}
+{const Ht=SHIPS_HULL.hullSurface(H);return(Ht.topDeck||Ht.islandDeck)((a+b)/2);}
 };
 {
 const spend=s=>String(s==null?'':s)
@@ -88,9 +88,9 @@ const H=v.hull;
 const isSegCrossjack=mk=>!!(H&&mk&&mk.rig==='square'&&!mk.yards&&(mk.only||3)>1
 &&(H.masts||[]).length>=3&&mk.at===Math.max(...(H.masts||[]).map(m2=>m2.at)));
 {
-const hullRow=(v.rows||[]).find(r=>Array.isArray(r)&& /^hull$/i.test(String(r[0]).trim()));
+const hullRow=(v.rows||[]).find(r=>Array.isArray(r)&&/^hull$/i.test(String(r[0]).trim()));
 const timber=!/^(steel|iron)$/.test(String(H.build||''));
-const names=timber&&hullRow&& /castle|\bpoop\b/i.test(String(hullRow[1]));
+const names=timber&&hullRow&&/castle|\bpoop\b/i.test(String(hullRow[1]));
 const declares=!!(H.castle||H.castles||H.poop||(H.islands&&H.islands.list));
 if(names&&!declares)
 say(v.id,'a hull whose record names a castle it does not declare',`Hull row: '${hullRow[1]}'; no castle, castles, poop, islands or raised ends in the data`);
@@ -199,9 +199,9 @@ const HStab=H.sparTable&&H.sheerTable?SHIPS_HULL.hullSurface(H):null;
 const tabStep=mk=>{const r=tabRow(mk),W=H.sheerTable.waterlineOverRabbetFt;return HStab.deck(mk.at)+(W[0]*12+W[1])*.0254-(r.step.cuttingDownIn+r.step.keelsonIn+r.step.stepIn)*.0254;};
 const lowerOf=mk=>{
 if(tabRow(mk))return(tabRow(mk).lengthFt[0]*12+tabRow(mk).lengthFt[1])*.0254-tabStep(mk);
-if(mk.rig==='square'&&mk.mastHeightsM&&mk.mastHeightsM.top>0)return mk.mastHeightsM.top / .90;
+if(mk.rig==='square'&&mk.mastHeightsM&&mk.mastHeightsM.top>0)return mk.mastHeightsM.top/.90;
 if(mk.rig==='lateen'&&mk.lateenTopmast&&mk.lateenTopmast.topOfLower>0&&mk.mastHeightsM&&mk.mastHeightsM.top>0)
-return mk.mastHeightsM.top / mk.lateenTopmast.topOfLower;
+return mk.mastHeightsM.top/ mk.lateenTopmast.topOfLower;
 if(mk.rig==='gaff'&&mk.topmast&&mk.truckM!==undefined&&mk.capFrac!==undefined)
 return mk.truckM*mk.capFrac;
 if(mk.truckWLM!==undefined&&(mk.rig==='pole'||mk.rig==='none'))
@@ -209,10 +209,10 @@ return mk.truckWLM-HSlo.deck(mk.at);
 if(mk.truckM!==undefined&&mk.rig==='square'){
 const K=mk.only===1?1.0:mk.only===2?.88+.60
 :.88*(1+.60)+.30;
-return mk.truckM / K;
+return mk.truckM/ K;
 }
 return mk.heightM!==undefined?mk.heightM
-:(mk.height||0)*(H.lwl+H.beam) / 2
+:(mk.height||0)*(H.lwl+H.beam)/2
 -(H.mastStep&&H.mastStep.belowDeckM>0?H.mastStep.belowDeckM:0);
 };
 {
@@ -259,7 +259,7 @@ const p=tagOf(o);
 if(!p)return;
 const bb=new THREE.Box3().setFromObject(o);
 const e=part[p.key]||(part[p.key]={n:0,x:[1e9,-1e9],y:[1e9,-1e9],z:[1e9,-1e9],xs:[]});
-e.n++;e.xs.push((bb.min.x+bb.max.x) / 2);
+e.n++;e.xs.push((bb.min.x+bb.max.x)/2);
 e.x[0]=Math.min(e.x[0],bb.min.x);e.x[1]=Math.max(e.x[1],bb.max.x);
 e.y[0]=Math.min(e.y[0],bb.min.y);e.y[1]=Math.max(e.y[1],bb.max.y);
 e.z[0]=Math.min(e.z[0],bb.min.z);e.z[1]=Math.max(e.z[1],bb.max.z);
@@ -393,15 +393,15 @@ const k=y*100;if(k<rk[0]||k>rk[rk.length-1])return null;
 let i=0;while(i+1<rk.length&&rk[i+1]<k)i++;
 const a=rk[i],b=rk[Math.min(i+1,rk.length-1)];
 if(b===a)return ridge.get(a);
-const t=(k-a) / (b-a);return ridge.get(a)+(ridge.get(b)-ridge.get(a))*t;
+const t=(k-a)/(b-a);return ridge.get(a)+(ridge.get(b)-ridge.get(a))*t;
 };
 const edge=new Map();
 for(const q of sv){const k=Math.round(q[1]*100);edge.set(k,Math.min(edge.get(k)??1e9,q[0]));}
 let worst=0,worstY=0,seen=0;
 for(const[k,x]of edge){
-const px=ridgeAt(k / 100);if(px==null)continue;
+const px=ridgeAt(k/100);if(px==null)continue;
 seen++;const gap=x-px;
-if(Math.abs(gap)>Math.abs(worst)){worst=gap;worstY=k / 100;}
+if(Math.abs(gap)>Math.abs(worst)){worst=gap;worstY=k/100;}
 }
 if(!seen)say(v.id,'a rudder that shares no height with its post',`stock ${sy0.toFixed(2)}..${sy1.toFixed(2)} m`);
 else if(worst>.30||worst<-.12)
@@ -419,7 +419,7 @@ say(v.id,'too few irons for a stern-hung blade',`${bands.length} hangings`);
 if(pins.length!==bands.length||clamps.length!==2*bands.length)
 say(v.id,'irons without their other half',
 `${bands.length} straps, ${pins.length} pintles, ${clamps.length} clamp plates — one pintle and two plates per strap`);
-const ys=bands.map(b=>{const w=world(b);return w.reduce((a,q)=>a+q[1],0) / w.length;}).sort((a,b)=>a-b);
+const ys=bands.map(b=>{const w=world(b);return w.reduce((a,q)=>a+q[1],0)/ w.length;}).sort((a,b)=>a-b);
 for(const y of ys)if(y<sy0-.05||y>sy1+.05)
 say(v.id,'an iron off the blade',`strap at ${y.toFixed(2)} m, stock ${sy0.toFixed(2)}..${sy1.toFixed(2)}`);
 for(let i=1;i<ys.length;i++)if(ys[i]-ys[i-1]<.5)
@@ -433,7 +433,7 @@ let tx0=1e9,tx1=-1e9,ty0=1e9,ty1=-1e9;
 for(const q of tv){tx0=Math.min(tx0,q[0]);tx1=Math.max(tx1,q[0]);ty0=Math.min(ty0,q[1]);ty1=Math.max(ty1,q[1]);}
 if(ty1-ty0>.3)say(v.id,'a tiller that is not level',`${(ty1 - ty0).toFixed(2)} m of rise`);
 if(sy1<ty0-.1)say(v.id,'a tiller with no head to fit',`stock tops at ${sy1.toFixed(2)} m, tiller at ${ty0.toFixed(2)}`);
-const uHand=.5+tx0 / (H.lwl||1);
+const uHand=.5+tx0/(H.lwl||1);
 if(uHand<H.castle.fromU||uHand>H.castle.toU)
 say(v.id,'a tiller whose hand end is not under the castle',
 `hand end at u ${uHand.toFixed(2)}, castle ${H.castle.fromU}–${H.castle.toU} — the man stood under the castle deck`);
@@ -447,7 +447,7 @@ let after=1e9,bestD=.6;
 g.traverse(o=>{const p=tagOf(o);if(!(o.isMesh&&p&&p.key==='deck'&&!/Waterplane|Gunwale|log/i.test(p.name||'')))return;
 for(const q of world(o)){const d=Math.abs(q[0]-tx0);if(d<bestD-1e-6){bestD=d;after=q[1];}else if(d<=bestD+1e-6)after=Math.min(after,q[1]);}});
 if(after>1e8)after=deckY-(H.castle.deckHM||1.95);
-const hand=(ty0+ty1) / 2-after;
+const hand=(ty0+ty1)/2-after;
 if(hand<.8||hand>1.7)say(v.id,'a tiller nobody could hold',`${hand.toFixed(2)} m over the afterdeck at the hand`);
 if(deckY-ty1<.2)say(v.id,'a tiller through the castle deck',`${(deckY - ty1).toFixed(2)} m under the planks`);
 }
@@ -479,12 +479,12 @@ else{
 const pv=world(post),ridge=new Map();
 for(const q of pv){const k=Math.round(q[1]*100);ridge.set(k,Math.max(ridge.get(k)??-1e9,q[0]));}
 const ks=[...ridge.keys()].sort((a,b)=>a-b);
-const yLo=ks[0] / 100,yHi=ks[ks.length-1] / 100;
-const pts=ks.filter(k=>k / 100>yLo+.2&&k / 100<yHi-.2).map(k=>[k / 100,ridge.get(k)]);
+const yLo=ks[0]/100,yHi=ks[ks.length-1]/100;
+const pts=ks.filter(k=>k/100>yLo+.2&&k/100<yHi-.2).map(k=>[k/100,ridge.get(k)]);
 const n=pts.length;let sy=0,sx=0,syy=0,sxy=0;
 for(const[y,x]of pts){sy+=y;sx+=x;syy+=y*y;sxy+=x*y;}
-const slope=n>2?(n*sxy-sx*sy) / (n*syy-sy*sy):0,icpt=n?(sx-slope*sy) / n:0;
-const wantTan=Math.tan((SP.angleToKeelDeg-90)*Math.PI / 180);
+const slope=n>2?(n*sxy-sx*sy)/(n*syy-sy*sy):0,icpt=n?(sx-slope*sy)/ n:0;
+const wantTan=Math.tan((SP.angleToKeelDeg-90)*Math.PI/180);
 let worst=0;for(const[y,x]of pts)worst=Math.max(worst,Math.abs(x-(icpt+slope*y)));
 if(n<3)say(v.id,'a sternpost too short to read',`${n} centimetres of after face`);
 else{
@@ -492,7 +492,7 @@ if(Math.abs(slope-wantTan)>.05)
 say(v.id,'the sternpost off its attested angle',`${(90 + Math.atan(slope) * 180 / Math.PI).toFixed(1)}° to the keel drawn, the record says ${SP.angleToKeelDeg}`);
 if(worst>.08)
 say(v.id,'a straight sternpost drawn bent',`after face ${worst.toFixed(2)} m off its own line`);
-const wantWL=H.lwl / 2+.05*H.draught;
+const wantWL=H.lwl/2+.05*H.draught;
 if(Math.abs(icpt-wantWL)>.2)
 say(v.id,"the sternpost off the waterline's after end",`after face ${icpt.toFixed(2)} m abaft midships at the water, lwl/2 and the moulding say ${wantWL.toFixed(2)}`);
 if(SP.headAboveKeelM!=null&&Math.abs((yHi+H.draught)-SP.headAboveKeelM)>.2)
@@ -549,12 +549,12 @@ else{
 const pv=world(stem),ridge=new Map();
 for(const q of pv){const k=Math.round(q[1]*100);ridge.set(k,Math.min(ridge.get(k)??1e9,q[0]));}
 const ks=[...ridge.keys()].sort((a,b)=>a-b);
-const yLo=ks[0] / 100,yHi=ks[ks.length-1] / 100;
-const pts=ks.filter(k=>k / 100>yLo+.2&&k / 100<yHi-.2).map(k=>[k / 100,ridge.get(k)]);
+const yLo=ks[0]/100,yHi=ks[ks.length-1]/100;
+const pts=ks.filter(k=>k/100>yLo+.2&&k/100<yHi-.2).map(k=>[k/100,ridge.get(k)]);
 const n=pts.length;let sy=0,sx=0,syy=0,sxy=0;
 for(const[y,x]of pts){sy+=y;sx+=x;syy+=y*y;sxy+=x*y;}
-const slope=n>2?(n*sxy-sx*sy) / (n*syy-sy*sy):0,icpt=n?(sx-slope*sy) / n:0;
-const wantTan=-Math.tan((ST.angleToKeelDeg-90)*Math.PI / 180);
+const slope=n>2?(n*sxy-sx*sy)/(n*syy-sy*sy):0,icpt=n?(sx-slope*sy)/ n:0;
+const wantTan=-Math.tan((ST.angleToKeelDeg-90)*Math.PI/180);
 let worst=0;for(const[y,x]of pts)worst=Math.max(worst,Math.abs(x-(icpt+slope*y)));
 if(n<3)say(v.id,'a stem too short to read',`${n} centimetres of forward face`);
 else{
@@ -662,7 +662,7 @@ say(v.id,"the castle off the plan's forward breadth",`${(2 * wFwd).toFixed(2)} m
 if(Math.abs(2*wAft-P.aftBreadthAftM)>.2)
 say(v.id,"the castle off the plan's after breadth",`${(2 * wAft).toFixed(2)} m at the after edge, record says ${P.aftBreadthAftM}`);
 let innermost=1e9;for(const q of dv)if(q[0]<xT-.35)innermost=Math.min(innermost,Math.abs(q[2]));
-const wantIn=P.aftBreadthFwdM / 2-P.sideBreadthM;
+const wantIn=P.aftBreadthFwdM/2-P.sideBreadthM;
 if(Math.abs(innermost-wantIn)>.15)
 say(v.id,"the wings off the plan's breadth",`deck reaches to ${innermost.toFixed(2)} m of the centreline along the wings; ${P.sideBreadthM} m wings on a ${P.aftBreadthFwdM} m front leave ${wantIn.toFixed(2)}`);
 const heck=byName('castle-heckbalken');
@@ -693,7 +693,7 @@ if(hit)say(v.id,'the castle across the tiller',`${hit} crosses the tiller's box`
 }
 }
 {
-const fr=[];g.traverse(o=>{const p=tagOf(o);if(o.isMesh&&p&&p.key==='frames'&& /^Frame \d+ of \d+$/.test(p.name||''))fr.push(o);});
+const fr=[];g.traverse(o=>{const p=tagOf(o);if(o.isMesh&&p&&p.key==='frames'&&/^Frame \d+ of \d+$/.test(p.name||''))fr.push(o);});
 if(fr.length>1){
 const worldF=o=>{
 const a=o.geometry.attributes.position,out=[],vv=new THREE.Vector3();
@@ -740,7 +740,7 @@ const skinHalfNear=(x,y)=>{let w=0;for(const q of sv)if(Math.abs(q[0]-x)<.3&&Mat
 const deckEdgeNear=x=>{let e=1e9,best=.5;for(const q of dv){const d=Math.abs(q[0]-x);
 if(d<best-1e-6){best=d;e=q[1];}else if(d<=best+1e-6)e=Math.min(e,q[1]);}return e;};
 const gapBeam=(H.deck.beamHeightsFromKeelM&&H.deck.deckAboveBeamCentreM!=null)
-?H.deck.deckAboveBeamCentreM-(H.deck.beamSidedM||.30) / 2:.02;
+?H.deck.deckAboveBeamCentreM-(H.deck.beamSidedM||.30)/2:.02;
 const top0=skinTopNear(0),edge0=deckEdgeNear(0);
 if(edge0>1e8)say(v.id,'a deck with no midship edge','no deck vertex within 0.5 m of midships');
 else if(Math.abs((top0-edge0)-H.deck.belowSheerM)>.15)
@@ -755,17 +755,17 @@ const beams=byName('deck-beam');
 if(beams.length!==H.deck.throughBeams)
 say(v.id,"through-beams off the record's count",`${beams.length} deck-beam, record says ${H.deck.throughBeams}`);
 for(const bm of beams){
-const b=bbox(bm),xc=(b[0]+b[3]) / 2,half=skinHalfNear(xc,(b[1]+b[4]) / 2),edge=deckEdgeNear(xc);
+const b=bbox(bm),xc=(b[0]+b[3])/2,half=skinHalfNear(xc,(b[1]+b[4])/2),edge=deckEdgeNear(xc);
 if(b[5]<half+.1||-b[2]<half+.1){
 say(v.id,'a through-beam that does not come through',`reaches ${Math.min(b[5], -b[2]).toFixed(2)} m, the skin ${half.toFixed(2)} at x ${xc.toFixed(1)}`);}
 if(edge<1e8&&(b[4]>edge-gapBeam+.04||b[4]<edge-gapBeam-.15))
 say(v.id,'a through-beam off its deck',`top ${b[4].toFixed(2)} m, the deck's edge ${edge.toFixed(2)} at x ${xc.toFixed(1)}, wanted ${gapBeam.toFixed(2)} under it`);
 }
 if(H.deck.beamStations){
-const rsB=H.frames&&H.frames.roomAndSpaceM,nFB=rsB?Math.floor(.89*L / rsB)+1:0;
+const rsB=H.frames&&H.frames.roomAndSpaceM,nFB=rsB?Math.floor(.89*L/ rsB)+1:0;
 const oUB=H.frames&&H.frames.originU!==undefined?H.frames.originU:.055;
 const uvB=skin.geometry.attributes.uv;
-const bxs=beams.map(bm=>{const b=bbox(bm);return{x:(b[0]+b[3]) / 2,y:(b[1]+b[4]) / 2};});
+const bxs=beams.map(bm=>{const b=bbox(bm);return{x:(b[0]+b[3])/2,y:(b[1]+b[4])/2};});
 if(H.deck.beamStations.length!==H.deck.throughBeams)
 say(v.id,"beam stations off the record's count",`${H.deck.beamStations.length} stations, throughBeams ${H.deck.throughBeams}`);
 H.deck.beamStations.forEach((st,i)=>{
@@ -773,7 +773,7 @@ const label=st.name||('beam '+(i+1));
 if(H.stem&&H.stem.form==='straight'&&H.deck.beamHeadsFromHeelM&&H.deck.beamHeadsFromHeelM[i]!=null)return;
 let u;
 if(st.u!==undefined)u=st.u;
-else if(rsB)u=oUB+.89*st.spant / (nFB-1);
+else if(rsB)u=oUB+.89*st.spant/(nFB-1);
 else{say(v.id,'a beam station named by frame number on a record with no frame pitch',`${label}: Spant ${st.spant}, no frames.roomAndSpaceM`);return;}
 const yRef=bxs.length?bxs[0].y:deckEdgeNear(0);
 let want=(u-.5)*L;
@@ -795,7 +795,7 @@ const pv=posts.length?[].concat(...posts.map(world)):sv;
 let yMin=1e9;for(const p of pv)yMin=Math.min(yMin,p[1]);
 let heelX=-1e9;for(const p of pv)if(p[1]<yMin+.15)heelX=Math.max(heelX,p[0]);
 heelX-=((v.hull.sternpost&&v.hull.sternpost.form==='straight'&&v.hull.sternpost.footAbaftStationDatumM)||0);
-const bx=beams.map(bm=>{const b=bbox(bm);return(b[0]+b[3]) / 2;}).sort((a,b)=>a-b);
+const bx=beams.map(bm=>{const b=bbox(bm);return(b[0]+b[3])/2;}).sort((a,b)=>a-b);
 want.forEach((d,i)=>{
 if(i>=bx.length)return;
 const got=heelX-bx[i];
@@ -808,7 +808,7 @@ const want=H.deck.beamHeightsFromKeelM;
 if(want.length!==beams.length)
 say(v.id,"beam heights off the beams' count",`${want.length} heights, ${beams.length} deck-beams`);
 let datum=1e9;for(const q of sv)if(Math.abs(q[0])<.5)datum=Math.min(datum,q[1]);
-const by=beams.map(bm=>{const b=bbox(bm);return{x:(b[0]+b[3]) / 2,y:(b[1]+b[4]) / 2};}).sort((a,b)=>a.x-b.x);
+const by=beams.map(bm=>{const b=bbox(bm);return{x:(b[0]+b[3])/2,y:(b[1]+b[4])/2};}).sort((a,b)=>a.x-b.x);
 want.forEach((h,i)=>{
 if(i>=by.length)return;
 const got=by[i].y-datum;
@@ -817,7 +817,7 @@ say(v.id,"a through-beam off the plate's height over the keel",`beam ${i + 1} of
 });
 }
 {
-const wet=beams.filter(bm=>{const b=bbox(bm);return(b[1]+b[4]) / 2<0;});
+const wet=beams.filter(bm=>{const b=bbox(bm);return(b[1]+b[4])/2<0;});
 if(wet.length&&!H.draughtCondition)
 say(v.id,'a through-beam under the waterline on a hull whose record does not name its load',`${wet.length} of ${beams.length} deck-beams have their centres under the water at hull.draught ${H.draught}; hull.draughtCondition is not on the record`);
 }
@@ -825,7 +825,7 @@ const knees=byName('deck-knee');
 if(knees.length!==2*H.deck.throughBeams)
 say(v.id,'through-beams without their knees',`${knees.length} deck-knee, ${2 * H.deck.throughBeams} wanted for ${H.deck.throughBeams} beams`);
 for(const kn of knees){
-const b=bbox(kn),xc=(b[0]+b[3]) / 2,edge=deckEdgeNear(xc),top=skinTopNear(xc);
+const b=bbox(kn),xc=(b[0]+b[3])/2,edge=deckEdgeNear(xc),top=skinTopNear(xc);
 const reachIn=(yA,yB)=>{let w=0;const pos=kn.geometry.attributes.position,p=new THREE.Vector3();
 for(let i=0;i<pos.count;i++){p.fromBufferAttribute(pos,i);kn.localToWorld(p);if(p.y>=yA&&p.y<=yB)w=Math.max(w,Math.abs(p.z));}return w;};
 const skinAt=y=>{let w=0;for(const q of sv)if(Math.abs(q[0]-xc)<.3&&Math.abs(q[1]-y)<.12)w=Math.max(w,Math.abs(q[2]));return w;};
@@ -856,9 +856,9 @@ if(H.section.form!=='flared')
 say(v.id,'a section form the loft does not build',`hull.section.form ${JSON.stringify(H.section.form)}`);
 else{
 const rs=H.frames&&H.frames.roomAndSpaceM;
-const nFr=rs?Math.max(2,Math.floor(.89*L / rs)+1):0;
+const nFr=rs?Math.max(2,Math.floor(.89*L/ rs)+1):0;
 const oU=H.frames&&H.frames.originU!==undefined?H.frames.originU:.055;
-const frameU=k=>rs?oU+.89*k / (nFr-1):.5;
+const frameU=k=>rs?oU+.89*k/(nFr-1):.5;
 const F0=H.section.floorHalfFrac||0,n0=H.section.power||2.2;
 const rows=(H.section.stations||[]).map(s=>({
 u:s.u!==undefined?s.u:frameU(s.spant),
@@ -869,7 +869,7 @@ if(!rows.length)return{F:F0,n:n0};
 if(u<=rows[0].u)return rows[0];
 const last=rows[rows.length-1];if(u>=last.u)return last;
 for(let i=1;i<rows.length;i++)if(u<=rows[i].u){
-const a=rows[i-1],b=rows[i],f=(u-a.u) / Math.max(1e-9,b.u-a.u);
+const a=rows[i-1],b=rows[i],f=(u-a.u)/ Math.max(1e-9,b.u-a.u);
 return{F:a.F+(b.F-a.F)*f,n:a.n+(b.n-a.n)*f};
 }
 return last;
@@ -890,12 +890,12 @@ for(const q of sel){yTop=Math.max(yTop,q[1]);yKeel=Math.min(yKeel,q[1]);}
 for(const q of sel){const w=Math.abs(q[2]);wAll=Math.max(wAll,w);if(q[1]>yTop-.25)wTop=Math.max(wTop,w);}
 if(wAll>wTop+.05)
 say(v.id,'a flared section not widest at its rail',`${wAll.toFixed(2)} m half-breadth below the rail, ${wTop.toFixed(2)} at it, at ${st.label}`);
-if(st.label==='midships'&&Math.abs(wTop-H.beam / 2)>.1)
+if(st.label==='midships'&&Math.abs(wTop-H.beam/2)>.1)
 say(v.id,"a flared section's rail off the record's beam",`${(2 * wTop).toFixed(2)} m across the rail, the record ${H.beam}`);
-if(st.r!==undefined&&Math.abs(wTop-st.r*H.beam / 2)>.1)
+if(st.r!==undefined&&Math.abs(wTop-st.r*H.beam/2)>.1)
 say(v.id,"a rail off the record's plan",`${wTop.toFixed(2)} m half-breadth at the rail, the record's ${(st.r * H.beam / 2).toFixed(2)} (${st.r} of the half-beam) at ${st.label}`);
 const{F,n}=formAt(st.u),D=yTop-yKeel;
-const want=h=>wTop*(F+(1-F)*Math.pow(Math.max(0,1-Math.pow(1-Math.max(0,Math.min(1,h / D)),n)),1 / n));
+const want=h=>wTop*(F+(1-F)*Math.pow(Math.max(0,1-Math.pow(1-Math.max(0,Math.min(1,h/ D)),n)),1/ n));
 let worst=0,worstH=0,worstW=0,worstWant=0;
 for(const q of sel){
 const h=q[1]-yKeel;if(h<.05||h>D-.05)continue;
@@ -909,23 +909,23 @@ say(v.id,"a flared section off its record's curve",`${worstW.toFixed(2)} m half-
 }
 if(H.frames&&H.frames.roomAndSpaceM){
 const fr=[];g.traverse(o=>{const p=tagOf(o);if(o.isMesh&&p&&p.key==='frames')fr.push(o);});
-const rs=H.frames.roomAndSpaceM;let nWant=Math.floor(.89*L / rs)+1;
+const rs=H.frames.roomAndSpaceM;let nWant=Math.floor(.89*L/ rs)+1;
 if(H.stem&&H.stem.form==='straight'&&H.stem.angleToKeelDeg!=null&&H.sternpost&&H.sternpost.form==='straight'
 &&H.sternpost.footAbaftStationDatumM!=null&&H.stem.footForwardOfStationDatumM!=null){
 const kd=.055*H.draught+.02,t=.05*H.draught;
 const yPF=-H.draught*Math.max(.06,1-(H.riseA||0))-kd,yF=-H.draught*Math.max(.06,1-(H.riseF||0))-kd;
-const datumX=L / 2+yPF*Math.tan((H.sternpost.angleToKeelDeg-90)*Math.PI / 180)+t-H.sternpost.footAbaftStationDatumM;
+const datumX=L/2+yPF*Math.tan((H.sternpost.angleToKeelDeg-90)*Math.PI/180)+t-H.sternpost.footAbaftStationDatumM;
 const xFoot=datumX-H.stem.footForwardOfStationDatumM+t;
-const xEnd=xFoot+yF*Math.tan((H.stem.angleToKeelDeg-90)*Math.PI / 180);
+const xEnd=xFoot+yF*Math.tan((H.stem.angleToKeelDeg-90)*Math.PI/180);
 const n0=nWant;nWant=0;
-for(let f=0;f<n0;f++)if((.055+.89*f / (n0-1)-.5)*L>=xEnd)nWant++;
+for(let f=0;f<n0;f++)if((.055+.89*f/(n0-1)-.5)*L>=xEnd)nWant++;
 }
 const nBeams=H.deck.throughBeams||0;
 if(fr.length>nWant||fr.length<nWant-nBeams)
 say(v.id,"frames off the record's count",`${fr.length} frames, ${nWant} at ${rs} m over the run (less up to ${nBeams} at the beams)`);
 const xs=[],floorArms=[],cutFrames=new Set();
 for(const f of fr){
-const b=bbox(f),xc=(b[0]+b[3]) / 2,edge=deckEdgeNear(xc),top=skinTopNear(xc);
+const b=bbox(f),xc=(b[0]+b[3])/2,edge=deckEdgeNear(xc),top=skinTopNear(xc);
 xs.push(xc);
 const yB=edge<1e8?edge+.5:top-.5;
 let oq=null;for(const q of world(f))if(Math.abs(q[1]-yB)<.3&&(!oq||Math.abs(q[2])>Math.abs(oq[2])))oq=q;
@@ -946,7 +946,7 @@ if(H.frames.headSidedFrac||H.frames.laps){
 const W=world(f);
 const st=[];
 for(let k=0;k+1<W.length;k+=4)
-st.push({y:W[k][1],x:(W[k][0]+W[k+1][0]) / 2,z:W[k][2],s:Math.abs(W[k+1][0]-W[k][0])});
+st.push({y:W[k][1],x:(W[k][0]+W[k+1][0])/2,z:W[k][2],s:Math.abs(W[k+1][0]-W[k][0])});
 const all=[[]];
 for(let k=0;k<st.length;k++){
 if(k&&(st[k].y<st[k-1].y-.01||Math.sign(st[k].z)*Math.sign(st[k-1].z)<0))all.push([]);
@@ -966,7 +966,7 @@ const bs=body.length?body[body.length>>1]:0;
 const near=top.filter(q=>q.y>topY-.35&&q.y<topY-.12).map(q=>q.s);
 const topS=top.reduce((m2,q)=>(q.y>m2.y?q:m2),{y:-1e9,s:0}).s;
 if(H.frames.headSidedFrac&&bs&&near.length){
-const ratio=Math.max(...near) / bs,want=H.frames.headSidedFrac;
+const ratio=Math.max(...near)/ bs,want=H.frames.headSidedFrac;
 if(ratio>want+.12)
 say(v.id,'a futtock head that is not tapered',`siding ${Math.max(...near).toFixed(3)} m under the head, ${bs.toFixed(3)} at the deck (${ratio.toFixed(2)}), record ${want} at x ${xc.toFixed(1)} ${side}`);
 if(ratio<want-.15)
@@ -1000,11 +1000,11 @@ const xAt=(run,y)=>{
 const q=run.slice().sort((a2,c2)=>a2.y-c2.y);
 if(y<=q[0].y)return q[0].x;if(y>=q[q.length-1].y)return q[q.length-1].x;
 let k=1;while(k<q.length-1&&q[k].y<y)k++;
-const t2=(y-q[k-1].y) / Math.max(1e-6,q[k].y-q[k-1].y);
+const t2=(y-q[k-1].y)/ Math.max(1e-6,q[k].y-q[k-1].y);
 return q[k-1].x+t2*(q[k].x-q[k-1].x);
 };
 const xu=up.filter(r=>r.y>=zLo+.02&&r.y<=zHi-.02);
-const dx=xu.length?xu.reduce((s2,r)=>s2+Math.abs(r.x-xAt(lo,r.y)),0) / xu.length:sided;
+const dx=xu.length?xu.reduce((s2,r)=>s2+Math.abs(r.x-xAt(lo,r.y)),0)/ xu.length:sided;
 if(dx<sided-.06)
 say(v.id,'lapped timbers in one another',`${dx.toFixed(2)} m between their centres in the lap, a siding is ${sided} at x ${xc.toFixed(1)} ${side}`);
 if(dx>1.5*sided)
@@ -1017,7 +1017,7 @@ say(v.id,'a lap head cut square',`lower timber's top station ${loTop.toFixed(3)}
 }
 }
 }
-const beamX=byName('deck-beam').map(bm=>{const b=bbox(bm);return(b[0]+b[3]) / 2;});
+const beamX=byName('deck-beam').map(bm=>{const b=bbox(bm);return(b[0]+b[3])/2;});
 if(floorArms.length){
 const byX=new Map();
 for(const fa of floorArms){const k=fa.x.toFixed(2);if(!byX.has(k))byX.set(k,{x:fa.x});byX.get(k)[sideOf(fa.side)==='port'?'p':'s']=fa;}
@@ -1078,11 +1078,11 @@ const ax=P.getX(a),ay=P.getY(a),az=P.getZ(a);
 const e1x=P.getX(b)-ax,e1y=P.getY(b)-ay,e1z=P.getZ(b)-az;
 const e2x=P.getX(c)-ax,e2y=P.getY(c)-ay,e2z=P.getZ(c)-az;
 const nx=e1y*e2z-e1z*e2y,ny=e1z*e2x-e1x*e2z,nz=e1x*e2y-e1y*e2x;
-if(Math.hypot(nx,ny,nz) / 2<1e-4)continue;
+if(Math.hypot(nx,ny,nz)/2<1e-4)continue;
 tot++;
 const sx=Nn.getX(a)+Nn.getX(b)+Nn.getX(c),sy=Nn.getY(a)+Nn.getY(b)+Nn.getY(c),sz=Nn.getZ(a)+Nn.getZ(b)+Nn.getZ(c);
 const ln=Math.hypot(nx,ny,nz),ls=Math.hypot(sx,sy,sz)||1;
-const cos=(nx*sx+ny*sy+nz*sz) / (ln*ls);
+const cos=(nx*sx+ny*sy+nz*sz)/(ln*ls);
 if(cos<-.5){bad++;x0=Math.min(x0,ax);x1=Math.max(x1,ax);y0=Math.min(y0,ay);y1=Math.max(y1,ay);}
 else if(Math.abs(cos)<.3){flat++;fx0=Math.min(fx0,ax);fx1=Math.max(fx1,ax);fy0=Math.min(fy0,ay);fy1=Math.max(fy1,ay);}
 }
@@ -1110,11 +1110,11 @@ const undecked=H.deckLaid===false||(H.deck&&H.deck.covering==='bare');
 if(undecked&&part.deck){
 g.updateMatrixWorld(true);
 const rc=new THREE.Raycaster();
-const lanes=H.doubleHull?[-(H.hullSep||0) / 2,(H.hullSep||0) / 2]:[0];
+const lanes=H.doubleHull?[-(H.hullSep||0)/2,(H.hullSep||0)/2]:[0];
 const bmU=[];g.traverse(o=>{if(o.userData&&o.userData.crossbeam)bmU.push(o.userData.crossbeam.u);});
 bmU.sort((a,b)=>a-b);
 const stations=bmU.length>=2
-?bmU.slice(0,-1).map((u,i)=>(u+bmU[i+1]) / 2).filter(u=>u>=.3&&u<=.8)
+?bmU.slice(0,-1).map((u,i)=>(u+bmU[i+1])/2).filter(u=>u>=.3&&u<=.8)
 :[.35,.45,.55,.65,.75];
 for(const lane of lanes){
 let deepest=1e9;
@@ -1226,8 +1226,8 @@ say(v.id,'a tier drawn past its recorded aft pin',
 if(H.loa){
 const rakeAllow2=((H.stemRake||0)+(H.sternRake||0))*H.loa;
 const rakeScale2=rakeAllow2>0
-?Math.min(1,Math.max(0,H.loa-H.lwl) / rakeAllow2):1;
-const tipU=.5+(.5*H.lwl+(H.sternRake||0)*rakeScale2*H.loa) / H.lwl;
+?Math.min(1,Math.max(0,H.loa-H.lwl)/ rakeAllow2):1;
+const tipU=.5+(.5*H.lwl+(H.sternRake||0)*rakeScale2*H.loa)/ H.lwl;
 const pins2=Object.entries(H.tierAftU).map(([k2,p2])=>[+k2,p2]);
 if(H.houseAt&&H.houseAt.length===2)pins2.push([0,H.houseAt[1]]);
 for(const[i2,p2]of pins2)
@@ -1241,10 +1241,10 @@ const HSs2=SHIPS_HULL.hullSurface(H);
 const qAtX2=(x)=>{
 let lo=0,hi=1;
 for(let it=0;it<32;it++){
-const q=(lo+hi) / 2;
+const q=(lo+hi)/2;
 if((q-.5)*H.lwl+HSs2.rake(q)<x)lo=q;else hi=q;
 }
-return(lo+hi) / 2;
+return(lo+hi)/2;
 };
 for(const[i2,p2]of swept){
 const xPin=(p2-.5)*H.lwl;
@@ -1284,7 +1284,7 @@ continue;
 if(!(w.aftU>face+.004))
 say(v.id,'a wing that does not outrun its own face',
 `tierWings[${k}].aftU ${w.aftU} against the tier face u ${face}`);
-if(!(w.depthM>0&&w.depthM<(H.beam||10) / 2))
+if(!(w.depthM>0&&w.depthM<(H.beam||10)/2))
 say(v.id,'a wing deeper than the half-beam it stands in',
 `tierWings[${k}].depthM ${w.depthM} on beam ${H.beam}`);
 const bw=wrec[String(i-1)];
@@ -1295,7 +1295,7 @@ if(below!==undefined&&w.aftU>below+1e-6)
 say(v.id,'a wing tip past the floor that carries it',
 `tierWings[${k}].aftU ${w.aftU} against the tier-below extent u ${below}`);
 const uMid=(face+Math.min(w.aftU,
-below!==undefined?below:w.aftU)) / 2;
+below!==undefined?below:w.aftU))/2;
 const zE=edgeZ(uMid);
 if(zE>.8){
 const x=(uMid-.5)*H.lwl,wroof=fl(i+1);
@@ -1340,7 +1340,7 @@ say(v.id,'a wing nobody attested',
 }
 {
 const rrec=H.tierRound||{};
-const pitchR=((H.tierBands&&H.tierBands.pitchM)||2.6) / H.lwl;
+const pitchR=((H.tierBands&&H.tierBands.pitchM)||2.6)/ H.lwl;
 for(const k in rrec){
 const i=+k;
 if(!Number.isFinite(i))continue;
@@ -1358,7 +1358,7 @@ const wR=(H.tierWings||{})[k];
 const boundR=(wR?wR.aftU
 :(i-1>=1?H.tierAftU[String(i-1)]
 :(H.houseAt?H.houseAt[1]:1)))-pitchR;
-const apexU=face+r.sagittaM / H.lwl;
+const apexU=face+r.sagittaM/ H.lwl;
 if(apexU>=boundR)
 say(v.id,'a round whose apex outruns its own notch',
 `tierRound[${k}] puts the apex at u ${apexU.toFixed(4)} against the `
@@ -1379,7 +1379,7 @@ if(!(i>0&&i<nT-1)||rrec[k])continue;
 const pin=H.tierAftU[k];
 const below=(H.tierWings&&H.tierWings[k])?H.tierWings[k].aftU
 :(i-1>=1?H.tierAftU[String(i-1)]:undefined);
-const uC=pin+1.2 / H.lwl;
+const uC=pin+1.2/ H.lwl;
 if(below!==undefined&&uC>below-pitchR)continue;
 const landC=drop((uC-.5)*H.lwl,0);
 if(landC>fl(i+1)-.5)
@@ -1403,10 +1403,10 @@ if(x<=-.5*L7+HS7.rake(0))return 0;
 if(x>=.5*L7+HS7.rake(1))return 1;
 let lo=0,hi=1;
 for(let it=0;it<32;it++){
-const q=(lo+hi) / 2;
+const q=(lo+hi)/2;
 if((q-.5)*L7+HS7.rake(q)<x)lo=q;else hi=q;
 }
-return(lo+hi) / 2;
+return(lo+hi)/2;
 };
 const shellTrue7=x=>Math.abs(SHIPS_HULL.surfacePoint(H,HS7,qAtX7(x),1.0)[2]);
 const shellOld7=u=>Math.abs(SHIPS_HULL.surfacePoint(H,HS7,
@@ -1415,9 +1415,9 @@ const ns7=H.shellTiers||0,
 taper7=H.houseTaper!==undefined?H.houseTaper:.16;
 const predHalf=(i,x)=>{
 const sh=i<ns7;
-const wid=sh?B7:B7*(1-taper7*(.5+i / n7));
+const wid=sh?B7:B7*(1-taper7*(.5+i/ n7));
 const ins=sh?B7*.015:(taper7<.06?B7*.015:B7*.055);
-return Math.max(B7*.06,Math.min(wid / 2,shellTrue7(x)-ins));
+return Math.max(B7*.06,Math.min(wid/2,shellTrue7(x)-ins));
 };
 const T7=SHIPS_HULL.linerHouse(H);
 let pick=null;
@@ -1557,7 +1557,7 @@ say(v.id,'a screen that stops short of the sweep it rings',
 const pa=scr[0].geometry.getAttribute('position');
 let cx=0,cz=0,nB=0;
 for(let q2=0;q2<pa.count;q2+=2){cx+=pa.getX(q2);cz+=pa.getZ(q2);nB++;}
-cx /=nB;cz /=nB;
+cx/=nB;cz/=nB;
 let leanOK=0;
 for(let q2=0;q2+1<pa.count;q2+=2){
 const dB=Math.hypot(pa.getX(q2)-cx,pa.getZ(q2)-cz);
@@ -1587,7 +1587,7 @@ let lo=1e9,hi=-1e9;
 g.traverse(o=>{
 if(!o.isMesh||!tagOf(o)||tagOf(o).key!=='mast')return;
 const b2=new THREE.Box3().setFromObject(o);
-if(Math.abs((b2.min.x+b2.max.x) / 2-mt.x)<win){
+if(Math.abs((b2.min.x+b2.max.x)/2-mt.x)<win){
 lo=Math.min(lo,b2.min.y);hi=Math.max(hi,b2.max.y);
 }
 });
@@ -1606,7 +1606,7 @@ say(v.id,'a gaff cap share out of its domain',`mast ${i}: topmast ${mk.topmast},
 const CR=mk.capRead;
 if(!CR||!(CR.provenance&&CR.provenance.length>20)||!(CR.capOverDeckPx>0&&CR.truckOverDeckPx>0))
 say(v.id,'a gaff cap share with no plate read',`mast ${i}: capRead absent or incomplete`);
-else if(Math.abs(CR.capOverDeckPx / CR.truckOverDeckPx-mk.capFrac)>.02)
+else if(Math.abs(CR.capOverDeckPx/ CR.truckOverDeckPx-mk.capFrac)>.02)
 say(v.id,"a gaff cap share off its plate read",`mast ${i}: read ${(CR.capOverDeckPx / CR.truckOverDeckPx).toFixed(3)}, record ${mk.capFrac}`);
 const segsB=[];
 g.traverse(o=>{const sg=o.isMesh&&o.userData.seg;if(sg&&sg.mi===i)segsB[sg.si]=sg;});
@@ -1640,7 +1640,7 @@ if(o.isMesh&&o.userData.gaffTopShrouds&&o.userData.gaffTopShrouds.mi===i)tsM=o;
 if(!tsM){say(v.id,'a gaff topmast unstayed',`mast ${i}: topmast ${S1.footY.toFixed(2)}–${S1.headY.toFixed(2)} m built, no topmast shrouds`);return;}
 if(!ctG||(tagOf(ctG)||{}).name!=='Crosstrees at the lower masthead'){say(v.id,'a gaff topmast shroud with no crosstrees',`mast ${i}`);return;}
 const ctBox=new THREE.Box3().setFromObject(ctG);
-const ctY=(ctBox.min.y+ctBox.max.y) / 2,ctZ=Math.max(-ctBox.min.z,ctBox.max.z);
+const ctY=(ctBox.min.y+ctBox.max.y)/2,ctZ=Math.max(-ctBox.min.z,ctBox.max.z);
 if(!(ctY>S1.footY&&ctY<S0.headY))
 say(v.id,'gaff crosstrees off the doubling',`mast ${i}: crosstrees at ${ctY.toFixed(2)} m, heel ${S1.footY.toFixed(2)}, cap ${S0.headY.toFixed(2)}`);
 const T=tsM.userData.gaffTopShrouds,B1=T.built||[];
@@ -1651,7 +1651,7 @@ for(let k=0;k<pa.count;k++){V.set(pa.getX(k),pa.getY(k),pa.getZ(k)).applyMatrix4
 let rLo=0,rHi=0;
 for(let k=0;k<pa.count;k++){V.set(pa.getX(k),pa.getY(k),pa.getZ(k)).applyMatrix4(pm.matrixWorld);
 if(V.y<yLo+.05)rLo=Math.max(rLo,Math.abs(V.z));if(V.y>yHi-.05)rHi=Math.max(rHi,Math.abs(V.z));}
-const radAt=y=>rLo+(rHi-rLo)*Math.max(0,Math.min(1,(y-yLo) / Math.max(1e-6,yHi-yLo)));
+const radAt=y=>rLo+(rHi-rLo)*Math.max(0,Math.min(1,(y-yLo)/ Math.max(1e-6,yHi-yLo)));
 const sh=[];
 g.traverse(o=>{const p2=o.isMesh&&tagOf(o);if(p2&&p2.key==='shroud'&&p2.name==='Shrouds'&&o.userData.segs)sh.push(o);});
 const lowFeet=[];
@@ -1684,16 +1684,16 @@ if(!cyl.length||!tor.length)return;
 o.updateMatrixWorld(true);
 const shank=cyl.reduce((a,b)=>(b.geometry.parameters.height>a.geometry.parameters.height?b:a),cyl[0]);
 const ringC=new THREE.Box3().setFromObject(tor[0]).getCenter(new THREE.Vector3());
-const hh=shank.geometry.parameters.height / 2;
+const hh=shank.geometry.parameters.height/2;
 const e1=new THREE.Vector3(0,hh,0).applyMatrix4(shank.matrixWorld),e2=new THREE.Vector3(0,-hh,0).applyMatrix4(shank.matrixWorld);
 const crown=e1.distanceTo(ringC)>e2.distanceTo(ringC)?e1:e2;
 const toRing=ringC.clone().sub(crown).normalize();
 const angs=[];
 for(const m of cyl){
-if(m===shank||m.geometry.parameters.radialSegments<8|| /^stock/.test(m.userData.ap||''))continue;
+if(m===shank||m.geometry.parameters.radialSegments<8||/^stock/.test(m.userData.ap||''))continue;
 const a=m.geometry.attributes.position,w=new THREE.Vector3();let far=null,fd=-1;
 for(let j=0;j<a.count;j++){w.fromBufferAttribute(a,j).applyMatrix4(m.matrixWorld);const d=w.distanceTo(crown);if(d>fd){fd=d;far=w.clone();}}
-angs.push(Math.acos(Math.max(-1,Math.min(1,far.sub(crown).normalize().dot(toRing))))*180 / Math.PI);
+angs.push(Math.acos(Math.max(-1,Math.min(1,far.sub(crown).normalize().dot(toRing))))*180/ Math.PI);
 }
 const bad=angs.filter(a=>Math.abs(a-60)>5);
 if(!angs.length)say(v.id,'an anchor with no arms','no round cylinder but the shank');
@@ -1708,16 +1708,16 @@ if(!shank||!halves.length)return;
 const s=shank.geometry.parameters.height,P=halves[0].geometry.parameters;
 const sq=P.radialSegments===4,k=sq?Math.SQRT2:2;
 const mid=P.radiusBottom*k,end=P.radiusTop*k,len=halves.reduce((a,m)=>a+m.geometry.parameters.height,0);
-const off=(a,b)=>Math.abs(a / b-1)>.05;
+const off=(a,b)=>Math.abs(a/ b-1)>.05;
 if(off(len,s))say(v.id,'anchor stock not as long as the shank',`stock ${len.toFixed(2)} m, shank ${s.toFixed(2)} m; Cotsell: equal`);
-if(sq&&(off(mid,s / 12)||off(end,s / 24)))
+if(sq&&(off(mid,s/12)||off(end,s/24)))
 say(v.id,'wood anchor stock not Cotsell\'s size',`middle ${(mid / s).toFixed(3)}, ends ${(end / s).toFixed(3)} of the length; Cotsell: 1/12 (0.083) and 1/24 (0.042)`);
-if(!sq&&off(mid,s / 24))say(v.id,'iron anchor stock not Cotsell\'s size',`middle ${(mid / s).toFixed(3)} of the length; Cotsell: 1/24 (0.042)`);
+if(!sq&&off(mid,s/24))say(v.id,'iron anchor stock not Cotsell\'s size',`middle ${(mid / s).toFixed(3)} of the length; Cotsell: 1/24 (0.042)`);
 if(sq){
 const hoops=ms.filter(m=>m.userData.ap==='hoop');
 if(hoops.length!==6)say(v.id,'wood anchor stock without six hoops',`${hoops.length} hoops; Cotsell pl. 31 fig. 1 shows six, three a side`);
 for(const h of hoops){
-const t=Math.min(1,Math.abs(h.position.z) / (len / 2)),here=mid+(end-mid)*t,w=h.geometry.parameters.width;
+const t=Math.min(1,Math.abs(h.position.z)/(len/2)),here=mid+(end-mid)*t,w=h.geometry.parameters.width;
 if(w<here||w>here*1.25){say(v.id,'anchor stock hoop does not bind the stock',`hoop ${w.toFixed(3)} m across where the stock is ${here.toFixed(3)} m (${(w / here).toFixed(2)}x)`);break;}
 }
 }
@@ -1725,17 +1725,17 @@ if(w<here||w>here*1.25){say(v.id,'anchor stock hoop does not bind the stock',`ho
 if(part.cathead||part.anchor){
 const HSa=SHIPS_HULL.hullSurface(H),invA=new THREE.Matrix4().copy(g.matrixWorld).invert();
 const L=H.lwl,w=new THREE.Vector3();
-const uAt=(x,vv)=>{let a=0,b=1;for(let i=0;i<26;i++){const m=(a+b) / 2;if(SHIPS_HULL.surfacePoint(H,HSa,m,vv)[0]<x)a=m;else b=m;}return(a+b) / 2;};
+const uAt=(x,vv)=>{let a=0,b=1;for(let i=0;i<26;i++){const m=(a+b)/2;if(SHIPS_HULL.surfacePoint(H,HSa,m,vv)[0]<x)a=m;else b=m;}return(a+b)/2;};
 const halfAt=(x,y)=>{const u=uAt(x,.9),u1=uAt(x,1);
 if(SHIPS_HULL.surfacePoint(H,HSa,u1,1)[1]<y){const t=HSa.islandTop?HSa.islandTop(u1):null;
 return t!==null&&y<=t?(H.bodies?SHIPS_HULL.sideOver(H,HSa,u1,y):Math.abs(SHIPS_HULL.surfacePoint(H,HSa,u1,1)[2])):null;}
-let a=0,b=1;for(let i=0;i<24;i++){const m=(a+b) / 2;if(SHIPS_HULL.surfacePoint(H,HSa,u,m)[1]<y)a=m;else b=m;}
-return Math.abs(SHIPS_HULL.surfacePoint(H,HSa,u,(a+b) / 2)[2]);};
+let a=0,b=1;for(let i=0;i<24;i++){const m=(a+b)/2;if(SHIPS_HULL.surfacePoint(H,HSa,u,m)[1]<y)a=m;else b=m;}
+return Math.abs(SHIPS_HULL.surfacePoint(H,HSa,u,(a+b)/2)[2]);};
 const segs=[];
 g.traverse(m=>{if(!m.isMesh||!m.userData.part||m.userData.part.key!=='shroud'||m.userData.part.name!=='Shrouds')return;
 const a=m.geometry.attributes.position,Q=[];
 for(let j=0;j<a.count;j++){w.fromBufferAttribute(a,j).applyMatrix4(m.matrixWorld).applyMatrix4(invA);Q.push([w.x,w.y,w.z]);}
-const c=A=>A.reduce((s2,p)=>[s2[0]+p[0] / A.length,s2[1]+p[1] / A.length,s2[2]+p[2] / A.length],[0,0,0]);
+const c=A=>A.reduce((s2,p)=>[s2[0]+p[0]/ A.length,s2[1]+p[1]/ A.length,s2[2]+p[2]/ A.length],[0,0,0]);
 for(let i=0;i+7<Q.length;i+=8){const p=c(Q.slice(i,i+4)),q=c(Q.slice(i+4,i+8));segs.push(p[1]<q[1]?[p,q]:[q,p]);}});
 g.traverse(o=>{
 if(!o.isGroup||!o.userData.part||o.userData.part.key!=='anchor')return;
@@ -1752,7 +1752,7 @@ if(inside)say(v.id,'an anchor inside the bow',`${inside} vertices inside the ski
 if(near>.5)say(v.id,'a catted anchor with no bill on the side',`nearest anchor vertex ${near.toFixed(2)} m off the skin`);
 let hit=null;
 for(const[a,b]of segs){if(Math.sign(a[2])!==sg)continue;
-for(const p of P){const t=(p[1]-a[1]) / (b[1]-a[1]);if(!(t>=0&&t<=1))continue;
+for(const p of P){const t=(p[1]-a[1])/(b[1]-a[1]);if(!(t>=0&&t<=1))continue;
 const x=a[0]+(b[0]-a[0])*t,z=Math.abs(a[2]+(b[2]-a[2])*t);if(Math.abs(p[0]-x)>.06)continue;
 const gap=z-Math.abs(p[2]);if(Math.abs(gap)<.05||gap<0){if(!hit||gap<hit.gap)hit={gap,x,y:p[1]};}}}
 if(hit)say(v.id,'a shroud through the catted anchor',`a lower shroud ${hit.gap.toFixed(3)} m from an anchor vertex at x ${hit.x.toFixed(2)}, y ${hit.y.toFixed(2)}`);
@@ -1795,7 +1795,7 @@ if(!ln){say(v.id,'no anchor-lining under the fore channel',`no Anchor-lining wit
 if(Math.abs(ln[1][1]-cBot)>.05)say(v.id,'an anchor-lining off the channel',`lining top ${ln[1][1].toFixed(2)}, channel underside ${cBot.toFixed(2)}`);
 const bo=BO.find(b=>b[0][0]<=ln[0][1]&&b[0][1]>=ln[0][0]);
 if(!bo||Math.abs(bo[1][1]-ln[1][0])>.05)say(v.id,'an anchor-lining with no bolster',bo?`bolster top ${bo[1][1].toFixed(2)}, lining foot ${ln[1][0].toFixed(2)}`:'no Bolster under the lining');
-const ring=st.ring,R=Math.hypot(bill[0]-ring[0],bill[1]-ring[1],bill[2]-ring[2]),yM=(ln[1][0]+ln[1][1]) / 2;
+const ring=st.ring,R=Math.hypot(bill[0]-ring[0],bill[1]-ring[1],bill[2]-ring[2]),yM=(ln[1][0]+ln[1][1])/2;
 const xm=ring[0]+Math.sqrt(Math.max(0,R*R-(yM-ring[1])**2));
 const LP=plank['Anchor-lining'].find(P=>Math.sign(P[0][2])===sg)||[];
 const band=LP.filter(p=>Math.abs(p[1]-yM)<.12).map(p=>p[0]);
@@ -1851,14 +1851,14 @@ const pp=paints.filter(P=>sgnOf(P)===sg);
 const a=new THREE.Vector3(...ring),b=new THREE.Vector3(...st.crown),d=b.clone().sub(a),Ld=d.length();d.normalize();
 const toShank=p=>{const q=new THREE.Vector3(...p).sub(a);const t=Math.max(0,Math.min(Ld,q.dot(d)));return q.addScaledVector(d,-t).length();};
 const near=pp.length?Math.min(...pp.flat().map(toShank)):9;
-const rS=Ld*.021 / 1.0+.1;
+const rS=Ld*.021/1.0+.1;
 if(!pp.length||near>rS+.12)say(v.id,'an anchor shank with no shank-painter',pp.length?`nearest shank-painter vertex ${near.toFixed(2)} m from the shank`:'no Shank-painter on this side');
 else if(Math.min(...pp.flat().map(p=>p[0]))<=cb[0][0])say(v.id,'a shank-painter forward of the cathead',`foremost painter vertex x ${Math.min(...pp.flat().map(p => p[0])).toFixed(2)}, the cathead's ${cb[0][0].toFixed(2)}`);
 }
 }
 if(part.anchor&&part.cathead){
 const HSg=SHIPS_HULL.hullSurface(H),invG=new THREE.Matrix4().copy(g.matrixWorld).invert(),w=new THREE.Vector3();
-const uAt=x=>{let a=0,b=1;for(let i=0;i<26;i++){const m=(a+b) / 2;if(SHIPS_HULL.surfacePoint(H,HSg,m,1)[0]<x)a=m;else b=m;}return(a+b) / 2;};
+const uAt=x=>{let a=0,b=1;for(let i=0;i<26;i++){const m=(a+b)/2;if(SHIPS_HULL.surfacePoint(H,HSg,m,1)[0]<x)a=m;else b=m;}return(a+b)/2;};
 const topAt=x=>{const u=uAt(x),p=SHIPS_HULL.surfacePoint(H,HSg,u,1),t=HSg.islandTop?HSg.islandTop(u):null;
 return{y:t!==null&&t>p[1]?t:p[1],half:H.bodies&&t!==null&&t>p[1]?SHIPS_HULL.sideOver(H,HSg,u,t):Math.abs(p[2])};};
 const vertsOf=o=>{const P=[];o.updateMatrixWorld(true);o.traverse(m=>{if(!m.isMesh||!m.geometry)return;const a=m.geometry.attributes.position;
@@ -1882,7 +1882,7 @@ say(v.id,'a stowed bower with no arm on the gunwale',hi?`the anchor's highest po
 }
 if(part.cathead&&!H.iron){
 const HSc=SHIPS_HULL.hullSurface(H),invC=new THREE.Matrix4().copy(g.matrixWorld).invert();
-const uAtC=x=>{let a=0,b=1;for(let i=0;i<26;i++){const m=(a+b) / 2;if(SHIPS_HULL.surfacePoint(H,HSc,m,1)[0]<x)a=m;else b=m;}return(a+b) / 2;};
+const uAtC=x=>{let a=0,b=1;for(let i=0;i<26;i++){const m=(a+b)/2;if(SHIPS_HULL.surfacePoint(H,HSc,m,1)[0]<x)a=m;else b=m;}return(a+b)/2;};
 const R=H.cathead&&H.cathead.outM?H.cathead:null;
 g.traverse(o=>{
 if(!(o.isGroup&&o.userData.part&&o.userData.part.key==='cathead'))return;
@@ -1893,7 +1893,7 @@ const P=bm.geometry.parameters,T=new THREE.Matrix4().multiplyMatrices(invC,bm.ma
 const at=(y,z)=>new THREE.Vector3(0,y,z).applyMatrix4(T);
 let cross=null,prev=null;
 for(let i=0;i<=200;i++){
-const z=-P.depth / 2+P.depth*i / 200,q=at(-P.height / 2,z),u=uAtC(q.x),half=Math.abs(SHIPS_HULL.surfacePoint(H,HSc,u,1)[2]);
+const z=-P.depth/2+P.depth*i/200,q=at(-P.height/2,z),u=uAtC(q.x),half=Math.abs(SHIPS_HULL.surfacePoint(H,HSc,u,1)[2]);
 const d=Math.abs(q.z)-half;
 if(prev&&prev.d<0&&d>=0){cross={q,u,z};break;}
 prev={d};
@@ -1903,16 +1903,16 @@ const dk=HSc.islandDeck?HSc.islandDeck(cross.u):null;
 if(dk!==null&&Math.abs(cross.q.y-dk)>.05)say(v.id,'a cathead off its forecastle deck',`underside ${cross.q.y.toFixed(2)} where it crosses the side at x ${cross.q.x.toFixed(2)}, the island's deck ${dk.toFixed(2)}; Steel: the lower part comes on the plank of the deck at the side`);
 if(R){
 if(Math.abs(P.width-R.sidedM)>.01||Math.abs(P.height-R.deepM)>.01)say(v.id,'a cathead off its recorded section',`${P.width.toFixed(3)} x ${P.height.toFixed(3)} m, recorded ${R.sidedM} x ${R.deepM}`);
-const a0=at(0,-P.depth / 2),a1=at(0,P.depth / 2),dl=a1.clone().sub(a0),rise=dl.y / Math.hypot(dl.x,dl.z);
+const a0=at(0,-P.depth/2),a1=at(0,P.depth/2),dl=a1.clone().sub(a0),rise=dl.y/ Math.hypot(dl.x,dl.z);
 if(Math.abs(rise-R.stivePerFt)>.1*R.stivePerFt)say(v.id,'a cathead off its recorded stive',`rises ${(rise * 12).toFixed(2)} in a foot, recorded ${(R.stivePerFt * 12).toFixed(2)}`);
-const outb=P.depth / 2-cross.z;
+const outb=P.depth/2-cross.z;
 if(Math.abs(outb-R.outM)>.15)say(v.id,'a cathead off its recorded length without board',`${outb.toFixed(2)} m beyond the side, recorded ${R.outM}`);
 }
 });
 }
 if(H.hawse&&H.hawse.diaM>0){
 const HSh=SHIPS_HULL.hullSurface(H),invH=new THREE.Matrix4().copy(g.matrixWorld).invert();
-const vAtYh=(u,y)=>{let a=0,b=1;for(let i=0;i<30;i++){const m=(a+b) / 2;if(SHIPS_HULL.surfacePoint(H,HSh,u,m)[1]<y)a=m;else b=m;}return(a+b) / 2;};
+const vAtYh=(u,y)=>{let a=0,b=1;for(let i=0;i<30;i++){const m=(a+b)/2;if(SHIPS_HULL.surfacePoint(H,HSh,u,m)[1]<y)a=m;else b=m;}return(a+b)/2;};
 const holes=[];
 g.traverse(o=>{
 if(!(o.isGroup&&o.userData.part&&o.userData.part.key==='hawse'))return;
@@ -1923,7 +1923,7 @@ const c=new THREE.Vector3().applyMatrix4(new THREE.Matrix4().multiplyMatrices(in
 holes.push({c,r:face.geometry.parameters.radius});
 });
 const SD=H.hawse.sidingsM;
-const cents=SD?[SD.apron / 2+SD.knightHead+SD.pieces[0],SD.apron / 2+SD.knightHead+SD.pieces[0]+SD.pieces[1]+SD.pieces[2]]
+const cents=SD?[SD.apron/2+SD.knightHead+SD.pieces[0],SD.apron/2+SD.knightHead+SD.pieces[0]+SD.pieces[1]+SD.pieces[2]]
 :(H.hawse.centresM||[]);
 if(SD&&H.hawse.clearM>0){
 const clear=cents[1]-cents[0]-H.hawse.diaM;
@@ -1939,22 +1939,22 @@ let uniform=null;
 g.traverse(o=>{if(o.isMesh&&o.material&&o.material.uniforms&&o.material.uniforms.uGunDecks&&uniform===null)uniform=o.material.uniforms.uHawseU?o.material.uniforms.uHawseU.value:0;});
 const gd=H.gunDecks||0,recT0=Array.isArray(H.tierPorts)&&H.tierPorts[0]&&H.tierPorts[0].hM>0;
 for(const h of holes){
-if(Math.abs(h.r-H.hawse.diaM / 2)>.01)say(v.id,'a hawse-hole off its recorded diameter',`${(2 * h.r).toFixed(3)} m across, recorded ${H.hawse.diaM}`);
+if(Math.abs(h.r-H.hawse.diaM/2)>.01)say(v.id,'a hawse-hole off its recorded diameter',`${(2 * h.r).toFixed(3)} m across, recorded ${H.hawse.diaM}`);
 const z=Math.abs(h.c.z);
 if(!cents.some(cm=>Math.abs(cm-z)<.02))say(v.id,'a hawse-hole off its recorded half-breadth',`centre ${z.toFixed(3)} m off the middle line, derived from the record ${cents.map(c => c.toFixed(3)).join(' and ')}`);
 let a=.0005,b=.4;
-for(let i=0;i<40;i++){const m=(a+b) / 2;if(Math.abs(SHIPS_HULL.surfacePoint(H,HSh,m,vAtYh(m,h.c.y))[2])<z)a=m;else b=m;}
-const uS=(a+b) / 2,sp=SHIPS_HULL.surfacePoint(H,HSh,uS,vAtYh(uS,h.c.y));
+for(let i=0;i<40;i++){const m=(a+b)/2;if(Math.abs(SHIPS_HULL.surfacePoint(H,HSh,m,vAtYh(m,h.c.y))[2])<z)a=m;else b=m;}
+const uS=(a+b)/2,sp=SHIPS_HULL.surfacePoint(H,HSh,uS,vAtYh(uS,h.c.y));
 const off=Math.hypot(sp[0]-h.c.x,sp[1]-h.c.y,Math.abs(sp[2])-z);
 if(off>.06)say(v.id,'a hawse-hole off the bow',`its face stands ${off.toFixed(3)} m from the skin at its own height and half-breadth`);
-h.u=uS;h.dxdu=Math.abs(SHIPS_HULL.surfacePoint(H,HSh,uS+.002,vAtYh(uS+.002,h.c.y))[0]-sp[0]) / .002;
+h.u=uS;h.dxdu=Math.abs(SHIPS_HULL.surfacePoint(H,HSh,uS+.002,vAtYh(uS+.002,h.c.y))[0]-sp[0])/.002;
 }
 if(gd>=1&&!recT0&&holes.length){
 const uH=uniform||0;
-let k=0;while((k+.2) / 26<uH)k++;
-const fore=(k+.2) / 26;
+let k=0;while((k+.2)/26<uH)k++;
+const fore=(k+.2)/26;
 for(const h of holes){
-const aft=h.u+(h.r+(H.hawse.pipeThickM||.03)+.10) / h.dxdu;
+const aft=h.u+(h.r+(H.hawse.pipeThickM||.03)+.10)/ h.dxdu;
 if(fore<aft)say(v.id,'a lower-tier port across a hawse-hole',`the first class port's fore edge is at u ${fore.toFixed(4)}, the hole's after edge plus 0.10 m at u ${aft.toFixed(4)} (uHawseU ${uH.toFixed(4)})`);
 }
 }
@@ -1966,13 +1966,13 @@ let vol=0;
 for(let t=0;t+2<I.count;t+=3){
 const a=I.getX(t),b=I.getX(t+1),c=I.getX(t+2);
 const ax=P.getX(a),ay=P.getY(a),az=P.getZ(a),bx=P.getX(b),by=P.getY(b),bz=P.getZ(b),cx=P.getX(c),cy=P.getY(c),cz=P.getZ(c);
-vol+=(ax*(by*cz-bz*cy)-ay*(bx*cz-bz*cx)+az*(bx*cy-by*cx)) / 6;
+vol+=(ax*(by*cz-bz*cy)-ay*(bx*cz-bz*cx)+az*(bx*cy-by*cx))/6;
 }
 if(!(vol>0))say(v.id,'a closed timber wound inward',`${(o.userData.part && o.userData.part.key) || o.name}: signed volume ${vol.toFixed(4)} m³`);
 });}
 if(H.cheeks){
 const CK=H.cheeks,HSc=SHIPS_HULL.hullSurface(H);
-const vAtYc=(u,y)=>{let a=0,b=1;for(let i=0;i<30;i++){const m=(a+b) / 2;if(SHIPS_HULL.surfacePoint(H,HSc,u,m)[1]<y)a=m;else b=m;}return(a+b) / 2;};
+const vAtYc=(u,y)=>{let a=0,b=1;for(let i=0;i<30;i++){const m=(a+b)/2;if(SHIPS_HULL.surfacePoint(H,HSc,u,m)[1]<y)a=m;else b=m;}return(a+b)/2;};
 const ck={};let nCk=0;
 g.traverse(o=>{
 if(!(o.isMesh&&o.userData.part&&o.userData.part.key==='headCheek'))return;
@@ -1983,7 +1983,7 @@ const P=o.geometry.attributes.position,rows=[];
 for(let i=0;i+3<P.count;i+=4){
 const q=k=>[P.getX(i+k),P.getY(i+k),P.getZ(i+k)];
 const inLo=q(0),outLo=q(1),outHi=q(2),inHi=q(3);
-rows.push({x:inLo[0],yLo:inLo[1],yHi:inHi[1],zIn:(inLo[2]+inHi[2]) / 2,zLo:inLo[2],
+rows.push({x:inLo[0],yLo:inLo[1],yHi:inHi[1],zIn:(inLo[2]+inHi[2])/2,zLo:inLo[2],
 dep:inHi[1]-inLo[1],mo:Math.hypot(outLo[0]-inLo[0],outLo[2]-inLo[2])});
 }
 ck[d.which]=rows;
@@ -2004,15 +2004,15 @@ for(const r of rows){
 if(r.zIn<rows[rows.length-1].zIn+.05)continue;
 const y=r.yLo;
 let lo=.0005,hi=.4;
-for(let i=0;i<40;i++){const m=(lo+hi) / 2;if(SHIPS_HULL.surfacePoint(H,HSc,m,vAtYc(m,y))[0]<r.x)lo=m;else hi=m;}
-const sp=SHIPS_HULL.surfacePoint(H,HSc,(lo+hi) / 2,vAtYc((lo+hi) / 2,y));
+for(let i=0;i<40;i++){const m=(lo+hi)/2;if(SHIPS_HULL.surfacePoint(H,HSc,m,vAtYc(m,y))[0]<r.x)lo=m;else hi=m;}
+const sp=SHIPS_HULL.surfacePoint(H,HSc,(lo+hi)/2,vAtYc((lo+hi)/2,y));
 let off=Math.abs(Math.abs(sp[2])-r.zLo);
-for(let k=0;k<=400;k++){const uk=.12*Math.pow((k+1) / 401,3),q=SHIPS_HULL.surfacePoint(H,HSc,uk,vAtYc(uk,y));off=Math.min(off,Math.hypot(q[0]-r.x,Math.abs(q[2])-r.zLo));}
+for(let k=0;k<=400;k++){const uk=.12*Math.pow((k+1)/401,3),q=SHIPS_HULL.surfacePoint(H,HSc,uk,vAtYc(uk,y));off=Math.min(off,Math.hypot(q[0]-r.x,Math.abs(q[2])-r.zLo));}
 if(off>.06){say(v.id,'a cheek off the bow',`${w}: its inner face at x ${r.x.toFixed(2)}, y ${y.toFixed(2)} stands ${off.toFixed(3)} m off the skin's half-breadth there`);break;}
 }
 }
 const at=(rows,x)=>{for(let i=0;i+1<rows.length;i++){const a=rows[i],b=rows[i+1];
-if((a.x-x)*(b.x-x)<=0&&a.x!==b.x){const t=(x-a.x) / (b.x-a.x);return{yLo:a.yLo+(b.yLo-a.yLo)*t,yHi:a.yHi+(b.yHi-a.yHi)*t};}}
+if((a.x-x)*(b.x-x)<=0&&a.x!==b.x){const t=(x-a.x)/(b.x-a.x);return{yLo:a.yLo+(b.yLo-a.yLo)*t,yHi:a.yHi+(b.yHi-a.yHi)*t};}}
 return null;};
 const kneeZ=ck.lower[ck.lower.length-1].zIn;
 const stemOf=rows=>{let r=null;for(const q of rows)if(q.zIn>kneeZ+.05)r=q;return r;};
@@ -2021,7 +2021,7 @@ if(!L0||!U0)say(v.id,'cheeks with no section on the side','a cheek has no arm on
 else if(Math.abs((U0.yLo-L0.yHi)-CK.stemGapM)>.01)
 say(v.id,'cheeks off their recorded distance at the stem',`${(U0.yLo - L0.yHi).toFixed(3)} m clear at the stem, recorded ${CK.stemGapM} m`);
 if(H.hawse){
-const rr=H.hawse.diaM / 2+(H.hawse.pipeThickM||.03);
+const rr=H.hawse.diaM/2+(H.hawse.pipeThickM||.03);
 g.traverse(o=>{
 if(!(o.isGroup&&o.userData.part&&o.userData.part.key==='hawse'&&o.position.z>0))return;
 const x=o.position.x,y=o.position.y,Lh=at(ck.lower,x),Uh=at(ck.upper,x);
@@ -2042,7 +2042,7 @@ if(!sw)say(v.id,'a hull from a table of bodies on a class stem','hull.bodies rec
 if(!H.headTable)say(v.id,'a hull from a table of bodies with a class head','hull.bodies recorded, hull.headTable absent');
 if(!fc)say(v.id,'a hull from a table of bodies with no beakhead','hull.bodies recorded, no island has a beakhead');
 if(sw&&H.headTable){
-const FT=.3048,Y=h=>(h-(18+4 / 12))*FT,X0=H.stem.fpX-14*.0254,X=d=>X0-d*FT;
+const FT=.3048,Y=h=>(h-(18+4/12))*FT,X0=H.stem.fpX-14*.0254,X=d=>X0-d*FT;
 g.updateMatrixWorld(true);
 const iv=new THREE.Matrix4().copy(g.matrixWorld).invert(),ptsOf=o=>{const a=o.geometry.attributes.position,out=[];for(let i=0;i<a.count;i++)out.push(new THREE.Vector3().fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld).applyMatrix4(iv));return out;};
 const part={},skin=[];let stemO=null,sprits=[],cutters=[];
@@ -2065,9 +2065,9 @@ const P=SHIPS_HULL.steelPerpendiculars(H);if(far(P.fp,H.stem.fpX,.05))bad('a swe
 }
 {const main=sprits.map(o=>({o,V:ptsOf(o)})).sort((a,b)=>mm(a.V,'x')[0]-mm(b.V,'x')[0])[0];
 if(!main)bad('a head with no bowsprit','');else{
-const lo=main.V.filter(q=>q.x<mm(main.V,'x')[0]+.5),hi=main.V.filter(q=>q.x>mm(main.V,'x')[1]-.6),c=A=>A.reduce((s,q)=>s.add(q),new THREE.Vector3()).multiplyScalar(1 / A.length),a=c(lo),b=c(hi),st=Math.atan2(a.y-b.y,b.x-a.x)*180 / Math.PI;
-if(far(st,Math.asin(16 / 36)*180 / Math.PI,.4))bad('a bowsprit off its stive',`${st.toFixed(2)} degrees, Steel's 1 ft 4 in in a yard is 26.39`);
-const yS=b.y+(b.x-X0)*Math.tan(st*Math.PI / 180),r=Math.max(...hi.map(q=>Math.abs(q.z))),gap=yS-r / Math.cos(st*Math.PI / 180)-Y(35.75);
+const lo=main.V.filter(q=>q.x<mm(main.V,'x')[0]+.5),hi=main.V.filter(q=>q.x>mm(main.V,'x')[1]-.6),c=A=>A.reduce((s,q)=>s.add(q),new THREE.Vector3()).multiplyScalar(1/ A.length),a=c(lo),b=c(hi),st=Math.atan2(a.y-b.y,b.x-a.x)*180/ Math.PI;
+if(far(st,Math.asin(16/36)*180/ Math.PI,.4))bad('a bowsprit off its stive',`${st.toFixed(2)} degrees, Steel's 1 ft 4 in in a yard is 26.39`);
+const yS=b.y+(b.x-X0)*Math.tan(st*Math.PI/180),r=Math.max(...hi.map(q=>Math.abs(q.z))),gap=yS-r/ Math.cos(st*Math.PI/180)-Y(35.75);
 if(far(gap,0,.06))bad("a bowsprit off the stem's head",`its under side stands ${gap.toFixed(3)} m over it`);
 if(sprits.length<2)bad('a bowsprit that ends at the stem','no heel inboard');}}
 const need={knee:1,mainRail:2,middleRail:2,lowerRail:2,headTimber:6,hairBracket:2,boomkin:2,figure:1,figureHead:1,flat:1,gammoning:2,seat:4};
@@ -2086,12 +2086,12 @@ if(far(ts,Y(34),.04))bad('a main rail off its height at the stem',`${sideOf(R.d.
 if(far(mm(R.V,'x')[0],X(12),.15)||far(mm(fe,'y')[1],Y(38.25),.12))bad("a main rail off the hair-bracket's scroll",`${sideOf(R.d.sgn)}: ends ${((X0 - mm(R.V, 'x')[0]) / FT).toFixed(2)} ft before the stem at y ${mm(fe, 'y')[1].toFixed(2)}`);
 if(far(hq[1]-hq[0],.228,.05))bad('a main rail off its moulding',`${(hq[1] - hq[0]).toFixed(3)} m deep at the stem, Steel's taper there is 0.228`);
 }
-const ds=part.headTimber.filter(t=>t.d.sgn>0).map(t=>(X0-(mm(t.V,'x')[0]+mm(t.V,'x')[1]) / 2) / FT).sort((a,b)=>a-b);
+const ds=part.headTimber.filter(t=>t.d.sgn>0).map(t=>(X0-(mm(t.V,'x')[0]+mm(t.V,'x')[1])/2)/ FT).sort((a,b)=>a-b);
 if(far(ds[2],8,.1)||far(ds[1],4,.3)||!(ds[0]>=0&&ds[0]<.8))bad('head timbers off their stations',`${ds.map(q => q.toFixed(2)).join(', ')} ft before the stem; Steel's foremost is 8 ft 0 in, the others at the stem and evenly between`);
-for(const t of part.headTimber){const x=(mm(t.V,'x')[0]+mm(t.V,'x')[1]) / 2,rl=part.mainRail.find(R=>R.d.sgn===t.d.sgn).V.filter(q=>Math.abs(q.x-x)<.12),up=mm(t.V,'y')[1],lo=mm(rl,'y')[0];
+for(const t of part.headTimber){const x=(mm(t.V,'x')[0]+mm(t.V,'x')[1])/2,rl=part.mainRail.find(R=>R.d.sgn===t.d.sgn).V.filter(q=>Math.abs(q.x-x)<.12),up=mm(t.V,'y')[1],lo=mm(rl,'y')[0];
 if(far(up,lo,.14))bad('a head timber short of the main rail',`${sideOf(t.d.sgn)}, ${((X0 - x) / FT).toFixed(1)} ft before the stem: its head is ${(lo - up).toFixed(3)} m under the rail`);
 if(Math.min(...t.V.map(q=>Math.abs(q.z)))>.22)bad("a head timber off the knee's side",`${sideOf(t.d.sgn)}, ${((X0 - x) / FT).toFixed(1)} ft before the stem`);}
-for(const b of part.boomkin){const V=b.V,xa=mm(V,'x'),c=A=>A.reduce((s,q)=>s+Math.abs(q.z),0) / A.length,zo=c(V.filter(q=>q.x<xa[0]+.01)),zi=c(V.filter(q=>q.x>xa[1]-.01)),an=Math.atan2(zo-zi,xa[1]-xa[0])*180 / Math.PI;
+for(const b of part.boomkin){const V=b.V,xa=mm(V,'x'),c=A=>A.reduce((s,q)=>s+Math.abs(q.z),0)/ A.length,zo=c(V.filter(q=>q.x<xa[0]+.01)),zi=c(V.filter(q=>q.x>xa[1]-.01)),an=Math.atan2(zo-zi,xa[1]-xa[0])*180/ Math.PI;
 if(far(an,36,1))bad('a boomkin off its angle',`${sideOf(b.d.sgn)}: ${an.toFixed(1)} degrees to the middle line, Steel 36`);}
 {const V=part.flat[0].V;let w=0,wx=0;const HSh=SHIPS_HULL.hullSurface(H);
 for(const q of V){const rl=part.mainRail[0].V.filter(p=>Math.abs(p.x-q.x)<.1);if(!rl.length)continue;const zo=Math.max(...rl.map(p=>Math.abs(p.z)));if(Math.abs(q.z)-zo>w){w=Math.abs(q.z)-zo;wx=q.x;}}
@@ -2109,10 +2109,10 @@ const by=mm(bk[0].V,'y');if(far(by[0],yF,.03))bad("a beakhead's bulkhead off the
 const HSb=SHIPS_HULL.hullSurface(H),ue=fc.u[0]+1e-6,dk=HSb.islandDeck(ue);if(far(by[1]-dk,33*.0254,.03))bad("a beakhead's planksheer off its height",`${(by[1] - dk).toFixed(3)} m over the forecastle's deck, Folio LV 2 ft 9 in`);
 const near=skin.filter(q=>Math.abs(q.x-xB)<.25&&q.y>yF+.1&&q.y<yF+1.0).map(q=>Math.abs(q.z)),hb=Math.max(...bk[0].V.filter(q=>q.y<yF+1.0).map(q=>Math.abs(q.z)));
 if(!near.length||far(hb,Math.max(...near),.15))bad("a beakhead's bulkhead off the side",`half-breadth ${hb.toFixed(3)}, the planking's ${near.length ? Math.max(...near).toFixed(3) : 'absent'}`);
-const zs=[...new Set(st[0].V.filter(q=>q.z>0).map(q=>Math.round(q.z*1000) / 1000))].sort((a,b)=>b-a),clear=[];for(let i=1;i+1<zs.length;i+=2)clear.push(zs[i]-zs[i+1]);
+const zs=[...new Set(st[0].V.filter(q=>q.z>0).map(q=>Math.round(q.z*1000)/1000))].sort((a,b)=>b-a),clear=[];for(let i=1;i+1<zs.length;i+=2)clear.push(zs[i]-zs[i+1]);
 if(far(clear[0],.9144,.02)||far(clear[1],.762,.02)||clear.slice(2).some(c=>far(c,.762,.05)))bad("a beakhead's stanchions off their spacing",`${clear.map(c => c.toFixed(3)).join(', ')} m in the clear from the side; Steel 0.914, 0.762, then about 0.762`);
-let w=0,wx=0;const vAt=(u,y)=>{let a=0,b=1;for(let i=0;i<26;i++){const m=(a+b) / 2;if(SHIPS_HULL.surfacePoint(H,HSb,u,m)[1]<y)a=m;else b=m;}return(a+b) / 2;};
-for(const q of fl[0].V.filter(p=>p.z>.2)){let e=9;for(let k=0;k<=300;k++){const u=.04*Math.pow(k / 300,2),s=SHIPS_HULL.surfacePoint(H,HSb,u,vAt(u,yF));e=Math.min(e,Math.hypot(s[0]-q.x,Math.abs(s[2])-q.z));}if(e>w){w=e;wx=q.x;}}
+let w=0,wx=0;const vAt=(u,y)=>{let a=0,b=1;for(let i=0;i<26;i++){const m=(a+b)/2;if(SHIPS_HULL.surfacePoint(H,HSb,u,m)[1]<y)a=m;else b=m;}return(a+b)/2;};
+for(const q of fl[0].V.filter(p=>p.z>.2)){let e=9;for(let k=0;k<=300;k++){const u=.04*Math.pow(k/300,2),s=SHIPS_HULL.surfacePoint(H,HSb,u,vAt(u,yF));e=Math.min(e,Math.hypot(s[0]-q.x,Math.abs(s[2])-q.z));}if(e>w){w=e;wx=q.x;}}
 if(w>.12)bad("a beakhead's platform off the side",`its edge at x ${wx.toFixed(2)} stands ${w.toFixed(3)} m off the planking`);
 }
 }
@@ -2140,10 +2140,10 @@ const p=tagOf(o);
 if(!p||p.key!=='terrace')return;
 const a=o.geometry.attributes.position.array;
 for(let i=0;i<a.length;i+=3){
-const uu=a[i] / H.lwl+.5;
+const uu=a[i]/ H.lwl+.5;
 for(let s2=0;s2<ss.length;s2++)
 if(uu>ss[s2].u[0]+.002&&uu<ss[s2].u[1]-.002){
-const t=(uu-ss[s2].u[0]) / (ss[s2].u[1]-ss[s2].u[0]);
+const t=(uu-ss[s2].u[0])/(ss[s2].u[1]-ss[s2].u[0]);
 const want=ss[s2].topM[0]+(ss[s2].topM[1]-ss[s2].topM[0])*t;
 spanDev[s2]=Math.max(spanDev[s2],a[i+1]-want);
 }
@@ -2165,13 +2165,13 @@ for(const c of o.children){
 if(!c.isMesh||!c.geometry.parameters)continue;
 const p=c.geometry.parameters;
 c.getWorldPosition(wv);
-minY=Math.min(minY,wv.y-p.height / 2);
-maxY=Math.max(maxY,wv.y+p.height / 2);
-maxZ=Math.max(maxZ,Math.abs(wv.z)+p.depth / 2);
+minY=Math.min(minY,wv.y-p.height/2);
+maxY=Math.max(maxY,wv.y+p.height/2);
+maxZ=Math.max(maxZ,Math.abs(wv.z)+p.depth/2);
 mx+=wv.x;nch++;
 }
 if(!nch)return;
-const u=(mx / nch) / H.lwl+.5;
+const u=(mx/ nch)/ H.lwl+.5;
 let bu=null;
 for(const st of ss)if(st.u[0]>.5&&Math.abs(st.u[0]-u)<.05&&
 (bu===null||Math.abs(st.u[0]-u)<Math.abs(bu-u)))
@@ -2244,7 +2244,7 @@ const rc=new THREE.Raycaster();rc.far=60;
 let bad=0,shot=0,first='';
 const yRay=planeY+H.beam*.007+shHs*.60;
 for(const sgn of[-1,1])for(let j=0;j<2*nL-1;j++){
-const u=GDs.from+(GDs.to-GDs.from)*(j / 2+.5) / nL;
+const u=GDs.from+(GDs.to-GDs.from)*(j/2+.5)/ nL;
 const pd=SHIPS_HULL.surfacePoint(H,HSs,u,1.0);
 const faceZ=Math.abs(pd[2])+overS;
 rc.set(new THREE.Vector3(pd[0],yRay,sgn*(faceZ+4)),
@@ -2282,7 +2282,7 @@ const rc=new THREE.Raycaster();rc.far=60;
 let bad=0,shot=0,first='';
 const yRay=planeY+H.beam*.007+H.beam*.042;
 for(const sgn of[-1,1])for(let j=0;j<2*nP2-1;j++){
-const u=GDp.from+(GDp.to-GDp.from)*(j / 2+.5) / nP2;
+const u=GDp.from+(GDp.to-GDp.from)*(j/2+.5)/ nP2;
 const pd=SHIPS_HULL.surfacePoint(H,HSp,u,1.0);
 const faceZ=Math.abs(pd[2])+overP;
 rc.set(new THREE.Vector3(pd[0],yRay,sgn*(faceZ+4)),
@@ -2322,12 +2322,12 @@ const yOff=H.freeboard-pdM[1];
 const rc=new THREE.Raycaster();rc.far=60;
 let bad=0,shot=0,first='';
 for(const sgn of[-1,1])for(let j=0;j<2*nW-1;j++){
-const u=GDw.from+(GDw.to-GDw.from)*(j / 2+.5) / nW;
+const u=GDw.from+(GDw.to-GDw.from)*(j/2+.5)/ nW;
 const pd=SHIPS_HULL.surfacePoint(H,HSw,u,1.0);
 const footY=pd[1]+yOff-B2*.010;
 const footZ=Math.abs(pd[2])-B2*.006;
 const headZ=Math.abs(pd[2])+overW-B2*.020-B2*.006;
-const faceZ=footZ+(headZ-footZ)*(yRow-footY) / (headYw-footY);
+const faceZ=footZ+(headZ-footZ)*(yRow-footY)/(headYw-footY);
 rc.set(new THREE.Vector3(pd[0],yRow,sgn*(faceZ+4)),
 new THREE.Vector3(0,0,-sgn));
 shot++;
@@ -2358,7 +2358,7 @@ const HSc=SHIPS_HULL.hullSurface(H);
 const GDc=H.gunDeck;
 const xFc=SHIPS_HULL.surfacePoint(H,HSc,GDc.from,1.0)[0];
 const xTc=SHIPS_HULL.surfacePoint(H,HSc,GDc.to,1.0)[0];
-const run=Math.abs(xTc-xFc),stW=run / 22;
+const run=Math.abs(xTc-xFc),stW=run/22;
 let badC=0,firstC='';
 for(const m of clamps){
 const bb=new THREE.Box3().setFromObject(m);
@@ -2385,13 +2385,13 @@ if(o.isMesh&&p&&WALL.includes(p.name)){wallB.expandByObject(o);nWall++;}});
 if(!nWall)say(v.id,'gun deck without a wall',
 'a gunDeck hull with no bulwark or screen mesh at all');
 else{
-const cx=(wallB.min.x+wallB.max.x) / 2,cz=(wallB.min.z+wallB.max.z) / 2;
+const cx=(wallB.min.x+wallB.max.x)/2,cz=(wallB.min.z+wallB.max.z)/2;
 const bandH=wallB.max.y-wallB.min.y;
 const rc=new THREE.Raycaster();let through=0,shot=0,first='';
 for(const f of[.25,.5,.8]){
 const y=wallB.min.y+bandH*f;
 for(let b=0;b<72;b++){
-const th=b*Math.PI / 36;
+const th=b*Math.PI/36;
 rc.set(new THREE.Vector3(cx+Math.cos(th)*400,y,cz+Math.sin(th)*400),
 new THREE.Vector3(-Math.cos(th),0,-Math.sin(th)).normalize());
 rc.far=900;shot++;
@@ -2425,7 +2425,7 @@ open++;
 if(!first)first=`first ${where}, y ${y.toFixed(1)} m`;
 };
 for(const sgn of[-1,1])for(let i=0;i<24;i++){
-const u=GDw.from+(GDw.to-GDw.from)*((i+.5) / 24);
+const u=GDw.from+(GDw.to-GDw.from)*((i+.5)/24);
 const pd=SHIPS_HULL.surfacePoint(H,HSw,u,1.0);
 const railZ=Math.abs(pd[2]);
 for(const f of[.30,.55,.85]){
@@ -2443,7 +2443,7 @@ for(const uE of[GDw.from,GDw.to]){
 const pd=SHIPS_HULL.surfacePoint(H,HSw,uE,1.0);
 const railZ=Math.abs(pd[2]);
 const dir=uE===GDw.from?1:-1;
-const uO=uE-dir*(1.2 / H.loa);
+const uO=uE-dir*(1.2/ H.loa);
 const pO=SHIPS_HULL.surfacePoint(H,HSw,Math.max(.01,Math.min(.99,uO)),1.0);
 const yLo=Math.max(pd[1],pO[1])+.2;
 for(const zf of[-.5,0,.5])for(const f of[.30,.55,.85]){
@@ -2481,7 +2481,7 @@ const headYm=H.freeboard+GDm.height-H.beam*.016;
 const rc=new THREE.Raycaster();rc.far=60;
 let open=0,shot=0,first='';
 for(const sgn of[-1,1])for(let i=0;i<24;i++){
-const u=GDm.from+(GDm.to-GDm.from)*((i+.5) / 24);
+const u=GDm.from+(GDm.to-GDm.from)*((i+.5)/24);
 const pd=SHIPS_HULL.surfacePoint(H,HSm,u,1.0);
 const railZ=Math.abs(pd[2]);
 const hemY=pd[1]+.15;
@@ -2512,7 +2512,7 @@ const headYv=H.freeboard+GDv.height-H.beam*.016;
 const lipV=H.beam*.010,tuckV=.10,clearV=.15;
 const NV=22,sxV=[],ryV=[],hwV=[];
 for(let i=0;i<=NV;i++){
-const u=GDv.from+(GDv.to-GDv.from)*i / NV;
+const u=GDv.from+(GDv.to-GDv.from)*i/ NV;
 const pd=SHIPS_HULL.surfacePoint(H,HSv,u,1.0);
 sxV.push(pd[0]);ryV.push(pd[1]);hwV.push(Math.abs(pd[2])+overV);
 }
@@ -2521,7 +2521,7 @@ const fInv=x=>{
 if((x-sxV[0])*dirV<=0)return 0;
 for(let i=0;i<NV;i++)
 if((x-sxV[i+1])*dirV<=0)
-return(i+(x-sxV[i]) / (sxV[i+1]-sxV[i])) / NV;
+return(i+(x-sxV[i])/(sxV[i+1]-sxV[i]))/ NV;
 return 1;
 };
 const lerpV=(arr,f)=>{const t=Math.min(1,Math.max(0,f))*NV;
@@ -2543,7 +2543,7 @@ say(v.id,'maku band drawn without its valance',
 `no border geometry on the ${sideOf(sgn)} side`);
 continue;
 }
-const xMidLo=lerpV(sxV,1 / 3),xMidHi=lerpV(sxV,2 / 3);
+const xMidLo=lerpV(sxV,1/3),xMidHi=lerpV(sxV,2/3);
 const mid=vtx.filter(p=>(p[0]-xMidLo)*dirV>=0
 &&(p[0]-xMidHi)*dirV<=0);
 const topMid=mid.length?Math.max(...mid.map(p=>p[1])):-1e9;
@@ -2554,10 +2554,10 @@ say(v.id,'maku valance hung off the head',
 const x0c=lerpV(sxV,0)+dirV*.7,x1c=lerpV(sxV,1)-dirV*.7;
 let cov=0;const MC=60;
 for(let m=0;m<MC;m++){
-const xs=x0c+(x1c-x0c)*(m+.5) / MC;
+const xs=x0c+(x1c-x0c)*(m+.5)/ MC;
 if(vtx.some(p=>Math.abs(p[0]-xs)<=.075))cov++;
 }
-if(cov / MC<.97)
+if(cov/ MC<.97)
 say(v.id,'maku border is medallions, not a strip',
 `${cov} of ${MC} head-line stations have border cloth within 0.075 m `
 +'— the scallops are cut from one strip and touch');
@@ -2565,7 +2565,7 @@ let offC=0,firstC='';
 for(const p of vtx){
 const f=fInv(p[0]);
 const depF=Math.max(.05,headYv-(lerpV(ryV,f)+clearV));
-const s=Math.min(1,Math.max(0,(headYv-p[1]) / depF));
+const s=Math.min(1,Math.max(0,(headYv-p[1])/ depF));
 const dev=Math.abs(p[2])-(lerpV(hwV,f)-lipV-tuckV*s);
 if(dev<-.02||dev>.06){
 offC++;
@@ -2581,7 +2581,7 @@ if(headYv-botV>.75)
 say(v.id,'a scallop nobody hung',
 `border reaches ${(headYv - botV).toFixed(2)} m below the hanging line `
 +'— no plate reads a valance past 0.75 m');
-else if(botV<(headYv+hemMidV) / 2)
+else if(botV<(headYv+hemMidV)/2)
 say(v.id,'a scallop nobody hung',
 `border bottom ${botV.toFixed(2)} m, below the band's own mid-height `
 +`${((headYv + hemMidV) / 2).toFixed(2)}`);
@@ -2612,14 +2612,14 @@ const b=new THREE.Box3().setFromObject(m);
 if(b.min.y<tb.min.y+.3){wb.union(b);nw++;}
 }
 const eb=nw?wb:tb;
-const cx=(eb.min.x+eb.max.x) / 2,cz=(eb.min.z+eb.max.z) / 2;
+const cx=(eb.min.x+eb.max.x)/2,cz=(eb.min.z+eb.max.z)/2;
 const rc=new THREE.Raycaster();rc.far=900;
 const entry=new THREE.Vector3();
 let open=0,shot=0,first='';
 for(const f of[.25,.5,.8]){
 const y=tb.min.y+(H.tower.h||(tb.max.y-tb.min.y))*f;
 for(let b=0;b<72;b++){
-const th=b*Math.PI / 36;
+const th=b*Math.PI/36;
 rc.set(new THREE.Vector3(cx+Math.cos(th)*400,y,cz+Math.sin(th)*400),
 new THREE.Vector3(-Math.cos(th),0,-Math.sin(th)));
 shot++;
@@ -2709,7 +2709,7 @@ const square=H.year>=1710;
 g.updateMatrixWorld(true);
 g.traverse(o=>{
 const part=o.userData&&o.userData.part;
-if(!part||part.key!=='top'|| /^Crosstrees/.test(part.name))return;
+if(!part||part.key!=='top'||/^Crosstrees/.test(part.name))return;
 const kids=[];
 o.traverse(m=>{if(m.isMesh)kids.push(m);});
 if(!kids.length)return;
@@ -2727,10 +2727,10 @@ x0=Math.min(x0,cnr.x);x1=Math.max(x1,cnr.x);
 y0=Math.min(y0,cnr.y);y1=Math.max(y1,cnr.y);
 }
 const idx=gm.index?gm.index.count:gm.attributes.position.count;
-return{tris:idx / 3,fwd:-x0,aft:x1,h:y1-y0};
+return{tris:idx/3,fwd:-x0,aft:x1,h:y1-y0};
 });
 const plat=ext.reduce((a,b)=>(b.tris>a.tris?b:a));
-const r=plat.fwd,ratio=plat.aft / plat.fwd;
+const r=plat.fwd,ratio=plat.aft/ plat.fwd;
 const tallest=Math.max(...ext.map(e=>e.h));
 if(square){
 if(ratio<.55||ratio>.85){
@@ -2801,8 +2801,8 @@ neckHi=Math.max(neckHi,p3.y);}
 if(p3.z>bz1-.02*run){tipLo=Math.min(tipLo,p3.y);
 tipHi=Math.max(tipHi,p3.y);}
 }
-const neckD=(neckHi-neckLo) / 2,tipD=(tipHi-tipLo) / 2,
-maxD=(allHi-allLo) / 2;
+const neckD=(neckHi-neckLo)/2,tipD=(tipHi-tipLo)/2,
+maxD=(allHi-allLo)/2;
 if(!(maxD>1.15*neckD&&maxD>1.05*tipD)){
 badF2++;if(!firstF2)firstF2=`neck ${neckD.toFixed(3)}, widest `
 +`${maxD.toFixed(3)}, tip ${tipD.toFixed(3)} m half-depth — the same depth `
@@ -2823,7 +2823,7 @@ if(badC)say(v.id,'a blade nobody attested',
 `${badC} of ${nSw} — ${firstC}`);
 }
 if(H.paddleFloats){
-const Rw=(H.paddleDia||0) / 2;
+const Rw=(H.paddleDia||0)/2;
 const fD=H.paddleFloatDeepM||0,fL=H.paddleFloatLenM||0;
 let wheels=0,badN=0,firstN='',badB=0,firstB='',
 badC=0,firstC='';
@@ -2836,7 +2836,7 @@ if(!m.isMesh||m.name!=='Float')return;
 nF++;
 const pp=m.geometry.parameters||{};
 const deep=pp.height||0,len=pp.depth||0,thick=pp.width||0;
-const reach=Math.hypot(m.position.x,m.position.y)+deep / 2;
+const reach=Math.hypot(m.position.x,m.position.y)+deep/2;
 const dimBad=(fD&&Math.abs(deep-fD)>.15*fD)
 ||(fL&&Math.abs(len-fL)>.15*fL);
 if(dimBad||reach>1.01*Rw||reach<.95*Rw){
@@ -2860,7 +2860,7 @@ if(badN)say(v.id,'the wheel does not carry its recorded floats',firstN);
 if(badB)say(v.id,'a float drawn past its own record',`${badB} — ${firstB}`);
 if(badC)say(v.id,'a board nobody attested',`${badC} — ${firstC}`);
 if(H.paddleOverBoxesM&&wheels){
-const obHalf=H.paddleOverBoxesM / 2;
+const obHalf=H.paddleOverBoxesM/2;
 let zMax=0;
 const cnr=new THREE.Vector3();
 g.updateMatrixWorld(true);
@@ -3022,10 +3022,10 @@ const b=(TBr&&!t.recess&&i>=TBr.from&&i<=TBr.to)?TBr
 :((SBr&&t.shell&&!t.recess)?SBr:null);
 if(!b)continue;
 const r=scan(t.y0,t.y1);
-if(!r.all||r.dark / Math.max(1,r.all)<.08)
+if(!r.all||r.dark/ Math.max(1,r.all)<.08)
 say(v.id,'band declared but not worn',
 `tier ${i}: ${r.dark} of ${r.all} wall vertices carry band glass`);
-if(t.shell&&H.shellTopside&&r.all&&r.light / r.all<.3)
+if(t.shell&&H.shellTopside&&r.all&&r.light/ r.all<.3)
 say(v.id,'strake off its recorded paint',
 `tier ${i}: ${r.light} of ${r.all} wall vertices carry the shellTopside livery`);
 }
@@ -3047,7 +3047,7 @@ say(v.id,'davit boat declared but not drawn',
 `${H.davitBoats.length * 2} quarter boats declared, ${qb.length} drawn`);
 const HSq=SHIPS_HULL.hullSurface(H);
 for(const b of qb){
-const u=Math.max(.001,Math.min(.999,.5+((b.min.x+b.max.x) / 2) / H.lwl));
+const u=Math.max(.001,Math.min(.999,.5+((b.min.x+b.max.x)/2)/ H.lwl));
 const half=Math.abs(SHIPS_HULL.surfacePoint(H,HSq,u,1)[2]);
 const zin=Math.min(Math.abs(b.min.z),Math.abs(b.max.z));
 if(Math.sign(b.min.z)!==Math.sign(b.max.z)||zin<half-.15)
@@ -3078,7 +3078,7 @@ if(x>0&&y>topS-1.2)aftDk=Math.max(aftDk,x);
 }
 const rakeAllow=((H.stemRake||0)+(H.sternRake||0))*H.loa;
 const rakeScale=rakeAllow>0
-?Math.min(1,Math.max(0,H.loa-H.lwl) / rakeAllow):1;
+?Math.min(1,Math.max(0,H.loa-H.lwl)/ rakeAllow):1;
 for(const[name,want,got]of[
 ['stem',H.stemRake*rakeScale*H.loa,foreWL-foreDk],
 ['sternpost',H.sternRake*rakeScale*H.loa,aftDk-aftWL]]){
@@ -3138,7 +3138,7 @@ if(!na||!nb)return;
 a.divideScalar(na).applyMatrix4(o.matrixWorld);
 b.divideScalar(nb).applyMatrix4(o.matrixWorld);
 const d=b.sub(a);
-const got=Math.atan2(d.x,d.y)*180 / Math.PI;
+const got=Math.atan2(d.x,d.y)*180/ Math.PI;
 if(worst===null||Math.abs(got-want)>Math.abs(worst-want))worst=got;
 });
 if(worst===null)
@@ -3156,7 +3156,7 @@ if(!o.isMesh||!o.userData.part)return;
 if(o.userData.part.name==='Tripod leg'){
 legs++;
 const d=new THREE.Vector3(0,1,0).transformDirection(o.matrixWorld);
-if(Math.acos(Math.min(1,Math.abs(d.y)))*180 / Math.PI<6)uprightLegs++;
+if(Math.acos(Math.min(1,Math.abs(d.y)))*180/ Math.PI<6)uprightLegs++;
 }
 if(o.userData.part.name==='Spotting top')tops++;
 });
@@ -3181,7 +3181,7 @@ o.userData.part.name==='Main battery')
 mains.push(o);});
 const gotSides=mains.map(o=>{
 const bbx=new THREE.Box3().setFromObject(o);
-const zc=(bbx.min.z+bbx.max.z) / 2;
+const zc=(bbx.min.z+bbx.max.z)/2;
 return zc>H.beam*.12?1:zc<-H.beam*.12?-1:0;
 }).sort();
 if(wantSides.join()!==gotSides.join())
@@ -3205,14 +3205,14 @@ say(v.id,'net boom not stowed',
 `a boom points (${d.x.toFixed(2)}, ${d.y.toFixed(2)}, ${d.z.toFixed(2)}) — `+
 'stowed spars lie fore-and-aft against the hull, drooping to the tip');
 const bbx=new THREE.Box3().setFromObject(o);
-const u=Math.max(.001,Math.min(.999,.5+((bbx.min.x+bbx.max.x) / 2) / H.lwl));
+const u=Math.max(.001,Math.min(.999,.5+((bbx.min.x+bbx.max.x)/2)/ H.lwl));
 if(bbx.min.y<.3)
 say(v.id,'net boom in the water',`bottom at ${bbx.min.y.toFixed(2)} m`);
 if(bbx.max.y>HSn.sheer(u)+.3)
 say(v.id,'net boom above the deck edge',
 `top ${bbx.max.y.toFixed(1)} m, sheer there ${HSn.sheer(u).toFixed(1)} m`);
-const zc=(Math.abs(bbx.min.z)+Math.abs(bbx.max.z)) / 2;
-const k=Math.max(0,Math.min(1,(G.shelfY-G.drop / 2) / HSn.sheer(u)));
+const zc=(Math.abs(bbx.min.z)+Math.abs(bbx.max.z))/2;
+const k=Math.max(0,Math.min(1,(G.shelfY-G.drop/2)/ HSn.sheer(u)));
 const half=Math.abs(SHIPS_HULL.surfacePoint(H,HSn,u,.62+.38*k)[2]);
 if(zc<half-.7||zc>half+1.4)
 say(v.id,'net boom off the plating',
@@ -3237,13 +3237,13 @@ const g2=g;g2.updateMatrixWorld(true);
 const isHouse=o=>{const p=tagOf(o);return!!(p&&(p.key==='superstructure'||p.key==='island'));};
 const hb=new THREE.Box3();hb.makeEmpty();
 g2.traverse(o=>{if(o.isMesh&&isHouse(o))hb.expandByObject(o);});
-const cx=(hb.min.x+hb.max.x) / 2,cz=(hb.min.z+hb.max.z) / 2;
+const cx=(hb.min.x+hb.max.x)/2,cz=(hb.min.z+hb.max.z)/2;
 const deck1=Math.min(H.beam*.105,Math.max(.4,hb.max.y-hb.min.y));
 const rc=new THREE.Raycaster();let through=0,shot=0;
 for(const f of[.25,.5,.75]){
 const y=hb.min.y+deck1*f;
 for(let b=0;b<36;b++){
-const th=b*Math.PI / 18;
+const th=b*Math.PI/18;
 rc.set(new THREE.Vector3(cx+Math.cos(th)*500,y,cz+Math.sin(th)*500),
 new THREE.Vector3(-Math.cos(th),0,-Math.sin(th)).normalize());
 rc.far=1200;shot++;
@@ -3267,7 +3267,7 @@ say(v.id,'paddle box on one side only',
 g.updateMatrixWorld(true);
 const isPB=o=>{const p=tagOf(o);return!!(p&&p.key==='paddlebox');};
 const rc=new THREE.Raycaster();
-const cx=(pb.x[0]+pb.x[1]) / 2,W=pb.x[1]-pb.x[0],Hh=pb.y[1]-pb.y[0];
+const cx=(pb.x[0]+pb.x[1])/2,W=pb.x[1]-pb.x[0],Hh=pb.y[1]-pb.y[0];
 let miss=0,shot=0,sample='';
 for(const sgn of[1,-1])
 for(const fx of[-.30,-.15,0,.15,.30])
@@ -3306,11 +3306,11 @@ if(adrift.length)say(v.id,'part attached to nothing',
 const HSr=SHIPS_HULL.hullSurface(H);
 const spr=u=>SHIPS_HULL.surfacePoint(H,HSr,u,1);
 const NSr=2000,rxs=[],rus=[];
-for(let i=0;i<=NSr;i++){const u=i / NSr;rus.push(u);rxs.push(spr(u)[0]);}
+for(let i=0;i<=NSr;i++){const u=i/ NSr;rus.push(u);rxs.push(spr(u)[0]);}
 const uOfX=x=>{let bi=0,bd=Infinity;
 for(let i=0;i<=NSr;i++){const d=Math.abs(rxs[i]-x);if(d<bd){bd=d;bi=i;}}
 return rus[bi];};
-const rr=H.capM?H.capM / 1.6:H.beam*.016;
+const rr=H.capM?H.capM/1.6:H.beam*.016;
 const tol=Math.max(.25,rr*1.2);
 let off=0,worst=0,wu=null,walked=0;
 g.traverse(o=>{const p=tagOf(o);
@@ -3322,7 +3322,7 @@ for(let j=0;j<4;j++)maxZ=Math.max(maxZ,Math.abs(pos.getZ(k+j)));
 const u=uOfX(pos.getX(k));
 if(H.bodies){
 let d=Infinity;const ox=pos.getX(k+3);
-for(let q=0;q<=1200;q++){const uq=q<400?.05*Math.pow(q / 400,3):.05+.95*(q-400) / 800,tq=HSr.islandTop(uq);
+for(let q=0;q<=1200;q++){const uq=q<400?.05*Math.pow(q/400,3):.05+.95*(q-400)/800,tq=HSr.islandTop(uq);
 d=Math.min(d,Math.hypot(spr(uq)[0]-ox,(tq!==null?SHIPS_HULL.sideOver(H,HSr,uq,tq):Math.abs(spr(uq)[2]))-maxZ));}
 walked++;if(d-rr*.3>tol){off++;if(d>Math.abs(worst)){worst=d;wu=u;}}
 continue;
@@ -3380,7 +3380,7 @@ const bbx=new THREE.Box3().setFromObject(o);
 if(o.userData.part.name==='Main gun')guns=guns?guns.union(bbx):bbx;
 if(o.userData.part.name==='Turret')house=house?house.union(bbx):bbx;});
 if(!guns||!house)continue;
-const u=.5+((house.min.x+house.max.x) / 2) / H.lwl;
+const u=.5+((house.min.x+house.max.x)/2)/ H.lwl;
 const fwd=u<.5;
 if(fwd?guns.min.x>house.min.x-.5:guns.max.x<house.max.x+.5)
 say(v.id,'guns point the wrong way',
@@ -3406,7 +3406,7 @@ if(mounts.length!==H.aa.length*2)
 say(v.id,'high-angle battery miscounted',
 `${H.aa.length * 2} mounts in the record, ${mounts.length} drawn`);
 for(const mb of mounts){
-if(Math.max(Math.abs(mb.min.z),Math.abs(mb.max.z))>H.beam / 2+.5)
+if(Math.max(Math.abs(mb.min.z),Math.abs(mb.max.z))>H.beam/2+.5)
 say(v.id,'high-angle mount outside the beam',
 `z reaches ${Math.max(Math.abs(mb.min.z), Math.abs(mb.max.z)).toFixed(1)} m on ${(H.beam / 2).toFixed(1)} m of half-beam`);
 }
@@ -3425,7 +3425,7 @@ if(mounts.length!==H.aaLight.length*2)
 say(v.id,'light battery miscounted',
 `${H.aaLight.length * 2} mounts in the record, ${mounts.length} drawn`);
 for(const mb of mounts){
-if(Math.max(Math.abs(mb.min.z),Math.abs(mb.max.z))>H.beam / 2+.5)
+if(Math.max(Math.abs(mb.min.z),Math.abs(mb.max.z))>H.beam/2+.5)
 say(v.id,'light AA mount outside the beam',
 `z reaches ${Math.max(Math.abs(mb.min.z), Math.abs(mb.max.z)).toFixed(1)} m`);
 if(part.superstructure&&(mb.min.y<part.superstructure.y[0]||
@@ -3452,12 +3452,12 @@ if(planes.length!==H.floatplanes)
 say(v.id,'floatplanes miscounted',
 `${H.floatplanes} in the record, ${planes.length} drawn`);
 for(const pb of planes){
-const uu=Math.max(.001,Math.min(.999,.5+((pb.min.x+pb.max.x) / 2) / H.lwl));
+const uu=Math.max(.001,Math.min(.999,.5+((pb.min.x+pb.max.x)/2)/ H.lwl));
 const d=pb.min.y-HSf.deck(uu);
 if(d<-.6||d>3.6)
 say(v.id,'floatplane stands on nothing',
 `float bottom ${d.toFixed(1)} m off the deck at its station`);
-if(Math.max(Math.abs(pb.min.z),Math.abs(pb.max.z))>H.beam / 2+.5)
+if(Math.max(Math.abs(pb.min.z),Math.abs(pb.max.z))>H.beam/2+.5)
 say(v.id,'floatplane off the ship',
 `z reaches ${Math.max(Math.abs(pb.min.z), Math.abs(pb.max.z)).toFixed(1)} m`);
 }
@@ -3472,10 +3472,10 @@ if(hs.length!==H.deckHatches.length)
 say(v.id,'stowage hatches miscounted',
 `${H.deckHatches.length} in the record, ${hs.length} drawn`);
 for(const{box:hb}of hs){
-const uu=Math.max(.001,Math.min(.999,.5+((hb.min.x+hb.max.x) / 2) / H.lwl));
-const zc=(hb.min.z+hb.max.z) / 2;
+const uu=Math.max(.001,Math.min(.999,.5+((hb.min.x+hb.max.x)/2)/ H.lwl));
+const zc=(hb.min.z+hb.max.z)/2;
 const bB=Math.abs(SHIPS_HULL.surfacePoint(H,HSh,uu,1.0)[2]);
-const camber=Math.cos((zc / bB)*Math.PI / 2)*bB*.035;
+const camber=Math.cos((zc/ bB)*Math.PI/2)*bB*.035;
 const d=hb.min.y-(HSh.deck(uu)+camber);
 if(d<-.6||d>.6)
 say(v.id,'hatch off the deck',
@@ -3500,7 +3500,7 @@ const h2=rc.intersectObject(best.grp,true);
 return h2.length?h2[0].point.y:-Infinity;
 };
 const hC=Math.max(hitY(0,0),hitY(-hc.lenM*.16,0),hitY(hc.lenM*.16,0));
-const hR=Math.max(hitY(0,hc.widM / 2-.07),hitY(0,-(hc.widM / 2-.07)));
+const hR=Math.max(hitY(0,hc.widM/2-.07),hitY(0,-(hc.widM/2-.07)));
 if(hR===-Infinity)
 say(v.id,'hatch has no coaming','no surface under the rim line');
 else if(hC>=hR-.02)
@@ -3520,7 +3520,7 @@ if(cats.length!==wanted)
 say(v.id,'aviation deck miscounted',
 `${wanted} structures in the record (2 catapults${H.sternCrane ? ' + crane' : ''}), ${cats.length} drawn`);
 for(const cb of cats){
-const uu=Math.max(.001,Math.min(.999,.5+((cb.min.x+cb.max.x) / 2) / H.lwl));
+const uu=Math.max(.001,Math.min(.999,.5+((cb.min.x+cb.max.x)/2)/ H.lwl));
 if(Math.abs(cb.min.y-HS3.deck(uu))>1.5)
 say(v.id,'catapult stands on nothing',
 `bottom at ${cb.min.y.toFixed(1)} m, deck there ${HS3.deck(uu).toFixed(1)} m`);
@@ -3537,7 +3537,7 @@ g.traverse(o=>{if(o.userData.part&&o.userData.part.key==='turret'&&o.isGroup)
 turretGroups2.push(o);});
 for(const tgp of turretGroups2){
 const tb=new THREE.Box3().setFromObject(tgp);
-const u=Math.max(.001,Math.min(.999,.5+((tb.min.x+tb.max.x) / 2) / H.lwl));
+const u=Math.max(.001,Math.min(.999,.5+((tb.min.x+tb.max.x)/2)/ H.lwl));
 const onDeck=Math.abs(tb.min.y-HS2.deck(u))<1.4;
 const onHouse=houseBoxes2.some(hbx=>
 Math.abs(tb.min.y-hbx.max.y)<1.4&&
@@ -3603,7 +3603,7 @@ say(v.id,'a glazed tier with no aperture',
 'sash frame extruded without a single hole');
 continue;
 }
-const nL=holes.length / perLight;
+const nL=holes.length/ perLight;
 if(holes.length%perLight!==0||nL<3||nL>7)
 say(v.id,"stern lights off the record's grid",
 `${holes.length} apertures cannot be an integer 3–7 lights of `
@@ -3628,7 +3628,7 @@ if(sashes.length&&sheets.length){
 const sashOut=Math.min(...sashes.map(o=>
 o.position.x+(o.geometry.parameters.options.depth||0)));
 const glassOut=Math.max(...sheets.map(o=>
-o.position.x+o.geometry.parameters.width / 2));
+o.position.x+o.geometry.parameters.width/2));
 if(glassOut>sashOut-.005)
 say(v.id,'glazing proud of its own sash',
 `glass face at x ${glassOut.toFixed(3)}, sash face at `
@@ -3646,11 +3646,11 @@ say(v.id,'a machine the record does not carry',
 +'tradition attests other gear, and silence draws nothing');
 const capProv=H.capstanProvenance||'';
 const capUnseated=(g.userData&&g.userData.capstanUnseated)||null;
-if(H.capstan&&!capm.length&&!(capUnseated&& /No capstan is drawn/.test(capProv)))
+if(H.capstan&&!capm.length&&!(capUnseated&&/No capstan is drawn/.test(capProv)))
 say(v.id,'declared but not drawn',capUnseated
 ?'capstan: the builder found no clear station, and the record\'s provenance does not say "No capstan is drawn"'
 :'capstan');
-if(H.capstan&&capm.length&& /No capstan is drawn/.test(capProv))
+if(H.capstan&&capm.length&&/No capstan is drawn/.test(capProv))
 say(v.id,'declared but not drawn',
 'the record\'s provenance says "No capstan is drawn" and a capstan is drawn');
 if(H.capstan&&capm.length&&H.capstan.form==='spill'){
@@ -3785,7 +3785,7 @@ say(v.id,'capstans off the record\'s stations',
 }
 if(capRec.length&&capm.length){
 const SKIP=new Set(['capstan','deck','planking','frames','keel','waterway','wale','rail']);
-const ROPE= /stay|shroud|sheet|brace|halyard|lift|tack|bowline|clew|bunt|fall|rope|coil|ratline|lanyard|jeer|tye|rigging|line|vang|pendant|tackle|guy/i;
+const ROPE=/stay|shroud|sheet|brace|halyard|lift|tack|bowline|clew|bunt|fall|rope|coil|ratline|lanyard|jeer|tye|rigging|line|vang|pendant|tackle|guy/i;
 const P=new THREE.Vector3();
 for(const[G,ms]of capOwn){
 const c=capCentre(G);
@@ -3816,12 +3816,12 @@ const inDrum=r<rDo&&P.y>yD0&&P.y<yTop;
 const inSweep=r<rB&&P.y>b0-.05&&P.y<b1+.05;
 if(inDrum||inSweep){
 if(!hits.has(k))hits.set(k,`${inDrum ? 'in the drum' : 'in the bars\' sweep'} at x ${P.x.toFixed(2)} y ${P.y.toFixed(2)} z ${P.z.toFixed(2)}`);return;}}
-const I=o.geometry.index,nT=I?I.count / 3:A.count / 3;
-const cuts=[[(b0+b1) / 2,rB,"in the bars' sweep"],
-[yFoot+.15,rDo,'in the drum'],[(yFoot+yTop) / 2,rDo,'in the drum'],[yTop-.05,rDo,'in the drum']];
-if(grat)cuts.push([(gy0+gy1) / 2,rDo,'within 0.3 m of the drumhead\'s rim']);
+const I=o.geometry.index,nT=I?I.count/3:A.count/3;
+const cuts=[[(b0+b1)/2,rB,"in the bars' sweep"],
+[yFoot+.15,rDo,'in the drum'],[(yFoot+yTop)/2,rDo,'in the drum'],[yTop-.05,rDo,'in the drum']];
+if(grat)cuts.push([(gy0+gy1)/2,rDo,'within 0.3 m of the drumhead\'s rim']);
 const seg=(ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,L2=dx*dx+dz*dz;
-const t=L2>0?Math.max(0,Math.min(1,((c.x-ax)*dx+(c.z-az)*dz) / L2)):0;
+const t=L2>0?Math.max(0,Math.min(1,((c.x-ax)*dx+(c.z-az)*dz)/ L2)):0;
 return Math.hypot(ax+t*dx-c.x,az+t*dz-c.z);};
 for(let t=0;t<nT;t++){
 const ia=I?I.getX(3*t):3*t,ib=I?I.getX(3*t+1):3*t+1,ic=I?I.getX(3*t+2):3*t+2;
@@ -3829,7 +3829,7 @@ const V=[ia,ib,ic].map(j=>[W[3*j],W[3*j+1],W[3*j+2]]);
 for(const[yc,rc,what]of cuts){
 const pts=[];
 for(let e=0;e<3;e++){const a=V[e],b=V[(e+1)%3];
-if((a[1]-yc)*(b[1]-yc)<0){const f=(yc-a[1]) / (b[1]-a[1]);
+if((a[1]-yc)*(b[1]-yc)<0){const f=(yc-a[1])/(b[1]-a[1]);
 pts.push([a[0]+f*(b[0]-a[0]),a[2]+f*(b[2]-a[2])]);}}
 if(pts.length===2&&seg(pts[0][0],pts[0][1],pts[1][0],pts[1][1])<rc){
 if(!hits.has(k))hits.set(k,`${what}: a face crosses y ${yc.toFixed(2)} within ${rc.toFixed(2)} m of the axis, near x ${((pts[0][0] + pts[1][0]) / 2).toFixed(2)}`);
@@ -3868,14 +3868,14 @@ for(const o of capm){
 if(o.geometry.type!=='CylinderGeometry')continue;
 const p=o.geometry.parameters;
 const dia=2*Math.max(p.radiusTop,p.radiusBottom);
-if(p.height<dia / 2&&dia>headDia&&
+if(p.height<dia/2&&dia>headDia&&
 Math.abs(o.rotation.z)<.1){head=o;headDia=dia;}
 }
 if(!head)say(v.id,'a capstan with no drumhead','no disc atop the barrel');
 else{
 const headT=head.geometry.parameters.height;
-const headUnder=head.position.y-headT / 2;
-const headTop=head.position.y+headT / 2;
+const headUnder=head.position.y-headT/2;
+const headTop=head.position.y+headT/2;
 let deckRef=1e9;
 for(const o of capm){
 if(Math.abs(o.rotation.z)>.1)continue;
@@ -3908,7 +3908,7 @@ const[y0,y1]=vrange(o);
 baseGap=Math.min(baseGap,(o.position.y+y0)-deckRef);
 headGap=Math.min(headGap,headUnder-(o.position.y+y1));
 const rT=radAt(o,y1,tol),rB=radAt(o,y0,tol);
-if(rT>0)flare=Math.max(flare,rB / rT);
+if(rT>0)flare=Math.max(flare,rB/ rT);
 }
 if(baseGap>.02*headDia||headGap>.02*headDia)
 say(v.id,'whelps that touch neither deck nor drumhead',
@@ -3923,7 +3923,7 @@ if(pawls.length<2)
 say(v.id,'a capstan that would recoil through its crew',
 `${pawls.length} pawl(s) on deck — Falconer bolts two`);
 const Habove=headTop-deckRef;
-if(headDia>1.8||Habove / headDia<.55)
+if(headDia>1.8||Habove/ headDia<.55)
 say(v.id,'a capstan nobody built',
 `drumhead ${headDia.toFixed(2)} m dia, ${Habove.toFixed(2)} m tall — `
 +'over 1.8 m or squatter than 0.55 of its own drum');
@@ -3958,7 +3958,7 @@ for(const o of wm){
 if(o.geometry.type==='BoxGeometry')continue;
 const e=ext(o);
 const k=e[0]>e[1]?(e[0]>e[2]?0:2):(e[1]>e[2]?1:2);
-const dia=(e[(k+1)%3]+e[(k+2)%3]) / 2;
+const dia=(e[(k+1)%3]+e[(k+2)%3])/2;
 if(e[k]>=2.5*dia&&e[k]>barLen){
 bar=o;barLen=e[k];barDia=dia;barK=k;
 }
@@ -3991,7 +3991,7 @@ let zmax=0;
 for(let i=0;i<a.count;i++)
 if(Math.abs(a.getX(i)-stationX)<.6)
 zmax=Math.max(zmax,Math.abs(a.getZ(i)));
-if(zmax>0&&barLen / 2>.95*zmax)
+if(zmax>0&&barLen/2>.95*zmax)
 say(v.id,'a windlass through the planking',
 `barrel ${barLen.toFixed(2)} m across a deck `
 +`${(2 * zmax).toFixed(2)} m wide at its station`);
@@ -3999,7 +3999,7 @@ say(v.id,'a windlass through the planking',
 const stands=wm.filter(o=>o.geometry.type==='BoxGeometry'&&
 o.geometry.parameters.height>o.geometry.parameters.width);
 for(const sg of[1,-1]){
-const zEnd=bar.position.z+sg*barLen / 2;
+const zEnd=bar.position.z+sg*barLen/2;
 if(!stands.some(s=>Math.abs(s.position.z-zEnd)<.35))
 say(v.id,'a windlass end carried by nothing',
 `barrel end at z ${zEnd.toFixed(2)} with no standard within 0.35 m — `
@@ -4009,7 +4009,7 @@ if(stands.length){
 let deckRef=1e9;
 for(const s of stands)
 deckRef=Math.min(deckRef,
-s.position.y-s.geometry.parameters.height / 2);
+s.position.y-s.geometry.parameters.height/2);
 const over=bar.position.y-deckRef;
 if(!(over>=.45&&over<=.90))
 say(v.id,'a windlass nobody could heave',
@@ -4018,7 +4018,7 @@ say(v.id,'a windlass nobody could heave',
 if(barDia>.9)
 say(v.id,'a windlass nobody bored',
 `barrel ${barDia.toFixed(2)} m thick — no handspike reaches through it`);
-if(over-barDia / 2<.12)
+if(over-barDia/2<.12)
 say(v.id,'a windlass the cable cannot pass under',
 `${(over - barDia / 2).toFixed(2)} m under the barrel`);
 }
@@ -4028,7 +4028,7 @@ if(o===bar||o.geometry.type==='BoxGeometry')continue;
 const e=ext(o);
 const k2=e[0]>e[1]?(e[0]>e[2]?0:2)
 :(e[1]>e[2]?1:2);
-const d2=(e[(k2+1)%3]+e[(k2+2)%3]) / 2;
+const d2=(e[(k2+1)%3]+e[(k2+2)%3])/2;
 if(e[k2]<1.2||d2>.15||e[k2]<2.5*d2)continue;
 const off=Math.hypot(o.position.x-bar.position.x,
 o.position.y-bar.position.y);
@@ -4071,10 +4071,10 @@ const bb=new THREE.Box3();
 for(const o of gm)if(o.name!=='grap-coil'&&o.name!=='grap-cable')
 bb.union(new THREE.Box3().setFromObject(o));
 const ug=Math.max(0,Math.min(1,
-((bb.min.x+bb.max.x) / 2) / (H.lwl||H.loa)+.5));
+((bb.min.x+bb.max.x)/2)/(H.lwl||H.loa)+.5));
 const rayG=new THREE.Raycaster();
-rayG.set(new THREE.Vector3((bb.min.x+bb.max.x) / 2,bb.max.y+.5,
-(bb.min.z+bb.max.z) / 2),
+rayG.set(new THREE.Vector3((bb.min.x+bb.max.x)/2,bb.max.y+.5,
+(bb.min.z+bb.max.z)/2),
 new THREE.Vector3(0,-1,0));
 const underG=rayG.intersectObject(g,true).filter(h=>{
 const p=tagOf(h.object);
@@ -4156,10 +4156,10 @@ const bb=new THREE.Box3();
 for(const o of am)if(o.name!=='st-cable')
 bb.union(new THREE.Box3().setFromObject(o));
 const ua=Math.max(0,Math.min(1,
-((bb.min.x+bb.max.x) / 2) / (H.lwl||H.loa)+.5));
+((bb.min.x+bb.max.x)/2)/(H.lwl||H.loa)+.5));
 const rayS=new THREE.Raycaster();
-rayS.set(new THREE.Vector3((bb.min.x+bb.max.x) / 2,bb.max.y+.5,
-(bb.min.z+bb.max.z) / 2),
+rayS.set(new THREE.Vector3((bb.min.x+bb.max.x)/2,bb.max.y+.5,
+(bb.min.z+bb.max.z)/2),
 new THREE.Vector3(0,-1,0));
 const underS=rayS.intersectObject(g,true).filter(h=>{
 const p=tagOf(h.object);
@@ -4218,13 +4218,13 @@ e[0]*(e[5]*e[10]-e[6]*e[9])
 +e[8]*(e[1]*e[6]-e[2]*e[5]));
 const pg=o.geometry.parameters;
 if(o.geometry.type==='ConeGeometry')
-return det*Math.PI*pg.radius*pg.radius*pg.height / 3;
+return det*Math.PI*pg.radius*pg.radius*pg.height/3;
 if(o.geometry.type==='CylinderGeometry')
-return det*Math.PI*pg.height / 3
+return det*Math.PI*pg.height/3
 *(pg.radiusTop*pg.radiusTop+pg.radiusTop*pg.radiusBottom
 +pg.radiusBottom*pg.radiusBottom);
 if(o.geometry.type==='SphereGeometry')
-return det*4 / 3*Math.PI*Math.pow(pg.radius,3);
+return det*4/3*Math.PI*Math.pow(pg.radius,3);
 if(o.geometry.type==='TorusGeometry')
 return det*2*Math.PI*Math.PI*pg.radius*pg.tube*pg.tube;
 return 0;
@@ -4253,7 +4253,7 @@ let mx=null;
 const p0=new THREE.Vector3().setFromMatrixPosition(shk.matrixWorld);
 for(const t of tps){
 t.updateMatrixWorld(true);
-const apex=new THREE.Vector3(0,t.geometry.parameters.height / 2,0)
+const apex=new THREE.Vector3(0,t.geometry.parameters.height/2,0)
 .applyMatrix4(t.matrixWorld);
 const d=apex.sub(p0);
 const rad=d.sub(ax.clone().multiplyScalar(d.dot(ax))).length();
@@ -4293,9 +4293,9 @@ const rayR=new THREE.Raycaster();
 for(const gr of grps){
 const bb=new THREE.Box3().setFromObject(gr);
 const ui=Math.max(0,Math.min(1,
-((bb.min.x+bb.max.x) / 2) / (H.lwl||H.loa)+.5));
-rayR.set(new THREE.Vector3((bb.min.x+bb.max.x) / 2,bb.max.y+.5,
-(bb.min.z+bb.max.z) / 2),
+((bb.min.x+bb.max.x)/2)/(H.lwl||H.loa)+.5));
+rayR.set(new THREE.Vector3((bb.min.x+bb.max.x)/2,bb.max.y+.5,
+(bb.min.z+bb.max.z)/2),
 new THREE.Vector3(0,-1,0));
 const under=rayR.intersectObject(g,true).filter(h=>{
 const p=tagOf(h.object);
@@ -4367,7 +4367,7 @@ shk.geometry.computeBoundingBox();
 const gbS=shk.geometry.boundingBox,meS=shk.matrixWorld.elements;
 const sclSY=Math.hypot(meS[4],meS[5],meS[6]);
 const lenS=(gbS.max.y-gbS.min.y)*sclSY;
-const wantS=R.shankM||(R.stoneLenM||2.0) / .51;
+const wantS=R.shankM||(R.stoneLenM||2.0)/.51;
 if(Math.abs(lenS-wantS)>.12*wantS)
 say(v.id,"a shank off its stone's proportion",
 `shank ${lenS.toFixed(2)} m drawn — the figure's stone/shank 0.51 `
@@ -4436,15 +4436,15 @@ const cS2=new THREE.Box3().setFromObject(shk).getCenter(new THREE.Vector3());
 const cT2=new THREE.Vector3();
 for(const t of tips)
 cT2.add(new THREE.Box3().setFromObject(t).getCenter(new THREE.Vector3()));
-cT2.multiplyScalar(1 / tips.length);
-const eA=cS2.clone().addScaledVector(axS2,lenS / 2);
-const eB=cS2.clone().addScaledVector(axS2,-lenS / 2);
+cT2.multiplyScalar(1/ tips.length);
+const eA=cS2.clone().addScaledVector(axS2,lenS/2);
+const eB=cS2.clone().addScaledVector(axS2,-lenS/2);
 const foot=(eA.distanceTo(cT2)<eB.distanceTo(cT2))?eA:eB;
 const head2=(foot===eA)?eB:eA;
 const axUp=head2.clone().sub(foot).normalize();
 const cSt2=new THREE.Box3().setFromObject(stones[0])
 .getCenter(new THREE.Vector3());
-const fracW=cSt2.clone().sub(foot).dot(axUp) / lenS;
+const fracW=cSt2.clone().sub(foot).dot(axUp)/ lenS;
 if(Math.abs(fracW-.55)>.12)
 say(v.id,'the stone off its shank station',
 `stone centre at ${fracW.toFixed(2)} of the shank above the foot — `
@@ -4454,7 +4454,7 @@ const HEAD_SPAN=.75;
 for(const o of wm){
 if(o===shk||o===stones[0]||ROPE.has(o.name))continue;
 const fo=new THREE.Box3().setFromObject(o)
-.getCenter(new THREE.Vector3()).sub(foot).dot(axUp) / lenS;
+.getCenter(new THREE.Vector3()).sub(foot).dot(axUp)/ lenS;
 if(fo>HEAD_SPAN)
 say(v.id,'a stock at the cable end',
 `'${o.name}' crosses the shank at ${fo.toFixed(2)} above the `
@@ -4467,10 +4467,10 @@ const bbW=new THREE.Box3();
 for(const o of wm)if(o.name!=='wa-cable')
 bbW.union(new THREE.Box3().setFromObject(o));
 const uw=Math.max(0,Math.min(1,
-((bbW.min.x+bbW.max.x) / 2) / (H.lwl||H.loa)+.5));
+((bbW.min.x+bbW.max.x)/2)/(H.lwl||H.loa)+.5));
 const rayW=new THREE.Raycaster();
-rayW.set(new THREE.Vector3((bbW.min.x+bbW.max.x) / 2,bbW.max.y+.5,
-(bbW.min.z+bbW.max.z) / 2),
+rayW.set(new THREE.Vector3((bbW.min.x+bbW.max.x)/2,bbW.max.y+.5,
+(bbW.min.z+bbW.max.z)/2),
 new THREE.Vector3(0,-1,0));
 const underW=rayW.intersectObject(g,true).filter(h=>{
 const p=tagOf(h.object);
@@ -4534,7 +4534,7 @@ if(Math.abs(drawnLen-lenR)>.12*lenR)
 say(v.id,"a yotsume off the record's length",
 `crown to ring head ${drawnLen.toFixed(2)} m along the shank's own `
 +`axis — the record says ${lenR}`);
-const kgR=R.kg||Math.round(335*Math.pow(lenR / 2.8,3));
+const kgR=R.kg||Math.round(335*Math.pow(lenR/2.8,3));
 let vSum=0;
 for(const o of ym){
 if(o.name==='ya-cable'||o.name==='ya-coil')continue;
@@ -4547,12 +4547,12 @@ e[0]*(e[5]*e[10]-e[6]*e[9])
 const pg=o.geometry.parameters;
 if(o.geometry.type==='CylinderGeometry'){
 const f=(pg.radialSegments===4)?2:Math.PI;
-vSum+=det*f*pg.height / 3
+vSum+=det*f*pg.height/3
 *(pg.radiusTop*pg.radiusTop+pg.radiusTop*pg.radiusBottom
 +pg.radiusBottom*pg.radiusBottom);
 }else if(o.geometry.type==='ConeGeometry'){
 const f=(pg.radialSegments===4)?2:Math.PI;
-vSum+=det*f*pg.radius*pg.radius*pg.height / 3;
+vSum+=det*f*pg.radius*pg.radius*pg.height/3;
 }else if(o.geometry.type==='TorusGeometry'){
 vSum+=det*2*Math.PI*Math.PI*pg.radius*pg.tube*pg.tube;
 }
@@ -4571,7 +4571,7 @@ const eW=o.matrixWorld.elements;
 const sx=Math.hypot(eW[0],eW[1],eW[2]);
 const sz=Math.hypot(eW[8],eW[9],eW[10]);
 for(const[sgn,rad]of[[-1,pg2.radiusBottom],[1,pg2.radiusTop]]){
-const p3=new THREE.Vector3(0,sgn*pg2.height / 2,0)
+const p3=new THREE.Vector3(0,sgn*pg2.height/2,0)
 .applyMatrix4(o.matrixWorld);
 const end={t:p3.dot(ax),
 sec:[rad*Math.SQRT2*sz,rad*Math.SQRT2*sx]};
@@ -4598,10 +4598,10 @@ const bbY=new THREE.Box3();
 for(const o of ym)if(o.name!=='ya-cable'&&o.name!=='ya-coil')
 bbY.union(new THREE.Box3().setFromObject(o));
 const uy=Math.max(0,Math.min(1,
-((bbY.min.x+bbY.max.x) / 2) / (H.lwl||H.loa)+.5));
+((bbY.min.x+bbY.max.x)/2)/(H.lwl||H.loa)+.5));
 const rayY=new THREE.Raycaster();
-rayY.set(new THREE.Vector3((bbY.min.x+bbY.max.x) / 2,bbY.max.y+.5,
-(bbY.min.z+bbY.max.z) / 2),
+rayY.set(new THREE.Vector3((bbY.min.x+bbY.max.x)/2,bbY.max.y+.5,
+(bbY.min.z+bbY.max.z)/2),
 new THREE.Vector3(0,-1,0));
 const underY=rayY.intersectObject(g,true).filter(h=>{
 const p=tagOf(h.object);
@@ -4642,7 +4642,7 @@ const booms=[];
 g.traverse(o=>{if(o.isMesh&&o.userData.part&&
 o.userData.part.name==='Boom'){
 const bbx=new THREE.Box3().setFromObject(o);
-booms.push({cx:(bbx.min.x+bbx.max.x) / 2,len:Math.hypot(bbx.max.x-bbx.min.x,bbx.max.y-bbx.min.y)});
+booms.push({cx:(bbx.min.x+bbx.max.x)/2,len:Math.hypot(bbx.max.x-bbx.min.x,bbx.max.y-bbx.min.y)});
 }});
 if(booms.length>=2){
 booms.sort((a,b)=>a.cx-b.cx);
@@ -4663,7 +4663,7 @@ let funnelAbaft=false;
 g.traverse(o=>{if(o.isMesh&&o.userData.part&&
 o.userData.part.key==='funnel'){
 const bbx=new THREE.Box3().setFromObject(o);
-if((bbx.min.x+bbx.max.x) / 2>mastX)funnelAbaft=true;
+if((bbx.min.x+bbx.max.x)/2>mastX)funnelAbaft=true;
 }});
 if(funnelAbaft)return;
 const lower=lowerOf(mk);
@@ -4673,7 +4673,7 @@ const booms=[];
 g.traverse(o=>{if(o.isMesh&&o.userData.part&&
 o.userData.part.name==='Boom'){
 const bbx=new THREE.Box3().setFromObject(o);
-booms.push({cx:(bbx.min.x+bbx.max.x) / 2,len:Math.hypot(bbx.max.x-bbx.min.x,bbx.max.y-bbx.min.y)});
+booms.push({cx:(bbx.min.x+bbx.max.x)/2,len:Math.hypot(bbx.max.x-bbx.min.x,bbx.max.y-bbx.min.y)});
 }});
 if(!booms.length)return;
 booms.sort((a,b)=>a.cx-b.cx);
@@ -4702,7 +4702,7 @@ const mx=(mk.at-.5)*H.lwl;
 const HSt=SHIPS_HULL.hullSurface(H);
 const lower=lowerOf(mk);
 const floorY=HSt.deck(mk.at)+lower*.75;
-const rakeR=(mk.rake||0)*Math.PI / 180,deckY=HSt.deck(mk.at);
+const rakeR=(mk.rake||0)*Math.PI/180,deckY=HSt.deck(mk.at);
 let found=0;
 g.traverse(o=>{if(o.isMesh&&o.userData.part&&o.userData.part.key==='sail'){
 const bbx=new THREE.Box3().setFromObject(o);
@@ -4723,7 +4723,7 @@ g.traverse(o=>{if(!o.isMesh||!o.userData.part)return;
 const k=o.userData.part.key;
 if(k!=='yard'&&k!=='sail')return;
 const bbx=new THREE.Box3().setFromObject(o);
-if(Math.abs((bbx.min.x+bbx.max.x) / 2-mx)>H.lwl*.12)return;
+if(Math.abs((bbx.min.x+bbx.max.x)/2-mx)>H.lwl*.12)return;
 if(k==='yard')yardLen=Math.max(yardLen,Math.hypot(bbx.max.x-bbx.min.x,bbx.max.z-bbx.min.z));
 else sailH=Math.max(sailH,bbx.max.y-bbx.min.y);
 });
@@ -4741,7 +4741,7 @@ say(v.id,'a sail off its attested area',
 if(mk.rig!=='square')return;
 const spec=mk.top&&mk.top.form==='basket'?mk.top:null;
 const mx=(mk.at-.5)*H.lwl,win=H.lwl*.12;
-const near=b=>Math.abs((b.min.x+b.max.x) / 2-mx)<win;
+const near=b=>Math.abs((b.min.x+b.max.x)/2-mx)<win;
 const baskets=[],crosses=[];
 let truck=-1e9;
 g.traverse(o=>{
@@ -4817,7 +4817,7 @@ for(const w of wales){
 const st=[];w.traverse(o=>{if(o.isMesh&&o.name==='channel-wale-stanchion')st.push(new THREE.Box3().setFromObject(o));});
 if(st.length!==want.length)
 say(v.id,'shroud stanchions miscounted',`${st.length} drawn on the ${w.userData.part.name.toLowerCase()}, the plate draws ${want.length}`);
-const got=st.map(b=>heelX-(b.min.x+b.max.x) / 2).sort((a,b)=>a-b);
+const got=st.map(b=>heelX-(b.min.x+b.max.x)/2).sort((a,b)=>a-b);
 for(let k=0;k<Math.min(got.length,want.length);k++)
 if(Math.abs(got[k]-want[k])>.3)
 say(v.id,"a shroud stanchion off the plate's station",
@@ -4846,7 +4846,7 @@ if(houses.length!==H.deckhouses.length)
 say(v.id,'deckhouses miscounted',
 `${H.deckhouses.length} in the record, ${houses.length} drawn`);
 for(const hbx of houses){
-const uu=Math.max(.001,Math.min(.999,.5+((hbx.min.x+hbx.max.x) / 2) / H.lwl));
+const uu=Math.max(.001,Math.min(.999,.5+((hbx.min.x+hbx.max.x)/2)/ H.lwl));
 const d=HSd.deck(uu);
 if(hbx.min.y>d+.3||hbx.max.y<d+1.0)
 say(v.id,'deckhouse off the deck',
@@ -4892,7 +4892,7 @@ return out;};
 const all=[].concat(...pm.map(wv));
 let y0=1e9,y1=-1e9,xs=0,x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
 for(const q of all){y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);xs+=q[0];x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[2]);z1=Math.max(z1,q[2]);}
-xs /=all.length;
+xs/=all.length;
 const xRec=(AP.u-.5)*H.lwl;
 if(Math.abs(xs-xRec)>1.5)
 say(v.id,'a platform off its station',
@@ -4959,7 +4959,7 @@ if(d<best-1e-6){best=d;e=q.y;}else if(d<=best+1e-6)e=Math.min(e,q.y);}return e;}
 for(const{o,rec}of booms){
 const P=pts(o),ax=axisOf(P);
 let lo=ax.foot,hi=ax.head;if(lo.x>hi.x)[lo,hi]=[hi,lo];
-const built=Math.atan2(hi.y-lo.y,hi.x-lo.x)*180 / Math.PI;
+const built=Math.atan2(hi.y-lo.y,hi.x-lo.x)*180/ Math.PI;
 const at=`the boom on the mast at station ${rec.at} (jaws x ${lo.x.toFixed(2)}, y ${lo.y.toFixed(2)}; end x ${hi.x.toFixed(2)}, y ${hi.y.toFixed(2)})`;
 if(built<1)
 say(v.id,'a boom lying level',`${at} rises ${built.toFixed(2)}° aft${SB}; a gaff boom hangs from its topping lift and rises aft (the class minimum is ${rec.cockMinDeg}°)`);
@@ -4984,10 +4984,10 @@ const dh=Math.hypot(top.x-rec.liftHead[0],top.y-rec.liftHead[1]);
 if(dh>.3)say(v.id,'a topping lift led to the wrong place',`${at}: the lift's head at (${top.x.toFixed(2)}, ${top.y.toFixed(2)}) is ${dh.toFixed(2)} m from the lower masthead the builder names (${rec.liftHead[0]}, ${rec.liftHead[1]})${SB}`);
 }
 if(H.aftPlatform&&H.aftPlatform.u!=null&&platTop!=null){
-const AP=H.aftPlatform,xN=(AP.u-.5)*H.lwl-(AP.boxWM||.8) / 2;
-const xF=(AP.u-.5)*H.lwl+(AP.wM||1.5) / 2;
+const AP=H.aftPlatform,xN=(AP.u-.5)*H.lwl-(AP.boxWM||.8)/2;
+const xF=(AP.u-.5)*H.lwl+(AP.wM||1.5)/2;
 const x0=Math.max(xN,lo.x);
-const yAt=lo.y+(hi.y-lo.y)*(x0-lo.x) / Math.max(1e-6,hi.x-lo.x);
+const yAt=lo.y+(hi.y-lo.y)*(x0-lo.x)/ Math.max(1e-6,hi.x-lo.x);
 const under=yAt-ax.r;
 if(hi.x>=xN&&lo.x<=xF&&under<platTop+.10)
 say(v.id,'a boom too low over the platform',`${at}: its underside stands ${(under - platTop).toFixed(2)} m over the platform's top (${platTop.toFixed(2)}) at the box's near face x ${xN.toFixed(2)}; a hand's breadth (0.10) is the least${SB}`);
@@ -5027,9 +5027,9 @@ if(STATE==='set'){
 if(!(hasF&&hasT))say(v.id,'a gaff read with half its shares',`${at}: gaffFrac ${mk.gaffFrac}, throatFrac ${mk.throatFrac}`);
 if(!R||!R.provenance)say(v.id,'a gaff read with no provenance',`${at}: gaffFrac/throatFrac declared, gaffRead.provenance absent`);
 else{
-if(hasF&&Math.abs(R.lengthPx / R.capOverDeckPx-mk.gaffFrac)>.01)
+if(hasF&&Math.abs(R.lengthPx/ R.capOverDeckPx-mk.gaffFrac)>.01)
 say(v.id,'a gaff share off its plate read',`${at}: ${R.lengthPx}/${R.capOverDeckPx} px = ${(R.lengthPx / R.capOverDeckPx).toFixed(3)} against gaffFrac ${mk.gaffFrac}`);
-if(hasT&&Math.abs(R.throatOverDeckPx / R.capOverDeckPx-mk.throatFrac)>.01)
+if(hasT&&Math.abs(R.throatOverDeckPx/ R.capOverDeckPx-mk.throatFrac)>.01)
 say(v.id,'a throat share off its plate read',`${at}: ${R.throatOverDeckPx}/${R.capOverDeckPx} px = ${(R.throatOverDeckPx / R.capOverDeckPx).toFixed(3)} against throatFrac ${mk.throatFrac}`);
 }
 }
@@ -5039,7 +5039,7 @@ const lower=seg.headY-seg.footY,P=pts(gf);
 let lo=P[0],hi=P[0];
 for(const q of P){if(q.x<lo.x)lo=q;if(q.x>hi.x)hi=q;}
 const gL=gf.userData.gaff.lengthM,ox=gf.userData.gaff.origin;
-const a=gf.userData.gaff.deg*Math.PI / 180,cx=Math.cos(a),cy=Math.sin(a);
+const a=gf.userData.gaff.deg*Math.PI/180,cx=Math.cos(a),cy=Math.sin(a);
 let t0=1e9,t1=-1e9;for(const q of P){const t=(q.x-ox[0])*cx+(q.y-ox[1])*cy;t0=Math.min(t0,t);t1=Math.max(t1,t);}
 const built=t1-t0,jawsY=ox[1]+t0*cy;
 if(hasF&&Math.abs(built-lower*mk.gaffFrac)>.05)
@@ -5051,7 +5051,7 @@ say(v.id,'a gaff throat off its recorded height',`${at}: jaws at y ${jawsY.toFix
 if(STATE==='set'&&mk.furlStow==null&&mk.gaffStow!=='brailed'&&!/^UNREAD/.test(mk.furlStowProvenance||''))
 say(v.id,'a furled stowage with no read and no named silence',`${at}: no furlStow, and furlStowProvenance ${mk.furlStowProvenance ? 'does not open UNREAD' : 'absent'}; the builder lowers the gaff by default`);
 if(mk.furlStow==='lowered'&&STATE==='set'){
-if(!mk.furlStowProvenance|| /^UNREAD/.test(mk.furlStowProvenance))say(v.id,'a lowered stowage with no read',`${at}: furlStow 'lowered', furlStowProvenance ${mk.furlStowProvenance ? 'opens UNREAD' : 'absent'}`);
+if(!mk.furlStowProvenance||/^UNREAD/.test(mk.furlStowProvenance))say(v.id,'a lowered stowage with no read',`${at}: furlStow 'lowered', furlStowProvenance ${mk.furlStowProvenance ? 'opens UNREAD' : 'absent'}`);
 }else if(mk.furlStow==='lowered'){
 const bm=booms.filter(o=>Math.abs(o.userData.gaffBoom.at-mk.at)<1e-6);
 if(bm.length!==1)say(v.id,'a lowered spanker without its boom',`${at}: ${bm.length} Boom mesh(es); a lowered gaff rests on the roll along the boom${SB}`);
@@ -5064,9 +5064,9 @@ const f=b.userData.gaffBoom.foot,c=b.userData.gaffBoom.clew;
 const dx=c[0]-f[0],dy=c[1]-f[1],L2=Math.hypot(dx,dy);
 const rolls=cloth.filter(o=>{
 if(o.userData.kind!=='furl'||o.userData.brailed)return false;
-const P=pts(o);let cx=0,cy=0;for(const q of P){cx+=q.x;cy+=q.y;}cx /=P.length;cy /=P.length;
-const t=((cx-f[0])*dx+(cy-f[1])*dy) / (L2*L2);
-const d=Math.abs((cx-f[0])*dy-(cy-f[1])*dx) / L2;
+const P=pts(o);let cx=0,cy=0;for(const q of P){cx+=q.x;cy+=q.y;}cx/=P.length;cy/=P.length;
+const t=((cx-f[0])*dx+(cy-f[1])*dy)/(L2*L2);
+const d=Math.abs((cx-f[0])*dy-(cy-f[1])*dx)/ L2;
 return t>0&&t<1&&d<1.2;
 });
 if(rolls.length!==1)say(v.id,'a lowered sail not rolled on its boom',`${at}: ${rolls.length} furl roll(s) along the boom of a sail the record stows lowered${SB}`);
@@ -5078,7 +5078,7 @@ if(mk.furlStow!=null){
 if(STATE==='set'){
 if(mk.furlStow!=='brailed'&&mk.furlStow!=='lowered')say(v.id,'a furl stowage the builder does not know',`${at}: furlStow '${mk.furlStow}'`);
 if(!mk.furlStowProvenance)say(v.id,'a furl stowage with no provenance',`${at}: furlStow '${mk.furlStow}', furlStowProvenance absent`);
-else if(mk.furlStow==='brailed'&& /^UNREAD/.test(mk.furlStowProvenance))say(v.id,'a brailed stowage with no read',`${at}: furlStow 'brailed', furlStowProvenance opens UNREAD`);
+else if(mk.furlStow==='brailed'&&/^UNREAD/.test(mk.furlStowProvenance))say(v.id,'a brailed stowage with no read',`${at}: furlStow 'brailed', furlStowProvenance opens UNREAD`);
 const set=cloth.filter(o=>o.userData.kind!=='furl'&&o.userData.mastX!=null&&Math.abs(o.userData.mastX-xm)<1.5);
 if(!set.length)say(v.id,'a sail stowed by brails not drawn set',`${at}: no set cloth names this mast in the set build`);
 const brS=cloth.filter(o=>o.userData.brailed&&o.userData.brailed.mast===mi);
@@ -5091,9 +5091,9 @@ const f=b.userData.gaffBoom.foot,c=b.userData.gaffBoom.clew;
 const dx=c[0]-f[0],dy=c[1]-f[1],L2=Math.hypot(dx,dy);
 const rolls=cloth.filter(o=>{
 if(o.userData.kind!=='furl'||o.userData.brailed)return false;
-const P=pts(o);let cx=0,cy=0;for(const q of P){cx+=q.x;cy+=q.y;}cx /=P.length;cy /=P.length;
-const t=((cx-f[0])*dx+(cy-f[1])*dy) / (L2*L2);
-const d=Math.abs((cx-f[0])*dy-(cy-f[1])*dx) / L2;
+const P=pts(o);let cx=0,cy=0;for(const q of P){cx+=q.x;cy+=q.y;}cx/=P.length;cy/=P.length;
+const t=((cx-f[0])*dx+(cy-f[1])*dy)/(L2*L2);
+const d=Math.abs((cx-f[0])*dy-(cy-f[1])*dx)/ L2;
 return t>0&&t<1&&d<1.2;
 });
 if(rolls.length)say(v.id,'a brailed sail rolled on its boom',`${at}: ${rolls.length} furl roll(s) along the boom of a sail the record stows by its brails${SB}`);
@@ -5112,7 +5112,7 @@ else if(seg&&gf){
 const P=pts(br[0]),jy=gf.userData.gaff.origin[1];
 let off=0,lo=1e9,hi=-1e9,fwd=0;
 for(const q of P){
-const t=(q.y-seg.footY) / Math.max(1e-6,seg.headY-seg.footY);
+const t=(q.y-seg.footY)/ Math.max(1e-6,seg.headY-seg.footY);
 const ax=seg.footX+(seg.headX-seg.footX)*t;
 off=Math.max(off,Math.hypot(q.x-ax,q.z));lo=Math.min(lo,q.y);hi=Math.max(hi,q.y);
 fwd=Math.max(fwd,ax-q.x);
@@ -5129,19 +5129,19 @@ const bands=stacks.map(S=>{
 let y0=1e9,y1=-1e9,xa=1e9,xb=-1e9;
 for(const q of S){y0=Math.min(y0,q.y);y1=Math.max(y1,q.y);xa=Math.min(xa,q.x);xb=Math.max(xb,q.x);}
 const sl=new Map();
-for(let k=Math.floor(y0 / .2);k<=Math.floor(y1 / .2);k++){
+for(let k=Math.floor(y0/.2);k<=Math.floor(y1/.2);k++){
 const yc=(k+.5)*.2;
 let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,n=0;
 for(const r of S)if(Math.abs(r.y-yc)<=.4){n++;x0=Math.min(x0,r.x);x1=Math.max(x1,r.x);z0=Math.min(z0,r.z);z1=Math.max(z1,r.z);}
-if(n>=6)sl.set(k,{cx:(x0+x1) / 2,cz:(z0+z1) / 2,hx:(x1-x0) / 2,hz:(z1-z0) / 2});
+if(n>=6)sl.set(k,{cx:(x0+x1)/2,cz:(z0+z1)/2,hx:(x1-x0)/2,hz:(z1-z0)/2});
 }
 return{y0,y1,xa,xb,sl};
 });
 const inside=q=>{
 for(const b of bands){
 if(q.y<b.y0||q.y>b.y1||q.x<b.xa||q.x>b.xb)continue;
-const e=b.sl.get(Math.floor(q.y / .2));
-if(e&&e.hx>0&&e.hz>0&&((q.x-e.cx) / e.hx)**2+((q.z-e.cz) / e.hz)**2<1)return true;
+const e=b.sl.get(Math.floor(q.y/.2));
+if(e&&e.hx>0&&e.hz>0&&((q.x-e.cx)/ e.hx)**2+((q.z-e.cz)/ e.hz)**2<1)return true;
 }
 return false;
 };
@@ -5192,7 +5192,7 @@ const BV=[].concat(...blocks.map(pts));
 const axes=mastM.map(o=>axisOf(pts(o))).filter(a=>a.head.distanceTo(a.foot)>=.5);
 const mastDist=q=>{let d=1e9;
 for(const a of axes){const dx=a.head.x-a.foot.x,dy=a.head.y-a.foot.y,L2=dx*dx+dy*dy;
-const t=L2>0?Math.max(0,Math.min(1,((q.x-a.foot.x)*dx+(q.y-a.foot.y)*dy) / L2)):0;
+const t=L2>0?Math.max(0,Math.min(1,((q.x-a.foot.x)*dx+(q.y-a.foot.y)*dy)/ L2)):0;
 d=Math.min(d,Math.hypot(q.x-(a.foot.x+dx*t),q.y-(a.foot.y+dy*t)));}
 return d;};
 const topAtMast=Q=>{let top=null;for(const q of Q)if(mastDist(q)<.8&&(!top||q.y>top.y))top=q;return top;};
@@ -5213,7 +5213,7 @@ say(v.id,'a gaff hoisted by nothing',`${at}: ${T.length} Throat halyard and ${P.
 continue;
 }
 const gL=Math.hypot(gf.hi.x-gf.lo.x,gf.hi.y-gf.lo.y);
-const along=q=>((q.x-gf.lo.x)*(gf.hi.x-gf.lo.x)+(q.y-gf.lo.y)*(gf.hi.y-gf.lo.y)) / (gL*gL);
+const along=q=>((q.x-gf.lo.x)*(gf.hi.x-gf.lo.x)+(q.y-gf.lo.y)*(gf.hi.y-gf.lo.y))/(gL*gL);
 const offLine=q=>{const t=Math.max(0,Math.min(1,along(q)));
 return Math.hypot(q.x-(gf.lo.x+(gf.hi.x-gf.lo.x)*t),q.y-(gf.lo.y+(gf.hi.y-gf.lo.y)*t));};
 const jaws=`(${gf.lo.x.toFixed(2)}, ${gf.lo.y.toFixed(2)})`;
@@ -5281,13 +5281,13 @@ const st=new Map();let outer=0,n=0;
 for(const q of capPts){if(Math.sign(q.z)!==sgn||Math.abs(q.x-xq)>.8)continue;
 const k=Math.round(q.x*50);st.set(k,Math.min(st.has(k)?st.get(k):1e9,q.y));
 if(Math.abs(q.x-xq)<=.35){outer=Math.max(outer,Math.abs(q.z));n++;}}
-if(!n){const ks=[...st.keys()].map(k=>k / 50);
+if(!n){const ks=[...st.keys()].map(k=>k/50);
 if(ks.some(x=>x<=xq)&&ks.some(x=>x>xq)){n=1;
 for(const q of capPts)if(Math.sign(q.z)===sgn&&Math.abs(q.x-xq)<=.8)outer=Math.max(outer,Math.abs(q.z));}}
 if(!n)return null;
-const S2=[...st.entries()].map(([k,y])=>[k / 50,y]).sort((a,b)=>a[0]-b[0]);
+const S2=[...st.entries()].map(([k,y])=>[k/50,y]).sort((a,b)=>a[0]-b[0]);
 let lo=null,hi=null;for(const e of S2){if(e[0]<=xq)lo=e;else if(!hi)hi=e;}
-const under=lo&&hi?lo[1]+(hi[1]-lo[1])*(xq-lo[0]) / Math.max(1e-6,hi[0]-lo[0]):(lo||hi)[1];
+const under=lo&&hi?lo[1]+(hi[1]-lo[1])*(xq-lo[0])/ Math.max(1e-6,hi[0]-lo[0]):(lo||hi)[1];
 return{under,outer};};
 let skinPts=null;
 const skinHalfAt=(xq,yq)=>{if(!skinPts){skinPts=[];g.traverse(o=>{const p=tagOf(o);if(o.isMesh&&p&&p.key==='planking')skinPts.push(...pts(o));});}
@@ -5300,7 +5300,7 @@ for(const o of stM){
 const P=pts(o);let yF=1e9,yH=-1e9,x=0,zOut=0,sgn=0,proud=-1e9,proudAt=null;
 for(const q of P){yF=Math.min(yF,q.y);yH=Math.max(yH,q.y);x+=q.x;zOut=Math.max(zOut,Math.abs(q.z));sgn+=q.z;
 const sk=skinHalfAt(q.x,q.y);if(sk>0&&Math.abs(q.z)-sk>proud){proud=Math.abs(q.z)-sk;proudAt=[q.y,Math.abs(q.z),sk];}}
-x /=P.length;sgn=sgn>0?1:-1;
+x/=P.length;sgn=sgn>0?1:-1;
 const at=`the ${sideOf(sgn)} stanchion at x ${x.toFixed(2)}`;
 const e=deckAtX(x);
 if(e<1e8&&Math.abs(yF-e)>.12)say(v.id,'a stanchion off the deck',`${at}: its foot at y ${yF.toFixed(2)} stands ${(yF - e).toFixed(2)} m from the deck's edge (${e.toFixed(2)}) at that x (0.12 allowed)`);
@@ -5316,7 +5316,7 @@ bySide[sgn].push({x,yF,yH,P});
 if(rec)for(const sgn of[1,-1]){
 const xs=bySide[sgn].map(q=>q.x).sort((a,b)=>a-b);
 if(xs.length<3)continue;
-const gaps=xs.slice(1).map((x,i)=>x-xs[i]).sort((a,b)=>a-b),med=gaps[Math.floor(gaps.length / 2)];
+const gaps=xs.slice(1).map((x,i)=>x-xs[i]).sort((a,b)=>a-b),med=gaps[Math.floor(gaps.length/2)];
 if(Math.abs(med-rec.pitchM)>.1*rec.pitchM)say(v.id,'stanchions off their pitch',`the ${sideOf(sgn)} stanchions stand a median ${med.toFixed(2)} m apart where the builder says ${rec.pitchM} (${rec.pitchFrom})`);
 }
 if(pinsDue&&!railM.length)say(v.id,'a bulwark with no pin rail',`year ${year}, a bulwark ${H.deck.belowSheerM} m deep, and no Pin rail mesh: the running rigging has nothing to belay to`);
@@ -5327,7 +5327,7 @@ const P=pts(o);const rr=o.userData.bulwarkFurniture||rec;
 for(const sgn of[1,-1]){
 const Q=P.filter(q=>Math.sign(q.z)===sgn);if(!Q.length)continue;
 const hs=[];for(let k=0;k<Q.length;k+=8){const e=deckAtX(Q[k].x);if(e<1e8)hs.push(Q[k].y-e);}
-hs.sort((a,b)=>a-b);const hMed=hs.length?hs[Math.floor(hs.length / 2)]:null;
+hs.sort((a,b)=>a-b);const hMed=hs.length?hs[Math.floor(hs.length/2)]:null;
 if(rr&&rr.pinRailM!=null&&hMed!=null&&Math.abs(hMed-rr.pinRailM)>.12)
 say(v.id,'a pin rail off its height',`the ${sideOf(sgn)} pin rail stands a median ${hMed.toFixed(2)} m over the deck's edge at its own stations (${hs.length} reads, ${hs[0].toFixed(2)}–${hs[hs.length - 1].toFixed(2)}) where the builder says ${rr.pinRailM} (${rr.pinRailFrom})`);
 let worst=-1e9,wq=null;
@@ -5336,7 +5336,7 @@ const innerOf=c=>{let m2=1e9;for(const r of c.P)if(Math.abs(r.y-q.y)<.35)m2=Math
 let sa=null,sb=null;
 for(const c of bySide[sgn]){if(c.x<=q.x&&(!sa||c.x>sa.x))sa=c;if(c.x>q.x&&(!sb||c.x<sb.x))sb=c;}
 const ia=sa&&q.x-sa.x<=1.5?innerOf(sa):1e9,ib=sb&&sb.x-q.x<=1.5?innerOf(sb):1e9;
-const inner=ia<1e8&&ib<1e8?ia+(ib-ia)*(q.x-sa.x) / Math.max(1e-6,sb.x-sa.x):Math.min(ia,ib);
+const inner=ia<1e8&&ib<1e8?ia+(ib-ia)*(q.x-sa.x)/ Math.max(1e-6,sb.x-sa.x):Math.min(ia,ib);
 if(inner>1e8)continue;
 const over=Math.abs(q.z)-inner;if(over>worst){worst=over;wq=q;}}
 if(wq&&worst>.03)say(v.id,'a pin rail in the wall',`the ${sideOf(sgn)} pin rail at x ${wq.x.toFixed(2)} stands ${worst.toFixed(3)} m outside the nearest stanchion's inner face`);
@@ -5372,7 +5372,7 @@ const mastMs=[];g.traverse(o=>{const p=tagOf(o);if(o.isMesh&&p&&p.key==='mast'&&
 let mastPts=null;
 const mastXAt=(xn,e)=>{if(!mastPts)mastPts=[].concat(...mastMs.map(pts));
 let a=1e9,b=-1e9;for(const q of mastPts)if(Math.abs(q.x-xn)<3&&Math.abs(q.y-e)<.6&&Math.abs(q.z)<1.5){a=Math.min(a,q.x);b=Math.max(b,q.x);}
-return a<1e8?(a+b) / 2:xn;};
+return a<1e8?(a+b)/2:xn;};
 for(const{m,i}of sq){
 if(bitted(i)){if(fifeM.some(o=>o.userData.fifeRail&&o.userData.fifeRail.mast===i))say(v.id,'a fife rail and bitts on one mast',`mast ${i}`);continue;}
 const footY=xq=>{if(!mastPts)mastPts=[].concat(...mastMs.map(pts));let y=1e9;
@@ -5435,7 +5435,7 @@ let xx=0,xy=0,xz=0,yy=0,yz=0,zz=0;for(const q of P){const a=q.x-c.x,b=q.y-c.y,e=
 let d=new THREE.Vector3(1,0,0);for(let it=0;it<30;it++){d.set(xx*d.x+xy*d.y+xz*d.z,xy*d.x+yy*d.y+yz*d.z,xz*d.x+yz*d.y+zz*d.z).normalize();}
 let tMin=1e9,tMax=-1e9;for(const q of P){const t=q.clone().sub(c).dot(d);tMin=Math.min(tMin,t);tMax=Math.max(tMax,t);}
 let rMax=0;for(const q of P){const w=q.clone().sub(c);const t=w.dot(d);if(Math.abs(t)<(tMax-tMin)*.1)rMax=Math.max(rMax,w.sub(d.clone().multiplyScalar(t)).length());}
-return{c,d,half:(tMax-tMin) / 2,r:rMax};};
+return{c,d,half:(tMax-tMin)/2,r:rMax};};
 const yards=yardM.map(o=>axisOf(pts(o))).filter(y=>Math.abs(y.c.z)<.3&&Math.abs(y.d.z)>=.85);
 for(let i=0;i<(H.masts||[]).length;i++){
 const m=H.masts[i];if(m.rig!=='square'||!(m.yards||[]).includes('course'))continue;
@@ -5458,7 +5458,7 @@ const sf=sheetFrom.filter(q=>q.side===c.side);
 const dS=sf.length?Math.min(...sf.map(q=>D3(q.from,c.clew))):1e9;
 if(dS>.10)say(v.id,'a clewline that does not start at the clew',`${at}, ${c.side}: the garnet's recorded clew [${c.clew}] is ${dS < 1e8 ? dS.toFixed(3) + ' m' : 'far'} from the sheet's clew${sf.length ? '' : ' (no sheet belay recorded on this side)'}`);
 for(const[nm,q]of[['clew',c.clew],['block',c.block],['mast lead',c.mastBlock]]){const d=near(P,q);if(d>.10)say(v.id,'course gear drawn elsewhere',`${at}, the ${c.side} clew garnet's ${nm} [${q}]: nearest Clewlines vertex ${d.toFixed(3)} m away`);}
-if(yd){const w=new THREE.Vector3(c.block[0]-yd.c.x,c.block[1]-yd.c.y,c.block[2]-yd.c.z);const t=w.dot(yd.d);const off=w.clone().sub(yd.d.clone().multiplyScalar(t)).length();const frac=Math.abs(t) / yd.half;
+if(yd){const w=new THREE.Vector3(c.block[0]-yd.c.x,c.block[1]-yd.c.y,c.block[2]-yd.c.z);const t=w.dot(yd.d);const off=w.clone().sub(yd.d.clone().multiplyScalar(t)).length();const frac=Math.abs(t)/ yd.half;
 if(off>yd.r+.20||frac<.30||frac>.70)say(v.id,'a clew garnet block off the yard\'s quarter',`${at}, ${c.side}: the block [${c.block}] stands ${off.toFixed(2)} m off the course yard's axis (radius ${yd.r.toFixed(2)}) at ${frac.toFixed(2)} of the half-yard (0.30–0.70 wanted)`);}
 if(Math.hypot(c.mastBlock[0]-xm,c.mastBlock[2])>.6)say(v.id,'a clew garnet lead off the mast',`${at}, ${c.side}: the lead block [${c.mastBlock}] is ${Math.hypot(c.mastBlock[0] - xm, c.mastBlock[2]).toFixed(2)} m from the mast's station in plan`);
 for(const q of[c.block,c.mastBlock])if(!blocks.some(b=>D3(b.at,q)<.05))say(v.id,'a turn with no block',`${at}, the ${c.side} clew garnet turns at [${q}] and no Blocks mesh records a block there`);
@@ -5473,7 +5473,7 @@ for(const side of['port','starboard']){const nS=bunts.filter(b=>b.side===side).l
 const clewY=(rec.clews&&rec.clews.length?rec.clews:(cm[0]&&cm[0].userData.courseGear.clews)||[]).map(c=>c.clew[1]);
 for(const b of bunts){
 for(const[nm,q]of[['foot',b.foot],['top block',b.top]]){const d=near(P,q);if(d>.10)say(v.id,'course gear drawn elsewhere',`${at}, the ${b.side} buntline at ${b.at}: its ${nm} [${q}] has its nearest Buntlines vertex ${d.toFixed(3)} m away`);}
-if(yd&&clewY.length){const drop=yd.c.y-Math.min(...clewY),under=(yd.c.y-b.foot[1]) / drop;
+if(yd&&clewY.length){const drop=yd.c.y-Math.min(...clewY),under=(yd.c.y-b.foot[1])/ drop;
 if(under<.55||under>1.05)say(v.id,'a buntline that does not start at the foot',`${at}, the ${b.side} buntline at ${b.at}: its foot [${b.foot}] hangs ${under.toFixed(2)} of the clew's drop under the yard (0.55–1.05 wanted)`);}
 if(yd&&b.top[1]<yd.c.y+.5)say(v.id,'a buntline block under the yard',`${at}, the ${b.side} buntline at ${b.at}: its top block [${b.top}] stands ${(b.top[1] - yd.c.y).toFixed(2)} m over the yard (0.5 or more wanted, under the top)`);
 if(Math.hypot(b.top[0]-xm,b.top[2])>.8)say(v.id,'a buntline block off the mast',`${at}, the ${b.side} buntline at ${b.at}: its top block is ${Math.hypot(b.top[0] - xm, b.top[2]).toFixed(2)} m from the mast's station in plan`);
@@ -5509,9 +5509,9 @@ let xx=0,xy=0,xz=0,yy=0,yz=0,zz=0;for(const q of P){const a=q.x-c.x,b=q.y-c.y,e=
 let d=new THREE.Vector3(1,0,0);for(let it=0;it<30;it++){d.set(xx*d.x+xy*d.y+xz*d.z,xy*d.x+yy*d.y+yz*d.z,xz*d.x+yz*d.y+zz*d.z).normalize();}
 let tMin=1e9,tMax=-1e9;for(const q of P){const t=q.clone().sub(c).dot(d);tMin=Math.min(tMin,t);tMax=Math.max(tMax,t);}
 let rMax=0;for(const q of P){const w=q.clone().sub(c);const t=w.dot(d);if(Math.abs(t)<(tMax-tMin)*.1)rMax=Math.max(rMax,w.sub(d.clone().multiplyScalar(t)).length());}
-return{c,d,half:(tMax-tMin) / 2,r:rMax};};
+return{c,d,half:(tMax-tMin)/2,r:rMax};};
 const yards=yardM.map(o=>axisOf(pts(o))).filter(y=>Math.abs(y.c.z)<.3&&Math.abs(y.d.z)>=.85);
-const onYard=(q,yd)=>{const w=new THREE.Vector3(q[0]-yd.c.x,q[1]-yd.c.y,q[2]-yd.c.z);const t=w.dot(yd.d);return{off:w.clone().sub(yd.d.clone().multiplyScalar(t)).length(),frac:Math.abs(t) / yd.half};};
+const onYard=(q,yd)=>{const w=new THREE.Vector3(q[0]-yd.c.x,q[1]-yd.c.y,q[2]-yd.c.z);const t=w.dot(yd.d);return{off:w.clone().sub(yd.d.clone().multiplyScalar(t)).length(),frac:Math.abs(t)/ yd.half};};
 for(let i=0;i<(H.masts||[]).length;i++){
 const m=H.masts[i];if(m.rig!=='square'||!(m.yards||[]).length||m.yards.length<2)continue;
 const xm=(m.at-.5)*L,at=`mast ${i} (station ${m.at})`;
@@ -5519,7 +5519,7 @@ const cm=clewM.filter(o=>o.userData.courseGear&&o.userData.courseGear.mast===i);
 const bm=buntM.filter(o=>o.userData.courseGear&&o.userData.courseGear.mast===i);
 const tiers=(cm[0]&&cm[0].userData.courseGear.tiers)||(bm[0]&&bm[0].userData.courseGear.tiers)||[];
 const cand=yards.filter(y=>Math.abs(y.c.x-xm)<1.5).sort((a,b)=>a.c.y-b.c.y);
-const top=topG.filter(b=>Math.abs((b.min.x+b.max.x) / 2-xm)<2.0).sort((a,b)=>a.min.y-b.min.y)[0]||null;
+const top=topG.filter(b=>Math.abs((b.min.x+b.max.x)/2-xm)<2.0).sort((a,b)=>a.min.y-b.min.y)[0]||null;
 let anyUpper=false;
 for(let k=1;k<m.yards.length;k++){
 const name=m.yards[k],tk=`${at}, tier ${k} (${name})`;
@@ -5544,7 +5544,7 @@ const clewY=(t.clews||[]).map(c=>c.clew[1]);
 for(const side of['port','starboard']){const nS=(t.bunts||[]).filter(b=>b.side===side).length;if(nS<1)say(v.id,'too few upper buntlines',`${tk}: no buntline on the ${side} side (one or more wanted)`);}
 for(const b of t.bunts||[]){
 for(const[nm,q]of[['foot',b.foot],['yard block',b.top],['mast lead',b.mastBlock]]){if(!q){say(v.id,'upper gear drawn elsewhere',`${tk}, the ${b.side} buntline at ${b.at}: no ${nm} recorded`);continue;}const d=near(bP,q);if(d>.10)say(v.id,'upper gear drawn elsewhere',`${tk}, the ${b.side} buntline at ${b.at}: its ${nm} [${q}] has its nearest Buntlines vertex ${d.toFixed(3)} m away`);}
-if(clewY.length){const drop=yd.c.y-Math.min(...clewY),under=(yd.c.y-b.foot[1]) / drop;
+if(clewY.length){const drop=yd.c.y-Math.min(...clewY),under=(yd.c.y-b.foot[1])/ drop;
 if(under<.55||under>1.05)say(v.id,'an upper buntline that does not start at the foot',`${tk}, the ${b.side} buntline at ${b.at}: its foot [${b.foot}] hangs ${under.toFixed(2)} of the clew's drop under the yard (0.55–1.05 wanted)`);}
 const oy=onYard(b.top,yd);
 if(oy.off>yd.r+.20||oy.frac>.30)say(v.id,'an upper buntline block off its yard',`${tk}, the ${b.side} buntline at ${b.at}: its block [${b.top}] stands ${oy.off.toFixed(2)} m off the yard's axis at ${oy.frac.toFixed(2)} of the half-yard (on the yard within 0.30 of the slings wanted)`);
@@ -5653,13 +5653,13 @@ if(o.isMesh&&p&&p.key==='deck'&&!/Waterplane|Gunwale|log/i.test(p.name||''))deck
 const dv=[].concat(...deckMeshes.map(world));
 const deckEdgeNear=x=>{let e=1e9,best=.5;for(const q of dv){const d=Math.abs(q[0]-x);
 if(d<best-1e-6){best=d;e=q[1];}else if(d<=best+1e-6)e=Math.min(e,q[1]);}return e;};
-const FEET= /^(Deckhouse|Funnel|The wheel|Boat skids|Windlass|Compass platform)$/;
+const FEET=/^(Deckhouse|Funnel|The wheel|Boat skids|Windlass|Compass platform)$/;
 const feet=new Map();
 g.traverse(o=>{const p=tagOf(o);if(!(o.isMesh&&p&&FEET.test(p.name||'')))return;
 const w=world(o);if(!w.length)return;
 let y0=1e9,xs=0;for(const q of w){y0=Math.min(y0,q[1]);xs+=q[0];}
 const f=feet.get(p.name)||{y0:1e9,x:0,n:0};
-if(y0<f.y0){f.y0=y0;f.x=xs / w.length;}f.n++;feet.set(p.name,f);});
+if(y0<f.y0){f.y0=y0;f.x=xs/ w.length;}f.n++;feet.set(p.name,f);});
 const allow=Math.max(.45,.5*H.deck.belowSheerM);
 for(const[name,f]of feet){
 const e=dv.length?deckEdgeNear(f.x):1e9;if(e>1e8)continue;
@@ -5670,7 +5670,7 @@ say(v.id,'a fitting standing on the sheer of a bulwarked hull',
 }
 {
 const SR=H.stationRead;
-const plateRead=(H.masts||[]).some(m=> /^PLATE READ/.test(m.yardFracsProvenance||''));
+const plateRead=(H.masts||[]).some(m=>/^PLATE READ/.test(m.yardFracsProvenance||''));
 if((plateRead||SR)&&!H.stationProvenance)
 say(v.id,'a rig read off a plate whose mast stations carry no provenance',
 `${plateRead ? "a mast's yardFracsProvenance is a PLATE READ" : 'hull.stationRead is present'} and hull.stationProvenance is absent`);
@@ -5687,7 +5687,7 @@ g.traverse(o=>{const s=o.isMesh&&o.userData.seg;if(s&&s.si===0&&s.footX!==undefi
 const col=(SR.cols||[])[i];
 if(col===undefined){say(v.id,'a mast with no station read',`masts[${i}]: hull.stationRead.cols has no column for it`);return;}
 if(feet[i]===undefined){say(v.id,'a mast with no segment foot to read its station off',`masts[${i}]`);return;}
-const xPlate=xHead+(col-SR.stemHeadCol) / SR.pxPerMAlongHull;
+const xPlate=xHead+(col-SR.stemHeadCol)/ SR.pxPerMAlongHull;
 if(Math.abs(feet[i]-xPlate)>.3)
 say(v.id,'a mast built off its read',
 `masts[${i}] at ${mk.at}: its first segment's foot stands at x ${feet[i].toFixed(2)} in hull space, ${(feet[i] - xHead).toFixed(1)} m abaft the loft's stem head; the plate's column ${col} puts it ${((col - SR.stemHeadCol) / SR.pxPerMAlongHull).toFixed(1)} m abaft (${(feet[i] - xPlate).toFixed(2)} m off)`);
@@ -5733,8 +5733,8 @@ let a0=Infinity,b0=-Infinity,a1=Infinity,b1=-Infinity;
 for(let k=0;k<A.count;k++){P.fromBufferAttribute(A,k).applyMatrix4(M);
 if(P.y<y0+.02){a0=Math.min(a0,P.x);b0=Math.max(b0,P.x);}
 if(P.y>y1-.02){a1=Math.min(a1,P.x);b1=Math.max(b1,P.x);}}
-const c0=(a0+b0) / 2,c1=(a1+b1) / 2,built=c0+(c1-c0)*(FR.yM-y0) / (y1-y0);
-const plate=xHeadF+(FR.cols[i]-FR.stemHeadCol) / FR.pxPerMAlongHull;
+const c0=(a0+b0)/2,c1=(a1+b1)/2,built=c0+(c1-c0)*(FR.yM-y0)/(y1-y0);
+const plate=xHeadF+(FR.cols[i]-FR.stemHeadCol)/ FR.pxPerMAlongHull;
 if(Math.abs(built-plate)>.25)
 say(v.id,'a funnel built off its read',`funnel ${i + 1}: its axis at y ${FR.yM} stands at x ${built.toFixed(2)}; the plan's column ${FR.cols[i]} puts it at ${plate.toFixed(2)} (${(built - plate).toFixed(2)} m off)`);
 });
@@ -5771,23 +5771,23 @@ g.traverse(o=>{if(!o.isMesh)return;
 if(o.userData.part&&o.userData.part.name==="Crow's nest"){const A=o.geometry.attributes.position,M=new THREE.Matrix4().multiplyMatrices(invN,o.matrixWorld);for(let k=0;k<A.count;k++)bN.expandByPoint(P.fromBufferAttribute(A,k).applyMatrix4(M));}
 const s=o.userData.seg;if(s&&s.mi===mi&&s.si===0)seg0=o;});
 if(bN.isEmpty()){say(v.id,"a crow's nest recorded and not built",`masts[${mi}]`);return;}
-const R=CN.read,plateY=(R.wlRow-(R.topRow+R.footRow) / 2) / R.pxPerM,yC=(bN.min.y+bN.max.y) / 2;
+const R=CN.read,plateY=(R.wlRow-(R.topRow+R.footRow)/2)/ R.pxPerM,yC=(bN.min.y+bN.max.y)/2;
 if(Math.abs(yC-plateY)>.2)say(v.id,"a crow's nest built off its read",`its centre stands ${yC.toFixed(2)} m over the water; the plan's rows put it at ${plateY.toFixed(2)}`);
 if(seg0){
 const A=seg0.geometry.attributes.position,M=new THREE.Matrix4().multiplyMatrices(invN,seg0.matrixWorld);
 let yLo=Infinity,yHi=-Infinity;
 for(let k=0;k<A.count;k++){P.fromBufferAttribute(A,k).applyMatrix4(M);yLo=Math.min(yLo,P.y);yHi=Math.max(yHi,P.y);}
-const yMid=(yLo+yHi) / 2;let f0=null,f1=null;
+const yMid=(yLo+yHi)/2;let f0=null,f1=null;
 for(let k=0;k<A.count;k++){P.fromBufferAttribute(A,k).applyMatrix4(M);
 if(P.y<yMid){if(!f0||P.x<f0.x)f0={x:P.x,y:P.y};}
 else if(!f1||P.x<f1.x)f1={x:P.x,y:P.y};}
-const face=f0.x+(f1.x-f0.x)*(yC-f0.y) / (f1.y-f0.y);
+const face=f0.x+(f1.x-f0.x)*(yC-f0.y)/(f1.y-f0.y);
 if(bN.max.x<face-.02||bN.max.x>face+.15)say(v.id,"a crow's nest off its mast",`its aft edge is at x ${bN.max.x.toFixed(2)}; the mast's fore face at that height is at ${face.toFixed(2)}`);
 }
 });
 if(!(H.deck&&H.deck.belowSheerM>0)){
 const texts=[H.mastProvenance||''].concat((H.masts||[]).map(m=>(m.yardFracsProvenance||'')+' '+(m.truckProvenance||'')));
-const re= /bulwark depth of ([0-9.]+) m|rail \+ ([0-9.]+) m/;
+const re=/bulwark depth of ([0-9.]+) m|rail \+ ([0-9.]+) m/;
 for(let i=0;i<texts.length;i++){
 const mm=re.exec(texts[i]);if(!mm)continue;
 const d=mm[1]||mm[2];
@@ -5918,7 +5918,7 @@ say(v.id,'a mast drawn off its recorded heights',`${at}: ${k} ${got[k].toFixed(2
 const mine=yd.filter(o=>o.userData.yardFrac.mast===mi).sort((a,b)=>a.position.y-b.position.y);
 if(mine.length<3)return;
 const depth=new Map();mine.forEach((o,k)=>{if(k>0)depth.set(o,o.position.y-mine[k-1].position.y);});
-const tops=mine.filter(o=> /top/.test(o.userData.yardFrac.name)&&o.userData.yardFrac.hoist==='tie'&&depth.has(o));
+const tops=mine.filter(o=>/top/.test(o.userData.yardFrac.name)&&o.userData.yardFrac.hoist==='tie'&&depth.has(o));
 if(!tops.length)return;
 const deep=Math.max(...tops.map(o=>depth.get(o)));
 const bySec={};mine.forEach(o=>{const f=o.userData.yardFrac;if(f.from==='section'&&f.atrip!==undefined)(bySec[f.sec]=bySec[f.sec]||[]).push(o);});
@@ -5941,7 +5941,7 @@ o.updateMatrixWorld(true);
 const a=o.geometry.attributes.position,V=new THREE.Vector3();
 let lo=1e9,hi=-1e9;
 for(let k=0;k<a.count;k++){V.set(a.getX(k),a.getY(k),a.getZ(k)).applyMatrix4(o.matrixWorld).applyMatrix4(inv);lo=Math.min(lo,V.y);hi=Math.max(hi,V.y);}
-ys.push({o,lo,hi,c:o.userData.slung.axisY+(o.userData.slung.off*Math.sin((o.userData.slung.rakeDeg||0)*Math.PI / 180)),
+ys.push({o,lo,hi,c:o.userData.slung.axisY+(o.userData.slung.off*Math.sin((o.userData.slung.rakeDeg||0)*Math.PI/180)),
 r:o.userData.slung.yardR,roll:o.userData.slung.rollR||0,rec:o.userData.lowered||null,
 mast:o.userData.lowered?o.userData.lowered.mast:(o.userData.yardFrac?o.userData.yardFrac.mast:(o.userData.courseAt?o.userData.courseAt.mast:null))});
 });
@@ -5949,14 +5949,14 @@ for(const Y of ys){
 const L=Y.rec;if(!L)continue;
 const at=`the yard on mast ${L.mast} riding a tie over section ${L.tie}, its centre at y ${(0.5 * (Y.lo + Y.hi)).toFixed(2)}`;
 if(STATE==='set'){if(L.setY!==undefined)say(v.id,'a set ship with a lowered yard',`${at}: recorded lowered from ${L.setY}${SB}`);continue;}
-if(L.setY===undefined&& /^record/.test(L.why||''))continue;
+if(L.setY===undefined&&/^record/.test(L.why||''))continue;
 const capY=(heads[L.mast]||{})[L.tie-1];
 if(capY===undefined){say(v.id,'a lowered yard with no cap below it',`${at}: no segment ${L.tie - 1} on mast ${L.mast}${SB}`);continue;}
 const mid=.5*(Y.lo+Y.hi),r=.5*(Y.hi-Y.lo);
 if(L.setY!==undefined&&Y.lo<capY-.01)say(v.id,'a lowered yard through the cap below',`${at}: its lowest point y ${Y.lo.toFixed(3)} under the head of section ${L.tie - 1} at ${capY.toFixed(3)}${SB}`);
 let rest=capY;
 for(const W of ys)if(W!==Y&&W.mast===L.mast&&W.hi<mid)rest=Math.max(rest,W.hi+2*W.roll);
-const sl=Y.o.userData.slung,want=rest+r+.02+sl.off*Math.sin((sl.rakeDeg||0)*Math.PI / 180);
+const sl=Y.o.userData.slung,want=rest+r+.02+sl.off*Math.sin((sl.rakeDeg||0)*Math.PI/180);
 if(L.setY===undefined){if(mid>want+.05)say(v.id,'a furled hoisting yard left hoisted',`${at}: not lowered, ${(mid - want).toFixed(2)} m over its rest at ${rest.toFixed(3)}${SB}`);continue;}
 if(Math.abs(mid-want)>.05)say(v.id,'a lowered yard standing off its rest',`${at}: centre ${mid.toFixed(3)}, its rest at ${rest.toFixed(3)} puts it at ${want.toFixed(3)}${SB}`);
 }
@@ -6069,7 +6069,7 @@ if(len<1.81||len>2.76)say(v.id,"an outlicker outside Mainwaring's two to three y
 if(bb.min.x>=xAft)say(v.id,'an outlicker not made fast to the poop',`${at}: inboard end x ${bb.min.x.toFixed(3)}, the deck's aft end ${xAft.toFixed(3)}`);
 if(bb.max.x<L.clew[0])say(v.id,'an outlicker short of the clew',`${at}: outer end x ${bb.max.x.toFixed(3)}, clew x ${L.clew[0]}`);
 if(bb.max.y>L.clew[1]-.2)say(v.id,'an outlicker the sheet hauls up to',`${at}: outlicker top y ${bb.max.y.toFixed(3)}, clew y ${L.clew[1]}`);
-const end=new THREE.Vector3(bb.max.x,(bb.min.y+bb.max.y) / 2,(bb.min.z+bb.max.z) / 2);
+const end=new THREE.Vector3(bb.max.x,(bb.min.y+bb.max.y)/2,(bb.min.z+bb.max.z)/2);
 const dE=minD(mySh[0],end);
 if(dE>.2)say(v.id,'a sheet that does not reach its outlicker',`${at}: the sheet's nearest vertex ${dE.toFixed(3)} m from the outer end`);
 }
@@ -6087,13 +6087,13 @@ if(!mixedH||!(mk.rig==='lateen'||mk.lateenMizzen===true))return;
 const at=`masts[${mi}] (station ${mk.at}, lateen mizzen)`;
 const pv=mk.lateenYardProvenance,rd=mk.lateenRead;
 if(!pv){say(v.id,'a lateen mizzen yard with no answer',`${at}: lateenYardProvenance is absent; the record does not say where the yard's length, angle and heel come from`);return;}
-const isRead= /^PLATE READ/.test(pv);
+const isRead=/^PLATE READ/.test(pv);
 if(isRead!==!!rd){say(v.id,'a lateen read without its figures',`${at}: provenance opens '${pv.slice(0, 12)}' and lateenRead is ${rd ? 'present' : 'absent'}`);return;}
 if(!rd)return;
 const R=rd.rows,sp=Math.abs(R.mainFoot[0]-R.mizzenFoot[0]),spS=R.mainFoot[0]-R.mizzenFoot[0];
 const yl=Math.hypot(R.heel[0]-R.peak[0],R.heel[1]-R.peak[1]);
-const ang=Math.atan2(Math.abs(R.heel[1]-R.peak[1]),Math.abs(R.heel[0]-R.peak[0]))*180 / Math.PI;
-const dRows=[Math.abs(yl / sp-rd.yardOfMastSpacing),Math.abs((R.heel[0]-R.mizzenFoot[0]) / spS-rd.heelAheadOfMastSpacing)];
+const ang=Math.atan2(Math.abs(R.heel[1]-R.peak[1]),Math.abs(R.heel[0]-R.peak[0]))*180/ Math.PI;
+const dRows=[Math.abs(yl/ sp-rd.yardOfMastSpacing),Math.abs((R.heel[0]-R.mizzenFoot[0])/ spS-rd.heelAheadOfMastSpacing)];
 if(Math.max(...dRows)>.005||Math.abs(ang-rd.angleDeg)>.1)
 say(v.id,'a lateen read that disagrees with its own rows',`${at}: rows give yard ${(yl / sp).toFixed(3)}, heel ${((R.heel[0] - R.mizzenFoot[0]) / spS).toFixed(3)} of the spacing, ${ang.toFixed(2)}°; the read says ${rd.yardOfMastSpacing}, ${rd.heelAheadOfMastSpacing}, ${rd.angleDeg}°`);
 const o=ly[mi];
@@ -6101,10 +6101,10 @@ if(!o){say(v.id,'a lateen read with no yard',`${at}: no set lateen yard records 
 const fwd=(H.masts||[]).filter(m2=>m2.at<mk.at).sort((a2,b2)=>b2.at-a2.at)[0];
 const spB=stX(mk.at)-stX(fwd.at);
 const hh=o.geometry.parameters.height;
-const e1=new THREE.Vector3(0,-hh / 2,0).applyMatrix4(o.matrixWorld),e2=new THREE.Vector3(0,hh / 2,0).applyMatrix4(o.matrixWorld);
+const e1=new THREE.Vector3(0,-hh/2,0).applyMatrix4(o.matrixWorld),e2=new THREE.Vector3(0,hh/2,0).applyMatrix4(o.matrixWorld);
 const lo=e1.y<e2.y?e1:e2,hi=e1.y<e2.y?e2:e1;
-const bAng=Math.atan2(hi.y-lo.y,Math.abs(hi.x-lo.x))*180 / Math.PI;
-const bYard=hh / spB,bHeel=(stX(mk.at)-lo.x) / spB,b=rd.boundPm||.03;
+const bAng=Math.atan2(hi.y-lo.y,Math.abs(hi.x-lo.x))*180/ Math.PI;
+const bYard=hh/ spB,bHeel=(stX(mk.at)-lo.x)/ spB,b=rd.boundPm||.03;
 if(Math.abs(bYard-rd.yardOfMastSpacing)>b||Math.abs(bHeel-rd.heelAheadOfMastSpacing)>b||Math.abs(bAng-rd.angleDeg)>(rd.boundAngleDeg||1))
 say(v.id,'a lateen yard off its read',`${at}: built yard ${bYard.toFixed(3)} and heel ${bHeel.toFixed(3)} of the ${spB.toFixed(2)} m spacing at ${bAng.toFixed(2)}°; the read is ${rd.yardOfMastSpacing}, ${rd.heelAheadOfMastSpacing}, ${rd.angleDeg}° ± ${b}`);
 });
@@ -6123,7 +6123,7 @@ if(/^READ/.test(pv)!==!!rd){say(v.id,'a mast read without its figures',`${at}: p
 if(!rd)return;
 const sh=rd.ofForeMizzenSpacing||{},span=Math.abs(rd.feetPx[0]-rd.feetPx[1]),MH=mk.mastHeightsM||{};
 for(const k of Object.keys(sh)){
-const fromRows=(rd.foot[1]-rd.rows[k]) / span;
+const fromRows=(rd.foot[1]-rd.rows[k])/ span;
 if(Math.abs(fromRows-sh[k])>.0005)
 say(v.id,'a mast read that disagrees with its own rows',`${at}: ${k} rows give ${fromRows.toFixed(4)} of the spacing, the read says ${sh[k]}`);
 if(MH[k]===undefined||Math.abs(MH[k]-sh[k]*spB)>(rd.boundM||.05))
@@ -6132,8 +6132,8 @@ say(v.id,'mast heights off their read',`${at}: ${k} ${MH[k]} m recorded; ${sh[k]
 for(const k of Object.keys(MH))if(sh[k]===undefined)
 say(v.id,'mast heights off their read',`${at}: ${k} ${MH[k]} m recorded with no share read for it`);
 {
-const shP=(rd.foot[0]-rd.feetPx[0]) / (rd.feetPx[1]-rd.feetPx[0]);
-const shB=(stX(mk.at)-stX(Math.min(...ats))) / spB,bS=rd.boundStation||.01;
+const shP=(rd.foot[0]-rd.feetPx[0])/(rd.feetPx[1]-rd.feetPx[0]);
+const shB=(stX(mk.at)-stX(Math.min(...ats)))/ spB,bS=rd.boundStation||.01;
 if(Math.abs(shB-shP)>bS&&!/^CONTESTED/.test(mk.atProvenance||''))
 say(v.id,'a mast station off its own plate',`${at}: built ${shB.toFixed(4)} of the fore-to-mizzen span; the plate its heights were read off puts the foot at column ${rd.foot[0]}, ${shP.toFixed(4)} of the span (${((shB - shP) * spB).toFixed(2)} m off, ${bS} allowed)`);
 }
@@ -6171,8 +6171,8 @@ say(v.id,'a course figure over an UNREAD provenance',`${at}: courseRead ${JSON.s
 else if(!/^(PLATE READ|UNREAD)/.test(P))
 say(v.id,'a course provenance that does not say',`${at}: courseAtProvenance opens '${P.slice(0, 30)}', neither PLATE READ nor UNREAD`);
 if(R&&R.rows){
-const w=R.rows,a=(w.deckRail-w.yard) / (w.deckRail-w.top),b=(w.deckHidden-w.yard) / (w.deckHidden-w.top);
-if(Math.abs((a+b) / 2-R.ofDeckToTop)>.005)
+const w=R.rows,a=(w.deckRail-w.yard)/(w.deckRail-w.top),b=(w.deckHidden-w.yard)/(w.deckHidden-w.top);
+if(Math.abs((a+b)/2-R.ofDeckToTop)>.005)
 say(v.id,'a course read off its own rows',`${at}: rows give ${a.toFixed(3)} and ${b.toFixed(3)} (mean ${((a + b) / 2).toFixed(3)}) against ofDeckToTop ${R.ofDeckToTop}`);
 }
 if(R&&typeof R.ofDeckToTop==='number'&&R.ofDeckToTop>=.97)
@@ -6191,7 +6191,7 @@ if(R&&typeof R.ofDeckToTop==='number'){
 const ax=o.userData.slung?o.userData.slung.axisX:o.position.x;
 const tops=topM.filter(t=>t.parent===o.parent).sort((p,q)=>Math.abs(p.position.x-ax)-Math.abs(q.position.x-ax));
 if(!tops.length||Math.abs(tops[0].position.x-ax)>3){say(v.id,'a read course with no top to read it against',`${at}: no top within 3 m of the mast's axis at the yard`);return;}
-const share=(o.position.y-c.base) / (tops[0].position.y-c.base),bound=R.boundPm||.02;
+const share=(o.position.y-c.base)/(tops[0].position.y-c.base),bound=R.boundPm||.02;
 if(Math.abs(share-R.ofDeckToTop)>bound)
 say(v.id,'a course off its plate read',`${at}: the yard stands ${share.toFixed(3)} of the way from the mast's foot (y ${c.base.toFixed(2)}) to its top (y ${tops[0].position.y.toFixed(2)}); the plate reads ${R.ofDeckToTop} +/- ${bound}`);
 }
@@ -6231,7 +6231,7 @@ say(v.id,'a hoist and a mast read that disagree on the head',`${at} ${k}: hoistR
 }
 }
 if(e.rows){
-const w=e.rows,a=(w.foot-w.yard) / (w.foot-w.head);
+const w=e.rows,a=(w.foot-w.yard)/(w.foot-w.head);
 if(Math.abs(a-e.ofFootToHead)>.005)
 say(v.id,'a hoist read off its own rows',`${at} ${k}: rows give ${a.toFixed(4)} against ofFootToHead ${e.ofFootToHead}`);
 }
@@ -6243,7 +6243,7 @@ mine.forEach(o=>{
 const h=o.userData.hoistAt,e=R&&R[h.section],read=!!(e&&typeof e.ofFootToHead==='number');
 if((h.from==='record')!==read)
 say(v.id,read?'a hoist read not drawn':'a hoisting yard drawn as read with no read',`${at} ${h.section}: drawn from '${h.from}', hoistRead ${read ? e.ofFootToHead : 'absent'}`);
-const share=(h.setY-h.base) / (h.head-h.base);
+const share=(h.setY-h.base)/(h.head-h.base);
 if(read&&Math.abs(share-e.ofFootToHead)>(R.boundPm||.01))
 say(v.id,'a hoisting yard off its plate read',`${at} ${h.section}: set ${share.toFixed(4)} of the way from the mast's foot (y ${h.base.toFixed(2)}) to the section's head (y ${h.head.toFixed(2)}); the plate reads ${e.ofFootToHead} +/- ${R.boundPm || 0.01}`);
 const lw=o.userData.lowered;
@@ -6306,7 +6306,7 @@ else if(/^UNREAD/.test(P)&&R)say(v.id,'a topmast top figure over an UNREAD prove
 else if(!/^(PLATE READ|UNREAD)/.test(P))say(v.id,'a topmast top provenance that does not say',`${at}: topmastTopProvenance opens '${P.slice(0, 30)}', neither PLATE READ nor UNREAD`);
 const read=!!(R&&typeof R.ofFootToHead==='number'&&R.ofLowerTop>0);
 if(R&&R.rows&&R.widthPx){
-const a=(R.rows.foot-R.rows.top) / (R.rows.foot-R.rows.head),b=R.widthPx.top / R.widthPx.lowerTop;
+const a=(R.rows.foot-R.rows.top)/(R.rows.foot-R.rows.head),b=R.widthPx.top/ R.widthPx.lowerTop;
 if(Math.abs(a-R.ofFootToHead)>.005||Math.abs(b-R.ofLowerTop)>.01)
 say(v.id,'a topmast top read off its own rows',`${at}: rows give ${a.toFixed(4)} against ofFootToHead ${R.ofFootToHead}, widths ${b.toFixed(3)} against ofLowerTop ${R.ofLowerTop}`);
 }
@@ -6318,13 +6318,13 @@ return;
 }
 if(mine.length!==1||cts.length){say(v.id,'a topmast top read not drawn',`${at}: ${mine.length} topmast tops and ${cts.length} crosstrees; the read wants one top and no crosstrees`);return;}
 const T=mine[0],u=T.userData.topmastTop;
-const share=(T.position.y-u.base) / (u.head-u.base);
+const share=(T.position.y-u.base)/(u.head-u.base);
 if(Math.abs(share-R.ofFootToHead)>(R.boundPm||.01))
 say(v.id,'a topmast top off its plate read',`${at}: the top stands ${share.toFixed(4)} of the way from the mast's foot (y ${u.base}) to the topmast's head (y ${u.head}); the plate reads ${R.ofFootToHead}`);
 const P3=[];T.traverse(m=>{if(m.isMesh)P3.push(...vtx(m));});
 let x0=Infinity,x1=-Infinity,y0=Infinity;
 for(const q of P3){x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);}
-const half=(x1-x0) / 2,want=u.lowerR*R.ofLowerTop;
+const half=(x1-x0)/2,want=u.lowerR*R.ofLowerTop;
 if(Math.abs(half-want)>.05*want)
 say(v.id,'a topmast top not the read size',`${at}: half-width ${half.toFixed(3)} m measured off its meshes; ${R.ofLowerTop} of the lower top's ${u.lowerR} m is ${want.toFixed(3)} m`);
 const sh=tmS.filter(o=>o.userData.topmastShrouds.mast===mi);
@@ -6355,7 +6355,7 @@ if(ud.mast===undefined)continue;
 const W=2*surf(1,0)[0],pa=sl.geometry.attributes.position,row=NH+1;
 const inv=new THREE.Matrix4().copy(sl.matrixWorld).invert();
 const headSkip=2*(ud.yardR||.1);
-const uOf=x=>{let a=0,b=1;for(let k=0;k<40;k++){const m=(a+b) / 2;if(surf(m,0)[0]<x)a=m;else b=m;}return(a+b) / 2;};
+const uOf=x=>{let a=0,b=1;for(let k=0;k<40;k++){const m=(a+b)/2;if(surf(m,0)[0]<x)a=m;else b=m;}return(a+b)/2;};
 const zAt=(u,vv)=>{
 const fi=Math.min(NW-1e-9,u*NW),fj=Math.min(NH-1e-9,vv*NH),i=Math.floor(fi),j=Math.floor(fj),ss=fi-i,tt=fj-j;
 const Z=(ii,jj)=>pa.getZ(ii*row+jj);
@@ -6368,11 +6368,11 @@ let worst=-Infinity,n=0;
 o.traverse(m=>{if(!m.isMesh)return;const ga=m.geometry.attributes.position;
 for(let k=0;k<ga.count;k++){
 V.fromBufferAttribute(ga,k).applyMatrix4(m.matrixWorld).applyMatrix4(inv);
-if(Math.abs(V.x)>W / 2*.98||V.y>-headSkip)continue;
+if(Math.abs(V.x)>W/2*.98||V.y>-headSkip)continue;
 const u=uOf(V.x),foot=surf(u,1)[1];
 if(V.y<foot)continue;
 n++;
-worst=Math.max(worst,zAt(u,V.y / foot)-V.z);
+worst=Math.max(worst,zAt(u,V.y/ foot)-V.z);
 }});
 if(!n)continue;
 const nm=o.userData.part.name||'Top';
@@ -6401,7 +6401,7 @@ if(Math.abs(U.rigDeckY-tallest.foot)>.02||Math.abs(U.rigTruckY-tallest.head)>.02
 say(v.id,"the card's rig height is one segment",
 `the loft's deck-to-truck ${d2t.toFixed(2)} m (rigDeckY ${U.rigDeckY.toFixed(2)}, rigTruckY ${U.rigTruckY.toFixed(2)}) against masts[${tmi}]'s segments: foot ${tallest.foot.toFixed(2)}, truck ${tallest.head.toFixed(2)}, ${(tallest.head - tallest.foot).toFixed(2)} m deck to truck over ${tallest.n} segment(s)`);
 const mk=H.masts[tmi]||{};
-const wantRecord=(mk.rig==='square'&&!!mk.mastHeightsM&&!mk.mastHeightsRead)|| (mk.truckM!==undefined&&(mk.rig==='square'||(mk.rig==='gaff'&&mk.capFrac!==undefined)))||(tallest.n===1&&(mk.heightM!==undefined||mk.truckWLM!==undefined));
+const wantRecord=(mk.rig==='square'&&!!mk.mastHeightsM&&!mk.mastHeightsRead)||(mk.truckM!==undefined&&(mk.rig==='square'||(mk.rig==='gaff'&&mk.capFrac!==undefined)))||(tallest.n===1&&(mk.heightM!==undefined||mk.truckWLM!==undefined));
 if(!U.rigTruckFrom)
 say(v.id,'rig height with no provenance',`the loft prints ${d2t.toFixed(1)} m deck to truck and does not say whether it is the record's (rigTruckFrom)`);
 else if((U.rigTruckFrom.indexOf('record')===0)!==wantRecord)
@@ -6459,7 +6459,7 @@ if(!want.length&&rp)say(v.id,'reef points with no band',`${tk}: a Reef points me
 if(!(want.length&&drawn))continue;
 const db=drawn.bands||[];
 if(db.length!==want.length||db.some((b,i)=>Math.abs(b-want[i])>.005))say(v.id,'a reef band at the wrong row',`${tk}: drawn at [${db.join(', ')}], the record says [${want.join(', ')}]`);
-const pitch=rec.pitchM||.75,nWant=Math.max(2,Math.round(drawn.widthM / pitch));
+const pitch=rec.pitchM||.75,nWant=Math.max(2,Math.round(drawn.widthM/ pitch));
 if(drawn.n!==nWant)say(v.id,'reef points miscounted',`${tk}: ${drawn.n} points across a ${drawn.widthM} m cloth at ${pitch} m (${nWant} wanted)`);
 if(!rp){say(v.id,'reef points not drawn',`${tk}: a band is drawn on the cloth and no Reef points mesh hangs from it`);continue;}
 const rr=rp.userData.reef,P=pts(rp),S=pts(cloth),IX=cloth.geometry.index.array,grid=cloth.userData.grid||{NW:28,NH:20};
@@ -6468,9 +6468,9 @@ if((rr.eyelets||[]).length!==want.length*drawn.n)say(v.id,'reef points miscounte
 const yHead=cloth.userData.yardY,dropM=drawn.dropM;
 (rr.eyelets||[]).forEach((e,i)=>{
 const dS=toCloth(S,IX,e);if(dS>.06)say(v.id,'a reef point off the cloth',`${tk}, point ${i}: the eyelet [${e}] is ${dS.toFixed(3)} m off the cloth's surface`);
-const u=((i%drawn.n)+.5) / drawn.n,fi=u*grid.NW,i0=Math.min(grid.NW-1,Math.floor(fi)),f=fi-i0;
+const u=((i%drawn.n)+.5)/ drawn.n,fi=u*grid.NW,i0=Math.min(grid.NW-1,Math.floor(fi)),f=fi-i0;
 const yH=colY(i0,0)*(1-f)+colY(i0+1,0)*f,yF=colY(i0,grid.NH)*(1-f)+colY(i0+1,grid.NH)*f;
-const row=(yH-e[1]) / (yH-yF),bandAt=want[Math.min(want.length-1,Math.floor(i / drawn.n))];
+const row=(yH-e[1])/(yH-yF),bandAt=want[Math.min(want.length-1,Math.floor(i/ drawn.n))];
 if(Math.abs(row-bandAt)>.02)say(v.id,'a reef point off the band\'s row',`${tk}, point ${i}: the eyelet hangs ${row.toFixed(3)} of the cloth's drop at its column (head ${yH.toFixed(2)}, foot ${yF.toFixed(2)}), the band is at ${bandAt}`);
 const F=(rr.foreEnds||[])[i],A=(rr.aftEnds||[])[i],C=(rr.clothAtTail||[])[i];
 if(!F||!A||!C){say(v.id,'a reef point with no tails',`${tk}, point ${i}: the mesh records no tail ends for the eyelet`);return;}
@@ -6493,7 +6493,7 @@ g.traverse(o=>{if(o.isMesh&&o.userData.staysailCut){if(!o.userData.staysailOn.he
 if(o.isMesh&&o.userData.kind==='tri'&&
 o.userData.part&&o.userData.part.key==='sail'){
 const bbx=new THREE.Box3().setFromObject(o);
-const lean=m=>Math.tan((m.rake||0)*Math.PI / 180)*Math.max(0,bbx.max.y-deckY);
+const lean=m=>Math.tan((m.rake||0)*Math.PI/180)*Math.max(0,bbx.max.y-deckY);
 if(bbx.min.x>xF+Math.min(0,lean(H.masts[mi-1]))-tol&&bbx.max.x<xA+Math.max(0,lean(mk))+tol&&bbx.min.y>deckY+4)n++;
 }});
 if(n!==mk.staysails)
@@ -6566,7 +6566,7 @@ if(over>worst){worst=over;at=q;}
 }
 if(worst>.02)
 say(v.id,'a castle wall outside the planking',`${c.end} tier ${c.tier}: a base vertex ${worst.toFixed(2)} m outside the skin at x ${at[0].toFixed(1)}, y ${at[1].toFixed(2)}`);
-const xs=[...new Set(pts.map(q=>Math.round(q[0]*2) / 2))];
+const xs=[...new Set(pts.map(q=>Math.round(q[0]*2)/2))];
 let lift=0,where=null;
 for(const x of xs){
 let base=1e9;for(const q of pts)if(Math.abs(q[0]-x)<.26)base=Math.min(base,q[1]);
@@ -6591,12 +6591,12 @@ const p=tagOf(o);
 if(!(o.isMesh&&p&&p.key==='shroud'&&p.name==='Shrouds'))return;
 const pts=worldC(o);
 for(let i=0;i+7<pts.length;i+=8){
-const cen=k=>{const s=[0,0,0];for(let j=k;j<k+4;j++)for(let d=0;d<3;d++)s[d]+=pts[i+j][d] / 4;return s;};
+const cen=k=>{const s=[0,0,0];for(let j=k;j<k+4;j++)for(let d=0;d<3;d++)s[d]+=pts[i+j][d]/4;return s;};
 const a=cen(0),b=cen(4),foot=a[1]<b[1]?a:b,head=a[1]<b[1]?b:a;
 feet++;
 let hit=null;
 for(let k=0;k<=200&&!hit;k++){
-const f=k / 200,x=foot[0]+(head[0]-foot[0])*f,y=foot[1]+(head[1]-foot[1])*f,z=foot[2]+(head[2]-foot[2])*f;
+const f=k/200,x=foot[0]+(head[0]-foot[0])*f,y=foot[1]+(head[1]-foot[1])*f,z=foot[2]+(head[2]-foot[2])*f;
 for(const w of wallsX){const n=wallNear(w,x);if(!n)continue;
 if(Math.abs(z)<n.half-.02&&y>n.lo-.02&&y<n.hi+n.railH){hit={w,y,band:y<n.hi?'wall':'rail',over:y-n.hi,foot};break;}}
 }
@@ -6609,7 +6609,7 @@ g.traverse(o=>{
 const p=tagOf(o);
 if(!(o.isMesh&&p&&p.key==='channel'))return;
 const pts=worldC(o);
-const cx=pts.reduce((s,q)=>s+q[0],0) / pts.length,cy=pts.reduce((s,q)=>s+q[1],0) / pts.length;
+const cx=pts.reduce((s,q)=>s+q[0],0)/ pts.length,cy=pts.reduce((s,q)=>s+q[1],0)/ pts.length;
 let top=null;
 for(const w of wallsX){const n=wallNear(w,cx);if(n&&(!top||n.hi>top.hi))top={ ...n,c:w.c};}
 if(top&&cy<top.hi-.5)
@@ -6624,7 +6624,7 @@ o.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).inve
 for(let i=0;i<a.count;i++){vv.set(a.getX(i),a.getY(i),a.getZ(i)).applyMatrix4(o.matrixWorld).applyMatrix4(inv);out.push([vv.x,vv.y,vv.z]);}
 return out;
 };
-const cenOf=pts=>{const c=[0,0,0];for(const q of pts)for(let d=0;d<3;d++)c[d]+=q[d] / pts.length;return c;};
+const cenOf=pts=>{const c=[0,0,0];for(const q of pts)for(let d=0;d<3;d++)c[d]+=q[d]/ pts.length;return c;};
 const anySquare=(H.masts||[]).some(m=>m.rig==='square');
 const kindOf=mk=>!mk.shrouds?null
 :(mk.shroudFixing&&mk.shroudFixing.stationsU&&mk.shroudFixing.stationsU.length)?'fixing'
@@ -6699,8 +6699,8 @@ const HSt=SHIPS_HULL.hullSurface(H),capH=H.capM?H.capM:H.beam*.016*1.6;
 let offR=0,firstR=null;
 for(const t of tack){
 if(t.upper)continue;
-let uf=.5+t.c[0] / H.lwl;
-for(let k=0;k<2;k++)uf=Math.max(.02,Math.min(.98,.5+(t.c[0]-HSt.rake(uf)) / H.lwl));
+let uf=.5+t.c[0]/ H.lwl;
+for(let k=0;k<2;k++)uf=Math.max(.02,Math.min(.98,.5+(t.c[0]-HSt.rake(uf))/ H.lwl));
 const top=HSt.sheer(uf)+capH,hb=Math.abs(SHIPS_HULL.surfacePoint(H,HSt,uf,1)[2]);
 const dy=t.c[1]-top,dz=Math.abs(t.c[2])-hb;
 if(dy<-.05||dy>t.len*1.5+.1||Math.abs(dz)>.35){offR++;if(!firstR)firstR={t,dy,dz};}
@@ -6740,8 +6740,8 @@ const st=e.seat;let on;
 if(e.timber&&e.timber.what==='crossbeam')
 on=beams.some(bm=>st[0]>=bm.xMin-.02&&st[0]<=bm.xMax+.02&&Math.abs(st[1]-bm.yMax)<=.05&&Math.abs(st[2])<=bm.zMax+.02);
 else{
-let uf=.5+st[0] / H.lwl;
-for(let k=0;k<2;k++)uf=Math.max(.02,Math.min(.98,.5+(st[0]-HSl.rake(uf)) / H.lwl));
+let uf=.5+st[0]/ H.lwl;
+for(let k=0;k<2;k++)uf=Math.max(.02,Math.min(.98,.5+(st[0]-HSl.rake(uf))/ H.lwl));
 const top=HSl.sheer(uf)+capHl,hb=Math.abs(SHIPS_HULL.surfacePoint(H,HSl,uf,1)[2]);
 on=Math.abs(st[1]-top)<=.05&&Math.abs(Math.abs(st[2])-hb)<=.35;
 }
@@ -6801,9 +6801,9 @@ const segs=[];
 for(const f of fm){const P=f.pts;for(let i=0;i+7<P.length;i+=8)segs.push([cenOf(P.slice(i,i+4)),cenOf(P.slice(i+4,i+8))]);}
 const want=Math.max(2,Math.min(4,Math.round(BF.turns||3)));
 const len=BF.lengthM||.36,wid=BF.breadthM||.22,thk=BF.thicknessM||.05;
-const hole=Math.max(.03,Math.min(wid*.3,.08)) / 2;
+const hole=Math.max(.03,Math.min(wid*.3,.08))/2;
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-const nrm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0] / l,a[1] / l,a[2] / l];};
+const nrm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/ l,a[1]/ l,a[2]/ l];};
 const crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 let badN=0,badAxis=0,inWood=0,firstN=null,firstW=null;
 for(const e of hearts){
@@ -6816,11 +6816,11 @@ for(const[a,b]of segs){
 const da=Math.hypot(a[0]-c[0],a[1]-c[1],a[2]-c[2]),db=Math.hypot(b[0]-c[0],b[1]-c[1],b[2]-c[2]);
 if(da<.06&&db<.06){through++;if(Math.abs(dot(nrm(sub(b,a)),A))>.9)along++;}
 if(Math.min(da,db)>len)continue;
-const L=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),nS=Math.max(2,Math.ceil(L / .02)+1);
+const L=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),nS=Math.max(2,Math.ceil(L/.02)+1);
 for(let i=0;i<nS;i++){
-const t=i / (nS-1),q=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t],dq=sub(q,c);
-const u=dot(dq,U),w=dot(dq,W),ax=dot(dq,A),rho=Math.hypot(u*wid / len,w);
-if(Math.abs(ax)<thk / 2*.9&&rho>hole+.003&&rho<wid / 2-.003){inWood++;if(!firstW)firstW={e,q,rho,ax};break;}
+const t=i/(nS-1),q=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t],dq=sub(q,c);
+const u=dot(dq,U),w=dot(dq,W),ax=dot(dq,A),rho=Math.hypot(u*wid/ len,w);
+if(Math.abs(ax)<thk/2*.9&&rho>hole+.003&&rho<wid/2-.003){inWood++;if(!firstW)firstW={e,q,rho,ax};break;}
 }
 }
 if(through!==want||along!==through){badN++;if(!firstN)firstN={e,through,along};}
@@ -6836,7 +6836,7 @@ for(const e of lash){
 const T=e.timber;if(!T||T.what!=='crossbeam'||!e.seat||e.mast===undefined)continue;
 const fm=falls.filter(f=>f.mast===e.mast);if(!fm.length)continue;
 const rr=fm[0].ropeR||.007,sgn=e.side<0?-1:1,key=`${T.x.toFixed(2)}|${sgn}`;
-const at=q=>Math.abs(q[0]-T.x)<=T.lenX / 2+rr*2+.01&&q[1]>=T.yBot-rr*2-.01&&q[1]<=T.yTop+rr*2+.01&&q[2]*sgn>0&&Math.abs(q[2]-e.seat[2])<.5;
+const at=q=>Math.abs(q[0]-T.x)<=T.lenX/2+rr*2+.01&&q[1]>=T.yBot-rr*2-.01&&q[1]<=T.yTop+rr*2+.01&&q[2]*sgn>0&&Math.abs(q[2]-e.seat[2])<.5;
 const zs=[];
 for(const f of fm){const P=f.pts;for(let i=0;i+7<P.length;i+=8){
 const a=cenOf(P.slice(i,i+4)),b=cenOf(P.slice(i+4,i+8));
@@ -6847,7 +6847,7 @@ const gm=groups.get(key).masts;
 if(!gm.has(e.mast))gm.set(e.mast,{rr,zs:[],mast:e.mast,seat:Math.abs(e.seat[2])});
 gm.get(e.mast).zs.push(...zs);
 }
-const meanOf=zs=>zs.reduce((t,z)=>t+z,0) / zs.length;
+const meanOf=zs=>zs.reduce((t,z)=>t+z,0)/ zs.length;
 for(const gp of groups.values()){
 const ms=[...gp.masts.keys()].sort((a,b)=>((H.masts[a]||{}).at||0)-((H.masts[b]||{}).at||0));
 const inner=ms.map(m=>gp.masts.get(m)).sort((a,b)=>meanOf(a.zs)-meanOf(b.zs))[0];
@@ -6870,8 +6870,8 @@ const W={one:1,single:1,two:2,three:3,four:4,five:5,six:6,seven:7};
 if(rigRow){
 const txt=String(rigRow[1]).toLowerCase().replace(/\*/g,'');
 const n=(H.masts||[]).length;
-const rng= /(?<!than )\b(one|single|two|three|four|five|six|seven) (?:to|or) (one|two|three|four|five|six|seven)[- ]mast/.exec(txt);
-const one= /(?<!than )\b(one|single|two|three|four|five|six|seven)[- ]mast/.exec(txt);
+const rng=/(?<!than )\b(one|single|two|three|four|five|six|seven) (?:to|or) (one|two|three|four|five|six|seven)[- ]mast/.exec(txt);
+const one=/(?<!than )\b(one|single|two|three|four|five|six|seven)[- ]mast/.exec(txt);
 if(rng){
 const lo=W[rng[1]],hi=W[rng[2]];
 if(n<lo||n>hi)
@@ -6924,7 +6924,7 @@ if(Math.abs(b.boomAngle-sg.boomAngle)>.5)
 say(v.id,'a crab-claw boom at the wrong angle',`mast ${i}: ${b.boomAngle.toFixed(1)}° built, ${sg.boomAngle}° recorded`);
 let heel=null;for(const h of heels)if(!heel||Math.abs(h.x-b.mastX)<Math.abs(heel.x-b.mastX))heel=h;
 if(heel){
-const d=heel.hi.clone().sub(heel.lo);const tt=Math.abs(d.y)>1e-6?(b.tack[1]-heel.lo.y) / d.y:0;const ax=heel.lo.clone().addScaledVector(d,tt);
+const d=heel.hi.clone().sub(heel.lo);const tt=Math.abs(d.y)>1e-6?(b.tack[1]-heel.lo.y)/ d.y:0;const ax=heel.lo.clone().addScaledVector(d,tt);
 const nA=new THREE.Vector3(d.y,-d.x,0).normalize();if(nA.x<0)nA.negate();
 const want=heel.rFoot+(b.heelR||0);const aft=(b.tack[0]-ax.x)*nA.x+(b.tack[1]-ax.y)*nA.y;const off=aft-want;
 if(Math.abs(off)>.06)say(v.id,'a crab-claw tack away from its mast',`mast ${i}: the tack at x ${b.tack[0].toFixed(2)} stands ${aft.toFixed(3)} m abaft the axis at its height against the two radii ${want.toFixed(3)} (mast ${heel.rFoot.toFixed(3)} + yard heel ${(b.heelR || 0).toFixed(3)})`);}
@@ -6940,7 +6940,7 @@ if(heel){
 const MH=mk.masthead;
 if(!MH)say(v.id,"a crab-claw masthead whose fittings are unread while its spars are the plate's",`mast ${i} at u ${mk.at}: sail.yard ${sg.yard} m is a plate read and the pole under it carries no masthead record — the head is bare on its forward face`);
 else{
-const d=heel.hi.clone().sub(heel.lo),axX=y=>heel.lo.x+(Math.abs(d.y)>1e-6?(y-heel.lo.y) / d.y:0)*d.x;
+const d=heel.hi.clone().sub(heel.lo),axX=y=>heel.lo.x+(Math.abs(d.y)>1e-6?(y-heel.lo.y)/ d.y:0)*d.x;
 const mine=mhf.filter(f=>Math.abs(f.c.x-axX(f.c.y))<=1.0&&f.c.y>=heel.yMax-3);
 const blocks=mine.filter(f=>f.rec.kind==='block'),horns=mine.filter(f=>f.rec.kind==='horn');
 const want=MH.blocks|0;
@@ -6966,7 +6966,7 @@ say(v.id,"a crab-claw mast whose shrouds leave the pole at a class height while 
 else if(mk.shrouds&&mk.shroudsProvenance===undefined)
 say(v.id,"a crab-claw shroud count that is a class figure while its spars are the plate's",`mast ${i}: ${mk.shrouds} shrouds a side recorded with no provenance — the plate shows the count`);
 else{
-const d=heel.hi.clone().sub(heel.lo),axX=y=>heel.lo.x+(Math.abs(d.y)>1e-6?(y-heel.lo.y) / d.y:0)*d.x;
+const d=heel.hi.clone().sub(heel.lo),axX=y=>heel.lo.x+(Math.abs(d.y)>1e-6?(y-heel.lo.y)/ d.y:0)*d.x;
 const cen=A=>{const c=new THREE.Vector3();for(const q of A)c.add(q);return c.divideScalar(Math.max(1,A.length));};
 const heads=[];
 for(const m of shrM){if(m.mast!==i)continue;
@@ -6989,9 +6989,9 @@ if(noCollar)say(v.id,'a shroud head with no collar round the pole',`mast ${i}: $
 }
 }
 });
-const saRow=(v.rows||[]).find(r=>Array.isArray(r)&& /^sail area$/i.test(String(r[0]).trim()));
+const saRow=(v.rows||[]).find(r=>Array.isArray(r)&&/^sail area$/i.test(String(r[0]).trim()));
 if(saRow){
-const mnum= /([0-9][0-9,]*(?:\.[0-9]+)?)\s*m²/.exec(String(saRow[1]).replace(/\*/g,''));
+const mnum=/([0-9][0-9,]*(?:\.[0-9]+)?)\s*m²/.exec(String(saRow[1]).replace(/\*/g,''));
 const rowA=mnum?parseFloat(mnum[1].replace(/,/g,'')):NaN;
 const con=v.sailAreaContested;
 let expect=rowA,src='the Sail area row';
@@ -7005,9 +7005,9 @@ g.traverse(o=>{
 if(!o.isMesh||!o.geometry||!o.userData.kind||o.userData.kind==='furl')return;
 o.updateMatrixWorld(true);const ix=o.geometry.index,n=ix?ix.count:o.geometry.attributes.position.count;
 const at=(k,out)=>hullPt(o,ix?ix.getX(k):k,out);
-for(let k=0;k+2<n;k+=3){at(k,A);at(k+1,B);at(k+2,C);built+=B.sub(A).cross(C.sub(A)).length() / 2;}
+for(let k=0;k+2<n;k+=3){at(k,A);at(k+1,B);at(k+2,C);built+=B.sub(A).cross(C.sub(A)).length()/2;}
 });
-if(expect>0&&Math.abs(built-expect) / expect>.25)
+if(expect>0&&Math.abs(built-expect)/ expect>.25)
 say(v.id,'a sail area the cloth contradicts',`${built.toFixed(1)} m² of cloth built against ${expect} m² (${src})`);
 }
 }
@@ -7043,7 +7043,7 @@ const ray=new THREE.Ray(m.foot,dir);let best=null;
 for(let k=0;k+2<n;k+=3){
 const a=ix?ix.getX(k):k,b=ix?ix.getX(k+1):k+1,c=ix?ix.getX(k+2):k+2;
 if(ray.intersectTriangle(pts[a],pts[b],pts[c],false,T)){const d=T.distanceTo(m.foot);
-if(d<=len&&(!best||d<best.d))best={d,at:T.clone(),i:Math.floor(a / row),j:a%row};}
+if(d<=len&&(!best||d<best.d))best={d,at:T.clone(),i:Math.floor(a/ row),j:a%row};}
 }
 if(!best)continue;
 const onYard=isSquare?(yTop-best.at.y)<.35
@@ -7083,9 +7083,9 @@ if(p.key==='yard'&&p.name==='Lateen yard')yards.push({o,rec:o.userData.lateen||n
 if(p.key==='parrel')parrels.push(o);
 if(p.key==='shroud')shrouds.push(o);
 });
-const axisAt=(m,y)=>{const d=m.head.clone().sub(m.foot);const t=Math.abs(d.y)>1e-6?(y-m.foot.y) / d.y:0;return m.foot.clone().add(d.multiplyScalar(t));};
+const axisAt=(m,y)=>{const d=m.head.clone().sub(m.foot);const t=Math.abs(d.y)>1e-6?(y-m.foot.y)/ d.y:0;return m.foot.clone().add(d.multiplyScalar(t));};
 const axisDist=(m,q)=>{const d=m.head.clone().sub(m.foot).normalize();const w=q.clone().sub(m.foot);return w.sub(d.multiplyScalar(w.dot(d))).length();};
-const mastR=(m,y)=>m.rFoot+(m.rHead-m.rFoot)*Math.max(0,Math.min(1,(y-m.foot.y) / Math.max(1e-6,m.head.y-m.foot.y)));
+const mastR=(m,y)=>m.rFoot+(m.rHead-m.rFoot)*Math.max(0,Math.min(1,(y-m.foot.y)/ Math.max(1e-6,m.head.y-m.foot.y)));
 for(const y of yards){
 const pts=hullPts(y.o);let a=pts[0],b=pts[0];for(const q of pts){if(q.x<a.x)a=q;if(q.x>b.x)b=q;}
 const len=a.distanceTo(b);if(len<1)continue;
@@ -7094,12 +7094,12 @@ for(const q of pts){if(q.distanceTo(a)<len*.03){A.add(q);na++;}if(q.distanceTo(b
 A.divideScalar(na);B.divideScalar(nb);
 for(const q of pts){if(q.distanceTo(a)<len*.03)rA=Math.max(rA,Math.hypot(q.y-A.y,q.z-A.z,q.x-A.x));if(q.distanceTo(b)<len*.03)rB=Math.max(rB,q.distanceTo(B));}
 let m=null,bd=1e9;
-const want=y.rec&&typeof y.rec.mastX==='number'?y.rec.mastX:A.x+(B.x-A.x) / 3;
+const want=y.rec&&typeof y.rec.mastX==='number'?y.rec.mastX:A.x+(B.x-A.x)/3;
 for(const mm of masts){const dd=Math.abs(mm.foot.x-want);if(dd<bd){bd=dd;m=mm;}}
 if(!m){say(v.id,'a lateen yard slung off its mast'+SB,'no mast mesh on the hull');continue;}
-const kx=(m.head.x-m.foot.x) / ((m.head.y-m.foot.y)||1e-9);
+const kx=(m.head.x-m.foot.x)/((m.head.y-m.foot.y)||1e-9);
 const den=(B.x-A.x)-kx*(B.y-A.y);
-const t=Math.abs(den)>1e-9?(m.foot.x-A.x+kx*(A.y-m.foot.y)) / den:(m.foot.x-A.x) / ((B.x-A.x)||1e-9);
+const t=Math.abs(den)>1e-9?(m.foot.x-A.x+kx*(A.y-m.foot.y))/ den:(m.foot.x-A.x)/((B.x-A.x)||1e-9);
 const cross=A.clone().lerp(B,Math.max(0,Math.min(1,t)));
 const ax=axisAt(m,cross.y),off=Math.hypot(cross.x-ax.x,cross.z-ax.z);
 const rM=mastR(m,cross.y),rY=rA+(rB-rA)*Math.max(0,Math.min(1,t));
@@ -7158,12 +7158,12 @@ const Y=yd.ax,at=`the crab-claw yard on the mast at x ${yd.rec.mastX}`;
 let m=null,bd=1e9;for(const mm of masts){const dd=Math.abs(mm.foot.x-yd.rec.mastX);if(dd<bd){bd=dd;m=mm;}}
 if(!m){say(v.id,'a crab-claw yard with no mast'+SB,at);continue;}
 const nA=new THREE.Vector3(m.dir.y,-m.dir.x,0).normalize();if(nA.x<0)nA.negate();
-const mastR=h=>{const t=Math.max(0,Math.min(1,(h-m.foot.y) / Math.max(1e-6,m.head.y-m.foot.y)));return m.rFoot+(m.rHead-m.rFoot)*t;};
-const axisAt=h=>m.foot.clone().addScaledVector(m.dir,(h-m.foot.y) / (m.dir.y||1e-9));
-const yardAt=h=>Y.foot.clone().addScaledVector(Y.dir,(h-Y.foot.y) / (Y.dir.y||1e-9));
-const yardR=h=>{const t=Math.max(0,Math.min(1,(h-Y.foot.y) / Math.max(1e-6,Y.head.y-Y.foot.y)));return Y.rFoot+(Y.rHead-Y.rFoot)*t;};
+const mastR=h=>{const t=Math.max(0,Math.min(1,(h-m.foot.y)/ Math.max(1e-6,m.head.y-m.foot.y)));return m.rFoot+(m.rHead-m.rFoot)*t;};
+const axisAt=h=>m.foot.clone().addScaledVector(m.dir,(h-m.foot.y)/(m.dir.y||1e-9));
+const yardAt=h=>Y.foot.clone().addScaledVector(Y.dir,(h-Y.foot.y)/(Y.dir.y||1e-9));
+const yardR=h=>{const t=Math.max(0,Math.min(1,(h-Y.foot.y)/ Math.max(1e-6,Y.head.y-Y.foot.y)));return Y.rFoot+(Y.rHead-Y.rFoot)*t;};
 const h0=Y.foot.y+.3,h1=m.head.y-.1;let worstOff=-1e9,worstIn=1e9,zMax=0,fwd=false;
-for(let i=0;i<5;i++){const h=h0+(h1-h0)*i / 4;const d=yardAt(h).sub(axisAt(h));const aft=d.dot(nA);const ex=aft-(mastR(h)+yardR(h));
+for(let i=0;i<5;i++){const h=h0+(h1-h0)*i/4;const d=yardAt(h).sub(axisAt(h));const aft=d.dot(nA);const ex=aft-(mastR(h)+yardR(h));
 worstOff=Math.max(worstOff,ex);worstIn=Math.min(worstIn,ex);zMax=Math.max(zMax,Math.abs(d.z));if(aft<0)fwd=true;}
 if(fwd)say(v.id,'a crab-claw yard forward of its mast'+SB,`${at}: its centre stands forward of the axis`);
 else if(worstIn<-.03)say(v.id,'a crab-claw yard through its mast'+SB,`${at}: ${(-worstIn).toFixed(3)} m inside the two radii`);
@@ -7173,7 +7173,7 @@ const L=lash.filter(l=>typeof l.rec.mastX==='number'&&Math.abs(l.rec.mastX-yd.re
 if(L.length<2)say(v.id,'a crab-claw yard with no lashing to its mast'+SB,`${at}: ${L.length} lashing ring(s) drawn`);
 else{
 let nearHead=false,nearHeel=false;
-for(const l of L){let lo=1e9,hi=-1e9,hm=0;for(const q of l.pts){hm+=q.y;const a=q.clone().sub(axisAt(q.y)).dot(nA);lo=Math.min(lo,a);hi=Math.max(hi,a);}hm /=l.pts.length;
+for(const l of L){let lo=1e9,hi=-1e9,hm=0;for(const q of l.pts){hm+=q.y;const a=q.clone().sub(axisAt(q.y)).dot(nA);lo=Math.min(lo,a);hi=Math.max(hi,a);}hm/=l.pts.length;
 if(hm>m.head.y-.6)nearHead=true;if(hm<Y.foot.y+.6)nearHeel=true;
 const yFar=yardAt(hm).sub(axisAt(hm)).dot(nA)+yardR(hm);
 if(lo>-mastR(hm)+.03||hi<yFar-.03)say(v.id,'a crab-claw lashing that does not go round both spars'+SB,`${at}: the ring at ${hm.toFixed(2)} m reaches ${lo.toFixed(3)}..${hi.toFixed(3)} m abaft the axis against the mast's far side ${(-mastR(hm)).toFixed(3)} and the yard's ${yFar.toFixed(3)}`);}
@@ -7186,8 +7186,8 @@ if(!rolls.length){say(v.id,'a furled crab-claw yard with no roll on it',`${at} h
 for(const f of rolls){
 let into=0,gap=1e9;
 for(const q of f.pts){const w=q.clone().sub(m.foot);const t=w.dot(m.dir);
-if(t>=-.02&&t<=m.span+.02){const r=m.rFoot+(m.rHead-m.rFoot)*Math.max(0,Math.min(1,t / Math.max(m.span,1e-6)));const dist=w.clone().addScaledVector(m.dir,-t).length();if(dist<r)into=Math.max(into,r-dist);}
-const wy=q.clone().sub(Y.centre);const ty=wy.dot(Y.dir);const sy=Math.max(0,Math.min(1,(ty+Y.span / 2) / Math.max(Y.span,1e-6)));const rq=Y.rFoot+(Y.rHead-Y.rFoot)*sy;
+if(t>=-.02&&t<=m.span+.02){const r=m.rFoot+(m.rHead-m.rFoot)*Math.max(0,Math.min(1,t/ Math.max(m.span,1e-6)));const dist=w.clone().addScaledVector(m.dir,-t).length();if(dist<r)into=Math.max(into,r-dist);}
+const wy=q.clone().sub(Y.centre);const ty=wy.dot(Y.dir);const sy=Math.max(0,Math.min(1,(ty+Y.span/2)/ Math.max(Y.span,1e-6)));const rq=Y.rFoot+(Y.rHead-Y.rFoot)*sy;
 gap=Math.min(gap,wy.clone().addScaledVector(Y.dir,-ty).length()-rq);}
 const vv=f.c.clone().sub(Y.centre);const sv=vv.dot(Y.dir);const aftOf=vv.clone().addScaledVector(Y.dir,-sv).dot(nA);
 if(into>.03)say(v.id,'a furled crab claw stowed through its mast',`the roll on ${at} reaches ${into.toFixed(3)} m inside the pole`);
@@ -7221,7 +7221,7 @@ if(!o.isMesh||!o.geometry)return;const p=tagOf(o);if(!p||p.key!=='mast'||p.name!
 const pts=hullPts(o);let yMin=1e9,yMax=-1e9;for(const q of pts){yMin=Math.min(yMin,q.y);yMax=Math.max(yMax,q.y);}
 const span=yMax-yMin;if(span<2)return;
 const ax=principalAxis(pts),lo=ax.foot,hi=ax.head;
-const built=Math.atan2(hi.x-lo.x,hi.y-lo.y)*180 / Math.PI;
+const built=Math.atan2(hi.x-lo.x,hi.y-lo.y)*180/ Math.PI;
 let rec=null,bd=1e9;
 for(const mk of(H.masts||[])){const dd=Math.abs((mk.at-.5)*Lr-lo.x);if(dd<bd){bd=dd;rec=mk;}}
 if(!rec||bd>.1*Lr)return;
@@ -7245,10 +7245,10 @@ if(d.y<0)d.negate();
 let tMin=1e9,tMax=-1e9;const ts=[];
 for(const q of pts){const t=(q.x-c.x)*d.x+(q.y-c.y)*d.y+(q.z-c.z)*d.z;ts.push(t);tMin=Math.min(tMin,t);tMax=Math.max(tMax,t);}
 const span=tMax-tMin;
-const radAt=(t0,tol)=>{let r=0,n=0;pts.forEach((q,i)=>{if(Math.abs(ts[i]-t0)<=tol){r+=q.clone().sub(c).addScaledVector(d,-ts[i]).length();n++;}});return n?r / n:NaN;};
+const radAt=(t0,tol)=>{let r=0,n=0;pts.forEach((q,i)=>{if(Math.abs(ts[i]-t0)<=tol){r+=q.clone().sub(c).addScaledVector(d,-ts[i]).length();n++;}});return n?r/ n:NaN;};
 const ring=[];[...ts].sort((p,q)=>p-q).forEach(t=>{if(!ring.length||t-ring[ring.length-1]>.05)ring.push(t);});
 const ringR=ring.length>2&&ring.length<40?ring.map(t=>radAt(t+.005,.03)):null;
-const radT=ringR?k=>{const t=tMin+k*span;for(let i=1;i<ring.length;i++)if(t<=ring[i])return ringR[i-1]+(ringR[i]-ringR[i-1])*Math.max(0,(t-ring[i-1]) / (ring[i]-ring[i-1]));return ringR[ringR.length-1];}:null;
+const radT=ringR?k=>{const t=tMin+k*span;for(let i=1;i<ring.length;i++)if(t<=ring[i])return ringR[i-1]+(ringR[i]-ringR[i-1])*Math.max(0,(t-ring[i-1])/(ring[i]-ring[i-1]));return ringR[ringR.length-1];}:null;
 return{radT,foot:c.clone().addScaledVector(d,tMin),head:c.clone().addScaledVector(d,tMax),dir:d,centre:c,span,
 rFoot:radAt(tMin,span*.02),rHead:radAt(tMax,span*.02),rMid:radAt(0,span*.03)};
 };
@@ -7258,7 +7258,7 @@ if(!o.isMesh||!o.geometry)return;const p=tagOf(o);if(!p)return;
 if(p.key==='parrel'||p.key==='truss'){const pts=hullPts(o);const fc=new THREE.Vector3();for(const q of pts)fc.add(q);fc.divideScalar(pts.length);
 let zMin=1e9,zMax=-1e9;for(const q of pts){zMin=Math.min(zMin,q.z);zMax=Math.max(zMax,q.z);}
 fits.push({key:p.key,name:p.name,c:fc,zMin,zMax,pts});}
-if(p.key==='mast'&& /mast$/i.test(p.name)){const pts=hullPts(o);const ax=axisOf(pts);
+if(p.key==='mast'&&/mast$/i.test(p.name)){const pts=hullPts(o);const ax=axisOf(pts);
 if(ax.head.y-ax.foot.y>=.5){masts.push(ax);if(o.userData.seg)segs.push({ax,rec:o.userData.seg});else segs.push({ax,rec:null});}}
 if(p.key==='yard'&&p.name==='Yard'){const ax=axisOf(hullPts(o));if(Math.abs(ax.centre.z)<.3)yards.push({c:ax.centre,ax,slung:o.userData.slung||null,athwart:Math.abs(ax.dir.z)>=.85,bare:o.userData.bare||null});}
 });
@@ -7273,9 +7273,9 @@ const top=near.reduce((mx,m)=>Math.max(mx,m.head.y),-1e9),tm=near.reduce((b,m)=>
 if(c.y>top+.02)say(v.id,"a yard slung above its mast's head",`the yard centred at (${c.x.toFixed(2)}, ${c.y.toFixed(2)}) is ${(c.y - top).toFixed(2)} m above the head (y ${top.toFixed(2)}) of the mast at foot x ${tm.foot.x.toFixed(2)}`);
 if(yd.athwart||yd.slung){
 const pick=seg||n;const m=pick.m;n=pick;
-const w=c.clone().sub(m.foot),t=Math.max(0,Math.min(1,w.dot(m.dir) / Math.max(m.span,1e-6)));
+const w=c.clone().sub(m.foot),t=Math.max(0,Math.min(1,w.dot(m.dir)/ Math.max(m.span,1e-6)));
 const rAt=m.radT?m.radT(t):m.rFoot+(m.rHead-m.rFoot)*t,expect=rAt+yd.ax.rMid;
-const axisXAtY=m.foot.x+(c.y-m.foot.y)*(m.dir.x / Math.max(m.dir.y,1e-6));
+const axisXAtY=m.foot.x+(c.y-m.foot.y)*(m.dir.x/ Math.max(m.dir.y,1e-6));
 const where=`the yard centred at (${c.x.toFixed(2)}, ${c.y.toFixed(2)}) is ${n.d.toFixed(3)} m from the axis of the mast at foot x ${m.foot.x.toFixed(2)}, whose radius there is ${rAt.toFixed(3)} m; the yard's slings radius is ${yd.ax.rMid.toFixed(3)} m, so touching it the yard stands ${expect.toFixed(3)} m off${st}`;
 if(n.d<expect-.03)say(v.id,'a square yard slung through its mast',where);
 else if(n.d>expect+.03)say(v.id,'a square yard standing off its mast',where);
@@ -7312,7 +7312,7 @@ g.traverse(o=>{if(o.isMesh&&o.userData.seg&&o.userData.seg.si===0)seg0[o.userDat
 const u=seg0[mi];
 if(!u||!steelLen(mk))return;
 const row=tabRow(mk),rec=row?tabStep(mk):recH;
-const whole=row?(row.lengthFt[0]*12+row.lengthFt[1])*.0254:(mk.height||0)*(H.lwl+H.beam) / 2,span=u.seg.headY-u.seg.footY;
+const whole=row?(row.lengthFt[0]*12+row.lengthFt[1])*.0254:(mk.height||0)*(H.lwl+H.beam)/2,span=u.seg.headY-u.seg.footY;
 if(!u.step){say(v.id,'a Steel-length mast with no heel record',`mast ${mi}: its length comes from Steel's rule and its lower carries no userData.step`);return;}
 if(rec>0){
 if(Math.abs(u.step.belowDeckM-rec)>.005)
@@ -7348,7 +7348,7 @@ if(!/^class/.test(hd.from||''))say(v.id,'a masthead not labelled as the class fi
 return;
 }
 const want=ats.length>=3&&mk.at===Math.max(...ats)?4:5;
-const span=S0.seg.headY-S0.seg.footY,headM=(span+rec)*want / 36;
+const span=S0.seg.headY-S0.seg.footY,headM=(span+rec)*want/36;
 if(hd.inPerYd!==want)say(v.id,'a masthead at the wrong Steel rate',`mast ${mi}: ${hd.inPerYd} in per yard against Steel's ${want}`);
 if(Math.abs(hd.headM-headM)>.02)
 say(v.id,'a lower masthead off Steel\'s share of the whole mast',`mast ${mi}: head ${hd.headM} m against ${want} in/yd of ${(span + rec).toFixed(2)} m = ${headM.toFixed(3)} m`);
@@ -7387,7 +7387,7 @@ if(!h1){say(v.id,'a topmast with no head record',at);return;}
 const rec=tabRow(mk)?tabStep(mk):recH,steel=rec>0&&steelLen(mk);
 const len1=S1.seg.headY-S1.seg.footY;
 if(steel){
-const want=ats.length>=3&&mk.at===Math.max(...ats)?3.5:4,headM=len1*want / 36;
+const want=ats.length>=3&&mk.at===Math.max(...ats)?3.5:4,headM=len1*want/36;
 if(h1.inPerYd!==want)say(v.id,'a topmast head at the wrong Steel rate',`${at}: ${h1.inPerYd} in per yard against Steel's ${want}`);
 if(Math.abs(h1.headM-headM)>.02)say(v.id,"a topmast head off Steel's share of the topmast",`${at}: head ${h1.headM} m against ${want} in/yd of ${len1.toFixed(2)} m = ${headM.toFixed(3)} m`);
 if(Math.abs(h1.crossY-(S1.seg.headY-headM))>.03)say(v.id,'topmast crosstrees off the head',`${at}: crossY ${h1.crossY}, one head under the cap is ${(S1.seg.headY - headM).toFixed(3)}`);
@@ -7397,7 +7397,7 @@ if(Math.abs(h1.heelY-(S1.seg.headY-1.2*headM))>.03)say(v.id,'a topgallant heel r
 let yMin=Infinity,yMax=-Infinity;
 ct.traverse(m=>{if(!m.isMesh)return;m.updateMatrixWorld(true);const a=m.geometry.attributes.position;
 for(let k=0;k<a.count;k++){V3.set(a.getX(k),a.getY(k),a.getZ(k)).applyMatrix4(m.matrixWorld).applyMatrix4(invG);yMin=Math.min(yMin,V3.y);yMax=Math.max(yMax,V3.y);}});
-const cy=(yMin+yMax) / 2;
+const cy=(yMin+yMax)/2;
 if(Math.abs(cy-h1.crossY)>.03)say(v.id,'topmast crosstrees not at their record',`${at}: drawn at y ${cy.toFixed(3)}, the head record puts them at ${h1.crossY}`);
 });
 if(S2&&Math.abs(S2.seg.footY-h1.heelY)>.03)say(v.id,'a topgallant heel off its record',`${at}: heel at y ${S2.seg.footY.toFixed(3)}, the topmast's head record puts it at ${h1.heelY}`);
@@ -7408,7 +7408,7 @@ if(!S2)return;
 const h2=S2.head;
 if(!h2){say(v.id,'a topgallant mast with no head record',at);return;}
 if(steel){
-const len2=S2.seg.headY-S2.seg.footY,headM=len2*3.5 / 36;
+const len2=S2.seg.headY-S2.seg.footY,headM=len2*3.5/36;
 if(h2.inPerYd!==3.5||Math.abs(h2.headM-headM)>.02||Math.abs(h2.houndsY-(S2.seg.headY-headM))>.03)
 say(v.id,"a topgallant head off Steel's 3 1/2 inches",`${at}: head ${h2.headM} m at ${h2.inPerYd} in/yd, hounds ${h2.houndsY}; Steel gives ${headM.toFixed(3)} m, hounds at ${(S2.seg.headY - headM).toFixed(3)}`);
 }else if(!/^class/.test(h2.from||''))say(v.id,'a topgallant head not labelled as the class figure',`${at}: head.from '${h2.from}'`);
@@ -7432,9 +7432,9 @@ if(!h0||!h1){say(v.id,'a topmast head read on a mast with no head records',at);r
 const r=h1.read;
 if(!r||r.share!==R.share||r.bound!==R.bound||r.verdict!==R.verdict)
 {say(v.id,'a plate read of a topmast head not carried to the build',`${at}: head.read ${JSON.stringify(r || null)}`);return;}
-const rw=R.rows||{},rs=(rw.crosstrees-rw.cap) / (rw.lowerCap-rw.crosstrees);
+const rw=R.rows||{},rs=(rw.crosstrees-rw.cap)/(rw.lowerCap-rw.crosstrees);
 if(!(Math.abs(rs-R.share)<=.002))say(v.id,"a topmast head read whose share is not its rows'",`${at}: rows give ${rs.toFixed(4)}, the record ${R.share}`);
-const drawn=h1.headM / (h1.crossY-(h0.topY+h0.headM));
+const drawn=h1.headM/(h1.crossY-(h0.topY+h0.headM));
 const want=Math.abs(drawn-R.share)<=R.bound?'agrees':'contested';
 if(R.verdict!==want)say(v.id,'a topmast head read with the wrong verdict',`${at}: drawn ${drawn.toFixed(3)} against the plate's ${R.share} +/- ${R.bound}, so '${want}'; the record says '${R.verdict}'`);
 if(R.verdict==='contested'&&!/CONTESTED/.test(R.provenance||''))say(v.id,'a contested topmast head whose provenance does not say so',at);
@@ -7453,31 +7453,31 @@ else if(s&&segs[s.mi]&&!segs[s.mi][s.si])segs[s.mi][s.si]=o;
 const p=o.userData.part;if(p&&p.key==='yard'&&o.userData.slung)yards.push(o);});
 const rings=o=>{const a=o.geometry.attributes.position,R=new Map();let lo=Infinity,hi=-Infinity;
 for(let i=0;i<a.count;i++){const y=a.getY(i);lo=Math.min(lo,y);hi=Math.max(hi,y);const k=Math.round(y*1000);R.set(k,Math.max(R.get(k)||0,Math.hypot(a.getX(i),a.getZ(i))));}
-const L=[...R].map(([k,r])=>[k / 1000,r]).sort((p,q)=>p[0]-q[0]);
-return{lo,hi,at:y=>{for(let i=1;i<L.length;i++)if(y<=L[i][0]+1e-6){const f=Math.max(0,Math.min(1,(y-L[i-1][0]) / Math.max(1e-6,L[i][0]-L[i-1][0])));return L[i-1][1]+(L[i][1]-L[i-1][1])*f;}return L[L.length-1][1];}};};
+const L=[...R].map(([k,r])=>[k/1000,r]).sort((p,q)=>p[0]-q[0]);
+return{lo,hi,at:y=>{for(let i=1;i<L.length;i++)if(y<=L[i][0]+1e-6){const f=Math.max(0,Math.min(1,(y-L[i-1][0])/ Math.max(1e-6,L[i][0]-L[i-1][0])));return L[i-1][1]+(L[i][1]-L[i-1][1])*f;}return L[L.length-1][1];}};};
 const water=18*12+4,NAME=['lower mast','topmast','topgallant mast'],MN=['fore','main','mizen'],YN=['lower yard','topsail yard','topgallant yard'];
 let heads=[];
 W.forEach((w,mi)=>{
 w.m.forEach(([len,dia],si)=>{
 const o=segs[mi][si],at=`${MN[mi]} ${NAME[si]}`;if(!o){say(v.id,'a mast of the table not built',at);return;}
-const s=o.userData.seg,R=rings(o),span=s.headY-s.footY,cos=Math.cos(s.rakeDeg*Math.PI / 180);
-const head=(si===0?len:len)*w.rate[si] / 36*IN;
+const s=o.userData.seg,R=rings(o),span=s.headY-s.footY,cos=Math.cos(s.rakeDeg*Math.PI/180);
+const head=(si===0?len:len)*w.rate[si]/36*IN;
 if(si===0){heads[mi]=s.headY;
-const step=(s.headY-len*IN) / IN+water;
+const step=(s.headY-len*IN)/ IN+water;
 if(Math.abs(step-w.st)>1)say(v.id,"a lower mast's heel off its step",`${at}: a mast of ${(len * IN).toFixed(2)} m with its head at ${s.headY.toFixed(2)} m has its heel ${step.toFixed(1)} in over the rabbet; the step is ${w.st.toFixed(1)} in over it`);
 }else if(Math.abs(span-len*IN)>.03)say(v.id,"a mast off the table's length",`${at}: ${span.toFixed(2)} m, p. 49 gives ${(len * IN).toFixed(2)}`);
-const fromM=si===0?0:1.2*w.m[si-1][0]*w.rate[si-1] / 36*IN,r=dia*IN / 2,y0=R.lo,K=(R.hi-R.lo) / span;
-const F=si===0?[[0,1],[.25,60 / 61],[.5,14 / 15],[.75,6 / 7],[1,3 / 4]]:[[0,1],[.25,60 / 61],[.5,14 / 15],[.75,6 / 7],[1,9 / 13]];
+const fromM=si===0?0:1.2*w.m[si-1][0]*w.rate[si-1]/36*IN,r=dia*IN/2,y0=R.lo,K=(R.hi-R.lo)/ span;
+const F=si===0?[[0,1],[.25,60/61],[.5,14/15],[.75,6/7],[1,3/4]]:[[0,1],[.25,60/61],[.5,14/15],[.75,6/7],[1,9/13]];
 for(const[q,k]of F){const h=fromM+(span-head-fromM)*q,got=R.at(y0+h*K);
 if(Math.abs(got-r*k)>.006){say(v.id,"a mast off the table's diameter",`${at}: ${(got * 200).toFixed(1)} cm through at quarter ${q * 4}, p. 16 gives ${(r * k * 200).toFixed(1)}`);break;}}
-const top=R.at(R.hi),kT=si===0?5 / 8:6 / 11;if(Math.abs(top-r*kT)>.006)say(v.id,"a masthead off the table's diameter",`${at}: ${(top * 200).toFixed(1)} cm, p. 16 gives ${(r * kT * 200).toFixed(1)}`);
+const top=R.at(R.hi),kT=si===0?5/8:6/11;if(Math.abs(top-r*kT)>.006)say(v.id,"a masthead off the table's diameter",`${at}: ${(top * 200).toFixed(1)} cm, p. 16 gives ${(r * kT * 200).toFixed(1)}`);
 });
 const own=yards.filter(o=>o.userData.slung.mastX!==undefined&&Math.abs(o.userData.slung.mastX-(segs[mi][0]?segs[mi][0].userData.seg.footX:1e9))<.5)
 .sort((a,b)=>a.getWorldPosition(new THREE.Vector3()).y-b.getWorldPosition(new THREE.Vector3()).y);
 w.y.forEach(([len,dia],k)=>{const o=own[k],at=`${MN[mi]} ${YN[k]}`;if(!o){say(v.id,'a yard of the table not crossed',at);return;}
 const R=rings(o),L=R.hi-R.lo;
 if(Math.abs(L-len*IN)>.03)say(v.id,"a yard off the table's length",`${at}: ${L.toFixed(2)} m, p. 49 gives ${(len * IN).toFixed(2)}`);
-for(const[q,kk]of[[0,1],[.25,30 / 31],[.5,7 / 8],[.75,.7],[1,3 / 7]])for(const sg of[-1,1]){const got=R.at(sg*q*L / 2),wt=dia*IN / 2*kk;
+for(const[q,kk]of[[0,1],[.25,30/31],[.5,7/8],[.75,.7],[1,3/7]])for(const sg of[-1,1]){const got=R.at(sg*q*L/2),wt=dia*IN/2*kk;
 if(Math.abs(got-wt)>.005){say(v.id,"a yard off the table's diameter",`${at}: ${(got * 200).toFixed(1)} cm through at quarter ${q * 4}, p. 46 gives ${(wt * 200).toFixed(1)}`);return;}}});
 });
 if(heads[2]>heads[1]-1)say(v.id,"a mizen mast with its head over the main's",`${heads[2].toFixed(2)} m against ${heads[1].toFixed(2)} m over the water`);
@@ -7485,8 +7485,8 @@ if(heads[2]>heads[1]-1)say(v.id,"a mizen mast with its head over the main's",`${
 }
 if(H.gunDecks===2&&H.sparTable){
 if(!H.staysails)say(v.id,"a ship with Steel's spars and no cut for her staysails",'hull.staysails is absent; the Sail-making, pp. 107 to 116');
-const W={'Main topmast staysail':[18,7,19,2,792 / 518],'Middle staysail':[10.25,4.25,16,0,396 / 259],'Main topgallant staysail':[10.5,2.5,13,0,396 / 259],
-'Mizen staysail':[9,5,15,2,1.18],'Mizen topmast staysail':[10.5,3,12,1,588 / 389],'Fore topmast staysail':[12,0,14,0,704 / 460],'Jib':[18,0,19,0,704 / 460]};
+const W={'Main topmast staysail':[18,7,19,2,792/518],'Middle staysail':[10.25,4.25,16,0,396/259],'Main topgallant staysail':[10.5,2.5,13,0,396/259],
+'Mizen staysail':[9,5,15,2,1.18],'Mizen topmast staysail':[10.5,3,12,1,588/389],'Fore topmast staysail':[12,0,14,0,704/460],'Jib':[18,0,19,0,704/460]};
 g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),pOf=o=>{for(let q=o;q;q=q.parent)if(q.userData&&q.userData.part)return q.userData.part;return null;};
 const cl={},solid=[],gear=[],stays={},any=[];
 g.traverse(o=>{if(!o.isMesh)return;const p=pOf(o),u=o.userData;if(u.standingStay)stays[u.standingStay.name]=u.standingStay.pts;if(u.staysailStay)stays[u.staysailStay.name]=u.staysailStay.pts;
@@ -7529,10 +7529,10 @@ if(d>-9&&(t.y-d<6*.3048-.1||t.y-d>7*.3048+.1))say(v.id,"the mizen staysail's foo
 }
 {
 const cub=ys=>{const n=ys.length,M=[],V=[0,0,0,0];for(let r=0;r<4;r++)M.push([0,0,0,0]);
-ys.forEach((y,i)=>{const t=2*i / (n-1)-1,p=[1,t,t*t,t*t*t];for(let r=0;r<4;r++){V[r]+=p[r]*y;for(let c=0;c<4;c++)M[r][c]+=p[r]*p[c];}});
-for(let c=0;c<4;c++)for(let r=c+1;r<4;r++){const f=M[r][c] / M[c][c];for(let k=c;k<4;k++)M[r][k]-=f*M[c][k];V[r]-=f*V[c];}
-const X=[0,0,0,0];for(let r=3;r>=0;r--){let s=V[r];for(let c=r+1;c<4;c++)s-=M[r][c]*X[c];X[r]=s / M[r][r];}
-return Math.max(...ys.map((y,i)=>{const t=2*i / (n-1)-1;return Math.abs(y-X[0]-X[1]*t-X[2]*t*t-X[3]*t*t*t);}));};
+ys.forEach((y,i)=>{const t=2*i/(n-1)-1,p=[1,t,t*t,t*t*t];for(let r=0;r<4;r++){V[r]+=p[r]*y;for(let c=0;c<4;c++)M[r][c]+=p[r]*p[c];}});
+for(let c=0;c<4;c++)for(let r=c+1;r<4;r++){const f=M[r][c]/ M[c][c];for(let k=c;k<4;k++)M[r][k]-=f*M[c][k];V[r]-=f*V[c];}
+const X=[0,0,0,0];for(let r=3;r>=0;r--){let s=V[r];for(let c=r+1;c<4;c++)s-=M[r][c]*X[c];X[r]=s/ M[r][r];}
+return Math.max(...ys.map((y,i)=>{const t=2*i/(n-1)-1;return Math.abs(y-X[0]-X[1]*t-X[2]*t*t-X[3]*t*t*t);}));};
 const bends=ys=>{let n=0,was=0,mx=0;const d2=[];for(let i=1;i<ys.length-1;i++)d2.push(ys[i-1]-2*ys[i]+ys[i+1]);d2.forEach(d=>{mx=Math.max(mx,Math.abs(d));});
 d2.forEach(d=>{if(Math.abs(d)<mx*.12)return;const s=Math.sign(d);if(was&&s!==was)n++;was=s;});return n;};
 let seen=0;
@@ -7543,17 +7543,17 @@ const at=(i,j)=>i*(NH+1)+j,X=k=>P.getX(k),Y=k=>P.getY(k),Z=k=>P.getZ(k),hyp=(a,b
 o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox,br=kd==='square'?bb.max.x-bb.min.x:Math.max(bb.max.x-bb.min.x,bb.max.y-bb.min.y),h=bb.max.y-bb.min.y;
 const nm=`${kd} sail at x ${((bb.min.x + bb.max.x) / 2 + o.getWorldPosition(new THREE.Vector3()).x).toFixed(1)}, head ${(bb.max.y + o.getWorldPosition(new THREE.Vector3()).y).toFixed(1)}, ${br.toFixed(1)} m`;
 let w=0,b=0;for(const f of[.5]){const ci=[];for(let i=0;i<=NW;i++)ci.push(Z(at(i,Math.round(NH*f))));const cj=[];for(let j=0;j<=NH;j++)cj.push(Z(at(Math.round(NW*f),j)));w=Math.max(w,cub(ci),cub(cj));b=Math.max(b,bends(ci),bends(cj));}
-if(o.userData.drape&&o.userData.drape.length){ }
+if(o.userData.drape&&o.userData.drape.length){}
 else if(b>5)say(v.id,'a sail striped with creases',`${nm}: ${b} bends on a middle line of the cloth, ${(w / br * 100).toFixed(2)} per cent of it off a cubic`);
-let area=0;const I=o.geometry.index.array;for(let k=0;k<I.length;k+=3){const[a,q,c]=[I[k],I[k+1],I[k+2]];area+=Math.abs((U.getX(q)-U.getX(a))*(U.getY(c)-U.getY(a))-(U.getX(c)-U.getX(a))*(U.getY(q)-U.getY(a))) / 2;}
+let area=0;const I=o.geometry.index.array;for(let k=0;k<I.length;k+=3){const[a,q,c]=[I[k],I[k+1],I[k+2]];area+=Math.abs((U.getX(q)-U.getX(a))*(U.getY(c)-U.getY(a))-(U.getX(c)-U.getX(a))*(U.getY(q)-U.getY(a)))/2;}
 if(area<.5)say(v.id,'a sail whose cloth has one coordinate',`${nm}: its texture coordinates cover ${area.toFixed(3)} of the square`);
 if(kd==='tri'&&!(o.userData.held||[]).includes('foot')){const z0=[];for(let k=0;k<P.count;k++)if(U.getX(k)<1e-4)z0.push(k);let m=0;for(const k of z0)m=Math.max(m,hyp(k,z0[0]));
 if(m>.05)say(v.id,'a sail seamed across its leech',`${nm}: the cloths are counted from an edge ${m.toFixed(1)} m long, and they start at the tack`);}
 if(kd==='square'){let m=0;for(let i=0;i<=NW;i++)m=Math.max(m,Math.abs(Z(at(i,0))));if(m>.03)say(v.id,'a square sail whose head is off its yard',`${nm}: ${m.toFixed(2)} m before it`);
-for(const i of[0,NW]){const f=-(Z(at(i,NH / 2))-(Z(at(i,0))+Z(at(i,NH))) / 2);if(f<.012*br)say(v.id,'a square sail with its leech in the plane of its yard',`${nm}: ${f.toFixed(2)} m forward at mid leech`);}}});
+for(const i of[0,NW]){const f=-(Z(at(i,NH/2))-(Z(at(i,0))+Z(at(i,NH)))/2);if(f<.012*br)say(v.id,'a square sail with its leech in the plane of its yard',`${nm}: ${f.toFixed(2)} m forward at mid leech`);}}});
 if(!H.iron)g.traverse(o=>{if(!o.isMesh||!o.userData.slung||!o.geometry.parameters||!o.geometry.parameters.height)return;
-const P=o.geometry.attributes.position,L=o.geometry.parameters.height,r={};for(let k=0;k<P.count;k++){const q=Math.round(Math.abs(P.getY(k)) / (L / 2)*4);r[q]=Math.max(r[q]||0,Math.hypot(P.getX(k),P.getZ(k)));}
-for(const[q,k]of[[1,30 / 31],[2,7 / 8],[3,7 / 10],[4,3 / 7]])if(!(r[0]>0)||Math.abs(r[q] / r[0]-k)>.01){say(v.id,"a yard off Steel's quarters",`yard ${L.toFixed(1)} m at x ${o.userData.slung.mastX}: ${(r[q] / r[0]).toFixed(3)} of its slings at quarter ${q}, p. 46 gives ${k.toFixed(3)}`);break;}});
+const P=o.geometry.attributes.position,L=o.geometry.parameters.height,r={};for(let k=0;k<P.count;k++){const q=Math.round(Math.abs(P.getY(k))/(L/2)*4);r[q]=Math.max(r[q]||0,Math.hypot(P.getX(k),P.getZ(k)));}
+for(const[q,k]of[[1,30/31],[2,7/8],[3,7/10],[4,3/7]])if(!(r[0]>0)||Math.abs(r[q]/ r[0]-k)>.01){say(v.id,"a yard off Steel's quarters",`yard ${L.toFixed(1)} m at x ${o.userData.slung.mastX}: ${(r[q] / r[0]).toFixed(3)} of its slings at quarter ${q}, p. 46 gives ${k.toFixed(3)}`);break;}});
 }
 {
 const bad=new Map();let seen=0;
@@ -7576,7 +7576,7 @@ for(const k of bad.keys())say(v.id,'the shadow map',k);
 {
 g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),st={},cl=[],V=new THREE.Vector3();
 g.traverse(o=>{if(!o.isMesh)return;if(o.userData.standingStay)st[o.userData.standingStay.name]=o.userData.standingStay;if(o.userData.staysailStay)st[o.userData.staysailStay.name]=o.userData.staysailStay;if(o.userData.staysailOn&&!o.userData.staysailOn.head)cl.push(o);
-if(H.sparTable&&o.userData.staysail){const F=o.userData.staysail,A=o.geometry.attributes.position,b=new THREE.Box3().setFromObject(o),run=b.max.x-b.min.x;if((F.hiY-F.loY) / run<.35)say(v.id,'a staysail on a stay too flat to set it',`mast ${F.mi}, staysail ${F.k}: ${((F.hiY - F.loY) / run).toFixed(2)} m in the metre`);}});
+if(H.sparTable&&o.userData.staysail){const F=o.userData.staysail,A=o.geometry.attributes.position,b=new THREE.Box3().setFromObject(o),run=b.max.x-b.min.x;if((F.hiY-F.loY)/ run<.35)say(v.id,'a staysail on a stay too flat to set it',`mast ${F.mi}, staysail ${F.k}: ${((F.hiY - F.loY) / run).toFixed(2)} m in the metre`);}});
 (H.masts||[]).forEach((mk,mi)=>(mk.staysailOn||[]).forEach((nm,k)=>{
 const o=cl.find(c=>c.userData.staysailOn.mi===mi&&c.userData.staysailOn.k===k),s=st[nm];
 if(!o||!s){say(v.id,'a staysail of the record not bent to its stay',`mast ${mi}, ${nm}: ${!s ? 'no such stay built' : 'no cloth built'}`);return;}
@@ -7585,7 +7585,7 @@ const a=o.geometry.attributes.position;for(let i=0;i<a.count;i++)P.push(new THRE
 const near=P.filter(p=>L.closestPointToPoint(p,true,Q).distanceTo(p)<.2),ts=near.map(p=>L.closestPointToPointParameter(p,true)),lo=Math.min(...ts),hi=Math.max(...ts);
 const need=H.staysails?.45:.6;
 if(!near.length||hi-lo<need)say(v.id,'a staysail hanging off its stay',`mast ${mi}, ${nm}: ${near.length ? ((hi - lo) * 100).toFixed(0) + '% of the stay' : 'none of the cloth'} lies along the rope`);
-if((A.y-B.y) / Math.hypot(A.x-B.x,A.z-B.z)<.35)say(v.id,'a staysail on a stay too flat to set it',`mast ${mi}, ${nm}`);
+if((A.y-B.y)/ Math.hypot(A.x-B.x,A.z-B.z)<.35)say(v.id,'a staysail on a stay too flat to set it',`mast ${mi}, ${nm}`);
 }));
 }
 {
@@ -7612,8 +7612,8 @@ if(hit)say(v.id,'a lateen heel under a deck',`${at}: a deck stands ${hit.distanc
 if(loH.y<o.userData.heelOn.deckY-.02)say(v.id,'a lateen heel under the deck it is bowsed onto',`${at}: that deck is at y ${o.userData.heelOn.deckY}`);
 });
 for(const b of bars){
-const h=b.geometry.parameters.height,P0=new THREE.Vector3(0,-h / 2,0).applyMatrix4(b.matrixWorld).applyMatrix4(invG),
-P1=new THREE.Vector3(0,h / 2,0).applyMatrix4(b.matrixWorld).applyMatrix4(invG);
+const h=b.geometry.parameters.height,P0=new THREE.Vector3(0,-h/2,0).applyMatrix4(b.matrixWorld).applyMatrix4(invG),
+P1=new THREE.Vector3(0,h/2,0).applyMatrix4(b.matrixWorld).applyMatrix4(invG);
 if(Math.abs(P0.y-P1.y)>.2*h)continue;
 if(!(Math.sign(P0.z)!==Math.sign(P1.z)&&Math.abs(P0.z)>.5&&Math.abs(P1.z)>.5))continue;
 if(Math.abs(P0.x-P1.x)>.05)say(v.id,'a rail askew across a deck end',`${b.parent && b.parent.userData.part ? b.parent.userData.part.name : '?'}: ends at x ${P0.x.toFixed(2)} and ${P1.x.toFixed(2)}`);
@@ -7695,7 +7695,7 @@ if(ends.length===1&&Math.abs(cv.y-yLo)>.05)say(v.id,'an island cover at the wron
 let out=0,worst=0;
 for(const q of mainPts){
 if(q.x<cv.x0||q.x>cv.x1||q.y>cv.y-.05)continue;
-const t=(q.x-cv.x0) / Math.max(cv.x1-cv.x0,1e-3)*7,k=Math.min(6,Math.floor(t));
+const t=(q.x-cv.x0)/ Math.max(cv.x1-cv.x0,1e-3)*7,k=Math.min(6,Math.floor(t));
 const hw=cv.hw[k]+(cv.hw[k+1]-cv.hw[k])*(t-k);
 if(Math.abs(q.z)>hw+.01){out++;worst=Math.max(worst,Math.abs(q.z)-hw);}
 }
@@ -7712,11 +7712,11 @@ const HS=SHIPS_HULL.hullSurface(H),xAtU=u=>(u-.5)*H.lwl+HS.rake(u);
 let worst=0,at=null,lowRail=Infinity,n=0;
 for(const q of ptsI(dm)){
 let a=0,b=1;
-for(let j=0;j<30;j++){const m=(a+b) / 2;if(xAtU(m)<q.x)a=m;else b=m;}
-const u=(a+b) / 2;
+for(let j=0;j<30;j++){const m=(a+b)/2;if(xAtU(m)<q.x)a=m;else b=m;}
+const u=(a+b)/2;
 if((isl.u[0]<=0&&u<.02)||(isl.u[1]>=1&&u>.98)||u<isl.u[0]-1e-3||u>isl.u[1]+1e-3)continue;
 const uc=Math.min(isl.u[1],Math.max(isl.u[0],u));
-const want=HS.deck(uc)+o[0]+(o[1]-o[0])*(uc-isl.u[0]) / Math.max(1e-6,isl.u[1]-isl.u[0]);
+const want=HS.deck(uc)+o[0]+(o[1]-o[0])*(uc-isl.u[0])/ Math.max(1e-6,isl.u[1]-isl.u[0]);
 n++;
 if(Math.abs(q.y-want)>worst){worst=Math.abs(q.y-want);at=[uc,q.y,want];}
 lowRail=Math.min(lowRail,HS.islandTop(uc)-q.y);
@@ -7747,12 +7747,12 @@ rd.forEach((q,i)=>{
 const sill=HSp.islandDeck(q.u)+P.sillM,cap=HSp.islandTop(q.u)-(P.capM||0);
 if(Math.abs(q.sill-sill)>.01)say(v.id,'an island port sill off its record',`${isl.name} port ${i + 1} at u ${q.u}: sill ${q.sill} m, the record puts it at ${sill.toFixed(3)}`);
 if(q.head>cap+.005)say(v.id,'an island port through its barricade top',`${isl.name} port ${i + 1}: head ${q.head} m, the top less capM is ${cap.toFixed(3)}`);
-if(q.head<q.sill+P.hM / 2)say(v.id,'an island port cut away',`${isl.name} port ${i + 1}: ${(q.head - q.sill).toFixed(2)} m deep against the record's ${P.hM}`);
+if(q.head<q.sill+P.hM/2)say(v.id,'an island port cut away',`${isl.name} port ${i + 1}: ${(q.head - q.sill).toFixed(2)} m deep against the record's ${P.hM}`);
 if(i&&xAtP(q.u)-xAtP(rd[i-1].u)<P.wM)say(v.id,'island ports overlapping',`${isl.name} ports ${i} and ${i + 1}`);
 const x=xAtP(q.u);
-for(const b of storeys)if(x+P.wM / 2>b.min.x&&x-P.wM / 2<b.max.x&&q.head>b.min.y&&q.sill<b.max.y)
+for(const b of storeys)if(x+P.wM/2>b.min.x&&x-P.wM/2<b.max.x&&q.head>b.min.y&&q.sill<b.max.y)
 say(v.id,'an island port behind a quarter gallery',`${isl.name} port ${i + 1} at x ${x.toFixed(2)}, a storey over x ${b.min.x.toFixed(2)}-${b.max.x.toFixed(2)}`);
-const mine=guns.filter(gp=>Math.abs(gp.x-x)<P.wM / 2);
+const mine=guns.filter(gp=>Math.abs(gp.x-x)<P.wM/2);
 if(mine.length!==2)say(v.id,'an island port without its two guns',`${isl.name} port ${i + 1} at x ${x.toFixed(2)}: ${mine.length} barrel(s)`);
 const half=Math.abs(SHIPS_HULL.surfacePoint(H,HSp,q.u,1.0)[2]);
 for(const gp of mine)if(gp.y<q.sill||gp.y>q.head||Math.abs(gp.z)>half||Math.abs(gp.z)<half-1.5)
@@ -7769,15 +7769,15 @@ if(H.gunDecks||(H.islands&&H.islands.list&&H.islands.list.some(i=>i.ports))){
 const HSg=SHIPS_HULL.hullSurface(H);g.updateMatrixWorld(true);
 const invG=new THREE.Matrix4().copy(g.matrixWorld).invert();
 const ptAt=(u,y)=>{let a=0,b=1;if(SHIPS_HULL.surfacePoint(H,HSg,u,1)[1]<=y)return SHIPS_HULL.surfacePoint(H,HSg,u,1);
-for(let i=0;i<26;i++){const m=(a+b) / 2;if(SHIPS_HULL.surfacePoint(H,HSg,u,m)[1]<y)a=m;else b=m;}
-return SHIPS_HULL.surfacePoint(H,HSg,u,(a+b) / 2);};
+for(let i=0;i<26;i++){const m=(a+b)/2;if(SHIPS_HULL.surfacePoint(H,HSg,u,m)[1]<y)a=m;else b=m;}
+return SHIPS_HULL.surfacePoint(H,HSg,u,(a+b)/2);};
 const faceAt=(u,y)=>Math.abs(ptAt(u,y)[2]);
-const uOfXY=(x,y)=>{let a=0,b=1;for(let i=0;i<24;i++){const m=(a+b) / 2;if(ptAt(m,y)[0]<x)a=m;else b=m;}return(a+b) / 2;};
+const uOfXY=(x,y)=>{let a=0,b=1;for(let i=0;i<24;i++){const m=(a+b)/2;if(ptAt(m,y)[0]<x)a=m;else b=m;}return(a+b)/2;};
 const box=o=>new THREE.Box3().setFromObject(o).applyMatrix4(invG);
 const guns=[],cars=[],bad={};
 const note=(k,ex)=>{if(!bad[k])bad[k]={n:0,ex};bad[k].n++;};
 const xAtG=u=>(u-.5)*H.lwl+HSg.rake(u);
-const uOfX=x=>{let a=0,b=1;for(let i=0;i<30;i++){const m=(a+b) / 2;if(xAtG(m)<x)a=m;else b=m;}return(a+b) / 2;};
+const uOfX=x=>{let a=0,b=1;for(let i=0;i<30;i++){const m=(a+b)/2;if(xAtG(m)<x)a=m;else b=m;}return(a+b)/2;};
 g.traverse(o=>{if(!o.isMesh)return;let key=null;
 for(let pp=o;pp&&!key;pp=pp.parent)key=pp.userData&&pp.userData.part&&pp.userData.part.key;
 if((key==='gun'&&H.gunDecks)||key==='islandGun')if(o.geometry.type==='CylinderGeometry'||o.geometry.type==='LatheGeometry')guns.push([o,key==='islandGun']);
@@ -7793,31 +7793,31 @@ let nCarried=0;
 for(const[o,isl]of guns){
 const gRec=H.guns&&(isl?H.guns.islands:(H.guns.tiers||[])[(o.userData.tierGun||{}).deck]);
 if(gRec&&o.geometry.type==='LatheGeometry'){const Q=o.geometry.parameters.points,rm=Math.max(...Q.map(q=>q.x)),y0=Math.min(...Q.filter(q=>q.x>=.98*rm).map(q=>q.y));
-const ln=Math.max(...Q.map(q=>q.y))-y0,bore=2*Q[Q.length-2].x,want=.1016*Math.cbrt(gRec.lb / 9)*1.05;
+const ln=Math.max(...Q.map(q=>q.y))-y0,bore=2*Q[Q.length-2].x,want=.1016*Math.cbrt(gRec.lb/9)*1.05;
 if(Math.abs(ln-gRec.lenM)>.005||Math.abs(bore-want)>.001)note('a gun off its record',`${isl ? 'island' : 'tier'}: ${ln.toFixed(3)} m, bore ${bore.toFixed(4)}; a ${gRec.lb}-pounder is ${gRec.lenM} m, bore ${want.toFixed(4)}`);}
 const GP=o.geometry.type==='LatheGeometry'?o.geometry.parameters.points:null;
 const gRmax=GP?Math.max(...GP.map(q=>q.x)):0,gBase=GP?Math.min(...GP.filter(q=>q.x>=.98*gRmax).map(q=>q.y)):0;
 const b=box(o),len=GP?Math.max(...GP.map(q=>q.y))-gBase:o.geometry.parameters.height,sg=Math.sign(b.max.z+b.min.z);
-const yC=(b.min.y+b.max.y) / 2,gi={u:isl?uOfX((b.min.x+b.max.x) / 2):uOfXY((b.min.x+b.max.x) / 2,yC)};
+const yC=(b.min.y+b.max.y)/2,gi={u:isl?uOfX((b.min.x+b.max.x)/2):uOfXY((b.min.x+b.max.x)/2,yC)};
 const face=isl?Math.abs(SHIPS_HULL.surfacePoint(H,HSg,gi.u,1)[2]):faceAt(gi.u,yC);
-const outer=sg>0?b.max.z:-b.min.z,breech=outer-len,f=(outer-face) / len;
+const outer=sg>0?b.max.z:-b.min.z,breech=outer-len,f=(outer-face)/ len;
 const tag=(isl?'island':'tier')+` gun at u ${gi.u.toFixed(3)} side ${sg}`;
 if(!(f>=.28&&f<=.40))note('a gun not a third outboard',`${tag}: ${(f * 100).toFixed(0)}% of the barrel outboard of the face`);
 const tip=new THREE.Vector3(0,1,0).transformDirection(o.matrixWorld).transformDirection(invG);
 const muzzleUp=GP?gBase<0:(o.geometry.parameters&&o.geometry.parameters.radiusTop<o.geometry.parameters.radiusBottom);
 if(muzzleUp&&Math.sign(tip.z)!==sg)
 note('a gun with its muzzle inboard',tag);
-const r0=GP?gRmax*1.643 / 1.787:(b.max.y-b.min.y) / 2;
+const r0=GP?gRmax*1.643/1.787:(b.max.y-b.min.y)/2;
 if(!isl&&!(yC-r0>HSg.deck(gi.u)))continue;
 nCarried++;
-const xC=(b.min.x+b.max.x) / 2;
-const mine=cars.filter(([m,cb])=>Math.abs((cb.min.x+cb.max.x) / 2-xC)<.3&&Math.sign(cb.max.z+cb.min.z)===sg);
+const xC=(b.min.x+b.max.x)/2;
+const mine=cars.filter(([m,cb])=>Math.abs((cb.min.x+cb.max.x)/2-xC)<.3&&Math.sign(cb.max.z+cb.min.z)===sg);
 if(mine.length!==1){note('a gun over its deck without one carriage',`${tag}: ${mine.length} carriage(s)`);continue;}
 const cb=mine[0][1],cmT=mine[0][0],taT=cmT.geometry.attributes.position,McT=new THREE.Matrix4().multiplyMatrices(invG,cmT.matrixWorld),pT=new THREE.Vector3();
 let deck=isl?HSg.islandDeck(gi.u):HSg.deck(gi.u);
 {const lows=[null,null];
 for(let j=0;j<taT.count;j++){pT.fromBufferAttribute(taT,j).applyMatrix4(McT);const tt=Math.abs(pT.z)-breech;
-const w=tt>len*3 / 7-.35?0:Math.abs(tt)<.3?1:-1;if(w<0)continue;
+const w=tt>len*3/7-.35?0:Math.abs(tt)<.3?1:-1;if(w<0)continue;
 if(!lows[w]||pT.y<lows[w].y)lows[w]=pT.clone();}
 lows.forEach((p,w)=>{if(!p)return note('a carriage without its trucks',tag);
 const yD=deckUnder(p,isl);if(yD===null)return note('a truck with no deck under it',tag);
@@ -7831,15 +7831,15 @@ if(GP){if(Math.abs(cIn-(breech-casc))>.01)note('a carriage not run back to the b
 else if(cIn-breech>.25||cIn<breech-.005)note('a breech off its carriage',`${tag}: carriage's inboard end ${cIn.toFixed(2)}, the breech ${breech.toFixed(2)}`);
 if(GP){
 const cm=mine[0][0],ca=cm.geometry.attributes.position,Mc=new THREE.Matrix4().multiplyMatrices(invG,cm.matrixWorld),pv=new THREE.Vector3();
-const bore=2*GP[GP.length-2].x,shot=bore*20 / 21,tTr=len*3 / 7;
+const bore=2*GP[GP.length-2].x,shot=bore*20/21,tTr=len*3/7;
 const R2m=Math.max(...GP.filter(q=>q.y>=gBase+tTr+.7*bore&&q.y<=gBase+tTr+1.05*bore).map(q=>q.x));
 const V=[];
 for(let j=0;j<ca.count;j++){pv.fromBufferAttribute(ca,j).applyMatrix4(Mc);V.push([Math.abs(pv.x-xC),pv.y,Math.abs(pv.z)-breech]);}
 const band=V.filter(w=>w[1]>yC-.12&&w[1]<yC+.01&&w[0]>.02&&Math.abs(w[2]-tTr)>.6*bore);
 const dmin=Math.min(...band.map(w=>w[0]));
-const fit=pts=>{const n=pts.length,mt=pts.reduce((a,w)=>a+w[2],0) / n,md=pts.reduce((a,w)=>a+w[0],0) / n;
+const fit=pts=>{const n=pts.length,mt=pts.reduce((a,w)=>a+w[2],0)/ n,md=pts.reduce((a,w)=>a+w[0],0)/ n;
 let sxy=0,sxx=0;for(const w of pts){sxy+=(w[2]-mt)*(w[0]-md);sxx+=(w[2]-mt)**2;}
-const b1=sxx>1e-9?sxy / sxx:0;return t=>md+b1*(t-mt);};
+const b1=sxx>1e-9?sxy/ sxx:0;return t=>md+b1*(t-mt);};
 const inner=band.filter(w=>w[0]<dmin+.5*bore),outer=band.filter(w=>w[0]>dmin+.5*bore&&w[0]<dmin+1.5*bore);
 const tagC=`${tag} carriage`;
 if(inner.length<2||outer.length<2)note('a carriage whose side pieces cannot be read',`${tagC}: ${inner.length} inner, ${outer.length} outer vertices`);
@@ -7855,12 +7855,12 @@ const foreLow=Math.min(...V.filter(w=>inCheek(w)&&w[2]>tF-.003).map(w=>w[1]));
 const rear=V.filter(w=>inCheek(w)&&w[2]<tR+.003),hRear=Math.max(...rear.map(w=>w[1]))-Math.min(...rear.map(w=>w[1]));
 const hFore=top-foreLow,rec=cm.userData.carriage&&cm.userData.carriage.muller;
 const truckFront=V.filter(w=>!inCheek(w)&&w[2]>tF-.003&&w[1]<yC-.6*bore);
-const RFm=truckFront.length?truckFront.reduce((a,w)=>a+w[1],0) / truckFront.length-deck:NaN;
+const RFm=truckFront.length?truckFront.reduce((a,w)=>a+w[1],0)/ truckFront.length-deck:NaN;
 const excused=rec&&rec.contested&&Math.abs(rec.hFore-hFore)<.005&&
 Math.abs(RFm-shot)<.004&&hFore<4.5*shot;
 if(Math.abs(hFore-4.5*shot)>.005&&!excused)
 note('side pieces not 4.5 shot high before',`${tagC}: ${hFore.toFixed(3)} against ${(4.5 * shot).toFixed(3)}, the fore truck ${RFm.toFixed(3)} in radius${rec && rec.contested ? ' (the record calls it contested: ' + rec.contested + ')' : ''}`);
-if(Math.abs(hRear-hFore / 2)>.005)note('side pieces not half as high behind',`${tagC}: ${hRear.toFixed(3)} behind, ${hFore.toFixed(3)} before`);
+if(Math.abs(hRear-hFore/2)>.005)note('side pieces not half as high behind',`${tagC}: ${hRear.toFixed(3)} behind, ${hFore.toFixed(3)} before`);
 if(rec&&rec.contested)note('a carriage stretched to its port (contested, a read)',`${tagC}: ${rec.contested}`);
 const ud=o.userData.tierGun||o.userData.islandGun||{};
 let port=null;
@@ -7877,7 +7877,7 @@ if(!port)note('a gun whose port cannot be read',tag);
 else{
 const yF=gBase+(face-breech);let rF=0;
 for(let k=0;k+1<GP.length;k++){const A=GP[k],B=GP[k+1];
-if(B.y>A.y&&yF>=A.y&&yF<=B.y)rF=Math.max(rF,A.x+(B.x-A.x)*(yF-A.y) / (B.y-A.y));}
+if(B.y>A.y&&yF>=A.y&&yF<=B.y)rF=Math.max(rF,A.x+(B.x-A.x)*(yF-A.y)/(B.y-A.y));}
 const fLo=yC-rF,fHi=yC+rF;
 if(!(rF>0)||fLo<port.sill-.003||fHi>port.head+.003)
 note('a gun not inside its port',`${tag}: barrel ${fLo.toFixed(3)}-${fHi.toFixed(3)} at the face, the port ${port.sill.toFixed(3)}-${port.head.toFixed(3)}`);
@@ -7885,8 +7885,8 @@ if(!isl){
 const yUnder=Math.min(...rear.map(w=>w[1])),axTop=yUnder+.625*shot;
 const yT=gBase+tTr,aft=GP.filter(q=>q.y>=gBase-.1524&&q.y<=gBase+.1524),fwd=GP.filter(q=>q.y>yT);
 const dep=th=>Math.max(...aft.map(q=>(yT-q.y)*Math.sin(th)+q.x*Math.cos(th)));
-let a0=0,b0=.8;for(let k=0;k<40;k++){const m=(a0+b0) / 2;if(dep(m)<yC-axTop)a0=m;else b0=m;}
-const th=(a0+b0) / 2,rise=Math.max(...fwd.map(q=>(q.y-yT)*Math.sin(th)+q.x*Math.cos(th)));
+let a0=0,b0=.8;for(let k=0;k<40;k++){const m=(a0+b0)/2;if(dep(m)<yC-axTop)a0=m;else b0=m;}
+const th=(a0+b0)/2,rise=Math.max(...fwd.map(q=>(q.y-yT)*Math.sin(th)+q.x*Math.cos(th)));
 if(Math.abs(yC+rise-port.head)>.010)
 note('a gun not laid from its port\'s head (Muller, housed)',`${tag}: housed at ${(th * 180 / Math.PI).toFixed(1)} deg its muzzle stands ${(yC + rise).toFixed(3)}, the port's head ${port.head.toFixed(3)}`);
 }else{
@@ -7905,7 +7905,7 @@ for(const[m,cb]of cars){const K=m.userData.carriage||{},onIsl=K.yDeck>HSg.deck(u
 for(const e of[-1,1]){const near=n=>(ropes[n]||[]).filter(p=>Math.sign(p.z)===K.sgn&&(p.x-K.x)*e>0&&Math.abs(p.x-K.x)<1.66&&Math.abs(p.y-K.yAxis)<1.2&&Math.abs(p.z)<K.zFace+.2);
 const b=near('gun-breechings'),t=near('gun-tackles'),tg=`carriage at x ${K.x.toFixed(2)} side ${K.sgn}, ${e > 0 ? 'aft' : 'fore'}`;
 if(!b.length||!t.length){note('a gun without its breeching or tackle',`${tg}: ${b.length} and ${t.length} vertices`);continue;}
-const neck=new THREE.Vector3(K.x,K.yAxis,K.sgn*(K.zFace-K.len*2 / 3-1.02*K.c)),dn=Math.min(...b.map(p=>p.distanceTo(neck)));
+const neck=new THREE.Vector3(K.x,K.yAxis,K.sgn*(K.zFace-K.len*2/3-1.02*K.c)),dn=Math.min(...b.map(p=>p.distanceTo(neck)));
 if(dn>.12)note('a breeching off its gun\'s button',`${tg}: ${dn.toFixed(3)} m`);
 const out=b.reduce((q,p)=>Math.abs(p.z)>Math.abs(q.z)?p:q,b[0]);
 const skin=onIsl?Math.abs(SHIPS_HULL.surfacePoint(H,HSg,uOfX(out.x),1)[2]):faceAt(uOfXY(out.x,out.y),out.y);
@@ -7933,29 +7933,29 @@ if(key!=='mast')return;
 const a=o.geometry.attributes.position,M=new THREE.Matrix4().multiplyMatrices(invP,o.matrixWorld),V=[];
 for(let j=0;j<a.count;j++){vv.fromBufferAttribute(a,j).applyMatrix4(M);V.push([vv.x,vv.y]);}
 const lo=Math.min(...V.map(q=>q[1])),ring=V.filter(q=>q[1]<lo+.05);
-const xf=ring.reduce((s2,q)=>s2+q[0],0) / ring.length;
-if(lo<HSp.deck(Math.min(1,Math.max(0,xf / H.lwl+.5)))+1.5)mastX.push(xf);});
+const xf=ring.reduce((s2,q)=>s2+q[0],0)/ ring.length;
+if(lo<HSp.deck(Math.min(1,Math.max(0,xf/ H.lwl+.5)))+1.5)mastX.push(xf);});
 mastX.sort((a,b)=>a-b);
 for(let d=0;d+1<H.tierPorts.length;d++){const A=H.tierPorts[d],C=H.tierPorts[d+1];
 if(!A||!C||!(A.foreM>0)||!(C.foreM>0)||Math.abs(A.wM+A.clearM-C.wM-C.clearM)>.01)continue;
-const cx=q=>{const o=[];for(let i=0;i<nRec;i++){const P=U.uRecPort.value[i],V=U.uRecPortV&&U.uRecPortV.value[i];if(Math.round(P.z)===q&&V)o.push((SHIPS_HULL.surfacePoint(H,HSp,P.x,(V.x+V.y) / 2)[0]+SHIPS_HULL.surfacePoint(H,HSp,P.y,(V.x+V.y) / 2)[0]) / 2);}return o.sort((a,b)=>a-b);};
-const lo=cx(d),up=cx(d+1),off=lo.filter(x=>{const k=up.findIndex(y=>y>x);return k<1||Math.abs((up[k]+up[k-1]) / 2-x)>.02;});
+const cx=q=>{const o=[];for(let i=0;i<nRec;i++){const P=U.uRecPort.value[i],V=U.uRecPortV&&U.uRecPortV.value[i];if(Math.round(P.z)===q&&V)o.push((SHIPS_HULL.surfacePoint(H,HSp,P.x,(V.x+V.y)/2)[0]+SHIPS_HULL.surfacePoint(H,HSp,P.y,(V.x+V.y)/2)[0])/2);}return o.sort((a,b)=>a-b);};
+const lo=cx(d),up=cx(d+1),off=lo.filter(x=>{const k=up.findIndex(y=>y>x);return k<1||Math.abs((up[k]+up[k-1])/2-x)>.02;});
 if(off.length)say(v.id,'gun-deck ports not midway between the ports above',`${off.length} of ${lo.length}, first at x ${off[0].toFixed(2)}`);}
 H.tierPorts.forEach((R,d)=>{
 if(!R||!(R.foreM>0))return;
-const vP=(U.uTierPortLo.value.getComponent(d)+U.uTierPortHi.value.getComponent(d)) / 2;
+const vP=(U.uTierPortLo.value.getComponent(d)+U.uTierPortHi.value.getComponent(d))/2;
 const xs=[],VV=U.uRecPortV?U.uRecPortV.value:null;
 if(!VV)say(v.id,'recorded ports cut at the tier\'s height',`tier ${d}: the hull material has no uRecPortV`);
 let offN=0,offW=0,offE='',inWale=0,offBand=0;
 for(let i=0;i<nRec;i++){const P=U.uRecPort.value[i];if(Math.round(P.z)!==d)continue;
-const vc=VV?(VV[i].x+VV[i].y) / 2:vP,um=(P.x+P.y) / 2;
+const vc=VV?(VV[i].x+VV[i].y)/2:vP,um=(P.x+P.y)/2;
 xs.push([SHIPS_HULL.surfacePoint(H,HSp,P.x,vc)[0],SHIPS_HULL.surfacePoint(H,HSp,P.y,vc)[0]]);
 const lo=SHIPS_HULL.surfacePoint(H,HSp,um,VV?VV[i].x:U.uTierPortLo.value.getComponent(d))[1],hi=SHIPS_HULL.surfacePoint(H,HSp,um,VV?VV[i].y:U.uTierPortHi.value.getComponent(d))[1];
 const want=HSp.deck(um)-(R.deckBelowM||0)+R.sillM,e=Math.max(Math.abs(lo-want),Math.abs(hi-lo-R.hM));
 if(e>.01){offN++;if(e>offW){offW=e;offE=`x ${(xs[xs.length - 1][0]).toFixed(2)}: sill ${lo.toFixed(3)} (Steel's ${want.toFixed(3)}), ${(hi - lo).toFixed(3)} deep (${R.hM})`;}}
 const SB=SHIPS_HULL.sideBands(H),vl=VV?VV[i].x:0,vh=VV?VV[i].y:0;
 if(VV&&H.paintBands&&(vl<SB.tiers[d].lo-1e-3||vh>SB.tiers[d].hi+1e-3))offBand++;
-if(VV&&SB.wales.some(w=>vl<w.v0+w.thick / 2-1e-3&&vh>w.v0-w.thick / 2+1e-3))inWale++;}
+if(VV&&SB.wales.some(w=>vl<w.v0+w.thick/2-1e-3&&vh>w.v0-w.thick/2+1e-3))inWale++;}
 if(offN)say(v.id,'a recorded port off Steel\'s sill or depth',`tier ${d}: ${offN} port(s), worst at ${offE}`);
 if(offBand)say(v.id,'a recorded port outside its paint band',`tier ${d}: ${offBand} port(s)`);
 if(inWale)say(v.id,'a wale across a recorded port',`tier ${d}: ${inWale} port(s)`);
@@ -7971,7 +7971,7 @@ else if(xs.length){
 const Q=H.tierPorts.find(t=>t&&t.foreM>0&&t.aftM>0&&t.nSide>0&&!t.aftOpen)||R;
 if(R.aftOpen&&!R.contested)say(v.id,'a port row that does not close, unstated',`tier ${d}`);
 const lpp=Q.foreM+Q.nSide*Q.wM+(Q.nSide-1)*Q.clearM+Q.aftM;
-const est=[mastX[0]-PP.foreMastM,mastX[1]-PP.mainMastM,mastX[2]+PP.mizzenAftM-lpp],fp=est.reduce((a,b)=>a+b,0) / 3;
+const est=[mastX[0]-PP.foreMastM,mastX[1]-PP.mainMastM,mastX[2]+PP.mizzenAftM-lpp],fp=est.reduce((a,b)=>a+b,0)/3;
 const worst=Math.max(...est.map(e=>Math.abs(e-fp)));
 if(worst>.75)say(v.id,'the masts and Steel\'s perpendiculars disagree',`estimates of the foremost perpendicular ${est.map(e => e.toFixed(2)).join(', ')}`);
 if(Math.abs(xs[0][0]-(fp+R.foreM))>.10)say(v.id,'the foremost recorded port off its station',`tier ${d}: foreside at ${xs[0][0].toFixed(3)}, Steel's ${(fp + R.foreM).toFixed(3)} on the masts as built`);
@@ -7990,8 +7990,8 @@ if(key!=='gallery'&&key!=='cathead'&&key!=='channel'&&key!=='deadeye')return;
 const a=o.geometry.attributes.position,M=new THREE.Matrix4().multiplyMatrices(invP,o.matrixWorld),q=new THREE.Vector3();
 for(let j=0;j<a.count;j++){q.fromBufferAttribute(a,j).applyMatrix4(M);
 const k=xs.findIndex(r=>q.x>r[0]+.01&&q.x<r[1]-.01);if(k<0)continue;
-const qi=U.uRecPort.value.findIndex(P=>Math.round(P.z)===d&&Math.abs(SHIPS_HULL.surfacePoint(H,HSp,(P.x+P.y) / 2,vP)[0]-(xs[k][0]+xs[k][1]) / 2)<.10),uq=qi>=0?U.uRecPort.value[qi]:null;
-const uu=uq?(uq.x+uq.y) / 2:.5;
+const qi=U.uRecPort.value.findIndex(P=>Math.round(P.z)===d&&Math.abs(SHIPS_HULL.surfacePoint(H,HSp,(P.x+P.y)/2,vP)[0]-(xs[k][0]+xs[k][1])/2)<.10),uq=qi>=0?U.uRecPort.value[qi]:null;
+const uu=uq?(uq.x+uq.y)/2:.5;
 const sill=SHIPS_HULL.surfacePoint(H,HSp,uu,uq&&VV?VV[qi].x:U.uTierPortLo.value.getComponent(d))[1],head=SHIPS_HULL.surfacePoint(H,HSp,uu,uq&&VV?VV[qi].y:U.uTierPortHi.value.getComponent(d))[1];
 const zS=Math.abs(SHIPS_HULL.surfacePoint(H,HSp,uu,vP)[2]);
 if(q.y>sill&&q.y<head&&Math.abs(q.z)>zS-.02){if(key==='cathead')overC++;else if(key==='channel'||key==='deadeye')overCh++;else if(k<xs.length-cov)over++;else covered.add(k);}}});
@@ -8014,8 +8014,8 @@ const HSl=SHIPS_HULL.hullSurface(H);g.updateMatrixWorld(true);
 const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),LM=new THREE.Matrix4().multiplyMatrices(inv,lm.matrixWorld);
 const A=lm.geometry.attributes.position,lids=[];
 for(let i=0;i+47<A.count;i+=48){const V=[];for(let j=0;j<48;j++){const q=new THREE.Vector3().fromBufferAttribute(A,i+j).applyMatrix4(LM);V.push(q);}lids.push(V);}
-const vAtL=(u,y)=>{let a=0,b=1;for(let i=0;i<30;i++){const m=(a+b) / 2;if(SHIPS_HULL.surfacePoint(H,HSl,u,m)[1]<y)a=m;else b=m;}return(a+b) / 2;};
-const skinZ=(x,y)=>{let a=.001,b=.999;for(let i=0;i<36;i++){const m=(a+b) / 2;if(SHIPS_HULL.surfacePoint(H,HSl,m,vAtL(m,y))[0]<x)a=m;else b=m;}const u=(a+b) / 2;return Math.abs(SHIPS_HULL.surfacePoint(H,HSl,u,vAtL(u,y))[2]);};
+const vAtL=(u,y)=>{let a=0,b=1;for(let i=0;i<30;i++){const m=(a+b)/2;if(SHIPS_HULL.surfacePoint(H,HSl,u,m)[1]<y)a=m;else b=m;}return(a+b)/2;};
+const skinZ=(x,y)=>{let a=.001,b=.999;for(let i=0;i<36;i++){const m=(a+b)/2;if(SHIPS_HULL.surfacePoint(H,HSl,m,vAtL(m,y))[0]<x)a=m;else b=m;}const u=(a+b)/2;return Math.abs(SHIPS_HULL.surfacePoint(H,HSl,u,vAtL(u,y))[2]);};
 let hm=null;g.traverse(n=>{if(!hm&&n.material&&n.material.uniforms&&n.material.uniforms.uRecPortV)hm=n.material;});
 const fit=[];g.traverse(o=>{if(!o.isMesh||!o.geometry.attributes.position)return;let key=null;for(let q=o;q&&!key;q=q.parent)key=q.userData&&q.userData.part&&q.userData.part.key;
 if(!/^(anchor|cathead|channel|deadeye)$/.test(key||''))return;const P=o.geometry.attributes.position,M=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);
@@ -8024,10 +8024,10 @@ const bad={},note=(k,d)=>{(bad[k]=bad[k]||[]).push(d);};
 for(const[R,d]of TL){
 const D=R.lid;if(!D.paint||!D.provenance||!D.contested)say(v.id,'a port-lid record missing its paint, provenance or contested',`tier ${d}`);
 const ports=[];if(hm)for(let i=0;i<hm.uniforms.uRecPortN.value;i++){const P=hm.uniforms.uRecPort.value[i],W=hm.uniforms.uRecPortV.value[i];if(Math.round(P.z)!==d)continue;
-const h0=SHIPS_HULL.surfacePoint(H,HSl,P.x,W.y),h1=SHIPS_HULL.surfacePoint(H,HSl,P.y,W.y);ports.push({x0:h0[0],x1:h1[0],head:SHIPS_HULL.surfacePoint(H,HSl,(P.x+P.y) / 2,W.y)[1]});}
+const h0=SHIPS_HULL.surfacePoint(H,HSl,P.x,W.y),h1=SHIPS_HULL.surfacePoint(H,HSl,P.y,W.y);ports.push({x0:h0[0],x1:h1[0],head:SHIPS_HULL.surfacePoint(H,HSl,(P.x+P.y)/2,W.y)[1]});}
 const seen=new Set();
 for(const V of lids){
-const c=V.reduce((s,q)=>s.add(q),new THREE.Vector3()).multiplyScalar(1 / V.length),k=ports.findIndex(q=>c.x>q.x0-.45&&c.x<q.x1+.45&&Math.abs(c.x-(q.x0+q.x1) / 2)<.9);
+const c=V.reduce((s,q)=>s.add(q),new THREE.Vector3()).multiplyScalar(1/ V.length),k=ports.findIndex(q=>c.x>q.x0-.45&&c.x<q.x1+.45&&Math.abs(c.x-(q.x0+q.x1)/2)<.9);
 if(k<0){note('a port lid over no port',`x ${c.x.toFixed(2)}`);continue;}
 seen.add(k+(c.z>0?'p':'s'));
 const ys=V.map(q=>q.y),lo=Math.min(...ys),end=k===0||k===ports.length-1,pt=ports[k];
@@ -8060,7 +8060,7 @@ g.traverse(o=>{if(!o.isMesh||o.userData.mast!==mi&&!(o.parent&&o.parent.userData
 let key=null;for(let pp=o;pp&&!key;pp=pp.parent)key=pp.userData&&pp.userData.part&&pp.userData.part.key;
 const M=new THREE.Matrix4().multiplyMatrices(invC,o.matrixWorld),a=o.geometry.attributes.position,q=new THREE.Vector3(),pts=[];
 for(let j=0;j<a.count;j++){q.fromBufferAttribute(a,j).applyMatrix4(M);pts.push([q.x,q.y,q.z]);}
-const zc=pts.reduce((s2,p)=>s2+p[2],0) / pts.length;if(Math.sign(zc)!==sgn)return;
+const zc=pts.reduce((s2,p)=>s2+p[2],0)/ pts.length;if(Math.sign(zc)!==sgn)return;
 if(key==='channel')ch.push({o,pts});else if(key==='deadeye')des.push(pts);});
 const side=sideOf(sgn);
 if(ch.length!==1||!ch[0].o.userData.channel||!ch[0].o.userData.channel.rec){say(v.id,'a recorded channel not drawn',`mast ${mi}, ${side}: ${ch.length} channel mesh(es), ${ch.length && ch[0].o.userData.channel ? 'recorded' : 'not recorded'}`);continue;}
@@ -8072,8 +8072,8 @@ const st=[...new Set(xs2.map(x=>x.toFixed(3)))].map(Number);
 for(const x of st){
 const at=P.filter(p=>Math.abs(p[0]-x)<1e-3);
 const top=Math.max(...at.map(p=>p[1])),zin=Math.min(...at.map(p=>Math.abs(p[2]))),zout=Math.max(...at.map(p=>Math.abs(p[2])));
-let lo=0,hi=1;for(let it=0;it<30;it++){const m=(lo+hi) / 2;if(SHIPS_HULL.surfacePoint(H,HSc,m,1)[0]<x)lo=m;else hi=m;}
-const sk=SHIPS_HULL.surfacePoint(H,HSc,(lo+hi) / 2,1);
+let lo=0,hi=1;for(let it=0;it<30;it++){const m=(lo+hi)/2;if(SHIPS_HULL.surfacePoint(H,HSc,m,1)[0]<x)lo=m;else hi=m;}
+const sk=SHIPS_HULL.surfacePoint(H,HSc,(lo+hi)/2,1);
 worstY=Math.max(worstY,Math.abs(top-sk[1]-R.thickInM));
 worstW=Math.max(worstW,Math.abs((zout-Math.abs(sk[2]))-R.breadthM));
 }
@@ -8096,41 +8096,41 @@ const P=o.geometry.parameters.points.map(q=>[q.x,q.y]);
 const yMouth=Math.max(...P.map(q=>q[1]));
 let iB=-1;for(let i=P.length-1;i>0;i--)if(P[i][1]<P[i-1][1]-1e-6){iB=i;break;}
 if(iB<0){note('a great gun with no bore',`${key}`);return;}
-const rBore=P[iB][0],c=2*rBore,depth=(yMouth-P[iB][1]) / c;
+const rBore=P[iB][0],c=2*rBore,depth=(yMouth-P[iB][1])/ c;
 if(!(depth>=2))note('a great gun bored too shallow',`${key}: ${depth.toFixed(1)} calibres`);
 const rMax=Math.max(...P.map(q=>q[0])),yBase=Math.min(...P.filter(q=>q[0]>=.98*rMax).map(q=>q[1]));
-const Lc=(yMouth-yBase) / c,at=xc=>{const y=yBase+xc*c;let best=0;
+const Lc=(yMouth-yBase)/ c,at=xc=>{const y=yBase+xc*c;let best=0;
 for(let i=0;i+1<P.length;i++){const[ra,ya]=P[i],[rb,yb]=P[i+1];
-if(yb>ya&&y>=ya&&y<=yb)best=Math.max(best,ra+(rb-ra)*(y-ya) / (yb-ya));}
-return best / c;};
-const R=t=>.5+t / 14,x1=Lc*2 / 7,x2=Lc*3 / 7+1,ring2=R(12.5)+.05,xm=Lc-2*ring2;
-const lin=(x,xa,ra,xb,rb)=>ra+(rb-ra)*(x-xa) / (xb-xa);
+if(yb>ya&&y>=ya&&y<=yb)best=Math.max(best,ra+(rb-ra)*(y-ya)/(yb-ya));}
+return best/ c;};
+const R=t=>.5+t/14,x1=Lc*2/7,x2=Lc*3/7+1,ring2=R(12.5)+.05,xm=Lc-2*ring2;
+const lin=(x,xa,ra,xb,rb)=>ra+(rb-ra)*(x-xa)/(xb-xa);
 const stations=[
-['the vent field\'s start',.7,R(16)-(R(16)-R(14.5))*.08 / (x1-.62)],
-['0.3 behind the first reinforce\'s end',x1-.3,R(14.5)+(R(16)-R(14.5))*.3 / (x1-.62)],
-['midway down the second reinforce',(x1+x2) / 2,(R(13.5)+R(12.5)) / 2],
+['the vent field\'s start',.7,R(16)-(R(16)-R(14.5))*.08/(x1-.62)],
+['0.3 behind the first reinforce\'s end',x1-.3,R(14.5)+(R(16)-R(14.5))*.3/(x1-.62)],
+['midway down the second reinforce',(x1+x2)/2,(R(13.5)+R(12.5))/2],
 ['0.35 into the chase',x2+.35,lin(x2+.35,x2+.26,R(11.5),xm,R(8))],
 ['0.5 behind the muzzle astragal',xm-.5,lin(xm-.5,x2+.26,R(11.5),xm,R(8))],
 ['the muzzle\'s swelling',Lc-.45,ring2]];
 for(const[nm,xc,want]of stations){const got=at(xc);
 if(Math.abs(got-want)>.04)note('a great gun off Armstrong\'s metal',`${key}, ${nm}: ${got.toFixed(3)} calibres, the rule ${want.toFixed(3)}`);}
-const r1=at(x1-.1),r2=at(x2-.1),baseTop=at(.13),onLine=r1+(r1-r2)*(x1-.1-.13) / (x2-x1);
+const r1=at(x1-.1),r2=at(x2-.1),baseTop=at(.13),onLine=r1+(r1-r2)*(x1-.1-.13)/(x2-x1);
 if(Math.abs(baseTop-onLine)>.03)note('a base ring off the rings\' line',`${key}: ${baseTop.toFixed(3)}, the line ${onLine.toFixed(3)} calibres`);
-const casc=(yBase-Math.min(...P.map(q=>q[1]))) / c;
+const casc=(yBase-Math.min(...P.map(q=>q[1])))/ c;
 if(Math.abs(casc-2.25)>.05)note('a cascabel off Armstrong\'s length',`${key}: ${casc.toFixed(2)} calibres`);
 });
 for(const[k,{n,ex}]of Object.entries(bad))say(v.id,k,`${n} case(s), e.g. ${ex}`);
 }
 g.traverse(bm=>{if(!bm.userData||!bm.userData.skidBoat)return;
 g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),bb=new THREE.Box3().setFromObject(bm).applyMatrix4(inv);
-const down=new THREE.Vector3(0,-1,0).transformDirection(g.matrixWorld),Lb=bb.max.x-bb.min.x,Bb=bb.max.z-bb.min.z,zc=(bb.max.z+bb.min.z) / 2;
+const down=new THREE.Vector3(0,-1,0).transformDirection(g.matrixWorld),Lb=bb.max.x-bb.min.x,Bb=bb.max.z-bb.min.z,zc=(bb.max.z+bb.min.z)/2;
 let miss=0,n=0;
 for(let i=0;i<7;i++)for(const w of[-.5,0,.5]){const o=new THREE.Vector3(bb.min.x+Lb*(.2+.1*i),bb.max.y+.5,zc+w*.55*Bb).applyMatrix4(g.matrixWorld);n++;
 if(!new THREE.Raycaster(o,down).intersectObject(bm,true).length)miss++;}
 if(miss)say(v.id,'a boat you can see through',`${miss} of ${n} rays from above pass through the skid boat`);
 const th=bm.children.filter(c=>c.name==='boat-thwart');
 if(th.length<3)say(v.id,'a boat with no thwarts',`${th.length}`);
-for(const t of th){const tb=new THREE.Box3().setFromObject(t).applyMatrix4(inv),yM=(tb.max.y+tb.min.y) / 2,xM=(tb.max.x+tb.min.x) / 2;
+for(const t of th){const tb=new THREE.Box3().setFromObject(t).applyMatrix4(inv),yM=(tb.max.y+tb.min.y)/2,xM=(tb.max.x+tb.min.x)/2;
 const keep=bm.material;bm.material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});
 const h=new THREE.Raycaster(new THREE.Vector3(xM,yM,zc).applyMatrix4(g.matrixWorld),new THREE.Vector3(0,0,1).transformDirection(g.matrixWorld)).intersectObject(bm,false);bm.material=keep;
 if(!h.length){say(v.id,'a thwart outside its boat',`x ${xM.toFixed(2)}`);continue;}
@@ -8139,35 +8139,35 @@ if(gap>.07||gap<-.03)say(v.id,'a thwart that does not meet the shell',`x ${xM.to
 {
 const FT=[19,22,26,30,32],TAB={breadth:[[7,1],[7,6],[8,9],[9,3],[9,6]],mid:[[2,10],[3,6],[3,8],[4,1],[4,3]],
 afore:[[3,3],[4,2],[4,9],[5,4],[5,6]],abaft:[[3,4],[4,3],[4,10],[5,5],[5,7]],transom:[[3,4],[3,9],[5,3],[5,8],[5,11]]};
-const want=(k,ft)=>{const c=i=>(TAB[k][i][0]+TAB[k][i][1] / 12)*.3048;if(ft<=19)return c(0)*ft / 19;if(ft>=32)return c(4);
-let i=0;while(FT[i+1]<ft)i++;return c(i)+(c(i+1)-c(i))*(ft-FT[i]) / (FT[i+1]-FT[i]);};
+const want=(k,ft)=>{const c=i=>(TAB[k][i][0]+TAB[k][i][1]/12)*.3048;if(ft<=19)return c(0)*ft/19;if(ft>=32)return c(4);
+let i=0;while(FT[i+1]<ft)i++;return c(i)+(c(i+1)-c(i))*(ft-FT[i])/(FT[i+1]-FT[i]);};
 g.updateMatrixWorld(true);
 const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),decks=[],skids=[],chocks=[];let boat=null;
 g.traverse(o=>{if(o.userData&&o.userData.skidBoat)boat=o;if(!o.isMesh)return;const p=o.userData.part;
-if(p&&p.key==='deck')decks.push(o);if(p&& /^(Boat skids|Skid beam)$/.test(p.name))(o.userData.skidChock?chocks:skids).push(o);});
+if(p&&p.key==='deck')decks.push(o);if(p&&/^(Boat skids|Skid beam)$/.test(p.name))(o.userData.skidChock?chocks:skids).push(o);});
 if(boat&&H.skidBoat===false)say(v.id,'a boat the record says she had not',H.skidBoatProvenance?'see skidBoatProvenance':'no provenance');
 if(boat){
 const A=boat.geometry.attributes.position,P=[];for(let i=0;i<A.count;i++)P.push([A.getX(i),A.getY(i),A.getZ(i)]);
-const x0=Math.min(...P.map(p=>p[0])),x1=Math.max(...P.map(p=>p[0])),ft=(x1-x0) / .3048,low=Math.min(...P.map(p=>p[1]));
+const x0=Math.min(...P.map(p=>p[0])),x1=Math.max(...P.map(p=>p[0])),ft=(x1-x0)/.3048,low=Math.min(...P.map(p=>p[1]));
 if(ft>32.1)say(v.id,'a boat longer than any long-boat',`${(ft * 0.3048).toFixed(2)} m against 32 ft (9.75 m)`);
-const top=f=>Math.max(...P.filter(f).map(p=>p[1]))-low,xm=(x0+x1) / 2,w=.03*(x1-x0);
+const top=f=>Math.max(...P.filter(f).map(p=>p[1]))-low,xm=(x0+x1)/2,w=.03*(x1-x0);
 const got={breadth:2*Math.max(...P.map(p=>Math.abs(p[2]))),mid:top(p=>Math.abs(p[0]-xm)<w),afore:top(p=>p[0]<x0+.05),abaft:top(p=>p[0]>x1-.05),
 transom:2*Math.max(...P.filter(p=>p[0]>x1-.06).map(p=>Math.abs(p[2])))};
 for(const k of Object.keys(got)){const m=want(k,Math.min(32,ft));if(Math.abs(got[k]-m)>(k==='transom'?.12:.04))
 say(v.id,'a boat off Steel\'s long-boat',`${k} ${got[k].toFixed(3)} m, the table's ${m.toFixed(3)} at ${ft.toFixed(1)} ft`);}
 const bb=new THREE.Box3().setFromObject(boat).applyMatrix4(inv),down=new THREE.Vector3(0,-1,0).transformDirection(g.matrixWorld);
 const ray=(x,z)=>{const h=new THREE.Raycaster(new THREE.Vector3(x,bb.max.y+1,z).applyMatrix4(g.matrixWorld),down).intersectObjects(decks,false);return h.length?h[0].point.clone().applyMatrix4(inv).y:null;};
-const dk=ray((bb.min.x+bb.max.x) / 2,.01);
+const dk=ray((bb.min.x+bb.max.x)/2,.01);
 if(dk!==null&&bb.min.y<dk+.05)say(v.id,'a boat in the deck',`keel at y ${bb.min.y.toFixed(3)}, the deck's crown at ${dk.toFixed(3)}`);
 if(skids.length!==2)say(v.id,'a boat not on two skids',`${skids.length}`);
 const boxOf=m=>new THREE.Box3().setFromObject(m).applyMatrix4(inv);
-for(const c of chocks){const q=boxOf(c),up=skids.map(boxOf).some(k=>Math.abs((k.min.x+k.max.x-q.min.x-q.max.x) / 2)<.05&&k.min.y<q.max.y&&k.max.y>q.max.y&&Math.abs(q.min.z)<k.max.z+.01);
-const y=ray((q.min.x+q.max.x) / 2,q.max.z>0?q.max.z-.01:q.min.z+.01);
+for(const c of chocks){const q=boxOf(c),up=skids.map(boxOf).some(k=>Math.abs((k.min.x+k.max.x-q.min.x-q.max.x)/2)<.05&&k.min.y<q.max.y&&k.max.y>q.max.y&&Math.abs(q.min.z)<k.max.z+.01);
+const y=ray((q.min.x+q.max.x)/2,q.max.z>0?q.max.z-.01:q.min.z+.01);
 if(!up)say(v.id,'a skid chock under no skid',`top at y ${q.max.y.toFixed(3)}`);
 if(y===null||Math.abs(y-q.min.y)>.03)say(v.id,'a boat\'s skid off the deck',`a chock's foot at y ${q.min.y.toFixed(3)}, the deck at ${y === null ? 'no deck' : y.toFixed(3)}`);}
-for(const s of skids){const q=boxOf(s),y=ray((q.min.x+q.max.x) / 2,q.max.z-.01);
+for(const s of skids){const q=boxOf(s),y=ray((q.min.x+q.max.x)/2,q.max.z-.01);
 if(Math.abs(bb.min.y-q.max.y)>.02)say(v.id,'a boat off her skids',`keel at y ${bb.min.y.toFixed(3)}, the skid's top at ${q.max.y.toFixed(3)}`);
-const onChocks=chocks.map(boxOf).filter(c=>Math.abs((c.min.x+c.max.x-q.min.x-q.max.x) / 2)<.05).length===2;
+const onChocks=chocks.map(boxOf).filter(c=>Math.abs((c.min.x+c.max.x-q.min.x-q.max.x)/2)<.05).length===2;
 if(!boat.userData.skidBoat.overWaist&&!onChocks&&(y===null||Math.abs(y-q.min.y)>.03))say(v.id,'a boat\'s skid off the deck',`foot at y ${q.min.y.toFixed(3)}, the deck at ${y === null ? 'no deck' : y.toFixed(3)}`);}
 const rb=boat.children.find(c=>c.name==='boat-ribs');
 if(rb){const keep=boat.material;boat.material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});const R=rb.geometry.attributes.position,d=new THREE.Vector3();let out=0;
@@ -8179,16 +8179,16 @@ if(!boat.children.some(c=>c.name==='boat-keel'))say(v.id,'a boat with no keel','
 }
 if(!(H.build==='iron'||H.build==='steel')&&SHIPS_HULL.hullSurface&&(part.grating||(g.userData.hatchUnseated||[]).length)){
 g.updateMatrixWorld(true);
-const ft=(f,i)=>(f+i / 12)*.3048,inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),M=new THREE.Matrix4(),HSh=SHIPS_HULL.hullSurface(H);
+const ft=(f,i)=>(f+i/12)*.3048,inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),M=new THREE.Matrix4(),HSh=SHIPS_HULL.hullSurface(H);
 const hs=[],decks=[],solid=[];
 const SK=new Set(['capstan','deck','planking','frames','keel','waterway','wale','rail','grating','sail','yard','boom','gaff','sprit','crossbeam','oar']);
-const RP= /stay|shroud|sheet|brace|halyard|lift|tack|bowline|clew|bunt|fall|rope|coil|ratline|lanyard|jeer|tye|rigging|line|vang|pendant|tackle|guy/i;
+const RP=/stay|shroud|sheet|brace|halyard|lift|tack|bowline|clew|bunt|fall|rope|coil|ratline|lanyard|jeer|tye|rigging|line|vang|pendant|tackle|guy/i;
 const pOf=o=>{for(let q=o;q;q=q.parent)if(q.userData&&q.userData.part)return q.userData.part;return null;};
 g.traverse(o=>{const p=o.userData&&o.userData.part;
 if(p&&p.key==='grating'&&!o.isMesh)hs.push(o);
 if(!o.isMesh)return;const q=pOf(o);if(!q)return;if(q.key==='deck')decks.push(o);
 if(!SK.has(q.key)&&!RP.test(q.key))solid.push([o,q]);});
-const kb=Math.min(1,H.beam / ft(20,6)),tri=new THREE.Triangle(),v3=[0,1,2].map(()=>new THREE.Vector3());
+const kb=Math.min(1,H.beam/ ft(20,6)),tri=new THREE.Triangle(),v3=[0,1,2].map(()=>new THREE.Vector3());
 const boxHit=(b,skipBoat)=>{for(const[o,q]of solid){if(skipBoat&&q.key==='boat')continue;
 const A=o.geometry.attributes.position,I=o.geometry.index,n=I?I.count:A.count;M.multiplyMatrices(inv,o.matrixWorld);
 if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();if(!o.geometry.boundingBox.clone().applyMatrix4(M).intersectsBox(b))continue;
@@ -8196,10 +8196,10 @@ for(let i=0;i<n;i+=3){for(let j=0;j<3;j++)v3[j].fromBufferAttribute(A,I?I.getX(i
 tri.set(v3[0],v3[1],v3[2]);if(b.intersectsTriangle(tri))return`${q.key}/${q.name}`;}}return null;};
 const down=new THREE.Vector3(0,-1,0).transformDirection(g.matrixWorld);
 const ray=(x,z,yTop)=>{const h=new THREE.Raycaster(new THREE.Vector3(x,yTop,z).applyMatrix4(g.matrixWorld),down).intersectObjects(decks,false);return h.length?h[0].point.clone().applyMatrix4(inv).y:null;};
-const bf=H.beam / .3048,COL=[[20.5,5+6 / 12,4+8 / 12,4+2 / 12,4,2+10 / 12,4],[25,5.5,4+8 / 12,4+2 / 12,4,2+10 / 12,4],[27.5,7+4 / 12,5+4 / 12,4.5,4+4 / 12,4.5,4+4 / 12],
-[32,7+4 / 12,5+4 / 12,4.5,4+4 / 12,4.5,4+4 / 12],[36,7,5.5,4.5,4+4 / 12,4.5,4+4 / 12],[42,7,5.5,4.5,4+4 / 12,4.5,4+4 / 12]];
+const bf=H.beam/.3048,COL=[[20.5,5+6/12,4+8/12,4+2/12,4,2+10/12,4],[25,5.5,4+8/12,4+2/12,4,2+10/12,4],[27.5,7+4/12,5+4/12,4.5,4+4/12,4.5,4+4/12],
+[32,7+4/12,5+4/12,4.5,4+4/12,4.5,4+4/12],[36,7,5.5,4.5,4+4/12,4.5,4+4/12],[42,7,5.5,4.5,4+4/12,4.5,4+4/12]];
 const col=j=>{if(bf<=COL[0][0])return COL[0][j]*kb*.3048;for(let i=0;i+1<COL.length;i++)if(bf<=COL[i+1][0])
-return(COL[i][j]+(COL[i+1][j]-COL[i][j])*(bf-COL[i][0]) / (COL[i+1][0]-COL[i][0]))*.3048;return COL[5][j]*.3048;};
+return(COL[i][j]+(COL[i+1][j]-COL[i][j])*(bf-COL[i][0])/(COL[i+1][0]-COL[i][0]))*.3048;return COL[5][j]*.3048;};
 const REC={'ship-of-the-line':{'Main hatch':[ft(8,6),ft(6,4),1,'aft',-ft(6,0)],'Fore hatch':[ft(4,9),ft(4,9),0,'fore',ft(32,3)],'After hatch':[ft(4,8),ft(4,8),1,'fore',ft(6,6)],above:ft(0,3.5)},
 'east-indiaman':{'Main hatch':[ft(7,0),ft(5,6),1,'aft',-ft(4,4)],'Fore hatch':[ft(4,6),ft(4,4),0,'fore',ft(20,6)],'After hatch':[ft(4,6),ft(4,4),1,'fore',ft(14,4)],above:ft(0,3)}}[v.id];
 if(!!REC!==!!(H.hatchways&&H.hatchways.list))say(v.id,'a hatch record this rule has no copy of','');
@@ -8208,15 +8208,15 @@ for(const o of hs){
 const q=o.userData.part,mB=o.children.find(c=>c.name==='hatch-board'),mC=o.children.find(c=>c.name==='hatch-coaming');
 if(!mB||!mC){say(v.id,'a hatch without a coaming or a grating',q.name);continue;}
 const b=new THREE.Box3().setFromObject(mB).applyMatrix4(inv),c=new THREE.Box3().setFromObject(mC).applyMatrix4(inv);
-const l=b.max.x-b.min.x,w=b.max.z-b.min.z,x=(b.min.x+b.max.x) / 2,up=c.max.y+1.2;
+const l=b.max.x-b.min.x,w=b.max.z-b.min.z,x=(b.min.x+b.max.x)/2,up=c.max.y+1.2;
 got.push([c.min.x,c.max.x,q.name]);
 const A=mC.geometry.attributes.position,pts=[];for(let i=0;i<A.count;i++)pts.push(new THREE.Vector3().fromBufferAttribute(A,i));
 const end=sg=>pts.filter(p=>Math.abs(p.x-(sg<0?c.min.x:c.max.x))<.02),low=sg=>Math.min(...end(sg).map(p=>p.y)),top=sg=>Math.max(...pts.filter(p=>sg*(p.x-x)>0).map(p=>p.y));
-let float=0,n=0;const fy=X=>low(-1)+(low(1)-low(-1))*(X-c.min.x) / (c.max.x-c.min.x);
-for(let k=0;k<=8;k++)for(const[X,Z]of[[c.min.x+(c.max.x-c.min.x)*k / 8,c.max.z],[c.min.x+(c.max.x-c.min.x)*k / 8,c.min.z],[c.min.x,c.min.z+(c.max.z-c.min.z)*k / 8],[c.max.x,c.min.z+(c.max.z-c.min.z)*k / 8]]){
+let float=0,n=0;const fy=X=>low(-1)+(low(1)-low(-1))*(X-c.min.x)/(c.max.x-c.min.x);
+for(let k=0;k<=8;k++)for(const[X,Z]of[[c.min.x+(c.max.x-c.min.x)*k/8,c.max.z],[c.min.x+(c.max.x-c.min.x)*k/8,c.min.z],[c.min.x,c.min.z+(c.max.z-c.min.z)*k/8],[c.max.x,c.min.z+(c.max.z-c.min.z)*k/8]]){
 const y=ray(X,Z,up);n++;if(y===null||fy(X)>y-.005)float++;}
 if(float)say(v.id,'a hatch off the deck',`${q.name}: ${float} of ${n} points of its coaming's foot are not under the planks`);
-const want=REC?REC.above:.33*kb,head=(top(-1)+top(1)) / 2,dk=[-1,0,1].map(k=>ray(x+k*l*.5,.001,up)),d0=dk.includes(null)?null:(dk[0]+dk[2]) / 2;
+const want=REC?REC.above:.33*kb,head=(top(-1)+top(1))/2,dk=[-1,0,1].map(k=>ray(x+k*l*.5,.001,up)),d0=dk.includes(null)?null:(dk[0]+dk[2])/2;
 if(d0===null||Math.abs(head-d0-want)>.05)say(v.id,'a hatch\'s coaming off its height',`${q.name}: ${d0 === null ? 'no deck' : (head - d0).toFixed(3)} m over the deck, the record's ${want.toFixed(3)}`);
 const cl=.1*kb,lo=Math.min(...dk.map(y=>y===null?1e9:y));
 const B1=new THREE.Box3(new THREE.Vector3(c.min.x-cl,lo+.05,c.min.z-cl),new THREE.Vector3(c.max.x+cl,c.max.y+.4,c.max.z+cl)),h1=boxHit(B1,true);
@@ -8224,12 +8224,12 @@ if(h1)say(v.id,'a part standing in a hatch',`${q.name} at x ${x.toFixed(2)}: ${h
 const B2=new THREE.Box3(new THREE.Vector3(c.min.x+.01,lo+.02,c.min.z+.01),new THREE.Vector3(c.max.x-.01,c.min.y,c.max.z-.01));B2.max.y=Math.min(top(-1),top(1));
 const solid0=solid.splice(0);solid.push(...solid0.filter(([,p])=>p.key==='boat'));const h2=boxHit(B2,false);solid.splice(0);solid.push(...solid0);
 if(h2)say(v.id,'a boat in a hatch',`${q.name}: ${h2}`);
-for(const[cx,D]of caps)if(cx>c.min.x-D / 2-.28&&cx<c.max.x+D / 2+.28)say(v.id,'a capstan on a hatch',q.name);
-const j= /^Main/.test(q.name)?1: /^Fore/.test(q.name)?3:5,late=H.year>1850||(H.hatchways&&H.hatchways.count);
-const W=REC?REC[q.name]:late?[H.lwl*.055,H.lwl*.055*64 / 88]:[col(j),col(j+1)];
+for(const[cx,D]of caps)if(cx>c.min.x-D/2-.28&&cx<c.max.x+D/2+.28)say(v.id,'a capstan on a hatch',q.name);
+const j=/^Main/.test(q.name)?1:/^Fore/.test(q.name)?3:5,late=H.year>1850||(H.hatchways&&H.hatchways.count);
+const W=REC?REC[q.name]:late?[H.lwl*.055,H.lwl*.055*64/88]:[col(j),col(j+1)];
 if(!W||Math.abs(l-W[0])>.02||Math.abs(w-W[1])>.02)say(v.id,'a hatch off its size',`${q.name}: ${l.toFixed(3)} by ${w.toFixed(3)} m, ${W ? W[0].toFixed(3) + ' by ' + W[1].toFixed(3) : 'no row'}`);
 if(REC&&W){const ms=H.masts.map(m=>(m.at-.5)*H.lwl+HSh.rake(m.at)).sort((a,e)=>a-e),x0=ms[W[2]]+W[4]+(W[3]==='aft'?-W[0]:0),off=b.min.x-x0;
-const blocked=caps.some(([cx,D])=>cx>x0-.2-D / 2-.3&&cx<x0+W[0]+.2+D / 2+.3);
+const blocked=caps.some(([cx,D])=>cx>x0-.2-D/2-.3&&cx<x0+W[0]+.2+D/2+.3);
 if(Math.abs(off)>.03&&!(blocked&&Math.abs(off)<2.2))say(v.id,'a hatch off its recorded station',`${q.name}: ${off.toFixed(2)} m`);}
 }
 const lost=g.userData.hatchUnseated||[],due=REC?3:(H.hatchways&&H.hatchways.count)||3;
@@ -8242,7 +8242,7 @@ got.sort((a,e)=>a[0]-e[0]);for(let i=0;i+1<got.length;i++)if(got[i][1]>got[i+1][
 g.updateMatrixWorld(true);
 const invS=new THREE.Matrix4().copy(g.matrixWorld).invert(),segsOf={};
 g.traverse(o=>{if(o.isMesh&&o.userData.seg&&o.userData.seg.mi!==undefined)(segsOf[o.userData.seg.mi]=segsOf[o.userData.seg.mi]||[]).push(o.userData.seg);});
-const axisAt=(i,y)=>{const L=(segsOf[i]||[]).filter(s=>y>=s.footY-.05&&y<=s.headY+.05);const s=L[L.length-1];return s?{x:s.footX+(s.headX-s.footX)*(y-s.footY) / (s.headY-s.footY),w:(segsOf[i].indexOf(s))}:null;};
+const axisAt=(i,y)=>{const L=(segsOf[i]||[]).filter(s=>y>=s.footY-.05&&y<=s.headY+.05);const s=L[L.length-1];return s?{x:s.footX+(s.headX-s.footX)*(y-s.footY)/(s.headY-s.footY),w:(segsOf[i].indexOf(s))}:null;};
 const rMax=H.beam*.030;
 g.traverse(o=>{const F=o.isMesh&&o.userData.staysail;if(!F)return;
 const A=o.geometry.attributes.position,M=new THREE.Matrix4().multiplyMatrices(invS,o.matrixWorld),V=new THREE.Vector3(),P=[0,4].map(k=>{const c=new THREE.Vector3();for(let j=k;j<k+4;j++)c.add(V.fromBufferAttribute(A,j).applyMatrix4(M));return c.multiplyScalar(.25);});
@@ -8264,35 +8264,35 @@ if(p.key==='tack')tacks.push(...ptsOf(o));
 if(o.userData.kind==='tri'&&p.key==='sail')tris.push(ptsOf(o));
 if(p.key==='planking'||p.key==='wale')side.push(o);
 if(/^(head|headCheek|planking|wale|hawse|cathead|rail|forecast|channel|figurehead)$/.test(p.key)&&!(o.userData.headPart&&o.userData.headPart.kind==='gammoning'))solid.push([o,p]);});
-const st=Math.asin(16 / 36),X0=H.stem.fpX-14*IN,Y0=(35.75-18-4 / 12)*.3048+35*IN / 2 / Math.cos(st);
+const st=Math.asin(16/36),X0=H.stem.fpX-14*IN,Y0=(35.75-18-4/12)*.3048+35*IN/2/ Math.cos(st);
 const sOf=q=>-(q.x-X0)*Math.cos(st)+(q.y-Y0)*Math.sin(st),nOf=q=>(q.x-X0)*Math.sin(st)+(q.y-Y0)*Math.cos(st);
 const span=(V,f)=>{let a=Infinity,b=-Infinity;for(const q of V){const k=f(q);if(k<a)a=k;if(k>b)b=k;}return[a,b];};
 const T0=67.5*.3048,bed=.3*T0+6*IN,len=T0-bed,at=(s,n,z)=>new THREE.Vector3(X0-Math.cos(st)*s+Math.sin(st)*n,Y0+Math.sin(st)*s+Math.cos(st)*n,z||0);
-const Rs=s=>{const P=[1,60 / 61,11 / 12,4 / 5,5 / 9],t=Math.max(0,Math.min(3.9999,s / len*4)),i=Math.floor(t);return 35*IN / 2*(P[i]+(P[i+1]-P[i])*(t-i));};
+const Rs=s=>{const P=[1,60/61,11/12,4/5,5/9],t=Math.max(0,Math.min(3.9999,s/ len*4)),i=Math.floor(t);return 35*IN/2*(P[i]+(P[i+1]-P[i])*(t-i));};
 {const all=[].concat(...sprits),e=span(all,sOf);if(far(e[1],len,.05)||far(e[0],-bed,.05))bad('a bowsprit off its length',`from ${e[0].toFixed(2)} to ${e[1].toFixed(2)} m along its line from the stem's head; Steel's 67 ft 6 in is ${(-bed).toFixed(2)} to ${len.toFixed(2)}`);
-for(const s of[0,len / 4,len / 2,len*3 / 4,len]){const r=Math.max(...all.filter(q=>Math.abs(sOf(q)-s)<.02).map(q=>Math.abs(q.z)),0);if(far(r,Rs(s),.02))bad('a bowsprit off its diameter',`${(2 * r / IN).toFixed(1)} in at ${s.toFixed(1)} m, Steel's ${(2 * Rs(s) / IN).toFixed(1)}`);}}
+for(const s of[0,len/4,len/2,len*3/4,len]){const r=Math.max(...all.filter(q=>Math.abs(sOf(q)-s)<.02).map(q=>Math.abs(q.z)),0);if(far(r,Rs(s),.02))bad('a bowsprit off its diameter',`${(2 * r / IN).toFixed(1)} in at ${s.toFixed(1)} m, Steel's ${(2 * Rs(s) / IN).toFixed(1)}`);}}
 const need={jibBoom:1,saddle:1,cap:1,bee:2,spritsailYard:1,bobstay:2,shroud:4,guy:2,guyFall:2,martingale:1,martingaleStay:1,lift:2,standingLift:2};
 for(const k of Object.keys(need))if((part[k]||[]).length!==need[k])bad("a piece of the bowsprit's gear missing",`${k}: ${(part[k] || []).length} drawn, ${need[k]} wanted`);
 if(hearts.length!==12)bad("a piece of the bowsprit's gear missing",`${hearts.length} hearts, 12 wanted`);
 for(const h of hearts){const b=new THREE.Box3().setFromBufferAttribute(h.geometry.attributes.position);if(far(b.max.x-b.min.x,14*IN,.02)){bad('a heart off its size',`${((b.max.x - b.min.x) / IN).toFixed(1)} in, the table's 14`);break;}}
 if(Object.keys(need).every(k=>(part[k]||[]).length===need[k])){
-const JB=part.jibBoom[0].V,e=span(JB,sOf),L=50.3333*.3048,mid=s=>{const V=JB.filter(q=>Math.abs(sOf(q)-s)<.35);return{n:(span(V,nOf)[0]+span(V,nOf)[1]) / 2,r:Math.max(...V.map(q=>Math.abs(q.z)))};};
+const JB=part.jibBoom[0].V,e=span(JB,sOf),L=50.3333*.3048,mid=s=>{const V=JB.filter(q=>Math.abs(sOf(q)-s)<.35);return{n:(span(V,nOf)[0]+span(V,nOf)[1])/2,r:Math.max(...V.map(q=>Math.abs(q.z)))};};
 if(far(e[1]-e[0],L,.05))bad('a jib-boom off its length',`${((e[1] - e[0]) / 0.3048).toFixed(2)} ft, Steel's 50 ft 4 in`);
-if(far(e[0],len-L / 3,.06))bad('a jib-boom off its place',`its heel is ${(len - e[0]).toFixed(2)} m within the bowsprit's end, a third of its length is ${(L / 3).toFixed(2)}`);
+if(far(e[0],len-L/3,.06))bad('a jib-boom off its place',`its heel is ${(len - e[0]).toFixed(2)} m within the bowsprit's end, a third of its length is ${(L / 3).toFixed(2)}`);
 const a=mid(e[0]+.5),c=mid(len),z=mid(e[1]-.2);
 if(far(a.r*2,14.5*IN,.02)||far(c.r*2,14.5*IN,.02))bad('a jib-boom off its diameter',`${(a.r * 2 / IN).toFixed(1)} and ${(c.r * 2 / IN).toFixed(1)} in, Steel's 14 1/2`);
-if(far(z.r*2,14.5*IN*2 / 3,.02))bad('a jib-boom off its diameter',`${(z.r * 2 / IN).toFixed(1)} in at the end, Steel's two thirds of 14 1/2`);
+if(far(z.r*2,14.5*IN*2/3,.02))bad('a jib-boom off its diameter',`${(z.r * 2 / IN).toFixed(1)} in at the end, Steel's two thirds of 14 1/2`);
 if(far(a.n,z.n,.05))bad("a jib-boom off the bowsprit's line",`${a.n.toFixed(2)} over it at the heel and ${z.n.toFixed(2)} at the end`);
 const rest=a.n-a.r-Rs(e[0]+.5);if(!(rest>-.02&&rest<.12))bad('a jib-boom with its heel on nothing',`${rest.toFixed(3)} m over the bowsprit`);
 const sd=span(part.saddle[0].V,nOf);if(sd[1]<a.n-a.r-.01||sd[0]>Rs(e[0]+.3))bad('a jib-boom with its heel on nothing',`the saddle runs from ${sd[0].toFixed(2)} to ${sd[1].toFixed(2)} over the line`);
-const cp=new THREE.Box3().setFromPoints(part.cap[0].V),xc=cp.getCenter(new THREE.Vector3()).x,onX=n=>{const s=(X0+Math.sin(st)*n-xc) / Math.cos(st);return at(s,n);},tn=onX(0),jc=onX(c.n);if(!cp.containsPoint(tn)||!cp.containsPoint(jc)||cp.max.y<jc.y+c.r||cp.min.y>tn.y-Rs(len)*.8)bad('a bowsprit cap off its spars',`from y ${cp.min.y.toFixed(2)} to ${cp.max.y.toFixed(2)}; the boom passes at ${jc.y.toFixed(2)} and the bowsprit ends at ${tn.y.toFixed(2)}`);
+const cp=new THREE.Box3().setFromPoints(part.cap[0].V),xc=cp.getCenter(new THREE.Vector3()).x,onX=n=>{const s=(X0+Math.sin(st)*n-xc)/ Math.cos(st);return at(s,n);},tn=onX(0),jc=onX(c.n);if(!cp.containsPoint(tn)||!cp.containsPoint(jc)||cp.max.y<jc.y+c.r||cp.min.y>tn.y-Rs(len)*.8)bad('a bowsprit cap off its spars',`from y ${cp.min.y.toFixed(2)} to ${cp.max.y.toFixed(2)}; the boom passes at ${jc.y.toFixed(2)} and the bowsprit ends at ${tn.y.toFixed(2)}`);
 if(far(cp.max.y-cp.min.y,5*14.5*IN,.03))bad('a bowsprit cap off its size',`${(cp.max.y - cp.min.y).toFixed(2)} m long, Steel's five diameters of the boom are ${(72.5 * IN).toFixed(2)}`);
 for(const b of part.bee){const bs=span(b.V,sOf);if(far(bs[1]-bs[0],2.25*35*IN,.25))bad('a bee off its length',`${(bs[1] - bs[0]).toFixed(2)} m`);}
-const Y=part.spritsailYard[0].V,yz=span(Y,q=>q.z),yb=new THREE.Box3().setFromPoints(Y),yc=yb.getCenter(new THREE.Vector3()),yr=(yb.max.x-yb.min.x) / 2;
+const Y=part.spritsailYard[0].V,yz=span(Y,q=>q.z),yb=new THREE.Box3().setFromPoints(Y),yc=yb.getCenter(new THREE.Vector3()),yr=(yb.max.x-yb.min.x)/2;
 if(far(yz[1]-yz[0],62*.3048,.05)||far(yr*2,13*IN,.02))bad('a spritsail yard off its size',`${((yz[1] - yz[0]) / 0.3048).toFixed(1)} ft by ${(2 * yr / IN).toFixed(1)} in, Steel's 62 ft 0 in by 13`);
-if(far(sOf(yc),len-T0 / 5,.15))bad('a spritsail yard off its place',`${(len - sOf(yc)).toFixed(2)} m within the end, a fifth of the bowsprit's length is ${(T0 / 5).toFixed(2)}`);
+if(far(sOf(yc),len-T0/5,.15))bad('a spritsail yard off its place',`${(len - sOf(yc)).toFixed(2)} m within the end, a fifth of the bowsprit's length is ${(T0 / 5).toFixed(2)}`);
 const under=-nOf(yc)-yr-Rs(sOf(yc));if(!(under>0&&under<.15))bad('a spritsail yard not slung under the bowsprit',`${under.toFixed(3)} m under it`);
-const legs=o=>{const A=o.geometry.attributes.position,M=new THREE.Matrix4().multiplyMatrices(invS,o.matrixWorld),out=[];for(let k=0;k<A.count;k+=8)out.push([k,k+4].map(q=>{const m=new THREE.Vector3(),W=[];for(let j=q;j<q+4;j++){const w=new THREE.Vector3().fromBufferAttribute(A,j).applyMatrix4(M);W.push(w);m.add(w);}return{m:m.multiplyScalar(.25),c:W[0].distanceTo(W[1])*Math.PI / IN};}));return out;};
+const legs=o=>{const A=o.geometry.attributes.position,M=new THREE.Matrix4().multiplyMatrices(invS,o.matrixWorld),out=[];for(let k=0;k<A.count;k+=8)out.push([k,k+4].map(q=>{const m=new THREE.Vector3(),W=[];for(let j=q;j<q+4;j++){const w=new THREE.Vector3().fromBufferAttribute(A,j).applyMatrix4(M);W.push(w);m.add(w);}return{m:m.multiplyScalar(.25),c:W[0].distanceTo(W[1])*Math.PI/ IN};}));return out;};
 const cast=(a,b,list,m0,m1)=>{const A=a.clone().applyMatrix4(g.matrixWorld),B=b.clone().applyMatrix4(g.matrixWorld),d=B.clone().sub(A),L=d.length();d.normalize();const rc=new THREE.Raycaster(A.addScaledVector(d,m0),d,0,L-m0-m1);for(const[o,p]of list){const s=o.material.side;o.material.side=THREE.DoubleSide;const h=rc.intersectObject(o,false);o.material.side=s;if(h.length)return[p.key,h[0].point.clone().applyMatrix4(invS)];}return null;};
 const round=(k,c,want)=>{if(far(c,want,.06))bad("a rope of the bowsprit's off its size",`${k}: ${c.toFixed(2)} in round, the table's ${want}`);};
 const clear=(k,a,b,m0,m1)=>{const h=cast(a,b,solid,m0,m1);if(h)bad("a rope of the bowsprit's through something solid",`${k}: ${h[0]} at [${h[1].toArray().map(q => q.toFixed(1))}]`);};
@@ -8305,11 +8305,11 @@ for(const B of part.shroud){const[p,q]=legs(B.o)[0];round('bowsprit shroud',p.c,
 const h=cast(q.m.clone().setZ(q.m.z*2),q.m.clone().setZ(0),side.map(o=>[o,{key:'side'}]),0,0);if(!h||Math.abs(Math.abs(h[1].z)-Math.abs(q.m.z))>.12)bad('a bowsprit shroud with no bolt in the side',`its lower end is ${h ? Math.abs(Math.abs(h[1].z) - Math.abs(q.m.z)).toFixed(2) + ' m off it' : 'beside nothing'}`);
 if(!(q.m.y>1.2&&q.m.y<1.95))bad('a bowsprit shroud off the bends',`its bolt is at y ${q.m.y.toFixed(2)}; the wale runs from 1.26 to 1.90`);}
 const endOn=(k,p)=>{const s=sOf(p),d=Math.hypot(nOf(p)-a.n,p.z);if(far(s,e[1],1.2)||d>.35)bad("a rope that misses the jib-boom's end",`${k}: ${(e[1] - s).toFixed(2)} m within it, ${d.toFixed(2)} off its line`);};
-for(const G of part.guy){const Q=legs(G.o);round('jib-boom guy',Q[0][0].c,4.5);endOn('jib-boom guy',Q[0][0].m);const t=Q[0][1].m,dy=Math.hypot(t.x-yc.x,t.y-yc.y);if(dy>.3||far(Math.abs(t.z),62*.3048 / 4,.4))bad('a jib-boom guy off the spritsail yard',`${dy.toFixed(2)} m off it, ${Math.abs(t.z).toFixed(2)} m out`);
+for(const G of part.guy){const Q=legs(G.o);round('jib-boom guy',Q[0][0].c,4.5);endOn('jib-boom guy',Q[0][0].m);const t=Q[0][1].m,dy=Math.hypot(t.x-yc.x,t.y-yc.y);if(dy>.3||far(Math.abs(t.z),62*.3048/4,.4))bad('a jib-boom guy off the spritsail yard',`${dy.toFixed(2)} m off it, ${Math.abs(t.z).toFixed(2)} m out`);
 const F=part.guyFall.find(f=>f.d.sgn===G.d.sgn),Z=F&&legs(F.o)[0][1].m;if(Z){const h=cast(Z.clone().setZ(Z.z*2),Z.clone().setZ(0),side.map(o=>[o,{key:'side'}]),0,0);if(!h||Math.abs(Math.abs(h[1].z)-Math.abs(Z.z))>.35)bad('a jib-boom guy made fast to nothing',`its tackle ends ${h ? Math.abs(Math.abs(h[1].z) - Math.abs(Z.z)).toFixed(2) + ' m off the side' : 'beside nothing'}`);clear('jib-boom guy',Q[Q.length-1][0].m,Z,.1,.15);}}
 {const Q=legs(part.martingaleStay[0].o),M=new THREE.Box3().setFromPoints(part.martingale[0].V);endOn('martingale stay',Q[0][0].m);if(Q[0][1].m.distanceTo(new THREE.Vector3(M.getCenter(new THREE.Vector3()).x,M.min.y,0))>.2)bad("a martingale stay off the martingale's end",'');if(M.max.y<cp.min.y||M.min.x>cp.max.x||M.max.x<cp.min.x-.2)bad('a martingale off the cap',`its top at y ${M.max.y.toFixed(2)}, the cap from ${cp.min.y.toFixed(2)}`);clear('martingale stay',Q[1][0].m,Q[1][1].m,.05,.05);}
 {const lo=tris.map(V=>V.reduce((m,q)=>q.x<m.x?q:m,V[0])).sort((p,q)=>p.x-q.x)[0];if(tris.length&&(far(sOf(lo),e[1],2.0)||far(nOf(lo),a.n,.6)))bad("a jib tacked off the jib-boom's end",`${(e[1] - sOf(lo)).toFixed(2)} m within it, ${(nOf(lo) - a.n).toFixed(2)} off its line`);}
-const bk=[];let yard=null;g.traverse(o=>{if(!o.isMesh)return;if(o.userData.headPart&&o.userData.headPart.kind==='boomkin')bk.push(ptsOf(o));const p=pOf(o);if(p&&p.key==='yard'){const V=ptsOf(o),b=new THREE.Box3().setFromPoints(V);if(b.max.y<20&&b.max.x<-10)yard=Math.hypot(b.max.x-b.min.x,b.max.z-b.min.z) / 2;}});
+const bk=[];let yard=null;g.traverse(o=>{if(!o.isMesh)return;if(o.userData.headPart&&o.userData.headPart.kind==='boomkin')bk.push(ptsOf(o));const p=pOf(o);if(p&&p.key==='yard'){const V=ptsOf(o),b=new THREE.Box3().setFromPoints(V);if(b.max.y<20&&b.max.x<-10)yard=Math.hypot(b.max.x-b.min.x,b.max.z-b.min.z)/2;}});
 if(yard&&far(H.headTable.foreYardHalfM,yard,.25))bad("a boomkin off the fore yard's length",`half the yard is ${yard.toFixed(2)} m, the record has ${H.headTable.foreYardHalfM}`);
 if(tacks.length)for(const V of bk){const t=V.reduce((m,q)=>q.x<m.x?q:m,V[0]),d=Math.min(...tacks.map(q=>q.distanceTo(t)));if(d>.8)bad('a fore tack that misses its boomkin',`${d.toFixed(2)} m from the ${sideOf(t.z)} boomkin's end`);}
 }
@@ -8331,8 +8331,8 @@ if(p.key==='channel'&&o.userData.channel)chans.push(o);
 if(p.key==='deck'&&!/Waterplane|Gunwale|log/i.test(p.name||'')||(p.key==='forecast'&&o.userData.islandDeck))decks.push(o);
 if(!/stay|shroud|sheet|brace$|braces|halyard|lift|tack|bowline|clew|bunt|fall|rope|coil|ratline|lanyard|jeer|tye|rigging|line|vang|pendant|tackle|guy|sail|parrel|reef|footrope|bowse/i.test(p.key))solid.push([o,p]);});
 const cast=(a,b,list)=>{const A=a.clone().applyMatrix4(g.matrixWorld),B=b.clone().applyMatrix4(g.matrixWorld),d=B.clone().sub(A),L=d.length();const rc=new THREE.Raycaster(A,d.normalize(),0,L),out=[];
-for(const[o,p]of list){const s=o.material.side;o.material.side=THREE.DoubleSide;for(const h of rc.intersectObject(o,false))out.push([p,o,h.point.clone().applyMatrix4(invS),h.distance*a.distanceTo(b) / L]);o.material.side=s;}return out;};
-const legs=o=>{const A=o.geometry.attributes.position,M=new THREE.Matrix4().multiplyMatrices(invS,o.matrixWorld),out=[];for(let k=0;k<A.count;k+=8){const c=[k,k+4].map(q=>{const m=new THREE.Vector3(),W=[];for(let j=q;j<q+4;j++){const w=new THREE.Vector3().fromBufferAttribute(A,j).applyMatrix4(M);W.push(w);m.add(w);}m.multiplyScalar(.25);return{m,hw:W[0].distanceTo(W[1]) / 2};});out.push(c);}return out;};
+for(const[o,p]of list){const s=o.material.side;o.material.side=THREE.DoubleSide;for(const h of rc.intersectObject(o,false))out.push([p,o,h.point.clone().applyMatrix4(invS),h.distance*a.distanceTo(b)/ L]);o.material.side=s;}return out;};
+const legs=o=>{const A=o.geometry.attributes.position,M=new THREE.Matrix4().multiplyMatrices(invS,o.matrixWorld),out=[];for(let k=0;k<A.count;k+=8){const c=[k,k+4].map(q=>{const m=new THREE.Vector3(),W=[];for(let j=q;j<q+4;j++){const w=new THREE.Vector3().fromBufferAttribute(A,j).applyMatrix4(M);W.push(w);m.add(w);}m.multiplyScalar(.25);return{m,hw:W[0].distanceTo(W[1])/2};});out.push(c);}return out;};
 const pieceOf=(i,y)=>{const L=(segsOf[i]||[]).slice().sort((a,b)=>a.si-b.si);return L;};
 const headOn=(what,i,from,m)=>{const L=pieceOf(i,m.y),a=axisAt(i,m.y),want={lower:0,topmast:1,topgallant:2}[from];
 if(!a||Math.hypot(m.x-a.x,m.z)>rMax){say(v.id,'a stay off its masthead',`${what}: ${a ? Math.hypot(m.x - a.x, m.z).toFixed(2) + ' m from the axis' : 'no mast'} at ${m.y.toFixed(2)}`);return;}
@@ -8340,23 +8340,23 @@ const s=L[want];if(!s||m.y<s.headY-.40*(s.headY-s.footY)||m.y>s.headY+.01)say(v.
 for(const[n,[i,inch,where]]of Object.entries(ST)){
 const o=stays[n];if(!o){say(v.id,'a recorded stay not built',n);continue;}
 const U=o.userData.standingStay,L=legs(o),E=L[L.length-1][1].m,at=n;
-const hw=L[0][0].hw;if(inch&&Math.abs(hw*2*Math.PI / .0254-inch)>.05)say(v.id,'a stay off its recorded size',`${n}: ${(hw * 2 * Math.PI / 0.0254).toFixed(2)} in round, Steel's ${inch}`);
+const hw=L[0][0].hw;if(inch&&Math.abs(hw*2*Math.PI/.0254-inch)>.05)say(v.id,'a stay off its recorded size',`${n}: ${(hw * 2 * Math.PI / 0.0254).toFixed(2)} in round, Steel's ${inch}`);
 headOn(n,i,U.from,L[0][0].m);
 if(where==='bowsprit'||where==='mast'){const R=rings.map(r=>r.distanceTo(E)).sort((a,b)=>a-b)[0];if(!(R<2.6))say(v.id,'a stay made fast to nothing',`${n}: the nearest collar is ${R === undefined ? 'none' : R.toFixed(2) + ' m off'}`);
 const end=L[0][0].m.clone().sub(E).normalize(),far=E.clone().addScaledVector(end,-2.6),hit=cast(E,far,solid).filter(h=>h[0].key===where||(where==='mast'&&h[0].key==='mast'))[0];if(!hit)say(v.id,'a stay that misses what it is made fast to',`${n}: the line of the stay does not meet the ${where}`);}
 if(where==='jibBoom'){let d=Infinity,w=null;g.traverse(q=>{if(q.isMesh&&q.userData.spritPart&&q.userData.spritPart.kind==='jibBoom')w=q;});if(w){const A=w.geometry.attributes.position,M=new THREE.Matrix4().multiplyMatrices(invS,w.matrixWorld),t=new THREE.Vector3();let mx=Infinity;for(let k=0;k<A.count;k++){t.fromBufferAttribute(A,k).applyMatrix4(M);mx=Math.min(mx,t.x);d=Math.min(d,t.distanceTo(E));}if(E.x-mx>1.2)d=Infinity;}if(!(d<.6))say(v.id,'a stay made fast to nothing',`${n}: it does not reach the jib-boom's end`);}
-if(where==='bees'&&sprit){const b=new THREE.Box3().setFromBufferAttribute(sprit.geometry.attributes.position).applyMatrix4(new THREE.Matrix4().multiplyMatrices(invS,sprit.matrixWorld));const t=(E.x-b.max.x) / (b.min.x-b.max.x),y=b.min.y+(b.max.y-b.min.y)*t;if(t<.9||t>1.01||Math.abs(E.y-y)>.45||Math.abs(E.z)>.35)say(v.id,'a stay made fast to nothing',`${n}: ends at ${t.toFixed(2)} of the bowsprit, ${(E.y - y).toFixed(2)} m over its line`);}
+if(where==='bees'&&sprit){const b=new THREE.Box3().setFromBufferAttribute(sprit.geometry.attributes.position).applyMatrix4(new THREE.Matrix4().multiplyMatrices(invS,sprit.matrixWorld));const t=(E.x-b.max.x)/(b.min.x-b.max.x),y=b.min.y+(b.max.y-b.min.y)*t;if(t<.9||t>1.01||Math.abs(E.y-y)>.45||Math.abs(E.z)>.35)say(v.id,'a stay made fast to nothing',`${n}: ends at ${t.toFixed(2)} of the bowsprit, ${(E.y - y).toFixed(2)} m over its line`);}
 if(where==='deck'){const h=cast(E.clone().add(new THREE.Vector3(0,1.5,0)),E.clone().add(new THREE.Vector3(0,-1.5,0)),decks.map(d=>[d,{key:'deck'}])).sort((a,b)=>b[2].y-a[2].y)[0];if(!h||Math.abs(h[2].y-E.y)>.04)say(v.id,'a stay that does not end on the deck',`${n}: ${h ? (E.y - h[2].y).toFixed(3) + ' m over the deck' : 'no deck'}`);}
 if(where==='deck'||where==='lead'){const B=L[0][1].m,a=axisAt(i-1,B.y);if(!a||B.x-a.x<.05||B.x-a.x>1.0||Math.abs(B.z)>.3)say(v.id,"a stay's lead off the mast ahead",`${n}: ${a ? (B.x - a.x).toFixed(2) + ' m abaft the axis' : 'no mast'} at ${B.y.toFixed(2)}`);
 if(n==='Mizen stay'){const h=cast(B,B.clone().add(new THREE.Vector3(0,-8,0)),decks.map(d=>[d,{key:'deck'}])).sort((p,q)=>q[2].y-p[2].y)[0];if(!h||Math.abs(B.y-h[2].y-12*.3048)>.12)say(v.id,"a stay's lead off the mast ahead",`the mizen stay's collar stands ${h ? (B.y - h[2].y).toFixed(2) : '?'} m over the deck, Steel's twelve feet`);}}
 if(where==='lead'){const a=axisAt(i-1,E.y);if(!a||E.x-a.x>1.0)say(v.id,'a stay made fast to nothing',`${n}: its lower end at x ${E.x.toFixed(2)}`);}
-if(n==='Main preventer stay'){const M0=legs(stays['Main stay']||o),x=E.x+1,yOf=LL=>{const a=LL[0][0].m,b=LL[0][1].m;return a.y+(b.y-a.y)*(x-a.x) / (b.x-a.x);};if(yOf(L)<yOf(M0)-.02&&stays['Main stay'])say(v.id,'a preventer stay under its stay',`${n}: ${yOf(L).toFixed(2)} against ${yOf(M0).toFixed(2)} at x ${x.toFixed(1)}`);}
+if(n==='Main preventer stay'){const M0=legs(stays['Main stay']||o),x=E.x+1,yOf=LL=>{const a=LL[0][0].m,b=LL[0][1].m;return a.y+(b.y-a.y)*(x-a.x)/(b.x-a.x);};if(yOf(L)<yOf(M0)-.02&&stays['Main stay'])say(v.id,'a preventer stay under its stay',`${n}: ${yOf(L).toFixed(2)} against ${yOf(M0).toFixed(2)} at x ${x.toFixed(1)}`);}
 L.forEach(([a,b],k)=>{for(const[p,m,pt,d]of cast(a.m,b.m,solid)){if(p.key==='mast'&&k===0&&d<1.2)continue;say(v.id,'a stay through something solid',`${n}: ${p.key} / ${p.name} at [${pt.toArray().map(q => q.toFixed(1))}]`);break;}});
 }
 for(const[k,[pairs,inch]]of Object.entries(BS)){
 const o=backs[k],i=+k[0];if(!o){say(v.id,'recorded backstays not built',k);continue;}
 const U=o.userData.standingBackstays,L=legs(o),hw=L[0][0].hw;if(U.list.length!==pairs*2)say(v.id,'backstays miscounted',`${k}: ${U.list.length}, ${pairs * 2} in the table`);
-if(inch&&Math.abs(hw*2*Math.PI / .0254-inch)>.05)say(v.id,'a stay off its recorded size',`backstays ${k}: ${(hw * 2 * Math.PI / 0.0254).toFixed(2)} in round, Steel's ${inch}`);
+if(inch&&Math.abs(hw*2*Math.PI/.0254-inch)>.05)say(v.id,'a stay off its recorded size',`backstays ${k}: ${(hw * 2 * Math.PI / 0.0254).toFixed(2)} in round, Steel's ${inch}`);
 const starts=L.filter(q=>q[0].m.y>q[1].m.y&&!L.some(w=>w!==q&&w[1].m.distanceTo(q[0].m)<1e-3));
 for(const[a]of starts){headOn('backstay '+k,i,U.from,a.m.clone().setZ(0));if(Math.abs(a.m.z)>rMax)say(v.id,'a stay off its masthead',`backstay ${k}: ${a.m.z.toFixed(2)} m out`);}
 const C=chans.filter(c=>c.userData.mast===i),ax=axisAt(i,(segsOf[i]||[{}])[0].footY+2);
@@ -8374,11 +8374,11 @@ for(const[a,b]of L){const bad=cast(a.m,b.m,solid).filter(h=>!/^(mast|rail|roundh
 if(!(H.build==='iron'||H.build==='steel')&&H.islands&&!H.mastBitts)say(v.id,'a ship with raised decks and no bitts recorded','hull.islands and no hull.mastBitts');
 if(H.mastBitts){
 g.updateMatrixWorld(true);
-const ftB=(f,i)=>(f+i / 12)*.3048,STEEL={0:{sq:ftB(1,0),head:ftB(3,10),cb:ftB(0,9),cd:ftB(0,7)},1:{sq:ftB(1,1),cb:ftB(0,10),cd:ftB(0,8.5),top:ftB(1,10),ends:ftB(2,0)}};
+const ftB=(f,i)=>(f+i/12)*.3048,STEEL={0:{sq:ftB(1,0),head:ftB(3,10),cb:ftB(0,9),cd:ftB(0,7)},1:{sq:ftB(1,1),cb:ftB(0,10),cd:ftB(0,8.5),top:ftB(1,10),ends:ftB(2,0)}};
 const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),pB=o=>{for(let q=o;q;q=q.parent)if(q.userData&&q.userData.part)return q.userData.part;return null;};
 const boxes=o=>{const A=o.geometry.attributes.position,I=o.geometry.index,out=[],V=new THREE.Vector3(),M=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);
 for(let k=0;k<I.count;k+=36){const b=new THREE.Box3();for(let j=k;j<k+36;j++)b.expandByPoint(V.fromBufferAttribute(A,I.getX(j)).applyMatrix4(M));out.push(b);}return out;};
-const decks=[],solid=[],RPb= /stay|shroud|sheet|brace$|braces|halyard|lift|tack|bowline|clew|bunt|fall|rope|coil|ratline|lanyard|jeer|tye|rigging|line|vang|pendant|tackle|guy|sail/i;
+const decks=[],solid=[],RPb=/stay|shroud|sheet|brace$|braces|halyard|lift|tack|bowline|clew|bunt|fall|rope|coil|ratline|lanyard|jeer|tye|rigging|line|vang|pendant|tackle|guy|sail/i;
 const timber=[],pinM=[],scut=[],gear=[],mastM=[];
 g.traverse(o=>{if(!o.isMesh)return;const p=pB(o);if(!p)return;
 if(p.key==='mastBitts'){(p.name==='Bitt pins'?pinM:timber).push(o);return;}
@@ -8389,7 +8389,7 @@ for(const b of(o.userData.belays||[]))gear.push(b);
 if(!/^(deck|frames|planking|forecast|waterway|bulwarkStanchion|yard|boom|gaff)$/.test(p.key)&&!RPb.test(p.key))solid.push([o,p]);});
 const down=new THREE.Vector3(0,-1,0).transformDirection(g.matrixWorld);
 const deckUnder=(x,y,z)=>{const rc=new THREE.Raycaster(new THREE.Vector3(x,y,z).applyMatrix4(g.matrixWorld),down);const sc=new THREE.Vector3().setFromMatrixScale(g.matrixWorld).y;
-const old=decks.map(o=>o.material.side);decks.forEach(o=>{o.material.side=THREE.DoubleSide;});const h=rc.intersectObjects(decks,false)[0];decks.forEach((o,k)=>{o.material.side=old[k];});return h?y-h.distance / sc:null;};
+const old=decks.map(o=>o.material.side);decks.forEach(o=>{o.material.side=THREE.DoubleSide;});const h=rc.intersectObjects(decks,false)[0];decks.forEach((o,k)=>{o.material.side=old[k];});return h?y-h.distance/ sc:null;};
 for(const key of Object.keys(H.mastBitts.masts)){
 const i=+key,F=STEEL[i],at=`mast ${i}`,T=timber.filter(o=>o.userData.mastBitts&&o.userData.mastBitts.mast===i);
 if(!F){say(v.id,'bitts with no figures to read them against',at);continue;}
@@ -8397,7 +8397,7 @@ if(T.length!==1){say(v.id,'recorded bitts not built',`${at}: ${T.length} meshes`
 const B=boxes(T[0]),dx=b=>b.max.x-b.min.x,dy=b=>b.max.y-b.min.y,dz=b=>b.max.z-b.min.z;
 const posts=B.filter(b=>dy(b)>.6),cross=B.filter(b=>dy(b)<=.6),near=(a,b,t,what)=>{if(Math.abs(a-b)>t)say(v.id,'bitts off their figure',`${at}: ${what} ${a.toFixed(3)} m against ${b.toFixed(3)}`);};
 if(posts.length!==4||cross.length!==2){say(v.id,'bitts short of a timber',`${at}: ${posts.length} posts and ${cross.length} cross-pieces, 4 and 2 wanted`);continue;}
-const mid=(cross[0].max.x+cross[1].min.x) / 2;let mx0=1e9,mx1=-1e9;
+const mid=(cross[0].max.x+cross[1].min.x)/2;let mx0=1e9,mx1=-1e9;
 for(const o of mastM){const b=new THREE.Box3().setFromBufferAttribute(o.geometry.attributes.position).applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));if(b.min.y<cross[0].max.y+.5&&b.max.y>cross[0].max.y+8&&Math.abs(b.min.x+.4-mid)<2.5){
 const A=o.geometry.attributes.position,V=new THREE.Vector3(),M=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);let lo=1e9;for(let k=0;k<A.count;k++)lo=Math.min(lo,V.fromBufferAttribute(A,k).applyMatrix4(M).y);
 for(let k=0;k<A.count;k++){V.fromBufferAttribute(A,k).applyMatrix4(M);if(V.y<lo+.4){mx0=Math.min(mx0,V.x);mx1=Math.max(mx1,V.x);}}}}
@@ -8409,13 +8409,13 @@ const X=cross.filter(b=>sg<0?b.min.x<P[0].min.x:b.max.x>P[0].max.x)[0];
 if(!X||(sg<0?X.max.x>P[0].max.x-.05:X.min.x<P[0].min.x+.05)){say(v.id,'a cross-piece on the wrong side',`${at}, the ${where} pair`);continue;}
 for(const b of P){near(dx(b),F.sq,.003,'post fore and aft');near(dz(b),F.sq,.003,'post athwart');}
 near(dx(X),F.cb,.003,'cross-piece broad');near(dy(X),F.cd,.003,'cross-piece deep');
-const zc=P.map(b=>(b.min.z+b.max.z) / 2),d=deckUnder((P[0].min.x+P[0].max.x) / 2,X.max.y,zc[0]);
+const zc=P.map(b=>(b.min.z+b.max.z)/2),d=deckUnder((P[0].min.x+P[0].max.x)/2,X.max.y,zc[0]);
 if(d===null){say(v.id,'bitts with no deck under them',`${at}, the ${where} pair`);continue;}
 if(Math.min(...P.map(b=>b.min.y))>d+.001)say(v.id,'bitts off the deck',`${at}, the ${where} pair: the feet ${(Math.min(...P.map(b => b.min.y)) - d).toFixed(3)} m over it`);
 near(X.max.y-d,F.top||H.mastBitts.masts[key].crossTopM,.05,'cross-piece over the deck');
 if(F.ends)near(X.max.z-Math.max(P[0].max.z,P[1].max.z),F.ends,.005,'cross-piece ends without the bitts');
 if(F.head)near(P[0].max.y-d,F.head,.05,'heads over the deck');
-else{const up=deckUnder((P[0].min.x+P[0].max.x) / 2,P[0].max.y+3,zc[0]);if(up===null||P[0].max.y>up||P[0].max.y<up-.4)say(v.id,'bitts not let into the deck over them',`${at}, the ${where} pair: heads at ${P[0].max.y.toFixed(2)}, the deck over them at ${up === null ? 'none' : up.toFixed(2)}`);}
+else{const up=deckUnder((P[0].min.x+P[0].max.x)/2,P[0].max.y+3,zc[0]);if(up===null||P[0].max.y>up||P[0].max.y<up-.4)say(v.id,'bitts not let into the deck over them',`${at}, the ${where} pair: heads at ${P[0].max.y.toFixed(2)}, the deck over them at ${up === null ? 'none' : up.toFixed(2)}`);}
 }
 for(const[o,p]of solid){const bb=new THREE.Box3().setFromObject(o);const A=o.geometry.attributes.position,I=o.geometry.index,N=I?I.count:A.count,tri=new THREE.Triangle(),V3=[0,1,2].map(()=>new THREE.Vector3());let hit=0;
 for(const b0 of B){const c=b0.clone().expandByScalar(-.004),w=c.clone().applyMatrix4(g.matrixWorld);if(!bb.intersectsBox(w))continue;
@@ -8435,8 +8435,8 @@ if(!(H.build==='iron'||H.build==='steel')&&H.islands&&SHIPS_HULL.hullSurface&&pa
 if(!H.deckWorks)say(v.id,'raised decks with no furniture recorded','hull.islands and no hull.deckWorks');
 else{
 g.updateMatrixWorld(true);
-const ft=(f,i)=>(f+i / 12)*.3048,inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),M=new THREE.Matrix4(),V=new THREE.Vector3(),HSd=SHIPS_HULL.hullSurface(H);
-const RPd= /stay|shroud|sheet|brace$|braces|halyard|lift|tack|bowline|clew|bunt|fall|rope|coil|ratline|lanyard|jeer|tye|rigging|line|vang|pendant|tackle|guy/i,KEY= /^(breastwork|belfry|deckWay|deckGrating|braceBitts|galleyFunnel)$/;
+const ft=(f,i)=>(f+i/12)*.3048,inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),M=new THREE.Matrix4(),V=new THREE.Vector3(),HSd=SHIPS_HULL.hullSurface(H);
+const RPd=/stay|shroud|sheet|brace$|braces|halyard|lift|tack|bowline|clew|bunt|fall|rope|coil|ratline|lanyard|jeer|tye|rigging|line|vang|pendant|tackle|guy/i,KEY=/^(breastwork|belfry|deckWay|deckGrating|braceBitts|galleyFunnel)$/;
 const pOf=o=>{for(let q=o;q;q=q.parent)if(q.userData&&q.userData.part)return q.userData.part;return null;};
 const works=[],solid=[],decks=[],walls=[];
 g.traverse(o=>{if(!o.isMesh)return;const p=pOf(o);if(!p)return;if(KEY.test(p.key)){works.push([o,p]);return;}
@@ -8450,24 +8450,24 @@ const near=(what,got,want,tol)=>{if(got===null||!(Math.abs(got-want)<=tol))say(v
 const one=(name,mesh,f,n)=>{const m=get(name,mesh);if(m.length<(n||1)){say(v.id,'a recorded deck work not built',`${name}/${mesh}: ${m.length}`);return;}m.forEach(o=>f(hb(o),o));};
 const P=ft(0,3);
 for(const[n,sg,rtop,sided]of[['Quarterdeck',1,ft(3,6)-P,ft(1,3)],['Forecastle',-1,ft(1,10)-P,ft(1,2)]]){
-one(n+' breast rail','breast-rail',(b,o)=>{const y=dY((b.min.x+b.max.x) / 2,0);near(n+' breast rail over the deck',y===null?null:b.max.y-y,rtop,.02);
+one(n+' breast rail','breast-rail',(b,o)=>{const y=dY((b.min.x+b.max.x)/2,0);near(n+' breast rail over the deck',y===null?null:b.max.y-y,rtop,.02);
 if(y!==null&&b.min.y>y+.01)say(v.id,'a deck work off its deck',n+' breast rail');
 const e=HSd.islandOf?H.islands.list.find(i=>i.name===n).u[sg>0?0:1]:null,hw=Math.abs(SHIPS_HULL.surfacePoint(H,HSd,e,1)[2]);
 if(b.max.z<hw-.35||b.max.z>hw||b.min.z>-hw+.35)say(v.id,'a breast rail that does not cross its deck',`${n}: z ${b.min.z.toFixed(2)}..${b.max.z.toFixed(2)}, the side at ${hw.toFixed(2)}`);
 let over=0;for(const w of walls){M.multiplyMatrices(inv,w.matrixWorld);const A=w.geometry.attributes.position,I=w.geometry.index;for(let i=0;i<I.count;i+=3){const q=[0,1,2].map(j=>new THREE.Vector3().fromBufferAttribute(A,I.getX(i+j)).applyMatrix4(M));
 if(q.some(p=>p.z>1)&&q.some(p=>p.z<-1)&&q.every(p=>Math.abs(p.x-b.min.x)<1.5)&&Math.max(...q.map(p=>p.y))>y+.05)over++;}}
 if(over)say(v.id,'a wall where the breast rail stands',`${n}: ${over} triangles over the deck's edge`);});
-one(n+' breast rail','breast-beam',b=>{near(n+' breast beam sided',b.max.x-b.min.x-.02,sided,.03);const y=dY((b.min.x+b.max.x) / 2,0);near(n+' breast beam under the deck',y===null?null:y-b.min.y,ft(1,4),.02);});
+one(n+' breast rail','breast-beam',b=>{near(n+' breast beam sided',b.max.x-b.min.x-.02,sided,.03);const y=dY((b.min.x+b.max.x)/2,0);near(n+' breast beam under the deck',y===null?null:y-b.min.y,ft(1,4),.02);});
 }
-one('Belfry','belfry-frame',b=>{const y=dY((b.min.x+b.max.x) / 2,0);near('the belfry over the deck',y===null?null:b.max.y-y,ft(2,10)-P+ft(0,6),.02);near('the belfry across',b.max.z-b.min.z-.12,ft(3,1),.02);});
-one('Belfry','bell',b=>{const y=dY((b.min.x+b.max.x) / 2,0);if(y===null||b.min.y<y+.15||b.max.y>y+ft(2,7))say(v.id,'a bell out of its frame','');});
+one('Belfry','belfry-frame',b=>{const y=dY((b.min.x+b.max.x)/2,0);near('the belfry over the deck',y===null?null:b.max.y-y,ft(2,10)-P+ft(0,6),.02);near('the belfry across',b.max.z-b.min.z-.12,ft(3,1),.02);});
+one('Belfry','bell',b=>{const y=dY((b.min.x+b.max.x)/2,0);if(y===null||b.min.y<y+.15||b.max.y>y+ft(2,7))say(v.id,'a bell out of its frame','');});
 const size=(n,l,w,c)=>one(n,'hatch-void',b=>{if(l)near(n+' fore and aft',b.max.x-b.min.x,l,.02);near(n+' across',b.max.z-b.min.z,w,.02);})||one(n,'hatch-coaming',b=>{
-const x=(b.min.x+b.max.x) / 2,y=[b.min.x,b.max.x].map(X=>dY(X,0));near(n+' coaming over the deck',y.includes(null)?null:b.max.y-Math.max(...y),c,.035);
+const x=(b.min.x+b.max.x)/2,y=[b.min.x,b.max.x].map(X=>dY(X,0));near(n+' coaming over the deck',y.includes(null)?null:b.max.y-Math.max(...y),c,.035);
 for(const X of[b.min.x+.01,b.max.x-.01])for(const z of[b.min.z,0,b.max.z]){const q=dY(X,z);if(q===null||b.min.y>q)say(v.id,'a deck work off its deck',n+' coaming at x '+X.toFixed(2));}});
-size('Quarterdeck ladderway',ft(3,0),ft(5,2),ft(0,4));size('Forecastle ladderway',ft(2,0),ft(5,7),ft(0,3));size('Steam gratings',ft(50,0) / 12-ft(0,9.5),ft(5,7),ft(0,3));size('Quarterdeck gratings',ft(90,0) / 25-ft(0,10),ft(5,0),ft(0,4));
-one('Quarterdeck ladderway','way-rail',b=>{const y=dY((b.min.x+b.max.x) / 2,0);near('the ladderway newels over the deck',y===null?null:b.max.y-y,ft(3,6),.04);});
-one('Galley funnel','funnel-coaming',b=>{const x=(b.min.x+b.max.x) / 2;near("the funnel coaming's top over the upper deck",b.max.y-HSd.deck(x / H.lwl+.5),ft(7,9),.06);near('the funnel coaming across',b.max.z-b.min.z,ft(3,3),.02);});
-one('Brace bitts','brace-bitts',(b,o)=>{const y=dY((b.min.x+b.max.x) / 2,0);near('the brace bitts over the deck',y===null?null:b.max.y-y,ft(3,9),.02);
+size('Quarterdeck ladderway',ft(3,0),ft(5,2),ft(0,4));size('Forecastle ladderway',ft(2,0),ft(5,7),ft(0,3));size('Steam gratings',ft(50,0)/12-ft(0,9.5),ft(5,7),ft(0,3));size('Quarterdeck gratings',ft(90,0)/25-ft(0,10),ft(5,0),ft(0,4));
+one('Quarterdeck ladderway','way-rail',b=>{const y=dY((b.min.x+b.max.x)/2,0);near('the ladderway newels over the deck',y===null?null:b.max.y-y,ft(3,6),.04);});
+one('Galley funnel','funnel-coaming',b=>{const x=(b.min.x+b.max.x)/2;near("the funnel coaming's top over the upper deck",b.max.y-HSd.deck(x/ H.lwl+.5),ft(7,9),.06);near('the funnel coaming across',b.max.z-b.min.z,ft(3,3),.02);});
+one('Brace bitts','brace-bitts',(b,o)=>{const y=dY((b.min.x+b.max.x)/2,0);near('the brace bitts over the deck',y===null?null:b.max.y-y,ft(3,9),.02);
 const ms=H.masts.map(m=>(m.at-.5)*H.lwl+HSd.rake(m.at)).sort((a,c)=>a-c);if(!(b.min.x>ms[1]+.3&&b.max.x<ms[1]+3))say(v.id,'brace bitts not abaft the main mast','');});
 const pieces=[];for(const[o,p]of works){M.multiplyMatrices(inv,o.matrixWorld);if(!/^(breast|belfry-frame|belfry-iron|way-rail|funnel|brace)/.test(o.name)){pieces.push([hb(o),p,o]);continue;}
 const A=o.geometry.attributes.position,I=o.geometry.index;for(let i=0;i<I.count;i+=36){const b=new THREE.Box3();for(let k=i;k<i+36;k++)b.expandByPoint(V.fromBufferAttribute(A,I.getX(k)).applyMatrix4(M));pieces.push([b,p,o]);}}
@@ -8488,31 +8488,31 @@ const A=[[5.5,27.0833,27.5,12.5,38,16.2708,40.1667,16.2708],[11,25.4583,26.1875,
 [149.3333,23.25,24.625,21.4167,38.1875,18.0417,42.8542,17.25],[160.3333,24.6042,25.5,19.9167,39.125,16.625,43.7917,15.75],[165.8333,25.4583,26.0833,18.8958,39.6667,15.7917,44.3333,14.9167],
 [171.3333,26.4583,26.7708,17.625,40.2292,14.8958,44.8958,14.1667]];
 const D=[[16.5,9.7917,4.9167],[27.5,13,6.875],[38.5,15.2292,7.6458],[66,17.5,8.1458],[105.3333,16.6875,8.0208],[127.3333,14.6875,7.2708],[149.3333,10.2917,5.2083],[160.3333,7.0417,3.5625]];
-const FT=.3048,LP=175.5,WLF=18+4 / 12,HSb=SHIPS_HULL.hullSurface(H),Yb=h=>h>=WLF?(h-WLF)*FT:H.draught*(h / WLF-1);
+const FT=.3048,LP=175.5,WLF=18+4/12,HSb=SHIPS_HULL.hullSurface(H),Yb=h=>h>=WLF?(h-WLF)*FT:H.draught*(h/ WLF-1);
 g.updateMatrixWorld(true);
 const ib=new THREE.Matrix4().copy(g.matrixWorld).invert(),vb=new THREE.Vector3(),cols=new Map();
 g.traverse(o=>{const p=tagOf(o);if(!o.isMesh||!p||p.key!=='planking'||!o.geometry.attributes.uv)return;
 const M=new THREE.Matrix4().multiplyMatrices(ib,o.matrixWorld),a=o.geometry.attributes.position,uv=o.geometry.attributes.uv;
 for(let i=0;i<a.count;i++){const k=uv.getX(i).toFixed(6);vb.fromBufferAttribute(a,i).applyMatrix4(M);if(vb.z<-.001)continue;if(!cols.has(k))cols.set(k,[]);cols.get(k).push([vb.y,Math.abs(vb.z)]);}});
 const ks=[...cols.entries()].filter(([,c])=>c.length>20).map(([k,c])=>({u:+k,c:c.sort((a,b)=>a[0]-b[0])})).sort((a,b)=>a.u-b.u);
-const inCol=(c,y)=>{let i=0;while(i<c.length-2&&c[i+1][0]<y)i++;const t=(y-c[i][0]) / Math.max(1e-6,c[i+1][0]-c[i][0]);return c[i][1]+(c[i+1][1]-c[i][1])*t;};
-const meshHalf=(u,y)=>{let i=0;while(i<ks.length-2&&ks[i+1].u<u)i++;const t=(u-ks[i].u) / Math.max(1e-9,ks[i+1].u-ks[i].u);return inCol(ks[i].c,y)*(1-t)+inCol(ks[i+1].c,y)*t;};
+const inCol=(c,y)=>{let i=0;while(i<c.length-2&&c[i+1][0]<y)i++;const t=(y-c[i][0])/ Math.max(1e-6,c[i+1][0]-c[i][0]);return c[i][1]+(c[i+1][1]-c[i][1])*t;};
+const meshHalf=(u,y)=>{let i=0;while(i<ks.length-2&&ks[i+1].u<u)i++;const t=(u-ks[i].u)/ Math.max(1e-9,ks[i+1].u-ks[i].u);return inCol(ks[i].c,y)*(1-t)+inCol(ks[i+1].c,y)*t;};
 if(ks.length<50)say(v.id,'the planking has no stations to read',`${ks.length}`);
 else{
-const chk=(what,st,h,want,tol)=>{const y=Yb(h),u=st / LP;if(y>HSb.sheer(u))return;const got=meshHalf(u,y);if(Math.abs(got-want*FT)>tol)
+const chk=(what,st,h,want,tol)=>{const y=Yb(h),u=st/ LP;if(y>HSb.sheer(u))return;const got=meshHalf(u,y);if(Math.abs(got-want*FT)>tol)
 say(v.id,'a half-breadth off the table of bodies',`${what}, ${st} ft abaft the foremost perpendicular: ${got.toFixed(3)} m, the table ${(want * FT).toFixed(3)}`);};
 for(const r of A){chk('the lower height of breadth',r[0],r[1],r[3],.05);chk('the upper height of breadth',r[0],r[2],r[3],.05);chk('the top-timber line',r[0],r[4],r[5],.05);}
-for(const r of D)for(const[w,hu,b,l]of[['the third diagonal',13+8.75 / 12,13+.5 / 12,r[1]],['the first diagonal',7+8 / 12,3+10 / 12,r[2]]]){const n=Math.hypot(hu,b);if(hu-hu*l / n>1)chk(w,r[0],hu-hu*l / n,b*l / n,.12);}
+for(const r of D)for(const[w,hu,b,l]of[['the third diagonal',13+8.75/12,13+.5/12,r[1]],['the first diagonal',7+8/12,3+10/12,r[2]]]){const n=Math.hypot(hu,b);if(hu-hu*l/ n>1)chk(w,r[0],hu-hu*l/ n,b*l/ n,.12);}
 const post=meshHalf(1,.02);if(post>.5)say(v.id,'the stern open under the wing transom',`${post.toFixed(2)} m off the middle line at the waterline`);
 }
 const T=A.filter(r=>r.length>6).concat([]);
-const uAtX=x=>{let a=0,b=1;for(let i=0;i<40;i++){const m=(a+b) / 2;if((m-.5)*H.lwl+HSb.rake(m)<x)a=m;else b=m;}return(a+b) / 2;};
+const uAtX=x=>{let a=0,b=1;for(let i=0;i<40;i++){const m=(a+b)/2;if((m-.5)*H.lwl+HSb.rake(m)<x)a=m;else b=m;}return(a+b)/2;};
 let worst=0,wx=0;
 g.traverse(o=>{const p=tagOf(o);if(!o.isMesh||!p||p.key!=='forecast'||!(o.material&&o.material.uniforms&&o.material.uniforms.uQPN))return;
 const M=new THREE.Matrix4().multiplyMatrices(ib,o.matrixWorld),a=o.geometry.attributes.position;
 for(let i=0;i<a.count;i++){vb.fromBufferAttribute(a,i).applyMatrix4(M);const u=uAtX(vb.x),f=u*LP;if(vb.y<HSb.sheer(u)+.8||f<T[0][0]||f>T[T.length-1][0])continue;
-let k=0;while(k<T.length-2&&T[k+1][0]<f)k++;const t=(f-T[k][0]) / (T[k+1][0]-T[k][0]);
-const at=r=>{const h=vb.y / FT+WLF;return r[5]+(r[7]-r[5])*(h-r[4]) / (r[6]-r[4]);};
+let k=0;while(k<T.length-2&&T[k+1][0]<f)k++;const t=(f-T[k][0])/(T[k+1][0]-T[k][0]);
+const at=r=>{const h=vb.y/ FT+WLF;return r[5]+(r[7]-r[5])*(h-r[4])/(r[6]-r[4]);};
 if(T[k+1][0]-T[k][0]>12)continue;
 const want=(at(T[k])*(1-t)+at(T[k+1])*t)*FT,d=Math.abs(Math.abs(vb.z)-want);if(d>worst){worst=d;wx=vb.x;}}});
 if(worst>.10)say(v.id,"a raised deck's side off the table's topside",`${worst.toFixed(2)} m at x ${wx.toFixed(1)}`);
@@ -8537,8 +8537,8 @@ if(!SH.length)say(v.id,'no lower shrouds to read on recorded channels','');
 const HSs=SHIPS_HULL.hullSurface(H),memo={};
 const atY=y=>{const k=y.toFixed(2);if(memo[k])return memo[k];
 let a=0,b=1;if(SHIPS_HULL.surfacePoint(H,HSs,1,1.0)[1]<=y)a=b=1;
-for(let i=0;i<26&&a<b;i++){const m=(a+b) / 2;if(SHIPS_HULL.surfacePoint(H,HSs,1,m)[1]<y)a=m;else b=m;}
-const p=SHIPS_HULL.surfacePoint(H,HSs,1,(a+b) / 2);return(memo[k]=[p[0],a===b&&H.bodies?SHIPS_HULL.sideOver(H,HSs,1,y):Math.abs(p[2])]);};
+for(let i=0;i<26&&a<b;i++){const m=(a+b)/2;if(SHIPS_HULL.surfacePoint(H,HSs,1,m)[1]<y)a=m;else b=m;}
+const p=SHIPS_HULL.surfacePoint(H,HSs,1,(a+b)/2);return(memo[k]=[p[0],a===b&&H.bodies?SHIPS_HULL.sideOver(H,HSs,1,y):Math.abs(p[2])]);};
 g.updateMatrixWorld(true);
 const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),M=new THREE.Matrix4(),q=new THREE.Vector3();
 const bad={};
@@ -8562,8 +8562,8 @@ g.updateMatrixWorld(true);
 const invG=new THREE.Matrix4().copy(g.matrixWorld).invert(),Mg=new THREE.Matrix4(),q=new THREE.Vector3();
 const HSg=SHIPS_HULL.hullSurface(H);
 const cornerX=y=>{let a=0,b=1;if(SHIPS_HULL.surfacePoint(H,HSg,1,1.0)[1]<=y)return SHIPS_HULL.surfacePoint(H,HSg,1,1.0)[0];
-for(let i=0;i<26;i++){const m=(a+b) / 2;if(SHIPS_HULL.surfacePoint(H,HSg,1,m)[1]<y)a=m;else b=m;}
-return SHIPS_HULL.surfacePoint(H,HSg,1,(a+b) / 2)[0];};
+for(let i=0;i<26;i++){const m=(a+b)/2;if(SHIPS_HULL.surfacePoint(H,HSg,1,m)[1]<y)a=m;else b=m;}
+return SHIPS_HULL.surfacePoint(H,HSg,1,(a+b)/2)[0];};
 let rd=null;const bodies=[],lights=[],sashes=[];
 g.traverse(o=>{if(!o.isMesh)return;let key=null;
 for(let pp=o;pp&&!key;pp=pp.parent)key=pp.userData&&pp.userData.part&&pp.userData.part.key;
@@ -8576,14 +8576,14 @@ if(key==='sternlight'&&o.geometry.type==='ExtrudeGeometry')sashes.push(o);});
 if(!rd)say(v.id,'a recorded quarter gallery not drawn','no gallery mesh carries userData.quarterGallery');
 else{
 if(H.quarterGallery.registerOn==='waterline'){
-const W=H.sheerTable&&H.sheerTable.waterlineOverRabbetFt,F=z=>z[0]+z[1] / 12;
+const W=H.sheerTable&&H.sheerTable.waterlineOverRabbetFt,F=z=>z[0]+z[1]/12;
 let top=-Infinity;g.traverse(o=>{if(o.userData.taffrailBoard)top=Math.max(top,new THREE.Box3().setFromObject(o).applyMatrix4(invG).max.y);});
 const wantT=W?(F(H.quarterGallery.heightsFt.taffrailTop)-F(W))*.3048:NaN;
 if(!(Math.abs(top-wantT)<=.03))say(v.id,"a taffrail off Steel's height",`its board's top stands at ${top.toFixed(2)} m, the record at ${wantT.toFixed(2)}`);
 }
 if(Math.abs(rd.balconyDeckY-rd.modelDeckY)>.15)
 say(v.id,'the gallery registered on the wrong anchor',`the balcony's deck lands at y ${rd.balconyDeckY}, the model's upper deck at the stern is ${rd.modelDeckY}`);
-const ftv=x=>(Array.isArray(x)?x[0]+x[1] / 12:x)*.3048;
+const ftv=x=>(Array.isArray(x)?x[0]+x[1]/12:x)*.3048;
 for(const[si,st0]of rd.storeys.entries()){
 const rec=H.quarterGallery.storeys[si]||{};
 const st={ ...st0,rimM:+ftv(rec.rimFt).toFixed(3),lightH:+ftv(rec.lightsFt[0]).toFixed(3),lightW:+ftv(rec.lightsFt[1]).toFixed(3)};
@@ -8618,15 +8618,15 @@ const invP=new THREE.Matrix4().copy(g.matrixWorld).invert(),Mi=new THREE.Matrix4
 const HSc=SHIPS_HULL.hullSurface(H),endX={};
 const skinEnd=(uE,y)=>{const k=uE+':'+y.toFixed(2);if(endX[k]!==undefined)return endX[k];
 let a=0,b=1;if(SHIPS_HULL.surfacePoint(H,HSc,uE,1.0)[1]<=y)a=b=1;
-for(let i=0;i<26&&a<b;i++){const m=(a+b) / 2;if(SHIPS_HULL.surfacePoint(H,HSc,uE,m)[1]<y)a=m;else b=m;}
-return(endX[k]=SHIPS_HULL.surfacePoint(H,HSc,uE,(a+b) / 2)[0]);};
+for(let i=0;i<26&&a<b;i++){const m=(a+b)/2;if(SHIPS_HULL.surfacePoint(H,HSc,uE,m)[1]<y)a=m;else b=m;}
+return(endX[k]=SHIPS_HULL.surfacePoint(H,HSc,uE,(a+b)/2)[0]);};
 const under=q2=>cvs.some(c=>{if(!c.st||q2.x<c.x0||q2.x>c.x1||q2.y>c.y-.05)return false;
 if(c.endIn){const xe=skinEnd(c.open<0?1:0,q2.y);
 if(c.open<0?q2.x>xe-c.endIn:q2.x<xe+c.endIn)return false;}
-const t=Math.min(6.999,(q2.x-c.x0) / Math.max(c.x1-c.x0,1e-3)*7),k=Math.floor(t),f=t-k;
+const t=Math.min(6.999,(q2.x-c.x0)/ Math.max(c.x1-c.x0,1e-3)*7),k=Math.floor(t),f=t-k;
 const st=[0,1,2].map(j=>c.st[k][j]+(c.st[k+1][j]-c.st[k][j])*f);
 if(q2.y<st[2]-.05)return false;
-const hw=st[0]+(st[1]-st[0])*Math.max(0,Math.min(1,(q2.y-st[2]) / Math.max(c.y-st[2],.1)));
+const hw=st[0]+(st[1]-st[0])*Math.max(0,Math.min(1,(q2.y-st[2])/ Math.max(c.y-st[2],.1)));
 return Math.abs(q2.z)<hw;});
 const tally={};
 g.traverse(o=>{const m=o.isMesh&&o.material;
@@ -8648,10 +8648,10 @@ const R=H.side,HSd=SHIPS_HULL.hullSurface(H),L=H.lwl;
 if(!(R.waterwayFromSkinM>0))say(v.id,'a recorded side the audit cannot test','side.atDeckM is recorded and side.waterwayFromSkinM is not');
 else{
 const xAt=u=>(u-.5)*L+HSd.rake(Math.max(.001,Math.min(.999,u)));
-const uOf=x=>{let a=0,b=1;for(let j=0;j<30;j++){const m=(a+b) / 2;if(xAt(m)<x)a=m;else b=m;}return(a+b) / 2;};
+const uOf=x=>{let a=0,b=1;for(let j=0;j<30;j++){const m=(a+b)/2;if(xAt(m)<x)a=m;else b=m;}return(a+b)/2;};
 const halfAt=(u,y)=>{if(y>=HSd.sheer(u))return Math.abs(SHIPS_HULL.surfacePoint(H,HSd,u,1.0)[2]);
-let a=0,b=1;for(let i=0;i<26;i++){const m=(a+b) / 2;if(SHIPS_HULL.surfacePoint(H,HSd,u,m)[1]<y)a=m;else b=m;}
-return Math.abs(SHIPS_HULL.surfacePoint(H,HSd,u,(a+b) / 2)[2]);};
+let a=0,b=1;for(let i=0;i<26;i++){const m=(a+b)/2;if(SHIPS_HULL.surfacePoint(H,HSd,u,m)[1]<y)a=m;else b=m;}
+return Math.abs(SHIPS_HULL.surfacePoint(H,HSd,u,(a+b)/2)[2]);};
 g.updateMatrixWorld(true);
 const invS=new THREE.Matrix4().copy(g.matrixWorld).invert(),Ms=new THREE.Matrix4(),qs=new THREE.Vector3(),ins=[];
 g.traverse(o=>{const p=tagOf(o);if(!o.isMesh||!p||p.key!=='waterway')return;
@@ -8676,7 +8676,7 @@ for(let i=0;i<a.count;i++){vv.set(a.getX(i),a.getY(i),a.getZ(i)).applyMatrix4(o.
 return out;
 };
 const plats=[],heels=[];
-const sepH=(H.hullSep||H.loa*.26) / 2-H.beam / 2;
+const sepH=(H.hullSep||H.loa*.26)/2-H.beam/2;
 g.traverse(o=>{
 const p=tagOf(o);if(!o.isMesh||!p)return;
 if(p.key==='platform'){
@@ -8694,7 +8694,7 @@ if(!PR)return e.yMax;
 if(x<=PR[0].x)return PR[0].yTop;
 if(x>=PR[PR.length-1].x)return PR[PR.length-1].yTop;
 for(let k=0;k+1<PR.length;k++)
-if(x>=PR[k].x&&x<=PR[k+1].x){const t=(x-PR[k].x) / (PR[k+1].x-PR[k].x);return PR[k].yTop+(PR[k+1].yTop-PR[k].yTop)*t;}
+if(x>=PR[k].x&&x<=PR[k+1].x){const t=(x-PR[k].x)/(PR[k+1].x-PR[k].x);return PR[k].yTop+(PR[k+1].yTop-PR[k].yTop)*t;}
 return e.yMax;
 };
 plats.push({ ...e,rec,topAt});
@@ -8822,7 +8822,7 @@ const LS=SHIPS_HULL.landingStrip(H);
 const slabTop=part.flightdeck?part.flightdeck.y[1]:0;
 for(const ac of acs){
 const ab=new THREE.Box3().setFromObject(ac);
-const cxA=(ab.min.x+ab.max.x) / 2,czA=(ab.min.z+ab.max.z) / 2;
+const cxA=(ab.min.x+ab.max.x)/2,czA=(ab.min.z+ab.max.z)/2;
 if(ab.min.y>slabTop+1.0||ab.min.y<slabTop-1.8)
 say(v.id,'aircraft not on the deck',
 `wheels at ${ab.min.y.toFixed(1)} m, deck about ${slabTop.toFixed(1)}`);
@@ -8848,8 +8848,8 @@ lo=Math.min(lo,bb.min.x);hi=Math.max(hi,bb.max.x);
 const r=bb.max.x-bb.min.x;
 if(r>pRun){
 pRun=r;
-pTris=o.geometry.index?o.geometry.index.count / 3
-:o.geometry.attributes.position.count / 3;
+pTris=o.geometry.index?o.geometry.index.count/3
+:o.geometry.attributes.position.count/3;
 }
 });
 if(pRun<(hi-lo)*.8||pTris<=12){
@@ -8881,8 +8881,8 @@ lo2=Math.min(lo2,bb2.min.y);hi2=Math.max(hi2,bb2.max.y);
 const r=bb2.max.y-bb2.min.y;
 if(r>pRun){
 pRun=r;
-pTris=o.geometry.index?o.geometry.index.count / 3
-:o.geometry.attributes.position.count / 3;
+pTris=o.geometry.index?o.geometry.index.count/3
+:o.geometry.attributes.position.count/3;
 }
 });
 if(pRun<(hi2-lo2)*.5||pTris<=40)
@@ -8891,7 +8891,7 @@ say(v.id,'island is not one tower',
 `at ${pTris} triangles — slabs under a stick, not a lofted tower`);
 }
 const wantSide=(H.islandSide||'starboard')==='port'?1:-1;
-const centreZ=o=>{const bb=new THREE.Box3().setFromObject(o);return(bb.min.z+bb.max.z) / 2;};
+const centreZ=o=>{const bb=new THREE.Box3().setFromObject(o);return(bb.min.z+bb.max.z)/2;};
 if(islG){
 const zc=centreZ(islG);
 if(Math.sign(zc)!==wantSide)
@@ -8935,8 +8935,8 @@ lo=Math.min(lo,bb.min.x);hi=Math.max(hi,bb.max.x);
 const r=bb.max.x-bb.min.x;
 if(r>pRun){
 pRun=r;
-pTris=o.geometry.index?o.geometry.index.count / 3
-:o.geometry.attributes.position.count / 3;
+pTris=o.geometry.index?o.geometry.index.count/3
+:o.geometry.attributes.position.count/3;
 }
 });
 if(pRun<(hi-lo)*.8||pTris<=12){
@@ -8957,7 +8957,7 @@ if(!o.isMesh||!o.userData.part||o.userData.part.name!=='Platform bracket')
 return;
 bkN++;
 const pos=o.geometry.attributes.position;
-const bkTris=o.geometry.index?o.geometry.index.count / 3:pos.count / 3;
+const bkTris=o.geometry.index?o.geometry.index.count/3:pos.count/3;
 let zLo=Infinity,zHi=-Infinity;
 for(let i=0;i<pos.count;i++){
 zLo=Math.min(zLo,pos.getZ(i));zHi=Math.max(zHi,pos.getZ(i));
@@ -8993,7 +8993,7 @@ const nm=o.userData.part.name;
 if(nm!=='High-angle mount'&&nm!=='Triple 25 mm mount')return;
 shN++;
 const pos=o.geometry.attributes.position;
-const shTris=o.geometry.index?o.geometry.index.count / 3:pos.count / 3;
+const shTris=o.geometry.index?o.geometry.index.count/3:pos.count/3;
 let yLo=Infinity,yHi=-Infinity;
 for(let i=0;i<pos.count;i++){
 yLo=Math.min(yLo,pos.getY(i));yHi=Math.max(yHi,pos.getY(i));
@@ -9029,8 +9029,8 @@ ssLo=Math.min(ssLo,bb.min.y);ssHi=Math.max(ssHi,bb.max.y);
 const r=bb.max.y-bb.min.y;
 if(r>pRun){
 pRun=r;
-pTris=o.geometry.index?o.geometry.index.count / 3
-:o.geometry.attributes.position.count / 3;
+pTris=o.geometry.index?o.geometry.index.count/3
+:o.geometry.attributes.position.count/3;
 }
 });
 if(ssN&&(pRun<(ssHi-ssLo)*.6||pTris<=40))
@@ -9060,8 +9060,8 @@ if(nm!=='Aircraft catapult'&&nm!=='Aircraft crane'&&
 nm!=='Launch rail')return;
 avN++;
 const geo=o.geometry;
-const tris=geo.index?geo.index.count / 3
-:geo.attributes.position.count / 3;
+const tris=geo.index?geo.index.count/3
+:geo.attributes.position.count/3;
 if(nm==='Launch rail'){
 let yHi=-Infinity,cross=false;
 eachTri(geo,t=>{
@@ -9088,9 +9088,9 @@ eachTri(geo,t=>{
 const a=t[0],b=t[1],c=t[2];
 vol+=(a[0]*(b[1]*c[2]-b[2]*c[1])
 -a[1]*(b[0]*c[2]-b[2]*c[0])
-+a[2]*(b[0]*c[1]-b[1]*c[0])) / 6;
++a[2]*(b[0]*c[1]-b[1]*c[0]))/6;
 });
-const fill=Math.abs(vol) / bbV;
+const fill=Math.abs(vol)/ bbV;
 if(tris<=60||fill>.25){
 avBad++;
 avNote=`${nm}: ${tris} triangles filling ${fill.toFixed(2)} of its `+
@@ -9112,7 +9112,7 @@ g.traverse(o=>{
 if(!o.isMesh||!o.userData.part||o.userData.part.name!=='Rudder')
 return;
 const geo=o.geometry,pos=geo.attributes.position;
-const tris=geo.index?geo.index.count / 3:pos.count / 3;
+const tris=geo.index?geo.index.count/3:pos.count/3;
 let xLo=Infinity,xHi=-Infinity,zMax=0;
 for(let i=0;i<pos.count;i++){
 xLo=Math.min(xLo,pos.getX(i));xHi=Math.max(xHi,pos.getX(i));
@@ -9141,8 +9141,8 @@ const nm=o.userData.part.name;
 if(nm!=='Net shelf'&&nm!=='Boom hinge')return;
 const geo=o.geometry;
 geo.computeBoundingBox();
-const tris=geo.index?geo.index.count / 3
-:geo.attributes.position.count / 3;
+const tris=geo.index?geo.index.count/3
+:geo.attributes.position.count/3;
 if(nm==='Net shelf'){
 ndN++;
 const bb=geo.boundingBox.clone().applyMatrix4(o.matrix);
@@ -9166,9 +9166,9 @@ t[k][0]=pos.getX(vi);t[k][1]=pos.getY(vi);t[k][2]=pos.getZ(vi);
 }
 vol+=(t[0][0]*(t[1][1]*t[2][2]-t[1][2]*t[2][1])
 -t[0][1]*(t[1][0]*t[2][2]-t[1][2]*t[2][0])
-+t[0][2]*(t[1][0]*t[2][1]-t[1][1]*t[2][0])) / 6;
++t[0][2]*(t[1][0]*t[2][1]-t[1][1]*t[2][0]))/6;
 }
-const fill=Math.abs(vol) / bbV;
+const fill=Math.abs(vol)/ bbV;
 if(tris<=12||fill>.6){
 ndBad++;
 ndNote=`a heel fitting of ${tris} triangles filling ${fill.toFixed(2)} `+
@@ -9220,7 +9220,7 @@ let bad=0,msg='';
 g.traverse(o=>{
 if(!o.isGroup||!o.userData.part||o.userData.part.key!=='funnel')return;
 const bb2=new THREE.Box3().setFromObject(o);
-const u=Math.max(.001,Math.min(.999,.5+((bb2.min.x+bb2.max.x) / 2) / H.lwl));
+const u=Math.max(.001,Math.min(.999,.5+((bb2.min.x+bb2.max.x)/2)/ H.lwl));
 let deck=HS3.deck(u);
 if(T.recorded)
 for(const t of T.tiers)if(u>=t.uA&&u<=t.uB)deck=Math.max(deck,t.y1);
@@ -9241,7 +9241,7 @@ const shapeOK=isl&&typeof isl.name==='string'&&Array.isArray(isl.u)&&isl.u.lengt
 &&((Array.isArray(isl.topM)&&isl.topM.length===2&&isl.topM.every(t=>typeof t==='number'))
 ||(Array.isArray(isl.overSheerM)&&isl.overSheerM.length===2&&isl.overSheerM.every(t=>typeof t==='number')));
 if(!shapeOK){say(v.id,'an island declared out of shape',`${JSON.stringify(isl).slice(0, 120)}; want {name, u: [a, b], topM: [fwd, aft]} or overSheerM: [fwd, aft]`);continue;}
-const um=(isl.u[0]+isl.u[1]) / 2;
+const um=(isl.u[0]+isl.u[1])/2;
 const topAt=q=>H2.islandTop(q);
 if(isl.overSheerM?Math.min(...isl.overSheerM)<=0:Math.min(isl.topM[0],isl.topM[1])<H2.sheer(um))
 say(v.id,'an island whose top lies under the sheer',`${isl.name}: ${isl.overSheerM ? 'overSheerM ' + isl.overSheerM.join('/') : 'topM ' + isl.topM.join('/') + ' m, the sheer at its middle ' + H2.sheer(um).toFixed(2)} m`);
@@ -9259,8 +9259,8 @@ if(!uv){say(v.id,'a timber island drawn in a steel paint',`${isl.name}: a wall m
 const pa=o.geometry.attributes.position;let worst=0,at=null;
 for(let i=0;i<pa.count;i++){
 P6.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld);
-let a7=0,b7=1;for(let k=0;k<40;k++){const m=(a7+b7) / 2;if(loftDeckX(H,m)<P6.x)a7=m;else b7=m;}
-const uq=(a7+b7) / 2;
+let a7=0,b7=1;for(let k=0;k<40;k++){const m=(a7+b7)/2;if(loftDeckX(H,m)<P6.x)a7=m;else b7=m;}
+const uq=(a7+b7)/2;
 if(Math.abs(P6.y-H2.sheer(uq))>.05)continue;
 const d=Math.abs(uv.getY(i)-1);if(d>worst){worst=d;at=uq;}
 }
@@ -9269,7 +9269,7 @@ if(worst>.01)say(v.id,"a timber island's planking off the shell's at the sheer",
 }
 const bb=new THREE.Box3().setFromObject(grp.o);
 let wantTop=-Infinity;
-for(let k=0;k<=40;k++){const t=topAt(isl.u[0]+(isl.u[1]-isl.u[0])*k / 40);if(t!==null)wantTop=Math.max(wantTop,t);}
+for(let k=0;k<=40;k++){const t=topAt(isl.u[0]+(isl.u[1]-isl.u[0])*k/40);if(t!==null)wantTop=Math.max(wantTop,t);}
 if(Math.abs(bb.max.y-wantTop)>.15)say(v.id,'an island built off its recorded top',`${isl.name}: built top ${bb.max.y.toFixed(2)} m over the water, record ${wantTop.toFixed(2)}`);
 const x0=loftDeckX(H,isl.u[0]),x1=loftDeckX(H,isl.u[1]);
 if(Math.abs(bb.min.x-x0)>1.5||Math.abs(bb.max.x-x1)>1.5)say(v.id,'an island built off its recorded span',`${isl.name}: built x ${bb.min.x.toFixed(1)}..${bb.max.x.toFixed(1)} m, record u ${isl.u[0]}-${isl.u[1]} on the loft's deck-level line ${x0.toFixed(1)}..${x1.toFixed(1)}`);
@@ -9283,7 +9283,7 @@ grp.o.updateMatrixWorld(true);
 grp.o.traverse(o=>{if(!o.isMesh)return;const pa=o.geometry.attributes.position;
 for(let i=0;i<pa.count;i++){P3.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld);
 if(Math.abs(P3.x-xe)<1.5&&P3.y<floorY){low++;lowest=Math.min(lowest,P3.y);}}});
-const endAt=y=>{let a0=0,b0=1;for(let i=0;i<24;i++){const m=(a0+b0) / 2;if(SHIPS_HULL.surfacePoint(H,H2,ue,m)[1]<y)a0=m;else b0=m;}return SHIPS_HULL.surfacePoint(H,H2,ue,(a0+b0) / 2)[0];};
+const endAt=y=>{let a0=0,b0=1;for(let i=0;i<24;i++){const m=(a0+b0)/2;if(SHIPS_HULL.surfacePoint(H,H2,ue,m)[1]<y)a0=m;else b0=m;}return SHIPS_HULL.surfacePoint(H,H2,ue,(a0+b0)/2)[0];};
 let past=0,worstPast=0;
 grp.o.traverse(o=>{if(!o.isMesh)return;const pa=o.geometry.attributes.position;
 for(let i=0;i<pa.count;i++){P3.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld);
@@ -9297,7 +9297,7 @@ const PL=H.islands.plate;
 if(PL&&!(Array.isArray(isl.cols)&&isl.cols.length===2)){say(v.id,'an island under a plate datum with no columns',`${isl.name}: hull.islands.plate is present and isl.cols is not`);continue;}
 if(PL){
 const xHead=loftDeckX(H,0),xStern=loftDeckX(H,1);
-const xp0=xHead+(isl.cols[0]-PL.stemHeadCol) / PL.pxPerMAlongHull,xp1=xHead+(isl.cols[1]-PL.stemHeadCol) / PL.pxPerMAlongHull;
+const xp0=xHead+(isl.cols[0]-PL.stemHeadCol)/ PL.pxPerMAlongHull,xp1=xHead+(isl.cols[1]-PL.stemHeadCol)/ PL.pxPerMAlongHull;
 const e0=bb.min.x-xp0,e1=bb.max.x-xp1;
 if(Math.abs(e0)>1.5||Math.abs(e1)>1.5)
 say(v.id,'an island built off its plate',`${isl.name}: built x ${bb.min.x.toFixed(1)}..${bb.max.x.toFixed(1)} m, ${(bb.min.x - xHead).toFixed(1)}..${(bb.max.x - xHead).toFixed(1)} m abaft the loft's stem head; the plate's columns ${isl.cols[0]}..${isl.cols[1]} put it ${(xp0 - xHead).toFixed(1)}..${(xp1 - xHead).toFixed(1)} m abaft (${e0.toFixed(2)} / ${e1.toFixed(2)} m off; the loft's stern end ${(xStern - xHead).toFixed(1)} m abaft the head)`);
@@ -9306,7 +9306,7 @@ say(v.id,'an island built off its plate',`${isl.name}: built x ${bb.min.x.toFixe
 if(H.stationRead&&!H.islands.plate)say(v.id,'islands on a plate-read hull with no plate datum of their own',`hull.stationRead is present and hull.islands.plate is absent, so no island's end can be read against the plate`);
 if(groups.length){
 const FALL=new Set(['sheet','tack','halyard','throatHalyard','peakHalyard','jeers','clewline','buntline']);
-const uAtX2=x=>{let a=0,b=1;for(let i=0;i<40;i++){const m=(a+b) / 2;if(loftDeckX(H,m)<x)a=m;else b=m;}return(a+b) / 2;};
+const uAtX2=x=>{let a=0,b=1;for(let i=0;i<40;i++){const m=(a+b)/2;if(loftDeckX(H,m)<x)a=m;else b=m;}return(a+b)/2;};
 const P5=new THREE.Vector3(),worst={};
 g.updateMatrixWorld(true);
 g.traverse(o=>{const p=tagOf(o);if(!o.isMesh||!p||!FALL.has(p.key))return;
@@ -9324,7 +9324,7 @@ for(const[k,w]of Object.entries(worst))
 say(v.id,'a fall through an island deck',`${k}: a vertex at x ${w.x.toFixed(2)}, y ${w.y.toFixed(2)}, |z| ${Math.abs(w.z).toFixed(2)} lies ${w.under.toFixed(2)} m under the island's deck (${w.dI.toFixed(2)})`);
 }
 {
-const uAtX=x=>{let a=0,b=1;for(let i=0;i<40;i++){const m=(a+b) / 2;if(loftDeckX(H,m)<x)a=m;else b=m;}return(a+b) / 2;};
+const uAtX=x=>{let a=0,b=1;for(let i=0;i<40;i++){const m=(a+b)/2;if(loftDeckX(H,m)<x)a=m;else b=m;}return(a+b)/2;};
 const P4=new THREE.Vector3();
 for(const isl of(IL||[])){
 const grp=groups.find(q=>isl&&q.name===isl.name);if(!grp)continue;
@@ -9350,7 +9350,7 @@ const PLH=H.islands.plate;
 if(PLH&&Array.isArray(PLH.houseCols)){
 const bbH=new THREE.Box3().makeEmpty();
 g.traverse(o=>{if(!o.isMesh)return;const pt=tagOf(o);if(pt&&pt.key==='superstructure'&&pt.name==='Superstructure')bbH.expandByObject(o);});
-const xH=loftDeckX(H,0),wa=xH+(PLH.houseCols[0]-PLH.stemHeadCol) / PLH.pxPerMAlongHull,wb=xH+(PLH.houseCols[1]-PLH.stemHeadCol) / PLH.pxPerMAlongHull;
+const xH=loftDeckX(H,0),wa=xH+(PLH.houseCols[0]-PLH.stemHeadCol)/ PLH.pxPerMAlongHull,wb=xH+(PLH.houseCols[1]-PLH.stemHeadCol)/ PLH.pxPerMAlongHull;
 if(bbH.isEmpty())say(v.id,'a house read off a plate and not built','islands.plate.houseCols is present and no Superstructure part exists');
 else if(Math.abs(bbH.min.x-wa)>1.0||Math.abs(bbH.max.x-wb)>1.0)
 say(v.id,'a house built off its plate',`built x ${bbH.min.x.toFixed(2)}..${bbH.max.x.toFixed(2)}, the plate's columns put it at ${wa.toFixed(2)}..${wb.toFixed(2)}`);
@@ -9368,14 +9368,14 @@ if(r===null||r===undefined)return;
 const c=T.fromCol+i*T.stepCol,e=r-fit(c);
 n++;ss+=e*e;cLo=Math.min(cLo,c);cHi=Math.max(cHi,c);
 if(Math.abs(e)>Math.abs(off)){off=e;oAt=c;}
-if(prev>=0){const d=Math.abs(r-T.rows[prev]) / (i-prev);if(d>worst){worst=d;wAt=c;}}
+if(prev>=0){const d=Math.abs(r-T.rows[prev])/(i-prev);if(d>worst){worst=d;wAt=c;}}
 prev=i;
 });
 if(worst>T.maxStepRows)say(v.id,'a plate trace that steps onto another line',`${what}: the trace steps ${worst.toFixed(2)} rows per ${Math.abs(T.stepCol)} columns at column ${wAt}, over its limit of ${T.maxStepRows}`);
 if(Math.abs(off)>2.0)say(v.id,'a plate fit that leaves its trace',`${what}: the trace's row at column ${oAt} stands ${off.toFixed(2)} px off the fit`);
 cols.forEach((c,e)=>{if(Math.abs(R.rows[e]-fit(c))>.15)say(v.id,'a plate read whose end rows are not its fit',`${what}: row ${R.rows[e]} at column ${c}, the trace's fit gives ${fit(c).toFixed(2)}`);});
 if(cLo!==Math.min(...R.colRange)||cHi!==Math.max(...R.colRange))say(v.id,'a plate read whose column range is not its trace',`${what}: colRange ${R.colRange.join('-')}, the kept trace spans ${cLo}-${cHi}`);
-const rms=Math.sqrt(ss / Math.max(1,n));
+const rms=Math.sqrt(ss/ Math.max(1,n));
 if(typeof R.rmsPx==='number'&&Math.abs(rms-R.rmsPx)>.05)say(v.id,'a plate read whose rms is not its trace',`${what}: rmsPx ${R.rmsPx}, the kept trace's rms about the fit is ${rms.toFixed(2)}`);
 };
 if(H.islands.plate)for(const isl of(IL||[])){
@@ -9384,7 +9384,7 @@ const TR=isl.topRead;
 if(!(TR&&Array.isArray(TR.rows)&&TR.rows.length===2&&Array.isArray(TR.datumRows)&&TR.datumRows.length===2&&typeof TR.datumM==='number'&&TR.pxPerM>0)){
 say(v.id,'an island top under a plate datum with no read',`${isl.name}: hull.islands.plate is present and isl.topRead is absent or out of shape, so topM ${isl.topM.join('/')} m is not a reading`);continue;}
 for(const e of[0,1]){
-const want=TR.datumM+(TR.datumRows[e]-TR.rows[e]) / TR.pxPerM;
+const want=TR.datumM+(TR.datumRows[e]-TR.rows[e])/ TR.pxPerM;
 if(Math.abs(isl.topM[e]-want)>.05)say(v.id,'an island top off its plate read',`${isl.name} ${e ? 'aft' : 'fwd'} end: topM ${isl.topM[e]} m, the plate's row ${TR.rows[e]} over datum row ${TR.datumRows[e]} (${TR.datumM} m) at ${TR.pxPerM} px/m reads ${want.toFixed(2)} m`);
 }
 plateTrace(`${isl.name} top`,TR,isl.cols);
@@ -9404,7 +9404,7 @@ if(!(Math.abs(endTop[e]-isl.topM[e])<=.15))say(v.id,'an island built off its top
 const WL=H.islands.wells;
 if(!WL&&!(H.deck&&H.deck.belowSheerM>0))say(v.id,'islands with wells and no bulwark record','hull.islands has no wells and the deck lies at the sheer, so the shell between the islands ends at the deck');
 if(WL&&!(H.islands.wellsProvenance&&H.islands.wellsProvenance.length>20))say(v.id,'wells with no provenance','hull.islands.wellsProvenance absent');
-const uAtX=x=>{let a=0,b=1;for(let i=0;i<40;i++){const m=(a+b) / 2;if(loftDeckX(H,m)<x)a=m;else b=m;}return(a+b) / 2;};
+const uAtX=x=>{let a=0,b=1;for(let i=0;i<40;i++){const m=(a+b)/2;if(loftDeckX(H,m)<x)a=m;else b=m;}return(a+b)/2;};
 const P5=new THREE.Vector3();
 for(const w of(WL||[])){
 const ok=w&&typeof w.name==='string'&&Array.isArray(w.u)&&w.u.length===2&&w.u[0]>=0&&w.u[1]<=1&&w.u[1]>w.u[0]
@@ -9415,7 +9415,7 @@ const TR=w.topRead;
 if(!(TR&&Array.isArray(TR.rows)&&TR.rows.length===2&&Array.isArray(TR.datumRows)&&TR.datumRows.length===2&&typeof TR.datumM==='number'&&TR.pxPerM>0))
 say(v.id,"a well's bulwark top with no read",`${w.name}: topRead absent or out of shape, so topM ${w.topM.join('/')} m is not a reading`);
 else for(const e of[0,1]){
-const want=TR.datumM+(TR.datumRows[e]-TR.rows[e]) / TR.pxPerM;
+const want=TR.datumM+(TR.datumRows[e]-TR.rows[e])/ TR.pxPerM;
 if(Math.abs(w.topM[e]-want)>.05)say(v.id,"a well's bulwark top off its plate read",`${w.name} ${e ? 'aft' : 'fwd'} end: topM ${w.topM[e]} m, row ${TR.rows[e]} over datum row ${TR.datumRows[e]} reads ${want.toFixed(2)} m`);
 }
 if(TR)plateTrace(`${w.name} bulwark top`,TR,w.cols);
@@ -9436,7 +9436,7 @@ if(inset>worstInset){worstInset=inset;insetX=P5.x;}}});
 for(const e of[0,1])if(!(Math.abs(endTop[e]-w.topM[e])<=.15))say(v.id,"a well's bulwark built off its top",`${w.name} ${e ? 'aft' : 'fwd'} end: built ${endTop[e].toFixed(2)} m, record ${w.topM[e]} m`);
 if(out)say(v.id,"a well's bulwark built past its span",`${w.name}: ${out} vertices outside x ${xa.toFixed(2)}..${xb.toFixed(2)}`);
 if(worstInset>.05)say(v.id,"a well's bulwark standing off the shell",`${w.name}: a vertex at x ${insetX.toFixed(1)} stands ${worstInset.toFixed(2)} m off the shell's half-breadth`);
-const xm=(xa+xb) / 2,um=uAtX(xm),wantMid=H2.wellTop(um);
+const xm=(xa+xb)/2,um=uAtX(xm),wantMid=H2.wellTop(um);
 let capMid=-Infinity,over=0,overBy=0;
 g.traverse(o=>{if(!o.isMesh)return;const pt=tagOf(o);if(!pt||pt.key!=='rail')return;
 o.updateMatrixWorld(true);const pa=o.geometry.attributes.position;
@@ -9471,12 +9471,12 @@ if(!ok){say(v.id,'a wash port declared out of shape',`${w.name} port ${pi}: ${JS
 const R=p.read;
 if(!(R&&R.pxPerM>0&&typeof R.lineUnderRow==='number'&&typeof R.bottomRow==='number'&&typeof R.datumRow==='number'))say(v.id,'a wash port with no read',`${w.name} port ${pi}`);
 else{
-const tW=R.datumM+(R.datumRow-R.lineUnderRow) / R.pxPerM,bW=R.datumM+(R.datumRow-R.bottomRow) / R.pxPerM;
+const tW=R.datumM+(R.datumRow-R.lineUnderRow)/ R.pxPerM,bW=R.datumM+(R.datumRow-R.bottomRow)/ R.pxPerM;
 if(Math.abs(tW-p.topM)>.05||Math.abs(bW-p.bottomM)>.05)say(v.id,'a wash port off its plate read',`${w.name} port ${pi}: top ${p.topM}/${tW.toFixed(2)}, bottom ${p.bottomM}/${bW.toFixed(2)} m`);
 }
 if(p.doors==='removed'&&!(Array.isArray(p.bars)&&p.bars.length&&p.bars.every(f=>f>0&&f<1)))say(v.id,'an open wash port with no bars recorded',`${w.name} port ${pi}`);
-const um=(p.u[0]+p.u[1]) / 2;
-const lo=Math.max(p.bottomM,H2.sheer(um)-.02),hi=Math.min(p.topM,H2.wellTop(um)-capH),ym=(lo+hi) / 2;
+const um=(p.u[0]+p.u[1])/2;
+const lo=Math.max(p.bottomM,H2.sheer(um)-.02),hi=Math.min(p.topM,H2.wellTop(um)-capH),ym=(lo+hi)/2;
 if(!(hi-lo>=.4))say(v.id,'a wash port with no room under the capping',`${w.name} port ${pi}: the opening runs ${lo.toFixed(2)}..${hi.toFixed(2)} m`);
 for(const sgn of[1,-1]){
 const sh=shoot(sheets,um,ym,sgn);
@@ -9501,10 +9501,10 @@ if(capLow<-.02)say(v.id,'a capping hanging over a wash port',`${w.name} port ${p
 });
 const gaps=[];
 const PS=PL.filter(p=>p&&Array.isArray(p.u)).map(p=>p.u).sort((a,b)=>a[0]-b[0]);
-for(let i=0;i+1<PS.length;i++)gaps.push((PS[i][1]+PS[i+1][0]) / 2);
-if(PS.length)gaps.push((w.u[0]+PS[0][0]) / 2);
+for(let i=0;i+1<PS.length;i++)gaps.push((PS[i][1]+PS[i+1][0])/2);
+if(PS.length)gaps.push((w.u[0]+PS[0][0])/2);
 for(const ug of gaps)for(const sgn of[1,-1]){
-const ym=(H2.sheer(ug)+H2.wellTop(ug)) / 2,sh=shoot(sheets,ug,ym,sgn);
+const ym=(H2.sheer(ug)+H2.wellTop(ug))/2,sh=shoot(sheets,ug,ym,sgn);
 if(!sh||Math.abs(sh.off)>.06)say(v.id,"a well's plating missing between its ports",`${w.name} at u ${ug.toFixed(4)}, ${sgn > 0 ? '+z' : '-z'}: ${sh ? sh.off.toFixed(2) + ' m off the shell' : 'the ray meets nothing'}`);
 }
 }
@@ -9519,7 +9519,7 @@ if(!(mk.rig==='pole'||mk.rig==='none'))return;
 if(mk.truckWLM===undefined){say(v.id,'a pole with no truck read on a plate-read hull',`mast ${mi} at u ${mk.at}: the stations were read off the plate and the truck was not`);return;}
 const tr=mk.truckRead;
 if(!(tr&&tr.pxPerM>0&&typeof tr.topRow==='number'&&typeof tr.wlRow==='number')){say(v.id,'a truck height with no rows',`mast ${mi}: truckWLM ${mk.truckWLM} m and no truckRead`);return;}
-const want=(tr.wlRow-tr.topRow) / tr.pxPerM;
+const want=(tr.wlRow-tr.topRow)/ tr.pxPerM;
 if(Math.abs(mk.truckWLM-want)>.05)say(v.id,'a truck off its plate read',`mast ${mi}: truckWLM ${mk.truckWLM} m, the plate's row ${tr.topRow} over waterline row ${tr.wlRow} reads ${want.toFixed(2)} m`);
 const hd=headOf(mi);
 if(!(Math.abs(hd-mk.truckWLM)<=.15))say(v.id,'a pole built off its read truck',`mast ${mi}: the highest segment's head stands at ${isFinite(hd) ? hd.toFixed(2) : 'nothing'} m, the read ${mk.truckWLM} m`);
@@ -9542,7 +9542,7 @@ if(!card){say(v.id,'a stage with no card',`stage ${st}`);continue;}
 if(/canvas|topgallant|ratline|yards crossed|bent on|driven by the wind|fidded|doubling/i.test(txt))
 say(v.id,'a sailing card on a hull that sets no sail',`stage ${st}: "${txt.slice(0, 120)}"`);
 const adds=(by[st]||[]).some(p=>!SKIP.has(p.key));
-if(adds!== /Added at this stage/.test(txt))
+if(adds!==/Added at this stage/.test(txt))
 say(v.id,'a stage card that does not say what the stage adds',`stage ${st}: the built hull adds ${adds ? [...new Set((by[st] || []).filter(p => !SKIP.has(p.key)).map(p => p.key))].join(', ') : 'nothing'}; the card reads "${txt.slice(0, 120)}"`);
 if(st===7&&H.machinery&&txt.indexOf(H.machinery)<0)
 say(v.id,'a last stage card without her machinery',`stage 7 reads "${txt.slice(0, 120)}"`);
@@ -9552,7 +9552,7 @@ say(v.id,'a last stage card without her machinery',`stage 7 reads "${txt.slice(0
 if(H.build!=='dugout'&&typeof SW_STAGE_CARD==='function'){
 const k0=SW_STAGE_CARD(v,0,[]);
 if(!k0||k0[0]!=='Keel laid')say(v.id,'a keel stage that is not the keel',`stage 0 reads "${k0 ? k0.join(' — ').slice(0, 100) : 'nothing'}"`);
-else if((H.build==='steel'||H.build==='iron')&& /timber/i.test(k0[1]))say(v.id,'a metal keel told it is a timber',`stage 0 reads "${k0[1].slice(0, 100)}"`);
+else if((H.build==='steel'||H.build==='iron')&&/timber/i.test(k0[1]))say(v.id,'a metal keel told it is a timber',`stage 0 reads "${k0[1].slice(0, 100)}"`);
 }
 if(setsSail&&H.build!=='dugout'){
 if(typeof SW_STAGE_CARD!=='function')say(v.id,'a stage card the audit cannot ask','window.SW_STAGE_CARD is not defined');
@@ -9574,26 +9574,26 @@ const has=k=>(by[st]||[]).some(p=>p.key===k);
 const claim=(what,said,built)=>{if(said!==built)
 say(v.id,'a sailing stage card that misstates what the stage adds',
 `stage ${st}: the card ${said ? 'names' : 'omits'} ${what}, which the built hull ${built ? 'adds' : 'does not add'} here: "${card[st].slice(0, 140)}"`);};
-claim('guns', /\bguns\b/i.test(card[st]),has('gun'));
-claim('a stern rudder', /a rudder hung/i.test(card[st]),has('rudder'));
-claim('quarter rudders', /quarter rudder/i.test(card[st]),has('quarterRudder'));
-claim('ratlines', /ratline/i.test(card[st]),has('ratline'));
-claim('braces', /\bbraces\b/i.test(card[st]),has('brace'));
+claim('guns',/\bguns\b/i.test(card[st]),has('gun'));
+claim('a stern rudder',/a rudder hung/i.test(card[st]),has('rudder'));
+claim('quarter rudders',/quarter rudder/i.test(card[st]),has('quarterRudder'));
+claim('ratlines',/ratline/i.test(card[st]),has('ratline'));
+claim('braces',/\bbraces\b/i.test(card[st]),has('brace'));
 if(/driven by the wind rather than carried/i.test(card[st]))say(v.id,'a sailing stage card that gestures',`stage ${st}: "${card[st].slice(0, 120)}"`);
 if(st===4){
 const pcs={};
 for(const p of by[4]||[])if(p.key==='mast'&&p.mi!==undefined)pcs[p.mi]=Math.max(pcs[p.mi]||0,(p.si||0)+1);
 const vals=Object.values(pcs);
-claim('a fidded piece', /\bfid\b|fidded|topmast|topgallant/i.test(card[st]),vals.some(n=>n>1));
-const bare=(by[4]||[]).some(p=>p.key==='mast'&&p.mi===undefined&& /mast$/i.test(p.name));
-claim('a single pole', /single pole/i.test(card[st]),vals.some(n=>n===1)||bare);
+claim('a fidded piece',/\bfid\b|fidded|topmast|topgallant/i.test(card[st]),vals.some(n=>n>1));
+const bare=(by[4]||[]).some(p=>p.key==='mast'&&p.mi===undefined&&/mast$/i.test(p.name));
+claim('a single pole',/single pole/i.test(card[st]),vals.some(n=>n===1)||bare);
 }
 if(st===5){
-claim('shrouds', /^Rigged — Shrouds run/.test(card[st]),has('shroud'));
-claim('stays', /\bStays hold\b/.test(card[st]),has('stay'));
+claim('shrouds',/^Rigged — Shrouds run/.test(card[st]),has('shroud'));
+claim('stays',/\bStays hold\b/.test(card[st]),has('stay'));
 }
 if(st>=6){
-const RIGW={square: /square/i,lateen: /lateen/i,gaff: /\bgaffs?\b/i,junk: /batten/i,crabclaw: /crab-claw/i};
+const RIGW={square:/square/i,lateen:/lateen/i,gaff:/\bgaffs?\b/i,junk:/batten/i,crabclaw:/crab-claw/i};
 const rigs6=new Set(rigs);if((H.masts||[]).some(m=>m.rig==='square'&&m.lateenMizzen))rigs6.add('lateen');
 for(const[rig,re]of Object.entries(RIGW))claim(`the ${rig} rig`,re.test(card[st]),(st===7?rigs7:rigs6).has(rig));
 }
@@ -9601,19 +9601,19 @@ for(const[rig,re]of Object.entries(RIGW))claim(`the ${rig} rig`,re.test(card[st]
 if(typeof SW_FURLED_CARD==='function'){
 const f=SW_FURLED_CARD(v);
 const txt=f[0]+' — '+f[1];
-const RIGF={square: /square sails/i,lateen: /lateen/i,gaff: /gaff sails/i,junk: /battened/i,crabclaw: /crab-claw/i};
+const RIGF={square:/square sails/i,lateen:/lateen/i,gaff:/gaff sails/i,junk:/battened/i,crabclaw:/crab-claw/i};
 for(const[rig,re]of Object.entries(RIGF))if(re.test(txt)!==rigsF.has(rig))
 say(v.id,'a furled card that misnames her rig',`the ${rig} rig is ${rigsF.has(rig) ? 'carried and not named' : 'named and not carried'}: "${txt.slice(0, 140)}"`);
 const gmF=(H.masts||[]).filter(m=>m.rig==='gaff');
 const nBr=gmF.filter(m=>m.gaffStow==='brailed'||m.furlStow==='brailed').length;
 if(nBr&&!/brailed/i.test(txt))say(v.id,'a furled card that lowers a brailed gaff',`${nBr} gaff mast(s) stow by brails and the card does not say so: "${txt.slice(0, 160)}"`);
 if(gmF.length>nBr&&!/lowered onto their booms/i.test(txt))say(v.id,'a furled card that leaves a lowered gaff unsaid',`${gmF.length - nBr} gaff mast(s) lower the gaff onto the boom and the card does not say so: "${txt.slice(0, 160)}"`);
-if(gmF.length===nBr&& /lowered onto their booms/i.test(txt))say(v.id,'a furled card that lowers a brailed gaff',`every gaff mast stows by brails and the card says the gaffs are lowered: "${txt.slice(0, 160)}"`);
+if(gmF.length===nBr&&/lowered onto their booms/i.test(txt))say(v.id,'a furled card that lowers a brailed gaff',`every gaff mast stows by brails and the card says the gaffs are lowered: "${txt.slice(0, 160)}"`);
 const spF=(H.masts||[]).filter(m=>m.rig==='square'&&m.spanker);
 if(spF.length){
 const allBr=spF.every(m=>m.furlStow==='brailed');
 if(!/spanker/i.test(txt))say(v.id,'a furled card that leaves the spanker unsaid',`${spF.length} spanker(s) carried and the card does not name one: "${txt.slice(0, 200)}"`);
-else if(allBr!== /spanker is brailed/i.test(txt))say(v.id,'a furled card that stows the spanker the wrong way',`the record ${allBr ? 'brails' : 'lowers'} the spanker: "${txt.slice(0, 200)}"`);
+else if(allBr!==/spanker is brailed/i.test(txt))say(v.id,'a furled card that stows the spanker the wrong way',`the record ${allBr ? 'brails' : 'lowers'} the spanker: "${txt.slice(0, 200)}"`);
 }else if(/spanker/i.test(txt))say(v.id,'a furled card that names a spanker she does not carry',`"${txt.slice(0, 200)}"`);
 }else say(v.id,'a furled card the audit cannot ask','window.SW_FURLED_CARD is not defined');
 }
@@ -9634,7 +9634,7 @@ const pa=o.geometry.attributes.position;
 for(let i=0;i<pa.count;i++){P5.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld);
 for(let j=0;j<ST.length;j++)if(Math.abs(P5.x-xs[j])<=.5&&Math.abs(P5.z)>far[j]){far[j]=Math.abs(P5.z);near[j]=P5.y;}}});
 ST.forEach(([u,m],j)=>{
-const want=SR.datumM+(SR.datumRows[j]-SR.rows[j]) / SR.pxPerM;
+const want=SR.datumM+(SR.datumRows[j]-SR.rows[j])/ SR.pxPerM;
 if(Math.abs(m-want)>.05)say(v.id,'a deck line station off its plate read',`u ${u}: ${m} m, the plate's row ${SR.rows[j]} over datum row ${SR.datumRows[j]} reads ${want.toFixed(2)} m`);
 if(Math.abs(HS.sheer(u)-m)>.05)say(v.id,'a sheer drawn off its read deck line',`u ${u}: hullSurface sheer ${HS.sheer(u).toFixed(2)} m, the read ${m} m`);
 const atBreak=((SR.trace&&SR.trace.breakStations)||[]).some(b=>Math.abs(b-u)<1e-6);
@@ -9657,11 +9657,11 @@ say(v.id,'a deck line trace that steps onto another line',`the trace steps ${wor
 const lastCol=TR.fromCol+(TR.rows.length-1)*TR.stepCol,cMin=Math.min(TR.fromCol,lastCol),cMax=Math.max(TR.fromCol,lastCol);
 ST.forEach(([u],j)=>{
 const c=SR.cols[j];if(!(c>=cMin&&c<=cMax))return;
-const f=(c-TR.fromCol) / TR.stepCol,i0=Math.min(TR.rows.length-2,Math.floor(f)),t=f-i0;
+const f=(c-TR.fromCol)/ TR.stepCol,i0=Math.min(TR.rows.length-2,Math.floor(f)),t=f-i0;
 let tr=TR.rows[i0]*(1-t)+TR.rows[i0+1]*t;
 if(TR.stationWindowCols>0){
 const nb=TR.rows.filter((_,k)=>Math.abs(TR.fromCol+k*TR.stepCol-c)<=TR.stationWindowCols).sort((x,y)=>x-y);
-if(nb.length)tr=nb.length%2?nb[(nb.length-1) / 2]:(nb[nb.length / 2-1]+nb[nb.length / 2]) / 2;
+if(nb.length)tr=nb.length%2?nb[(nb.length-1)/2]:(nb[nb.length/2-1]+nb[nb.length/2])/2;
 }
 if(Math.abs(SR.rows[j]-tr)>2.0)
 say(v.id,'a deck line station off its own trace',`u ${u}: the station's row ${SR.rows[j]} is ${(SR.rows[j] - tr).toFixed(2)} px off the trace's ${tr.toFixed(2)} at column ${c}`);
@@ -9670,12 +9670,12 @@ say(v.id,'a deck line station off its own trace',`u ${u}: the station's row ${SR
 }
 }
 if(H.sheerTable){
-const T=H.sheerTable,F=a=>Array.isArray(a)?a[0]+a[1] / 12:NaN,FT=.3048;
+const T=H.sheerTable,F=a=>Array.isArray(a)?a[0]+a[1]/12:NaN,FT=.3048;
 const HS=SHIPS_HULL.hullSurface(H),P=SHIPS_HULL.steelPerpendiculars(H,HS);
 if(!(P&&P.lpp>0)||!T.gunDeckOverRabbetFt||!T.deadFlatAbaftFpFt)
 say(v.id,'a tabled deck line with no frame','hull.sheerTable needs gunDeckOverRabbetFt, deadFlatAbaftFpFt and perpendiculars that place both ends');
 else{
-const uAt=x=>{let a=-.2,b=1.2;for(let i=0;i<60;i++){const m=(a+b) / 2;if((m-.5)*H.lwl+HS.rake(m)<x)a=m;else b=m;}return Math.min(1,Math.max(0,(a+b) / 2));};
+const uAt=x=>{let a=-.2,b=1.2;for(let i=0;i<60;i++){const m=(a+b)/2;if((m-.5)*H.lwl+HS.rake(m)<x)a=m;else b=m;}return Math.min(1,Math.max(0,(a+b)/2));};
 const gd=T.gunDeckOverRabbetFt,ufp=uAt(P.fp),uap=uAt(P.ap),udf=uAt(P.fp+F(T.deadFlatAbaftFpFt)*FT);
 const dDf=HS.deck(udf);
 for(const[nm,u,want]of[['foremost',ufp,(F(gd.afore)-F(gd.midships))*FT],['after',uap,(F(gd.abaft)-F(gd.midships))*FT]]){
@@ -9693,7 +9693,7 @@ const W1=F(gd.midships)-F(T.gunRoundUpFt)+F(T.lowerSillOverPlankFt)-F(T.lowerPor
 const W2=F(T.loadDraughtFt)-F(T.keelDeepFt)-F(T.falseKeelFt);
 if(!(Math.abs(W1-W2)<=.25))say(v.id,'a table whose two waterlines disagree',`the sills give the waterline ${W1.toFixed(2)} ft over the rabbet and the draught ${W2.toFixed(2)} ft`);
 const steelDeck=(F(gd.midships)+F(T.betweenDecksFt&&T.betweenDecksFt.midships)+F(T.upperPlankFt)-F(T.upperRoundUpFt)-W1)*FT;
-if(!(Math.abs(dDf-steelDeck)<=.15)&&!(typeof T.contested==='string'&& /LEVEL/.test(T.contested)&&typeof T.levelProvenance==='string'&&T.levelProvenance.length>40))
+if(!(Math.abs(dDf-steelDeck)<=.15)&&!(typeof T.contested==='string'&&/LEVEL/.test(T.contested)&&typeof T.levelProvenance==='string'&&T.levelProvenance.length>40))
 say(v.id,'a deck level off its table, unstated',`the deck at dead-flat stands ${dDf.toFixed(2)} m over the water and Steel's ${steelDeck.toFixed(2)} m on his own waterline; sheerTable.contested must state the LEVEL and levelProvenance derive it`);
 }
 }
@@ -9707,13 +9707,13 @@ const a=dk.geometry.attributes.position,M=new THREE.Matrix4().multiplyMatrices(i
 for(let i=0;i<a.count;i++)pts.push(q.fromBufferAttribute(a,i).applyMatrix4(M).clone());
 const xF=Math.min(...pts.map(t=>t.x)),xE=xA(isl.u[1]);
 if(Math.abs(xE-xF-P.lengthM)>.1)say(v.id,'a roundhouse off its length',`${P.name}: ${(xE - xF).toFixed(2)} m, the record ${P.lengthM}`);
-const uAtX=x=>{let m0=isl.u[0],m1=isl.u[1];for(let k=0;k<40;k++){const m=(m0+m1) / 2;if(xA(m)<x)m0=m;else m1=m;}return(m0+m1) / 2;};
-const uF=uAtX(xE-P.lengthM),want=u=>{const t=(u-uF) / (isl.u[1]-uF);return Hp.islandDeck(u)+P.overDeckM[0]+(P.overDeckM[1]-P.overDeckM[0])*t;};
+const uAtX=x=>{let m0=isl.u[0],m1=isl.u[1];for(let k=0;k<40;k++){const m=(m0+m1)/2;if(xA(m)<x)m0=m;else m1=m;}return(m0+m1)/2;};
+const uF=uAtX(xE-P.lengthM),want=u=>{const t=(u-uF)/(isl.u[1]-uF);return Hp.islandDeck(u)+P.overDeckM[0]+(P.overDeckM[1]-P.overDeckM[0])*t;};
 const col=new Map();for(const t of pts){const k=t.x.toFixed(3);if(!col.has(k))col.set(k,[]);col.get(k).push(t);}
 let worst=0,at=null;
 for(const c of col.values()){const u=uAtX(c[0].x);if(u>.98)continue;
 const hw=Math.max(...c.map(t=>Math.abs(t.z)));
-for(const t of c){const e=Math.abs(t.y-want(u)-(P.roundUpM||0)*(1-(t.z / hw)*(t.z / hw)));if(e>worst){worst=e;at=u;}}}
+for(const t of c){const e=Math.abs(t.y-want(u)-(P.roundUpM||0)*(1-(t.z/ hw)*(t.z/ hw)));if(e>worst){worst=e;at=u;}}}
 if(worst>.03)say(v.id,'a roundhouse deck off its recorded height',`${P.name}: ${worst.toFixed(3)} m off at u ${at.toFixed(3)}`);
 const over=Hp.islandTop(uF+.001)-want(uF+.001);
 if(!(over>=0&&over<=.3))say(v.id,"a roundhouse's side off its deck",`${P.name}: the top of the side stands ${over.toFixed(2)} m over its deck at the fore end`);
@@ -9722,9 +9722,9 @@ else{const bb=new THREE.Box3().setFromObject(fr).applyMatrix4(invR),uB=uAtX(bb.m
 if(bb.min.y>Hp.islandDeck(uB)+.02||bb.max.y<want(uB)-.1+(P.roundUpM||0)-.3)say(v.id,'a roundhouse front that does not close',`${P.name}: y ${bb.min.y.toFixed(2)}..${bb.max.y.toFixed(2)}`);}
 const T=H.sheerTable,D=T&&T.driftsFt,R=T&&T.sheerRailOverRabbetFt,SP2=SHIPS_HULL.steelPerpendiculars(H,Hp);
 if(D&&R&&T.waterlineOverRabbetFt&&SP2&&SP2.lpp>0){
-const F=z=>z[0]+z[1] / 12,xm=F(T.deadFlatAbaftFpFt),xb=SP2.lpp / .3048,ya=F(R.afore),ym=F(R.midships),yb=F(R.abaft);
-const k2=((yb-ya) / xb-(ym-ya) / xm) / (xb-xm),k1=(ym-ya) / xm-k2*xm;
-const top=x=>{const f=(x-SP2.fp) / .3048;return(ya+k1*f+k2*f*f+F(D.driftRailAft)+F(D.fifeRailAft)+F(D.planksheerAft)+F(D.planksheerThick)-F(T.waterlineOverRabbetFt))*.3048;};
+const F=z=>z[0]+z[1]/12,xm=F(T.deadFlatAbaftFpFt),xb=SP2.lpp/.3048,ya=F(R.afore),ym=F(R.midships),yb=F(R.abaft);
+const k2=((yb-ya)/ xb-(ym-ya)/ xm)/(xb-xm),k1=(ym-ya)/ xm-k2*xm;
+const top=x=>{const f=(x-SP2.fp)/.3048;return(ya+k1*f+k2*f*f+F(D.driftRailAft)+F(D.fifeRailAft)+F(D.planksheerAft)+F(D.planksheerThick)-F(T.waterlineOverRabbetFt))*.3048;};
 for(const x of[xE-P.lengthM+.02,SP2.ap]){const u=uAtX(x),got=Hp.islandTop(u);
 if(Math.abs(got-top(x))>.06)say(v.id,"a roundhouse's side off Steel's drifts",`${P.name}: at x ${x.toFixed(2)} the top stands ${got.toFixed(2)} m over the water, the rails and drifts put it at ${top(x).toFixed(2)}`);}
 }
@@ -9735,10 +9735,10 @@ g.updateMatrixWorld(true);const invB=new THREE.Matrix4().copy(g.matrixWorld).inv
 g.traverse(o=>{if(!o.isMesh||!o.userData.gaffBoom)return;
 const a=o.geometry.attributes.position;Mb.multiplyMatrices(invB,o.matrixWorld);
 let low=Infinity,at=null,thr=Infinity;const e=o.userData.gaffBoom,A=e.foot,B2=e.clew;
-for(let k=0;k<=60;k++){const x=A[0]+(B2[0]-A[0])*k / 60,y=A[1]+(B2[1]-A[1])*k / 60-H.beam*.016;
-if(x>xB(1))continue;let m0=0,m1=1;for(let j=0;j<40;j++){const m=(m0+m1) / 2;if(xB(m)<x)m0=m;else m1=m;}
-const d=top((m0+m1) / 2);if(d!==null&&y-d<low){low=y-d;at=(m0+m1) / 2;}}
-if(Hb.islandTop(1)!==null&&B2[0]>xB(1)){const y=A[1]+(B2[1]-A[1])*(xB(1)-A[0]) / (B2[0]-A[0])-H.beam*.016;thr=y-Hb.islandTop(1);}
+for(let k=0;k<=60;k++){const x=A[0]+(B2[0]-A[0])*k/60,y=A[1]+(B2[1]-A[1])*k/60-H.beam*.016;
+if(x>xB(1))continue;let m0=0,m1=1;for(let j=0;j<40;j++){const m=(m0+m1)/2;if(xB(m)<x)m0=m;else m1=m;}
+const d=top((m0+m1)/2);if(d!==null&&y-d<low){low=y-d;at=(m0+m1)/2;}}
+if(Hb.islandTop(1)!==null&&B2[0]>xB(1)){const y=A[1]+(B2[1]-A[1])*(xB(1)-A[0])/(B2[0]-A[0])-H.beam*.016;thr=y-Hb.islandTop(1);}
 if(low<.6)say(v.id,'a boom under the deck it swings over',`its underside stands ${low.toFixed(2)} m over the deck at u ${at.toFixed(3)}`);
 if(thr<0)say(v.id,'a boom through the stern',`its underside stands ${(-thr).toFixed(2)} m under the top of the side at the stern`);});
 }
@@ -9756,7 +9756,7 @@ if(!(Array.isArray(ST)&&ST.length>=2&&Array.isArray(WR.rows)&&WR.rows.length===S
 say(v.id,'a wale read with no rows','hull.waleRead needs stations, rows, datumRows and cols of one length, datumM, pxPerM and trace {fromCol, stepCol, rows, maxStepRows, stationWindowCols}');
 else{
 ST.forEach(([u,m],j)=>{
-const want=WR.datumM+(WR.datumRows[j]-WR.rows[j]) / WR.pxPerM;
+const want=WR.datumM+(WR.datumRows[j]-WR.rows[j])/ WR.pxPerM;
 if(Math.abs(m-want)>.05)say(v.id,'a wale station off its plate read',`u ${u}: ${m} m, the plate's row ${WR.rows[j]} over datum row ${WR.datumRows[j]} reads ${want.toFixed(2)} m`);
 });
 let worst=0,at=null;
@@ -9767,7 +9767,7 @@ ST.forEach(([u],j)=>{
 const c=WR.cols[j];if(!(c>=TR.fromCol&&c<=lastCol))return;
 const nb=TR.rows.filter((_,k)=>Math.abs(TR.fromCol+k*TR.stepCol-c)<=TR.stationWindowCols).sort((x,y)=>x-y);
 if(!nb.length)return;
-const md=nb.length%2?nb[(nb.length-1) / 2]:(nb[nb.length / 2-1]+nb[nb.length / 2]) / 2;
+const md=nb.length%2?nb[(nb.length-1)/2]:(nb[nb.length/2-1]+nb[nb.length/2])/2;
 if(Math.abs(WR.rows[j]-md)>2.0)say(v.id,'a wale station off its own trace',`u ${u}: the station's row ${WR.rows[j]} is ${(WR.rows[j] - md).toFixed(2)} px off the trace's ${md} at column ${c}`);
 });
 const read=[];g.updateMatrixWorld(true);
@@ -9777,10 +9777,10 @@ else{
 const HS=SHIPS_HULL.hullSurface(H),o=read[0],pa=o.geometry.attributes.position,P6=new THREE.Vector3();
 ST.forEach(([u,m])=>{
 if(u<.05||u>.95)return;
-const x=SHIPS_HULL.surfacePoint(H,HS,u,.62+.38*m / Math.max(.5,HS.sheer(u)))[0];
+const x=SHIPS_HULL.surfacePoint(H,HS,u,.62+.38*m/ Math.max(.5,HS.sheer(u)))[0];
 let sum=0,n=0;
 for(let i=0;i<pa.count;i++){P6.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld);if(P6.z>0&&Math.abs(P6.x-x)<=.25){sum+=P6.y;n++;}}
-if(!n||Math.abs(sum / n-m)>.10)say(v.id,'a wale built off its read line',`u ${u}: the wale's port vertices within 0.25 m of x ${x.toFixed(2)} stand at ${n ? (sum / n).toFixed(2) : 'nothing'} m, the read ${m} m`);
+if(!n||Math.abs(sum/ n-m)>.10)say(v.id,'a wale built off its read line',`u ${u}: the wale's port vertices within 0.25 m of x ${x.toFixed(2)} stand at ${n ? (sum / n).toFixed(2) : 'nothing'} m, the read ${m} m`);
 });
 }
 }
@@ -9798,7 +9798,7 @@ const pt=tagOf(o);if(!o.isMesh||!pt||pt.key!=='wale')return;
 const pa=o.geometry.attributes.position;let lo=Infinity,hi=-Infinity;
 for(let i=0;i<pa.count;i++){P7.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld);if(P7.z>0&&Math.abs(P7.x-xMid)<1){lo=Math.min(lo,P7.y);hi=Math.max(hi,P7.y);}}
 if(!isFinite(lo))return;
-const sh=HS.sheer(.5),fl=lo / sh,fh=hi / sh;
+const sh=HS.sheer(.5),fl=lo/ sh,fh=hi/ sh;
 if(!BD.some(b=>b[0]==='black'&&fl>=b[1]-.01&&fh<=b[2]+.01))
 say(v.id,'a wale across its paint',`a wale amidships runs ${lo.toFixed(2)}–${hi.toFixed(2)} m (${fl.toFixed(3)}–${fh.toFixed(3)} of the sheer), which no black band of the record holds`);
 });
@@ -9807,8 +9807,8 @@ g.traverse(o=>{
 const pt=tagOf(o);if(!pt||pt.key!=='gun')return;
 o.traverse(c=>{if(!c.isMesh)return;n++;
 P7.setFromMatrixPosition(c.matrixWorld);
-const L=H.loa||H.lwl,u=Math.min(1,Math.max(0,.5+P7.x / L));
-const f=P7.y / HS.sheer(u);
+const L=H.loa||H.lwl,u=Math.min(1,Math.max(0,.5+P7.x/ L));
+const f=P7.y/ HS.sheer(u);
 if(!inK('ochre',f)){bad++;if(!ex)ex=`x ${P7.x.toFixed(1)} at ${P7.y.toFixed(2)} m (${f.toFixed(3)} of the sheer)`;}});
 });
 if(bad)say(v.id,'a gun out of its ochre band',`${bad} of ${n} barrels stand outside every ochre band of the record, e.g. ${ex}`);
@@ -9821,7 +9821,7 @@ const hit={};
 g.traverse(o=>{
 if(!o.isMesh||!o.material||Array.isArray(o.material)||o.material.side!==THREE.FrontSide||o.userData.facesInboard)return;
 const pa=o.geometry&&o.geometry.attributes&&o.geometry.attributes.position;if(!pa)return;
-const ix=o.geometry.index,nt=ix?ix.count / 3:pa.count / 3;if(nt>200000)return;
+const ix=o.geometry.index,nt=ix?ix.count/3:pa.count/3;if(nt>200000)return;
 const flip=o.matrixWorld.determinant()<0;
 const cnt={p:[0,0],s:[0,0]};
 for(let t=0;t<nt;t++){
@@ -9830,7 +9830,7 @@ B6.fromBufferAttribute(pa,ix?ix.getX(3*t+1):3*t+1).applyMatrix4(o.matrixWorld);
 C6.fromBufferAttribute(pa,ix?ix.getX(3*t+2):3*t+2).applyMatrix4(o.matrixWorld);
 E1.subVectors(B6,A6);E2.subVectors(C6,A6);E1.cross(E2);if(flip)E1.negate();
 const L=E1.length();if(!(L>1e-12)||Math.abs(E1.z)<.5*L)continue;
-const cz=(A6.z+B6.z+C6.z) / 3;if(Math.abs(cz)<.05)continue;
+const cz=(A6.z+B6.z+C6.z)/3;if(Math.abs(cz)<.05)continue;
 const sd=cz>0?cnt.p:cnt.s;sd[(E1.z>0)===(cz>0)?0:1]++;
 }
 for(const[k,nm]of[['p','port'],['s','starboard']]){
@@ -9845,7 +9845,7 @@ const io={};
 g.traverse(o=>{
 if(!o.isMesh||!o.material||Array.isArray(o.material)||o.material.side!==THREE.FrontSide||o.userData.facesInboard)return;
 const pa=o.geometry&&o.geometry.attributes&&o.geometry.attributes.position;if(!pa)return;
-const ix=o.geometry.index,nt=ix?ix.count / 3:pa.count / 3;if(nt<24||nt>200000)return;
+const ix=o.geometry.index,nt=ix?ix.count/3:pa.count/3;if(nt<24||nt>200000)return;
 const bb=new THREE.Box3().setFromObject(o),cc=bb.getCenter(new THREE.Vector3());
 const flip=o.matrixWorld.determinant()<0;
 let sv=0,av=0;
@@ -9853,22 +9853,22 @@ for(let t=0;t<nt;t++){
 A6.fromBufferAttribute(pa,ix?ix.getX(3*t):3*t).applyMatrix4(o.matrixWorld).sub(cc);
 B6.fromBufferAttribute(pa,ix?ix.getX(3*t+1):3*t+1).applyMatrix4(o.matrixWorld).sub(cc);
 C6.fromBufferAttribute(pa,ix?ix.getX(3*t+2):3*t+2).applyMatrix4(o.matrixWorld).sub(cc);
-const vv=A6.dot(E1.crossVectors(B6,C6)) / 6*(flip?-1:1);sv+=vv;av+=Math.abs(vv);
+const vv=A6.dot(E1.crossVectors(B6,C6))/6*(flip?-1:1);sv+=vv;av+=Math.abs(vv);
 }
 if(av>1e-9&&sv<-.6*av){const pt=tagOf(o),key=((pt&&pt.key)||'unnamed')+(o.userData.kind?'/'+o.userData.kind:'');
-(io[key]=io[key]||[]).push((sv / av).toFixed(2));}
+(io[key]=io[key]||[]).push((sv/ av).toFixed(2));}
 });
 g.traverse(o=>{
 const pt=tagOf(o);if(!o.isMesh||!pt||pt.key!=='wale')return;
-const pa=o.geometry.attributes.position,ix=o.geometry.index,nt=ix?ix.count / 3:pa.count / 3;
+const pa=o.geometry.attributes.position,ix=o.geometry.index,nt=ix?ix.count/3:pa.count/3;
 const c={'-1':[0,0,0],'1':[0,0,0]};
 for(let t=0;t<nt;t++){
 A6.fromBufferAttribute(pa,ix?ix.getX(3*t):3*t).applyMatrix4(o.matrixWorld);
 B6.fromBufferAttribute(pa,ix?ix.getX(3*t+1):3*t+1).applyMatrix4(o.matrixWorld);
 C6.fromBufferAttribute(pa,ix?ix.getX(3*t+2):3*t+2).applyMatrix4(o.matrixWorld);
-const zc=(A6.z+B6.z+C6.z) / 3;if(Math.abs(zc)<.05)continue;
+const zc=(A6.z+B6.z+C6.z)/3;if(Math.abs(zc)<.05)continue;
 E1.crossVectors(B6.clone().sub(A6),C6.clone().sub(A6));const L=E1.length();if(L<1e-12)continue;
-const ny=E1.y / L,sd=zc>0?'1':'-1';
+const ny=E1.y/ L,sd=zc>0?'1':'-1';
 c[sd][0]++;if(ny>.6)c[sd][1]++;else if(ny<-.6)c[sd][2]++;
 }
 for(const sd of['-1','1']){
@@ -9891,7 +9891,7 @@ const bb=new THREE.Box3().setFromObject(o);
 let allow=0;
 for(let s=0;s<=4;s++){
 const u=Math.max(.001,Math.min(.999,
-.5+(bb.min.x+(s / 4)*(bb.max.x-bb.min.x)) / H.lwl));
+.5+(bb.min.x+(s/4)*(bb.max.x-bb.min.x))/ H.lwl));
 allow=Math.max(allow,Math.abs(SHIPS_HULL.surfacePoint(H,H2,u,1.0)[2]));
 }
 allow+=Math.max(1.5,H.beam*.033);
@@ -9913,10 +9913,10 @@ for(let s=0;s+3<pa.count;s+=4){
 const x=pa.getX(s),y=pa.getY(s);
 const zHalf=Math.max(Math.abs(pa.getZ(s)),Math.abs(pa.getZ(s+1)));
 if(y<.3)continue;
-let u=Math.max(.001,Math.min(.999,.5+x / H.lwl));
+let u=Math.max(.001,Math.min(.999,.5+x/ H.lwl));
 const fb=HS4.sheer(u)||1;
-const k=Math.max(0,Math.min(1,y / fb));
-u=Math.max(.001,Math.min(.999,.5+(x-HS4.rake(u)*k) / H.lwl));
+const k=Math.max(0,Math.min(1,y/ fb));
+u=Math.max(.001,Math.min(.999,.5+(x-HS4.rake(u)*k)/ H.lwl));
 const shell=Math.abs(
 SHIPS_HULL.surfacePoint(H,HS4,u,.62+.38*k)[2]);
 if(zHalf>shell+.05){poke++;worstP=Math.max(worstP,zHalf-shell);}
@@ -9933,7 +9933,7 @@ say(v.id,'the bridge cannot see over the stow',
 for(const[fld,key]of[['bridgeU','bridge'],['funnelU','funnel']]){
 if(H[fld]===undefined||!part[key])continue;
 const want=(H[fld]-.5)*H.lwl;
-const got=(part[key].x[0]+part[key].x[1]) / 2;
+const got=(part[key].x[0]+part[key].x[1])/2;
 if(Math.abs(got-want)>H.lwl*.03)
 say(v.id,`${key} island off its recorded station`,
 `record ${fld} = ${H[fld]} puts it at x ${want.toFixed(1)} m; `+
@@ -9946,7 +9946,7 @@ if(!o.isMesh||!o.material||!o.material.isMeshStandardMaterial)return;
 const ge=o.geometry;
 if(!ge||!ge.index||!ge.attributes.normal)return;
 const ix=ge.index.array,nr=ge.attributes.normal.array,ps=ge.attributes.position.array;
-const faces=ix.length / 3,step=Math.max(1,Math.floor(faces / 40));
+const faces=ix.length/3,step=Math.max(1,Math.floor(faces/40));
 let dis=0,tot=0;
 for(let f=0;f<faces;f+=step){
 const A=ix[f*3],B=ix[f*3+1],C=ix[f*3+2];
@@ -9957,14 +9957,14 @@ const gx=e1[1]*e2[2]-e1[2]*e2[1],
 gy=e1[2]*e2[0]-e1[0]*e2[2],
 gz=e1[0]*e2[1]-e1[1]*e2[0];
 const gl=Math.hypot(gx,gy,gz);if(gl<1e-9)continue;
-const sx=(nr[A*3]+nr[B*3]+nr[C*3]) / 3,
-sy=(nr[A*3+1]+nr[B*3+1]+nr[C*3+1]) / 3,
-sz=(nr[A*3+2]+nr[B*3+2]+nr[C*3+2]) / 3;
+const sx=(nr[A*3]+nr[B*3]+nr[C*3])/3,
+sy=(nr[A*3+1]+nr[B*3+1]+nr[C*3+1])/3,
+sz=(nr[A*3+2]+nr[B*3+2]+nr[C*3+2])/3;
 const sl=Math.hypot(sx,sy,sz);if(sl<1e-6)continue;
 tot++;
-if((gx*sx+gy*sy+gz*sz) / (gl*sl)<-.2)dis++;
+if((gx*sx+gy*sy+gz*sz)/(gl*sl)<-.2)dis++;
 }
-if(tot>=8&&dis / tot>.5){
+if(tot>=8&&dis/ tot>.5){
 const p=tagOf(o);const k=p?p.key:'(untagged)';
 bad[k]=(bad[k]||0)+1;
 }
@@ -9975,7 +9975,7 @@ say(v.id,'winding contradicts declared normals',
 keys.map(k=>`${bad[k]} ${k} mesh(es)`).join(', ')+
 ' — double-sided lighting flips these the wrong way');
 }
-if(H.deck&& /^(teak|hinoki|pine|wood)$/.test(H.deck.covering||'')){
+if(H.deck&&/^(teak|hinoki|pine|wood)$/.test(H.deck.covering||'')){
 const covCol={teak:'8a7250',hinoki:'b3a17c',pine:'c0ad84',
 wood:'a08a66'}[H.deck.covering];
 let badTreads=0,coveredRoof=false;
@@ -10061,7 +10061,7 @@ say(v.id,"rigNote claims a speed the hull cannot make",
 }
 {
 const eng=P.beatLight===0&&P.beatHard===0;
-const muscled= /\b(oar|paddle)/.test(P.rig||'')&&!eng;
+const muscled=/\b(oar|paddle)/.test(P.rig||'')&&!eng;
 const F=P.floor;
 if(muscled&&!(F&&F.kn>0&&F.lossKnPerMs>=0&&F.source))
 say(v.id,'muscle vessel without an oar floor',
@@ -10148,12 +10148,12 @@ uncrossedRead(gf,'furled');
 if(typeof SW_FURLED_CARD==='function'){
 let nBare=0;gf.traverse(o=>{if(o.isMesh&&o.userData.bare)nBare++;});
 const txt2=SW_FURLED_CARD(v,gf).join(' — ');
-if((nBare>0)!== /the crossjack \(the mizzen\u2019s lowest yard\) carries no sail/.test(txt2))
+if((nBare>0)!==/the crossjack \(the mizzen\u2019s lowest yard\) carries no sail/.test(txt2))
 say(v.id,'a furled card that misstates the crossjack',`${nBare} bare crossjack(s) in the furled build: "${txt2.slice(0, 220)}"`);
 }
 if(typeof SW_FURLED_CARD==='function'){
 const txt=SW_FURLED_CARD(v,gf).join(' — ');
-if((nLow>0)!== /yards are lowered onto the caps/.test(txt))
+if((nLow>0)!==/yards are lowered onto the caps/.test(txt))
 say(v.id,'a furled card that misstates the lowered yards',`${nLow} yard(s) lowered in the furled build: "${txt.slice(0, 220)}"`);
 }
 }
@@ -10178,11 +10178,11 @@ const mastsL=[],yardsL=[],furlsL=[];
 gf.traverse(o=>{if(!o.isMesh||!o.geometry)return;
 if(o.userData.kind==='furl'){const pts=hullPts(o);const fc=new THREE.Vector3();for(const q of pts)fc.add(q);fc.divideScalar(pts.length);furlsL.push({c:fc,pts});return;}
 const p=tagOf(o);if(!p)return;
-if(p.key==='mast'&& /mast$/i.test(p.name)){const ax=axisOf(hullPts(o));if(ax.head.y-ax.foot.y>=.5)mastsL.push(ax);}
+if(p.key==='mast'&&/mast$/i.test(p.name)){const ax=axisOf(hullPts(o));if(ax.head.y-ax.foot.y>=.5)mastsL.push(ax);}
 if(p.key==='yard'&&p.name==='Lateen yard')yardsL.push({ax:axisOf(hullPts(o)),rec:o.userData.lateen||null});});
 for(const yd of yardsL){
 const Y=yd.ax;
-const want=yd.rec&&typeof yd.rec.mastX==='number'?yd.rec.mastX:Y.foot.x+(Y.head.x-Y.foot.x) / 3;
+const want=yd.rec&&typeof yd.rec.mastX==='number'?yd.rec.mastX:Y.foot.x+(Y.head.x-Y.foot.x)/3;
 let m=null,bd=1e9;for(const mm of mastsL){const dd=Math.abs(mm.foot.x-want);if(dd<bd){bd=dd;m=mm;}}
 if(!m)continue;
 const at=`the lateen yard from (${Y.foot.x.toFixed(2)}, ${Y.foot.y.toFixed(2)}) to (${Y.head.x.toFixed(2)}, ${Y.head.y.toFixed(2)}) on the mast at foot x ${m.foot.x.toFixed(2)}`;
@@ -10194,12 +10194,12 @@ let into=0,gap=1e9;
 for(const q of f.pts){
 const w=q.clone().sub(m.foot),t=w.dot(m.dir);
 if(t>=-.02&&t<=m.span+.02){
-const tt=Math.max(0,Math.min(1,t / Math.max(m.span,1e-6))),r=m.rFoot+(m.rHead-m.rFoot)*tt;
+const tt=Math.max(0,Math.min(1,t/ Math.max(m.span,1e-6))),r=m.rFoot+(m.rHead-m.rFoot)*tt;
 const dist=w.clone().addScaledVector(m.dir,-t).length();
 if(dist<r)into=Math.max(into,r-dist);
 }
 const wy=q.clone().sub(Y.centre),ty=wy.dot(Y.dir);
-const sy=Math.max(0,Math.min(1,(ty+Y.span / 2) / Math.max(Y.span,1e-6))),rq=Y.rFoot+(Y.rHead-Y.rFoot)*sy;
+const sy=Math.max(0,Math.min(1,(ty+Y.span/2)/ Math.max(Y.span,1e-6))),rq=Y.rFoot+(Y.rHead-Y.rFoot)*sy;
 gap=Math.min(gap,wy.addScaledVector(Y.dir,-ty).length()-rq);
 }
 const vv=f.c.clone().sub(Y.centre),sv=vv.dot(Y.dir);const perp=vv.addScaledVector(Y.dir,-sv);
@@ -10231,7 +10231,7 @@ let into=0,gap=1e9;
 for(const q of f.pts){
 const w=q.clone().sub(m.foot),t=w.dot(m.dir);
 if(t>=-.02&&t<=m.span+.02){
-const tt=Math.max(0,Math.min(1,t / Math.max(m.span,1e-6))),r=m.rFoot+(m.rHead-m.rFoot)*tt;
+const tt=Math.max(0,Math.min(1,t/ Math.max(m.span,1e-6))),r=m.rFoot+(m.rHead-m.rFoot)*tt;
 const dist=w.clone().addScaledVector(m.dir,-t).length();
 if(dist<r)into=Math.max(into,r-dist);
 }
@@ -10298,7 +10298,7 @@ const mz=mm.at===aftAt&&(H.masts||[]).length>=3&&!H.iron
 &&(mm.rig==='square'||mm.rig==='gaff'||mm.rig==='lateen');
 if(mm.diaM!==undefined)return mm.diaM;
 if(tabRow(mm))return tabRow(mm).diaIn*.0254;
-return H.beam*.06*(mz?Math.min(lo / mainLowerA,.60):lo / mainLowerA);
+return H.beam*.06*(mz?Math.min(lo/ mainLowerA,.60):lo/ mainLowerA);
 };
 const sqThick=(H.masts||[]).filter((mm,i)=>
 mm.rig==='square'&&!H.iron&&!mm.oneTree&&drawnD(i)>.55).length;
@@ -10308,7 +10308,7 @@ const nW=part.woolding?part.woolding.n:0;
 const nB=part.mastband?part.mastband.n:0;
 const depYearA=H.year||v.from||0;
 const perMast=depYearA>=1800||jk?1:2;
-const bound=Math.round((nW+nB) / perMast);
+const bound=Math.round((nW+nB)/ perMast);
 if(bound<sqThick+jkThick)
 say(v.id,'a made mast left unbound',
 `${sqThick + jkThick} lower masts past 0.55 m through, ${bound} bound — `+
@@ -10359,7 +10359,7 @@ say(v.id,'a corbis nobody attested',
 `${nCb} basket meshes on a hull whose record does not carry the corbis field`);
 if(H.corbis&&nCb){
 const maxShare=Math.max(...(H.masts||[]).map(mm=>mm.height||0),0);
-const head=(H.lwl+H.beam) / 2*maxShare;
+const head=(H.lwl+H.beam)/2*maxShare;
 if(part.corbis.y[1]<mastDeckY+head*.7)
 say(v.id,'a corbis adrift down the mast',
 `basket tops at ${part.corbis.y[1].toFixed(1)} m against a ~${head.toFixed(0)} m masthead`);
@@ -10408,19 +10408,19 @@ say(v.id,'a mizzen top off its read height',`${at}: top ${hT.toFixed(2)} m over 
 const wantHead=T.y+LT.headOverTop*hT;
 if(Math.abs(mb.max.y-wantHead)>.01*hT)
 say(v.id,'a mizzen topmast off its read height',`${at}: head ${mb.max.y.toFixed(2)} m, read ${wantHead.toFixed(2)} m (headOverTop ${LT.headOverTop})`);
-const wantR=LT.topDiaOfTopHeight*hT / 2,builtR=(tb.max.z-tb.min.z) / 2;
+const wantR=LT.topDiaOfTopHeight*hT/2,builtR=(tb.max.z-tb.min.z)/2;
 if(Math.abs(builtR-wantR)>Math.max(.01*wantR,.03))
 say(v.id,'a mizzen top off its read width',`${at}: radius ${builtR.toFixed(3)} m, read ${wantR.toFixed(3)} m`);
 const myPole=poles.filter(o=>{const b=new THREE.Box3().setFromObject(o);
-return Math.abs((b.min.x+b.max.x) / 2-(tb.min.x+tb.max.x) / 2)<1.5&&b.min.y<T.y&&b.max.y>T.base;});
+return Math.abs((b.min.x+b.max.x)/2-(tb.min.x+tb.max.x)/2)<1.5&&b.min.y<T.y&&b.max.y>T.base;});
 const poleHead=Math.max(...myPole.map(o=>new THREE.Box3().setFromObject(o).max.y),-Infinity);
 if(!(mb.min.y<T.y)||!(poleHead>T.y))
 say(v.id,'a mizzen topmast with no doubling',`${at}: topmast heel ${mb.min.y.toFixed(2)} m, lower head ${poleHead.toFixed(2)} m, top ${T.y.toFixed(2)} m`);
 if(!lShr.some(o=>o.userData.lateenTopmastShrouds.mast===mi))
 say(v.id,'a mizzen topmast with no shrouds',at);
-const axX=(mb.min.x+mb.max.x) / 2;
+const axX=(mb.min.x+mb.max.x)/2;
 yardsAll.forEach(o=>{const b=new THREE.Box3().setFromObject(o);
-const cx=(b.min.x+b.max.x) / 2,cy=(b.min.y+b.max.y) / 2;
+const cx=(b.min.x+b.max.x)/2,cy=(b.min.y+b.max.y)/2;
 if(cy>T.y&&Math.abs(cx-axX)<1.5&&Math.max(b.max.x-b.min.x,b.max.z-b.min.z)>2&&b.max.y-b.min.y<1)
 say(v.id,'a yard crossed on a mizzen topmast recorded bare',`${at}: '${o.userData.part.name}' at ${cy.toFixed(2)} m`);});
 });
@@ -10540,7 +10540,7 @@ say(v.id,'a waterway adrift of its deck',
 const legsOf=key=>{let n=0;
 g.traverse(o=>{if(!o.isMesh)return;const p=tagOf(o);
 if(p&&p.key===key)n+=o.geometry.attributes.position.count;});
-return Math.round(n / 8);};
+return Math.round(n/8);};
 const HOISTY={top:1,utop:1,tg:1,utg:1,royal:1};
 const sq=(H.masts||[]).filter(m=>m.rig==='square');
 const jmM=(H.masts||[]).filter(m=>m.rig==='junk');
@@ -10642,7 +10642,7 @@ const lo=lowersB[i];
 const mz=mm.at===aftAtB&&H.masts.length>=3&&!H.iron&&mixedSqB
 &&lo<mainLowerB*.95
 &&(mm.rig==='square'||mm.rig==='gaff'||mm.rig==='lateen');
-return mz?Math.min(lo / mainLowerB,.60):lo / mainLowerB;
+return mz?Math.min(lo/ mainLowerB,.60):lo/ mainLowerB;
 });
 if((H.masts||[]).length>=2){
 const cols=[];
@@ -10651,7 +10651,7 @@ if(!o.isMesh||!o.userData.part)return;
 if(o.userData.part.key!=='mast'||o.userData.part.name!=='Mast')return;
 const bb=new THREE.Box3().setFromObject(o);
 if(bb.max.y-bb.min.y<Math.min(3,H.beam*.35))return;
-cols.push({x:(bb.min.x+bb.max.x) / 2,d:bb.max.z-bb.min.z});
+cols.push({x:(bb.min.x+bb.max.x)/2,d:bb.max.z-bb.min.z});
 });
 const drawn=(H.masts||[]).map(()=>0);
 cols.forEach(c=>{
@@ -10666,7 +10666,7 @@ const seen=drawn.map((d,i)=>({d,e:expD[i]})).filter(s=>s.d>0);
 let worst=null;
 for(let i=0;i<seen.length;i++)
 for(let j=i+1;j<seen.length;j++){
-const r=(seen[i].d / seen[j].d) / (seen[i].e / seen[j].e);
+const r=(seen[i].d/ seen[j].d)/(seen[i].e/ seen[j].e);
 const off=Math.abs(Math.log(r));
 if(!worst||off>worst.off)worst={off,i,j};
 }
@@ -10686,14 +10686,14 @@ if(o.userData.part.key!=='mast')return;
 if(!/^(Iron|Steel|Wooden) mast$/.test(o.userData.part.name||''))return;
 const bb=new THREE.Box3().setFromObject(o);
 if(bb.max.y-bb.min.y<Math.min(3,H.beam*.35))return;
-colsC.push({x:(bb.min.x+bb.max.x) / 2,d:bb.max.z-bb.min.z});
+colsC.push({x:(bb.min.x+bb.max.x)/2,d:bb.max.z-bb.min.z});
 });
 (H.masts||[]).forEach((mm,i)=>{
 const lo=lowerOf(mm);
 const pole=mm.rig==='square'?lo*1.9
 :mm.rig==='gaff'?(mm.topmast?lo*1.52:lo)
 :lo;
-const expDia=mm.diaM!==undefined?mm.diaM:pole / 55;
+const expDia=mm.diaM!==undefined?mm.diaM:pole/55;
 let drawn=0;
 colsC.forEach(c=>{
 if(Math.abs(c.x-((mm.at||0)-.5)*H.lwl)<H.lwl*.12)
@@ -10703,7 +10703,7 @@ if(!drawn)
 say(v.id,'a recorded mast not drawn',
 `mast ${i} at u=${mm.at} declares ${expDia.toFixed(2)} m through and no `+
 'iron mast stands at its station');
-else if(Math.abs(Math.log(drawn / expDia))>Math.log(1.25))
+else if(Math.abs(Math.log(drawn/ expDia))>Math.log(1.25))
 say(v.id,'an iron mast grown from a tree',
 `mast ${i} drawn ${drawn.toFixed(2)} m through where `+
 (mm.diaM!==undefined?'the record says':'the tube law derives')+
@@ -10713,7 +10713,7 @@ say(v.id,'an iron mast grown from a tree',
 }
 }
 {
-const steelMainD=(H.lwl+H.beam) / 2;
+const steelMainD=(H.lwl+H.beam)/2;
 const lowersD=(H.masts||[]).map(mm=>
 lowerOf(mm));
 const mainLowerD=Math.max(...lowersD,0)||1;
@@ -10727,7 +10727,7 @@ if(!p||p.key!=='yard'||p.name!=='Yard')return;
 const bb=new THREE.Box3().setFromObject(o);
 const xE=bb.max.x-bb.min.x,yE=bb.max.y-bb.min.y,zE=bb.max.z-bb.min.z;
 if(zE<=xE||yE>zE*.25)return;
-yardsD.push({x:(bb.min.x+bb.max.x) / 2,y:(bb.min.y+bb.max.y) / 2,
+yardsD.push({x:(bb.min.x+bb.max.x)/2,y:(bb.min.y+bb.max.y)/2,
 len:Math.hypot(xE,zE),d:yE});
 });
 const byStation=new Map();
@@ -10748,8 +10748,8 @@ const mz=mm.at===aftAtD&&(H.masts||[]).length>=3&&!H.iron&&mixedSqD
 &&(mm.rig==='square'||mm.rig==='gaff'||mm.rig==='lateen');
 ys.sort((a,b)=>a.y-b.y).forEach((yd,rank)=>{
 const rate=rank===0?(mz?.625:.700):rank<=2?.625:.600;
-const exp=H.iron?yd.len / 50:yd.len*rate / 36;
-if(Math.abs(Math.log(yd.d / exp))>Math.log(1.35))
+const exp=H.iron?yd.len/50:yd.len*rate/36;
+if(Math.abs(Math.log(yd.d/ exp))>Math.log(1.35))
 say(v.id,"a yard cut from the ship's beam",
 `yard at u=${mm.at} tier ${rank}, ${yd.len.toFixed(1)} m long, drawn `+
 `${yd.d.toFixed(2)} m through where its own length asks ${exp.toFixed(2)} — `+
@@ -10881,7 +10881,7 @@ say(bid,'a shore in another climate\'s clothes',
 else{
 const B=SHIPS_BT.BT;
 if(!B.shoreGrid||B.shoreFor!==b.id){
-try{SHIPS_BT.btShoreLoad(b);}catch(e){ }
+try{SHIPS_BT.btShoreLoad(b);}catch(e){}
 for(let w=0;w<200&&!B.shoreReady;w++)
 await new Promise(r=>setTimeout(r,50));
 }
@@ -10911,7 +10911,7 @@ for(let y=0;y<H;y++){put(y*W);put(y*W+W-1);}
 while(q.length){const i=q.pop(),x=i%W;
 if(x>0)put(i-1);if(x<W-1)put(i+1);if(i>=W)put(i-W);if(i<G.length-W)put(i+W);}
 (b.campaign||[]).forEach((d,i)=>{for(const[lo,la,who]of[[d.lon,d.lat,'station'],[d.elon,d.elat,'enemy station']]){
-const x=Math.floor((lo-sh.lon0) / (sh.lon1-sh.lon0)*W),y=Math.floor((sh.lat1-la) / (sh.lat1-sh.lat0)*H);
+const x=Math.floor((lo-sh.lon0)/(sh.lon1-sh.lon0)*W),y=Math.floor((sh.lat1-la)/(sh.lat1-sh.lat0)*H);
 if(x>=0&&x<W&&y>=0&&y<H&&G[y*W+x]<=0&&!seen[y*W+x])
 say(bid,'a station in water the sea does not reach',
 `day ${i} ("${d.d}") ${who} at (${lo}, ${la}): an inland pool, kept as sea only because a fleet is drawn in it`);
@@ -10924,7 +10924,7 @@ else{
 if(!(W.lon0<=sh.lon0&&W.lat0<=sh.lat0&&W.lon1>=sh.lon1&&W.lat1>=sh.lat1))
 say(bid,'A-BTWIDE a wide patch that does not contain the fine one',JSON.stringify([W.lon0,W.lat0,W.lon1,W.lat1]));
 (b.campaign||[]).forEach((d,i)=>{
-const dla=DISC / 111132,dlo=DISC / (111320*Math.cos(d.lat*Math.PI / 180));
+const dla=DISC/111132,dlo=DISC/(111320*Math.cos(d.lat*Math.PI/180));
 const touches=!(d.lon+dlo<sh.lon0||d.lon-dlo>sh.lon1||d.lat+dla<sh.lat0||d.lat-dla>sh.lat1);
 if(touches&&!(d.lon-dlo>=W.lon0&&d.lon+dlo<=W.lon1&&d.lat-dla>=W.lat0&&d.lat+dla<=W.lat1))
 say(bid,'A-BTWIDE a land disc past the wide patch',`day ${i} ("${d.d}"): its 42 km disc reaches the fine patch and leaves the wide one`);
@@ -10932,7 +10932,7 @@ say(bid,'A-BTWIDE a land disc past the wide patch',`day ${i} ("${d.d}"): its 42 
 if(!B.wideGrid||!B.wideB||B.wideB.lon0!==W.lon0||B.wideB.lat1!==W.lat1)
 say(bid,'A-BTWIDE a wide patch that did not load',W.src);
 else{
-const mid=[(sh.lon0+sh.lon1) / 2,(sh.lat0+sh.lat1) / 2],eps=.000005;
+const mid=[(sh.lon0+sh.lon1)/2,(sh.lat0+sh.lat1)/2],eps=.000005;
 for(const[lo,la,dlo,dla]of[[sh.lon0,mid[1],1,0],[sh.lon1,mid[1],-1,0],[mid[0],sh.lat0,0,1],[mid[0],sh.lat1,0,-1]]){
 const ein=SHIPS_BT.btShoreElev(lo+dlo*eps,la+dla*eps),eout=SHIPS_BT.btShoreElev(lo-dlo*eps,la-dla*eps);
 if(Math.abs(ein-eout)>1.5)say(bid,'A-BTWIDE a step at the fine patch\'s edge',`(${lo}, ${la}): ${ein.toFixed(1)} m inside, ${eout.toFixed(1)} m outside`);
@@ -10957,7 +10957,7 @@ if(!(Math.abs(d.tide.h)<4&&(d.tide.rise===1||d.tide.rise===-1)&&Array.isArray(d.
 say(bid,'A-TIDE a malformed tide',`${d.d}: ${JSON.stringify(d.tide)}`);
 if(tidal.length&&b.tideProvenance){
 const tp=b.tideProvenance,nm=tp.indexOf('Not modelled');
-if(!/age of the tide/.test(nm<0?tp:tp.slice(0,nm))||(nm>=0&& /age of the tide/.test(tp.slice(nm))))
+if(!/age of the tide/.test(nm<0?tp:tp.slice(0,nm))||(nm>=0&&/age of the tide/.test(tp.slice(nm))))
 say(bid,'A-TIDE springs on the full moon','tideProvenance must state the age of the tide as modelled (S2 lagging M2)');
 }
 for(const d of tidal)
@@ -10976,6 +10976,24 @@ else if(B.spec&&B.spec.id===b.id)
 for(const s of B.ships)
 if(SHIPS_BT.BT.anc.indexOf(s.side)>=0&&!s.fleetFurled&&!(s.furl&&s.furl.visible&&!s.set.visible))
 say(bid,'A-FURL an anchored ship under sail',`${s.id}, side ${s.side}, on ${b.campaign[B.day].d}`);
+}
+const fd=b.campaign.filter(d=>d.fire);
+if(fd.length){
+if(!b.fireShip||!b.fireProvenance)say(bid,'A-FIRE fireships with no model or record','fireShip, fireProvenance');
+for(const d of fd){
+const f=d.fire,km=Array.isArray(f)&&Math.hypot((f[0]-d.lon)*70*Math.cos(d.lat*Math.PI/180)/ .629,(f[1]-d.lat)*111.1);
+if(!(Array.isArray(f)&&f.every(isFinite)&&km<5))say(bid,'A-FIRE fireships out of the day',`${d.d}: ${JSON.stringify(f)}`);
+}
+const sf=String(SHIPS_BT.btStepFire||'');
+if(!/btFire\(/.test(String(SHIPS_BT.btSetDay))||!/btStepFire\(/.test(String(SHIPS_BT.btFrame))||!sf||/Math\.random/.test(sf)||!/uFire/.test(SHADERS['SEA_FRAG.frag']||''))
+say(bid,'A-FIRE fireships not drawn','btSetDay must call btFire, btFrame btStepFire (no Math.random), and SEA_FRAG must carry uFire');
+else if(B.spec&&B.spec.id===b.id){
+const day=b.campaign[B.day],lit=B.sea.material.uniforms.uFire.value.filter(v=>v.w>0).length;
+const shown=B.fire?B.fire.ships.filter(f=>f.obj.visible):[];
+if(day.fire&&(lit!==8||shown.length!==8))say(bid,'A-FIRE fireships not drawn',`${day.d}: ${shown.length} shown, ${lit} lit`);
+if(!day.fire&&(lit||shown.length))say(bid,'A-FIRE fireships on a day without them',`${day.d}: ${shown.length} shown, ${lit} lit`);
+if(day.fire&&B.shoreGrid)for(const f of shown)if(SHIPS_BT.btElevLocal(f.x,f.z)>-2)say(bid,'A-FIRE a fireship on land',`${day.d} at (${f.x.toFixed(0)}, ${f.z.toFixed(0)})`);
+}
 }
 }
 }
@@ -11033,7 +11051,7 @@ stepCampaign(.001);
 say('battle-'+b.id,'a board that cannot draw its campaign',
 'startCampaign/stepCampaign threw: '+e.message);
 }finally{
-try{clearCampaign();}catch(e){ }
+try{clearCampaign();}catch(e){}
 }
 }
 }
@@ -11056,7 +11074,7 @@ say('era-'+e,'an era that cannot build its fleet','selectEra threw: '+err.messag
 continue;
 }
 await drain();
-const want=Math.round((seaLevelAt(S.year)||0) / 5)*5;
+const want=Math.round((seaLevelAt(S.year)||0)/5)*5;
 if(RT.FINE.ready&&RT.FINE.datum!==want)
 say('era-'+e,'the router and the renderer hold two shorelines',
 `FINE.datum ${RT.FINE.datum} m against seaLevelAt(${S.year}) = ${want} m — `
@@ -11075,7 +11093,7 @@ for(let i=0;i<legs.length;i++){
 test(legs[i].lon,legs[i].lat);
 if(i<legs.length-1){
 const b=legs[i+1],dl=((b.lon-legs[i].lon+540)%360)-180;
-test(legs[i].lon+dl / 2,(legs[i].lat+b.lat) / 2);
+test(legs[i].lon+dl/2,(legs[i].lat+b.lat)/2);
 }
 }
 if(maxRun>=2)
@@ -11108,7 +11126,7 @@ say(tr.name,'a voyage card that cannot open',
 }
 }
 }
-try{selectEra(eraHome);await drain();}catch(e){ }
+try{selectEra(eraHome);await drain();}catch(e){}
 }
 if(typeof fillLandRow==='function'&&typeof selectEra==='function'
 &&window.SHIPS_ROUTE&&APP.ports&&APP.chapters){
@@ -11134,7 +11152,7 @@ say('passage-readout','a gazetteer that names a place out of its own time',
 +'of the modern record naming a coast sixty millennia before any port existed');
 const m=txt.match(/^(\d+) nm/);
 if(m&&RT.FINE&&RT.FINE.ready){
-const texNm=40075 / RT.FINE.w*Math.cos(-10.1*Math.PI / 180) / 1.852;
+const texNm=40075/ RT.FINE.w*Math.cos(-10.1*Math.PI/180)/1.852;
 if(+m[1]<texNm)
 say('passage-readout','a distance the field cannot state',
 `the land row reads "${txt}" but the fine raster's texel here is `
@@ -11143,7 +11161,7 @@ say('passage-readout','a distance the field cannot state',
 }catch(e){
 say('passage-readout','a land row that cannot be asked','fillLandRow threw: '+e.message);
 }
-try{selectEra(eraHome2);await drain2();}catch(e){ }
+try{selectEra(eraHome2);await drain2();}catch(e){}
 }
 const SOURCES=[
 {file:'audit-hulls.js',helper:'sideOf',shapes:[
@@ -11178,11 +11196,11 @@ for(const id of['ship-of-the-line','azzam','titanic']){const e=SW.layout.find(q=
 SHIPS_HULL.buildShip(e.v.hull,{fine:true}).traverse(o=>{const m=o.material;if(!o.isMesh||!m||!m.isShaderMaterial||m.colorWrite===false)return;
 const k=m.fragmentShader.length+'/'+m.vertexShader.length;if(!mats.has(k)||(mats.get(k).m.uniforms.uCoverN&&mats.get(k).m.uniforms.uCoverN.value>0))mats.set(k,{m,key:o.userData.part?o.userData.part.key:'?'});});}
 const T=new THREE.WebGLRenderTarget(64,64),px=new Uint8Array(64*64*4),R=SW.renderer;
-const geo=new THREE.PlaneGeometry(4,4);geo.rotateY(Math.PI / 2);
+const geo=new THREE.PlaneGeometry(4,4);geo.rotateY(Math.PI/2);
 const shot=(m,sun,at)=>{const sc=new THREE.Scene(),me=new THREE.Mesh(geo,m);me.frustumCulled=false;sc.add(me);const c=new THREE.PerspectiveCamera(20,1,.1,100);c.position.copy(at);c.lookAt(0,0,0);
 SHIPS_HULL.setLight(sun);const was=R.getRenderTarget(),sh=R.shadowMap.autoUpdate,ac=R.autoClear;R.shadowMap.autoUpdate=false;R.autoClear=true;R.setRenderTarget(T);R.clear();R.render(sc,c);R.readRenderTargetPixels(T,0,0,64,64,px);R.setRenderTarget(was);R.shadowMap.autoUpdate=sh;R.autoClear=ac;
-let s=0,n=0;for(let i=0;i<px.length;i+=4){const j=i / 4,x=j%64,y=(j-x) / 64;if(x<26||x>37||y<26||y>37)continue;s+=px[i]+px[i+1]+px[i+2];n++;}return s / n / 3;};
-const a=Math.PI / 3,out=[];
+let s=0,n=0;for(let i=0;i<px.length;i+=4){const j=i/4,x=j%64,y=(j-x)/64;if(x<26||x>37||y<26||y>37)continue;s+=px[i]+px[i+1]+px[i+2];n++;}return s/ n/3;};
+const a=Math.PI/3,out=[];
 for(const{m,key}of mats.values()){
 const A=shot(m,V3(1,.4,0),V3(5,0,8.66)),B=shot(m,V3(1,.4,0),V3(5,0,-8.66)),C=shot(m,V3(-1,.4,0),V3(5,0,8.66)),D=shot(m,V3(-1,.4,0),V3(5,0,-8.66));
 out.push(`${key} ${A.toFixed(1)} ${B.toFixed(1)} ${C.toFixed(1)} ${D.toFixed(1)}`);
@@ -11192,7 +11210,7 @@ const SH=(blocked,dir,at)=>{if(!SHIPS_HULL.fitSun)return 0;const sc=new THREE.Sc
 li.castShadow=true;li.shadow.mapSize.set(1024,1024);SHIPS_HULL.fitSun(li,dir,V3(0,0,0),6);SHIPS_HULL.setLight(dir);
 if(blocked){const b=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({side:THREE.DoubleSide,colorWrite:false,depthWrite:false}));b.position.copy(dir).normalize().multiplyScalar(4);b.castShadow=true;b.frustumCulled=false;sc.add(b);}
 const c=new THREE.PerspectiveCamera(20,1,.1,100);c.position.copy(at);c.lookAt(0,0,0);const was=R.getRenderTarget(),ac=R.autoClear,au=R.shadowMap.autoUpdate;R.autoClear=true;R.shadowMap.autoUpdate=true;R.setRenderTarget(T);R.clear();R.render(sc,c);R.readRenderTargetPixels(T,0,0,64,64,px);R.setRenderTarget(was);R.autoClear=ac;R.shadowMap.autoUpdate=au;if(li.shadow.map)li.shadow.map.dispose();
-let s=0,n=0;for(let i=0;i<px.length;i+=4){const j=i / 4,x=j%64,y=(j-x) / 64;if(x<26||x>37||y<26||y>37)continue;s+=px[i]+px[i+1]+px[i+2];n++;}return s / n / 3;};
+let s=0,n=0;for(let i=0;i<px.length;i+=4){const j=i/4,x=j%64,y=(j-x)/64;if(x<26||x>37||y<26||y>37)continue;s+=px[i]+px[i+1]+px[i+2];n++;}return s/ n/3;};
 const P0=SH(false,V3(1,.4,0),V3(5,0,8.66)),P1=SH(true,V3(1,.4,0),V3(5,0,8.66));
 out.push(`${key} shadow ${P0.toFixed(1)} ${P1.toFixed(1)}`);
 if(Math.abs(P0-A)>.03*A)say('every ship','a surface that shades itself',`${key}: ${A.toFixed(0)} with no map, ${P0.toFixed(0)} under one`);
@@ -11204,7 +11222,7 @@ window.__SUN_REPORT=out;
 SHIPS_HULL.setLight(V3(...keep));
 const key=SW.key.position.clone().sub(SW.key.target.position).normalize(),gu=SW.ground.material.uniforms.uSun.value.clone().normalize();
 for(const[n,d]of[["the ship's shaders",V3(...keep)],['the water',gu],['the sky',SW.sky.material.uniforms.uSun.value.clone().normalize()]])
-if(d.angleTo(key)>1*Math.PI / 180)say('shipwright','two suns in one scene',`${n}: ${(d.angleTo(key) * 180 / Math.PI).toFixed(1)} degrees from the key light`);
+if(d.angleTo(key)>1*Math.PI/180)say('shipwright','two suns in one scene',`${n}: ${(d.angleTo(key) * 180 / Math.PI).toFixed(1)} degrees from the key light`);
 }else say('every ship','a ship lit by no scene','SHIPS_HULL.setLight is missing');
 for(const f of['app','battle','shipwright','yard']){const s=await(await fetch('js/'+f+'.js',{cache:'no-store'})).text();
 if(/\.render\(/.test(s)&&!/setLight\(/.test(s))say(f+'.js','a scene that draws ships and sets no sun','no setLight before its render');}
@@ -11215,11 +11233,11 @@ const W0=typeof SW!=='undefined'&&SW.ground&&SW.ground.material;
 if(!W0||!W0.lights||!SW.ground.receiveShadow||!/shadowOn\(/.test(W0.fragmentShader))say('shipwright.js','water that takes no shadow','the sea of the Shipwright');
 else{const R=SW.renderer,T2=new THREE.WebGLRenderTarget(64,64),px=new Uint8Array(64*64*4),geo=new THREE.PlaneGeometry(8,8),dir=new THREE.Vector3(.1,1,.1);
 const m=W0.clone();m.uniforms.uWind.value=1;m.uniforms.uWave.value=SHIPS_SEA.seaWaveUniform(0).map(w=>(w.w=.001,w));m.uniforms.uCam.value=new THREE.Vector3(0,12,.01);
-const one=(map,block)=>{const sc=new THREE.Scene(),me=new THREE.Mesh(geo,m),li=new THREE.DirectionalLight(0xffffff,1);me.rotation.x=-Math.PI / 2;me.frustumCulled=false;me.receiveShadow=map;sc.add(me,li,li.target);
+const one=(map,block)=>{const sc=new THREE.Scene(),me=new THREE.Mesh(geo,m),li=new THREE.DirectionalLight(0xffffff,1);me.rotation.x=-Math.PI/2;me.frustumCulled=false;me.receiveShadow=map;sc.add(me,li,li.target);
 li.castShadow=map;li.shadow.mapSize.set(512,512);SHIPS_HULL.fitSun(li,dir,new THREE.Vector3(0,0,0),8);
-if(block){const b=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({side:THREE.DoubleSide,colorWrite:false,depthWrite:false}));b.rotation.x=-Math.PI / 2;b.position.y=3;b.castShadow=true;b.frustumCulled=false;sc.add(b);}
+if(block){const b=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({side:THREE.DoubleSide,colorWrite:false,depthWrite:false}));b.rotation.x=-Math.PI/2;b.position.y=3;b.castShadow=true;b.frustumCulled=false;sc.add(b);}
 const c=new THREE.PerspectiveCamera(20,1,.1,100);c.position.set(0,12,.01);c.lookAt(0,0,0);const was=R.getRenderTarget(),ac=R.autoClear,au=R.shadowMap.autoUpdate;R.autoClear=true;R.shadowMap.autoUpdate=true;R.setRenderTarget(T2);R.clear();R.render(sc,c);R.readRenderTargetPixels(T2,0,0,64,64,px);R.setRenderTarget(was);R.autoClear=ac;R.shadowMap.autoUpdate=au;if(li.shadow.map)li.shadow.map.dispose();
-let q=0,n=0;for(let y=26;y<38;y++)for(let x=26;x<38;x++){const i=(y*64+x)*4;q+=px[i]+px[i+1]+px[i+2];n++;}return q / n / 3;};
+let q=0,n=0;for(let y=26;y<38;y++)for(let x=26;x<38;x++){const i=(y*64+x)*4;q+=px[i]+px[i+1]+px[i+2];n++;}return q/ n/3;};
 const a=one(false,false),b=one(true,false),c=one(true,true);(window.__SUN_REPORT||[]).push(`water ${a.toFixed(1)} ${b.toFixed(1)} ${c.toFixed(1)}`);
 if(a<2||Math.abs(a-b)>.04*a)say('shipwright.js','water that shades itself',`${a.toFixed(1)} with no map, ${b.toFixed(1)} under one`);
 if(c>.85*b)say('shipwright.js','water no shadow falls on',`${b.toFixed(1)} in the sun, ${c.toFixed(1)} behind a square that stops it`);}
@@ -11260,8 +11278,8 @@ return out;
 })();
 for(const k in T)if(T[k][0]>1.001&&T[k][0]<4.5)say('styles.css','type that cannot be read on its ground',`${T[k][0]} to 1: ${k} "${T[k][4]}"`);
 const R=getComputedStyle(document.documentElement),tok=n=>R.getPropertyValue(n).trim();
-const lum=h=>{const f=[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16) / 255;return v<= .03928?v / 12.92:Math.pow((v+ .055) / 1.055,2.4);});return .2126*f[0]+ .7152*f[1]+ .0722*f[2];};
-for(const n of['--ink','--ink-dim','--ink-faint','--brass','--verdigris']){const r=(lum('#ece4d0')+ .05) / (lum(tok(n))+ .05);if(r<4.5)say('styles.css','type that cannot be read on its ground',`${n} ${tok(n)} is ${r.toFixed(2)} to 1 on a chosen row`);}}
+const lum=h=>{const f=[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16)/255;return v<= .03928?v/12.92:Math.pow((v+ .055)/1.055,2.4);});return .2126*f[0]+ .7152*f[1]+ .0722*f[2];};
+for(const n of['--ink','--ink-dim','--ink-faint','--brass','--verdigris']){const r=(lum('#ece4d0')+ .05)/(lum(tok(n))+ .05);if(r<4.5)say('styles.css','type that cannot be read on its ground',`${n} ${tok(n)} is ${r.toFixed(2)} to 1 on a chosen row`);}}
 if(SHIPS_BT.btOpen&&APP.battles){
 const B=SHIPS_BT.BT;const hit=(a,b)=>{const dx=b.x-a.x,dz=b.z-a.z;if(Math.hypot(dx,dz)>(a.loa+b.loa)/2)return 0;let m=1e9;
 for(const h of[a.hd,a.hd+Math.PI/2,b.hd,b.hd+Math.PI/2]){const u=[-Math.sin(h),Math.cos(h)],r=s=>Math.abs(u[0]*-Math.sin(s.hd)+u[1]*Math.cos(s.hd))*s.loa/2+Math.abs(u[0]*Math.cos(s.hd)+u[1]*Math.sin(s.hd))*(s.room||s.beam)/2;
@@ -11286,7 +11304,7 @@ try{for(let k=0;k<50;k++)SHIPS_BT.btFrame(0,.1);}finally{B.renderer.render=keep;
 const sw=B.ships.filter((s,i)=>Math.abs(Math.atan2(Math.sin(s.hd-h0[i]),Math.cos(s.hd-h0[i])))>.6).length;
 if(sw)say(b.id,'a ship that leaves her course on her station',`${b.campaign[d].d}: ${sw} ships`);
 const under=B.ships.filter(s=>s.thru>.08).length,U=B.sea.material.uniforms;
-if((b.campaign[d].way||0)>.3&&B.way>.15&&B.ships.filter(q=>q.thru>.7*B.way).length<B.ships.length / 2)say(b.id,'a fleet that lies stopped under sail',b.campaign[d].d);
+if((b.campaign[d].way||0)>.3&&B.way>.15&&B.ships.filter(q=>q.thru>.7*Math.hypot(B.wayX+Math.sin(B.curTo)*B.curMs,B.wayZ-Math.cos(B.curTo)*B.curMs)).length<B.ships.length/2)say(b.id,'a fleet that lies stopped under sail',b.campaign[d].d);
 if(!U.uWakeN||U.uWakeN.value!==Math.min(under,U.uWakePose.value.length))say(b.id,'a ship with no wake',`${b.campaign[d].d}: ${under} under way`);
 else for(let i=0;i<U.uWakeN.value;i++){const P=U.uWakePose.value[i],Q=U.uWakeBody.value[i],s=B.ships.find(q=>Math.hypot(q.x-P.x,q.z-P.y)<.01),f=s&&new THREE.Vector3(0,0,1).applyQuaternion(s.obj.quaternion);
 if(!s||f.x*P.z+f.z*P.w<.95){say(b.id,'a wake that is not behind its ship',b.campaign[d].d);break;}
@@ -11297,16 +11315,16 @@ SHIPS_BT.btClose();
 for(const[n,m]of[['close-up',SHIPS_PSG.PSG.sea],['action',B.sea]])if(m&&m.material.uniforms.uWakeBody&&!/wakeReach2/.test(await(await fetch('js/'+(n==='action'?'battle':'passage')+'.js',{cache:'no-store'})).text()))say(n,'a wake cut short','uWakeBody.w is not wakeReach2');
 }
 {const S=SHADERS['SEA_FRAG.frag'],at=S.indexOf('float shipWake('),W=at<0?'':S.slice(at,S.indexOf('void main',at)),pull=r=>(r.exec(W)||[])[1];
-const PH=pull(/float ph\s*=\s*([^;]+);/),G=pull(/vec2\s+g\s*=\s*([^;]+);/),SE= /float seen\s*=\s*1\.0\s*-\s*smoothstep\(([\d.]+),\s*([\d.]+),\s*length\(/.exec(W);
+const PH=pull(/float ph\s*=\s*([^;]+);/),G=pull(/vec2\s+g\s*=\s*([^;]+);/),SE=/float seen\s*=\s*1\.0\s*-\s*smoothstep\(([\d.]+),\s*([\d.]+),\s*length\(/.exec(W);
 if(!PH||!G)say('SEA_FRAG','a wake drawn without its dispersion','no phase and gradient of both families in shipWake');
 else{
 const ph=new Function('kx','sec','mc','t','f','return '+PH.replace(/\(f == 0 \? [^)]*\)/,'0')),k0=.2;
 const gr=new Function('k0','sec','t','dir','side','return '+G);
 for(const f of[0,1]){let worst=0,off=0;
-const psi=(x,y)=>{const m=y / x,d=Math.sqrt(1-8*m*m),t=f?(1+d) / (4*m):(1-d) / (4*m);return ph(k0*x,Math.sqrt(1+t*t),m,t,f);};
-for(const x of[20,100,400])for(const m of[.05,.12,.2,.28,.33]){const y=m*x,h=1e-3,kx=(psi(x+h,y)-psi(x-h,y)) / (2*h),ky=(psi(x,y+h)-psi(x,y-h)) / (2*h);
-worst=Math.max(worst,Math.abs(kx*kx / (k0*Math.hypot(kx,ky))-1));
-const d=Math.sqrt(1-8*m*m),t=f?(1+d) / (4*m):(1-d) / (4*m),s=Math.sqrt(1+t*t);
+const psi=(x,y)=>{const m=y/ x,d=Math.sqrt(1-8*m*m),t=f?(1+d)/(4*m):(1-d)/(4*m);return ph(k0*x,Math.sqrt(1+t*t),m,t,f);};
+for(const x of[20,100,400])for(const m of[.05,.12,.2,.28,.33]){const y=m*x,h=1e-3,kx=(psi(x+h,y)-psi(x-h,y))/(2*h),ky=(psi(x,y+h)-psi(x,y-h))/(2*h);
+worst=Math.max(worst,Math.abs(kx*kx/(k0*Math.hypot(kx,ky))-1));
+const d=Math.sqrt(1-8*m*m),t=f?(1+d)/(4*m):(1-d)/(4*m),s=Math.sqrt(1+t*t);
 off=Math.max(off,Math.abs(gr(k0,s,t,-1,0)-kx)+Math.abs(gr(k0,s,t,0,1)-ky));}
 if(worst>.01)say('SEA_FRAG','a wake that breaks the dispersion',`${f ? 'divergent' : 'transverse'}: kx^2 against k0 |k| is out by ${(100 * worst).toFixed(0)} per cent`);
 if(off>.01)say('SEA_FRAG','a wake lit by another wave than is drawn',`${f ? 'divergent' : 'transverse'}: the gradient is out by ${off.toFixed(3)} /m`);}
@@ -11317,29 +11335,29 @@ if((S.match(/wakeS,\s*lost,\s*air\)/g)||[]).length<2)say('SEA_FRAG','a view whos
 const zb=pull(/zb\s*=\s*([^;]+?)\s*,\s*xb/);if(!zb||!/k0/.test(zb))say('SEA_FRAG','a bow wave that does not scale with speed',zb||'no height in shipWake');
 }}
 {const S=SHADERS['SEA_FRAG.frag'],pull=r=>(r.exec(S)||[])[1],bad=(k,d)=>say('SEA_FRAG',k,d);
-const V= /s2all\s*=\s*([\d.]+)\s*\+\s*([\d.]+)\s*\*\s*uWind/.exec(S),GL=pull(/float glit\s*=\s*F\s*\*\s*([^;]+);/);
+const V=/s2all\s*=\s*([\d.]+)\s*\+\s*([\d.]+)\s*\*\s*uWind/.exec(S),GL=pull(/float glit\s*=\s*F\s*\*\s*([^;]+);/);
 if(!V||Math.abs(+V[1]-.003)>2e-4||Math.abs(+V[2]-.00512)>3e-4)bad('a glitter that is not as wide as the sea is rough',V?V[0]:'no measured slope');
 if(!GL)bad('a glitter with no slopes in it','no lobe of facets');
 else{const f=new Function('exp','s2','t2','nh','mv','g','return '+GL);
-for(const s2 of[.01,.04,.12]){let I=0;const n=4000;for(let i=0;i<n;i++){const b=(i+.5) / n*Math.PI / 2,c=Math.cos(b),t2=Math.tan(b)**2;
-I+=f(Math.exp,s2,t2,c,.5,{x:0,y:0})*2*c*2*Math.PI*Math.sin(b)*(Math.PI / 2 / n);}
+for(const s2 of[.01,.04,.12]){let I=0;const n=4000;for(let i=0;i<n;i++){const b=(i+.5)/ n*Math.PI/2,c=Math.cos(b),t2=Math.tan(b)**2;
+I+=f(Math.exp,s2,t2,c,.5,{x:0,y:0})*2*c*2*Math.PI*Math.sin(b)*(Math.PI/2/ n);}
 if(Math.abs(I-1)>.02)bad('a glitter whose facets do not add up to the sea',`${I.toFixed(3)} at a slope of ${s2}`);}}
 if(!/F\s*=\s*0\.02\s*\+\s*0\.98\s*\*\s*pow\(1\.0\s*-\s*clamp\(dot\(V,\s*Hv\)/.test(S))bad("a glitter that is reflected at the water's angle","Fresnel is not the facet's");
 if(!/s2\s*=\s*min\([^;]*s2all\s*-\s*shownS[^;]*\+\s*lost/.test(S))bad('a roughness that counts a wave twice or not at all','s2 is not the sea less what is drawn and the wakes lost');
 if(!/vec3 sky\s*=\s*sky(Clear|Lit)\(/.test(S)||!/mix\(body,\s*sky,\s*fres\)/.test(S))bad('water that reflects another sky','not skyClear, or not all that Fresnel returns');
 if(!/vec3 col\s*=\s*sky(Clear|Lit)\(/.test(SHADERS['SKY_FRAG.frag']))say('SKY_FRAG','a dome that is not the sky the water reflects','no skyClear');
 for(const k of['SEA_FRAG.frag','LAND_FRAG.frag','BT_LAND_FRAG.frag']){const q=SHADERS[k].replace(/float haze\([^}]*\}/,'');
-if(!/mix\([^;]*sky(Clear\(0\.0\)|Lit\(0\.0,)[^;]*haze\(dist\)\)/.test(q)|| /exp\(-\s*dist|uFogD|HORIZON_C/.test(q))say(k,'a surface with an atmosphere of its own',"not the sky's horizon by haze()");}
+if(!/mix\([^;]*sky(Clear\(0\.0\)|Lit\(0\.0,)[^;]*haze\(dist\)\)/.test(q)||/exp\(-\s*dist|uFogD|HORIZON_C/.test(q))say(k,'a surface with an atmosphere of its own',"not the sky's horizon by haze()");}
 const hz=+(/haze\(float dist\)\s*\{\s*return 1\.0\s*-\s*exp\(-dist\s*\/\s*([\d.]+)\)/.exec(S)||[])[1],Q=SHIPS_BT.BT&&SHIPS_BT.BT.scene&&SHIPS_BT.BT.scene.fog;
-if(Q&&!(Math.abs(Math.exp(-((5000*Q.density)**2))-Math.exp(-5000 / hz))<.01))say('the Action','spars that fade by another air than the sea',`at 5 km ${Math.exp(-((5000 * Q.density) ** 2)).toFixed(2)} is left of them, and ${Math.exp(-5000 / hz).toFixed(2)} of the water`);
+if(Q&&!(Math.abs(Math.exp(-((5000*Q.density)**2))-Math.exp(-5000/ hz))<.01))say('the Action','spars that fade by another air than the sea',`at 5 km ${Math.exp(-((5000 * Q.density) ** 2)).toFixed(2)} is left of them, and ${Math.exp(-5000 / hz).toFixed(2)} of the water`);
 if(!/col\s*=\s*mix\(uShoreC,\s*col,[^;]*\bby\b/.test(SHADERS['BT_LAND_FRAG.frag']))say('BT_LAND_FRAG','sand with no sea beside it','the beach is laid by height alone');}
 {const SK=SHADERS['SKY_FRAG.frag'],bad=(k,d)=>say('ATMO',k,d);
-const T= /const vec3 SUN_TAU = vec3\(([^)]*)\);/.exec(SK),M= /float airMass\(float h\)\s*\{\s*return ([^;]+);/.exec(SK),W= /airMass\(clamp\(h, ([\d.]+), 1\.0\)\) - ([\d.]+)/.exec(SK);
+const T=/const vec3 SUN_TAU = vec3\(([^)]*)\);/.exec(SK),M=/float airMass\(float h\)\s*\{\s*return ([^;]+);/.exec(SK),W=/airMass\(clamp\(h, ([\d.]+), 1\.0\)\) - ([\d.]+)/.exec(SK);
 if(!T||!M||!W)bad('a sun of one colour','no SUN_TAU, airMass or sunTint');
 else{const tau=T[1].split(',').map(Number),am=new Function('h','asin','pow','degrees',`return ${M[1]};`);
-const m=h=>am(h,Math.asin,Math.pow,x=>x*180 / Math.PI);
-for(const[d,ky]of[[30,1.995],[10,5.60],[5,10.32],[0,38.09]]){const g=m(Math.sin(d*Math.PI / 180));if(Math.abs(g / ky-1)>.01)bad('a sun reddened through the wrong air',`${g.toFixed(3)} air masses at ${d} degrees for ${ky}`);}
-const tint=h=>{const k=Math.max(m(Math.min(1,Math.max(+W[1],h)))- +W[2],0),x=tau.map(t=>Math.exp(-t*k)),l=.2126*x[0]+.7152*x[1]+.0722*x[2];return x.map(v=>v / l);};
+const m=h=>am(h,Math.asin,Math.pow,x=>x*180/ Math.PI);
+for(const[d,ky]of[[30,1.995],[10,5.60],[5,10.32],[0,38.09]]){const g=m(Math.sin(d*Math.PI/180));if(Math.abs(g/ ky-1)>.01)bad('a sun reddened through the wrong air',`${g.toFixed(3)} air masses at ${d} degrees for ${ky}`);}
+const tint=h=>{const k=Math.max(m(Math.min(1,Math.max(+W[1],h)))- +W[2],0),x=tau.map(t=>Math.exp(-t*k)),l=.2126*x[0]+.7152*x[1]+.0722*x[2];return x.map(v=>v/ l);};
 const js=(typeof SHIPS_PSG!=='undefined'&&SHIPS_PSG.sunTint)||null;
 if(!js)say('passage.js','lamps of another colour than the sky','no sunTint');
 for(const h of[.03,.06,.15,.3,.5,.72,.95]){const g=tint(h);
@@ -11361,8 +11379,8 @@ if(!kk)say('passage.js','a sun put out in one step','no keyK');
 else{let w=0,at=0;for(let h=-.2;h<.3;h+=.001){const d=Math.abs(kk(h+.001)-kk(h));if(d>w){w=d;at=h;}}
 if(w>.02)say('passage.js','a sun put out in one step',`the key moves ${w.toFixed(3)} in a thousandth at ${at.toFixed(3)}`);}}
 {const F=SHADERS['FRAG.frag']||'',LF=SHADERS['LAND_FRAG.frag']||'',bad=(k,d)=>say('FRAG',k,d);
-const g= /vec3 groundSunC\(float h\)\{\s*float m = moonlit\(h\);\s*float D = ([\d.]+) \* max\(h, 0\.06 \+ 0\.04 \* m\) \* min\(1\.0, 0\.35 \+ 1\.5 \* max\(h, 0\.0\)\);\s*vec3 W = D \* vec3\(([^)]*)\), A = ([\d.]+) \* vec3\(([^)]*)\);\s*return \(W \* mix\(sunTint\(h\), vec3\(1\.0\), m\) \+ A\) \/ \(W \+ A\);/.exec(F);
-const l= /col \*= ([\d.]+) \* lam \* vec3\(([^)]*)\) \* mix\(sunTint\(L\.y\), vec3\(1\.0\), moonlit\(L\.y\)\) \+ ([\d.]+) \* \(0\.5 \+ 0\.5 \* nrm\.y\) \* vec3\(([^)]*)\);/.exec(LF);
+const g=/vec3 groundSunC\(float h\)\{\s*float m = moonlit\(h\);\s*float D = ([\d.]+) \* max\(h, 0\.06 \+ 0\.04 \* m\) \* min\(1\.0, 0\.35 \+ 1\.5 \* max\(h, 0\.0\)\);\s*vec3 W = D \* vec3\(([^)]*)\), A = ([\d.]+) \* vec3\(([^)]*)\);\s*return \(W \* mix\(sunTint\(h\), vec3\(1\.0\), m\) \+ A\) \/ \(W \+ A\);/.exec(F);
+const l=/col \*= ([\d.]+) \* lam \* vec3\(([^)]*)\) \* mix\(sunTint\(L\.y\), vec3\(1\.0\), moonlit\(L\.y\)\) \+ ([\d.]+) \* \(0\.5 \+ 0\.5 \* nrm\.y\) \* vec3\(([^)]*)\);/.exec(LF);
 const nums=(t)=>t.split(',').map(Number),same=(x,y)=>x.length===y.length&&x.every((v,i)=>Math.abs(v-y[i])<1e-9);
 if(!/vec3 sunTint\(float h\)/.test(F)||!/vec3 groundSunC\(float h\)/.test(F))bad('a globe under another sun','FRAG has not the ATMO law');
 for(const k in SHADERS)if(/^\s*#include/m.test(SHADERS[k]))say(k,'a shader that cannot compile','an #include the bundle did not expand: '+(/^\s*#include[^\n]*/m.exec(SHADERS[k])[0]).slice(0,60));
@@ -11371,19 +11389,19 @@ else if(!l)say('LAND_FRAG','the close-up ground under another law','flat-ground 
 else if(+g[1]!==+l[1]||+g[3]!==+l[3]||!same(nums(g[2]),nums(l[2]))||!same(nums(g[4]),nums(l[4])))bad("a globe lit by another rig than the close-up's ground",`beam ${g[1]} (${g[2]}) sky ${g[3]} (${g[4]}) for ${l[1]} (${l[2]}) sky ${l[3]} (${l[4]})`);
 if(!/col \*= mix\(vec3\(0\.32\), groundSunC\(hSun\), day\);/.test(F)||!/float hSun = dot\(n, normalize\(uSun\)\);/.test(F))bad('a terminator of one colour','the day term does not take groundSunC(hSun)');
 if(/vec3\(1\.16, 0\.92, 0\.78\)/.test(F))bad('a cloud with a warm band of its own','the r406-removed cloud warmth is back');
-const SK=SHADERS['SKY_FRAG.frag'],T= /const vec3 SUN_TAU = vec3\(([^)]*)\);/.exec(SK),M= /float airMass\(float h\)\s*\{\s*return ([^;]+);/.exec(SK);
+const SK=SHADERS['SKY_FRAG.frag'],T=/const vec3 SUN_TAU = vec3\(([^)]*)\);/.exec(SK),M=/float airMass\(float h\)\s*\{\s*return ([^;]+);/.exec(SK);
 if(g&&T&&M){const tau=nums(T[1]),am=new Function('h','asin','pow','degrees',`return ${M[1]};`);
-const air=h=>am(h,Math.asin,Math.pow,x=>x*180 / Math.PI),sst=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a) / (b-a)));return t*t*(3-2*t);};
-const tint=h=>{const k=Math.max(air(Math.min(1,Math.max(.04,h)))-1.387,0),x=tau.map(t=>Math.exp(-t*k)),L=.2126*x[0]+.7152*x[1]+.0722*x[2];return x.map(v=>v / L);};
+const air=h=>am(h,Math.asin,Math.pow,x=>x*180/ Math.PI),sst=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
+const tint=h=>{const k=Math.max(air(Math.min(1,Math.max(.04,h)))-1.387,0),x=tau.map(t=>Math.exp(-t*k)),L=.2126*x[0]+.7152*x[1]+.0722*x[2];return x.map(v=>v/ L);};
 const C=h=>{const m=1-sst(-.02,.06,h),D=+g[1]*Math.max(h,.06+.04*m)*Math.min(1,.35+1.5*Math.max(h,0)),W=nums(g[2]).map(v=>D*v),A=nums(g[4]).map(v=>+g[3]*v),t=tint(h);
-return W.map((w,i)=>(w*(t[i]+(1-t[i])*m)+A[i]) / (w+A[i]));};
+return W.map((w,i)=>(w*(t[i]+(1-t[i])*m)+A[i])/(w+A[i]));};
 for(const h of[.72,.85,1]){const c=C(h);if(c.some(v=>Math.abs(v-1)>2e-3))bad('a high sun on the globe that is not white',`${c.map(v => v.toFixed(3))} at ${h}`);}
 for(const h of[.06,.1,.2,.34]){const c=C(h);if(!(c[0]>1.01&&c[2]<.99))bad('a low sun on the globe that is not warm',`${c.map(v => v.toFixed(3))} at ${h}`);}
 for(let h=-.3;h<=1;h+=.01){const c=C(h);if(c.some(v=>Math.abs(v-1)>.1)){bad('a terminator painted in a band',`${c.map(v => v.toFixed(3))} at ${h.toFixed(2)}`);break;}}
 {const c=C(-.1);if(c.some(v=>Math.abs(v-1)>1e-3))bad('a sun under the horizon that colours the ground',`${c.map(v => v.toFixed(3))} at -0.1`);}}}
 {const bad=(k,d)=>say('battle',k,d),BTS=(typeof SHIPS_BT!=='undefined')?SHIPS_BT:null;
 if(!BTS||!BTS.btSunOf||!BTS.sunDecl)bad('a battle with one sun','no btSunOf or sunDecl');
-else{const D=(md,y)=>BTS.sunDecl(md,y||2000)*180 / Math.PI,el=v=>Math.asin(v.y)*180 / Math.PI,az=v=>(Math.atan2(-v.x,v.z)*180 / Math.PI+360)%360;
+else{const D=(md,y)=>BTS.sunDecl(md,y||2000)*180/ Math.PI,el=v=>Math.asin(v.y)*180/ Math.PI,az=v=>(Math.atan2(-v.x,v.z)*180/ Math.PI+360)%360;
 for(const[md,ky]of[[[6,21],23.44],[[12,21],-23.44],[[3,20],-.3],[[9,22],.4]])if(Math.abs(D(md)-ky)>.8)bad('a sun at the wrong declination',`${D(md).toFixed(2)} on ${md} for ${ky}`);
 if(!(D([6,21],-480)>23.6&&D([6,21],-480)<23.9))bad('an obliquity of the wrong century',`${D([6, 21], -480).toFixed(2)} at the solstice of 480 BC`);
 const b0={lat:38,year:2000},S=(sun)=>BTS.btSunOf(b0,{sun});
@@ -11407,13 +11425,13 @@ if(J&&J.sky&&J.sea){if(J.sky.material.uniforms.uSun.value!==J.sunDir||J.sea.mate
 if(!/vec3 L = normalize\(uSun\), K = normalize\(vec3\(L\.x, max\(L\.y, 0\.06 \+ 0\.04 \* moonlit\(L\.y\)\), L\.z\)\);/.test(SHADERS['BT_LAND_FRAG.frag'])||!/skyLit\(0\.0, dot\(normalize\(vP - uCam\), L\), L\) \* atmoBright\(uSun\)/.test(SHADERS['BT_LAND_FRAG.frag']))bad("the Action's land under another sun",'BT_LAND_FRAG does not take the close-up law');
 }
 {const F=SHADERS['LAND_FRAG.frag'],VT=SHADERS['LAND_VERT.vert'],SE=SHADERS['SEA_FRAG.frag'],bad=(k,d)=>say('LAND',k,d);
-const W= /vec4 rsW\(float f\)\s*\{\s*return 0\.5\s*\*\s*vec4\(([^;]+)\);/.exec(F),D= /vec4 rsD\(float f\)\s*\{\s*return 0\.5\s*\*\s*vec4\(([^;]+)\);/.exec(F);
+const W=/vec4 rsW\(float f\)\s*\{\s*return 0\.5\s*\*\s*vec4\(([^;]+)\);/.exec(F),D=/vec4 rsD\(float f\)\s*\{\s*return 0\.5\s*\*\s*vec4\(([^;]+)\);/.exec(F);
 if(!W||!D)bad('ground with no surface of its own between samples','no rsW or rsD');
 else{const w=new Function('f',`return [${W[1]}].map(x=>x/2)`),d=new Function('f',`return [${D[1]}].map(x=>x/2)`),S=[3,40,11,90,25];
 const at=(i,f,g)=>g(f).reduce((s,x,k)=>s+x*S[i+k],0);
 if(Math.abs(at(0,0,w)-40)>1e-9||Math.abs(at(0,1,w)-11)>1e-9)bad("ground that does not pass through the map's samples",`${at(0, 0, w)} for 40`);
 if(Math.abs(at(0,1,d)-at(1,0,d))>1e-9)bad("ground with a crease at a texel's edge",`${at(0, 1, d)} and ${at(1, 0, d)}`);
-for(const f of[.2,.5,.8])if(Math.abs((at(0,f+1e-5,w)-at(0,f-1e-5,w)) / 2e-5-at(0,f,d))>1e-3)bad("a slope that is not the ground's",`at ${f}`);}
+for(const f of[.2,.5,.8])if(Math.abs((at(0,f+1e-5,w)-at(0,f-1e-5,w))/2e-5-at(0,f,d))>1e-3)bad("a slope that is not the ground's",`at ${f}`);}
 for(const[k,q]of[['LAND_FRAG',F],['LAND_VERT',VT],['SEA_FRAG',SE]]){
 if(!/rasterElev\(/.test(q.replace(/vec4 rasterElev\(/,'')))say(k,"a coast that is not the other surfaces' coast",'does not take rasterElev');
 if(!/clamp\(dot\(X,\s*wy\),\s*lo,\s*hi\)/.test(q))say(k,'an island where the map has none','the surface is not kept between its four samples');}
@@ -11421,16 +11439,16 @@ if(!/float h = ldLand\(e, amp, m\);/.test(VT))bad('a coast at the edges of the m
 if(!/min\(amp,\s*1\.4\s*\*\s*e\)\s*\*\s*ldDetail/.test(VT))bad("a wall along the water's edge",'the detail is whole from the first metre');
 if(!/normalize\(vec3\(gE\s*\//.test(F))bad('a ridge lit on its far side','+X is west');
 for(const k of['LAND_FRAG.frag','FRAG.frag'])if(!/groundCover\((?!vec2 ll, float)/.test(SHADERS[k]))say(k,'land with no cover','does not take groundCover');
-const G= /vec3 groundCover\([^{]*\{([\s\S]*?)\n\}/.exec(F);
+const G=/vec3 groundCover\([^{]*\{([\s\S]*?)\n\}/.exec(F);
 if(!G)bad('land with no cover','no groundCover');
 else{const V=v=>[].concat(v),vec3=(...a)=>a.length===1?[a[0],a[0],a[0]]:a;
-const smoothstep=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a) / (b-a)));return t*t*(3-2*t);};
+const smoothstep=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
 const mix=(a,b,t)=>Array.isArray(a)?a.map((x,i)=>x+(b[i]-x)*t):a+(b-a)*t,mul=(a,k)=>a.map(x=>x*k);
 let src=G[1].replace(/\/\/.*$/gm,'').replace(/vec3 c = texture2D\([\s\S]*?\)\.rgb;/,'let c = CL;').replace(/\b(float|vec3) (\w+) =/g,'let $2 =')
 .replace(/(vec3\([^()]*\))\s*\*\s*\(([^()]*)\)/g,'mul($1, $2)').replace(/woods\s*\*\s*\(([^()]*)\)/g,'mul(woods, $1)')
 .replace(/ll\.y/g,'LAT').replace(/\b(max|min|cos)\(/g,'Math.$1(').replace(/\bc\.r\b/g,'c[0]').replace(/\bc\.g\b/g,'c[1]').replace(/\bc\.b\b/g,'c[2]');
 let f=null;try{f=new Function('CL','LAT','z','slope','n1','n2','uMonth','vec3','smoothstep','mix','mul',src);}catch(e){bad('a cover the audit cannot run',String(e));}
-if(f){const at=(MI,Tw,Tc,z=0,mo=6.5,lat=.8)=>f([Math.sqrt(MI / 2.25),(Tw+20) / 60,(Tc+50) / 85],lat,z,0,.5,.5,mo,vec3,smoothstep,mix,mul);
+if(f){const at=(MI,Tw,Tc,z=0,mo=6.5,lat=.8)=>f([Math.sqrt(MI/2.25),(Tw+20)/60,(Tc+50)/85],lat,z,0,.5,.5,mo,vec3,smoothstep,mix,mul);
 const lum=c=>.3*c[0]+.6*c[1]+.1*c[2],rf=at(1.8,28,26),ds=at(.03,34,20),md=at(.7,25,11),tn=at(1.0,7,-15),ic=at(1.0,-4,-30),hi=at(1.2,20,8,5200),wi=at(1.2,18,-12,0,.5);
 if(!(rf[1]>1.3*rf[0]&&lum(rf)<.08))bad('rain forest that is not dark and green',rf.map(x=>x.toFixed(3)).join(' '));
 if(!(ds[0]>1.15*ds[1]&&ds[1]>1.2*ds[2]&&lum(ds)>.18))bad('a desert that is not bright and red',ds.map(x=>x.toFixed(3)).join(' '));
@@ -11439,21 +11457,21 @@ if(!(lum(at(1.2,12.5,0))<.75*lum(tn)))bad('no tree line at a warmest month of 10
 for(const[n,c]of[['a warmest month of -4',ic],['a hill of 5,200 m',hi],['a January of -12',wi]])if(!(lum(c)>.4))bad('no snow where the climate has it',`${n}: ${lum(c).toFixed(3)}`);
 if(!(lum(at(1.2,18,-12))<.2))bad('snow in July','a July of 18 degrees');}}
 }
-{const F=SHADERS['FRAG.frag'],SE=SHADERS['SEA_FRAG.frag'],bad=(k,d)=>say('FRAG',k,d),G= /float capFoam\(float wind, float crestN, float seenC, float patchN, float seenP\)\s*\{([\s\S]*?)\n\}/.exec(SE);
+{const F=SHADERS['FRAG.frag'],SE=SHADERS['SEA_FRAG.frag'],bad=(k,d)=>say('FRAG',k,d),G=/float capFoam\(float wind, float crestN, float seenC, float patchN, float seenP\)\s*\{([\s\S]*?)\n\}/.exec(SE);
 if(!G)say('SEA_FRAG','white water by no law','no capFoam');
 else{const cl=(x,a,b)=>Math.min(b,Math.max(a,x)),mx=(a,b,t)=>a+(b-a)*t;
 const f=new Function('wind','crestN','seenC','patchN','seenP','clamp','mix','pow','sqrt','log','exp','abs','max',G[1].replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/.*$/gm,'').replace(/\bfloat (\w+)\s*=/g,'let $1 ='));
 const at=(u,c,s)=>f(u,c,s,0,0,cl,mx,Math.pow,Math.sqrt,Math.log,Math.exp,Math.abs,Math.max);
-for(const u of[5,8,12]){const w=3.84e-6*u**3.41 / .485,g=at(u,0,0);if(Math.abs(g / w-1)>.1)say('SEA_FRAG','a share of white water that is not the measured one',`${g.toFixed(5)} for ${w.toFixed(5)} at ${u} m/s`);}
+for(const u of[5,8,12]){const w=3.84e-6*u**3.41/.485,g=at(u,0,0);if(Math.abs(g/ w-1)>.1)say('SEA_FRAG','a share of white water that is not the measured one',`${g.toFixed(5)} for ${w.toFixed(5)} at ${u} m/s`);}
 if(!(at(8,2,1)>2*at(8,0,1)))say('SEA_FRAG','white water that does not know a crest','no more on a crest of two deviations');}
 for(const[k,q]of[['FRAG',F],['SEA_FRAG',SE]])if(!/capFoam\(uWind,\s*crest/.test(q))say(k,'white water by a law of its own','does not take capFoam');
 if(!/foam \* breakF \* 0\.70 \* \(1\.0 - smoothstep\(0\.0, 0\.5, seen\)\)/.test(F))bad('wind marks kilometres long on water whose waves are seen','they do not go');
 if(!/uZoom\)\s*\*\s*\(1\.0 - seen\)/.test(F)||!/exp\(-t2 \/ s2\) \/ \(12\.566 \* s2 \* nh \* nh \* nh \* nh \* mv\)/.test(F))bad("a sun on the map's water that is not the close-up's",'no slopes, or two suns');}
 if(SHIPS_BT.btOpen&&APP.battles){
 const B=SHIPS_BT.BT,LEFT=new Set(['frames','grating','capstan','logtop','planking','-']);
-const tris=o=>(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count) / 3,full={};
+const tris=o=>(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3,full={};
 for(const b of APP.battles.battles.filter(q=>q.campaign&&q.fleets)){
-if(b.id==='armada')for(const d of b.campaign){const w=d.w*Math.PI / 180,up=(d.elon-d.lon)*Math.cos(d.lat*Math.PI / 180)*Math.sin(w)+(d.elat-d.lat)*Math.cos(w)>0;
+if(b.id==='armada')for(const d of b.campaign){const w=d.w*Math.PI/180,up=(d.elon-d.lon)*Math.cos(d.lat*Math.PI/180)*Math.sin(w)+(d.elat-d.lat)*Math.cos(w)>0;
 if(up===(d.d==='30 July'||d.d==='2 Aug'))say(b.id,'a day whose markers contradict its text',`${d.d}: the ${up ? 'English' : 'Armada'} to windward`);}
 if(b.shore){SHIPS_BT.btOpen(b);for(let i=0;i<400&&!(SHIPS_BT.BT.shoreReady&&SHIPS_BT.BT.shoreFor===b.id);i++)await new Promise(r=>setTimeout(r,25));
 for(const d of b.campaign){const e=SHIPS_BT.btShoreElev(d.lon,d.lat);if(e>0)say(b.id,'a fleet that stands on land',`${d.d}: ${e.toFixed(0)} m up`);}}
@@ -11486,11 +11504,11 @@ else{
 const BL=APP.battles.battles;
 for(const b of BL){if(!b.campaign||!b.campaign.length)continue;
 if(!b.seaProvenance)say(b.id,'a fetch with no answer','seaProvenance is missing');
-for(const d of b.campaign){const U=.836*Math.pow(d.f,1.5),to=(d.w+180)*Math.PI / 180;
+for(const d of b.campaign){const U=.836*Math.pow(d.f,1.5),to=(d.w+180)*Math.PI/180;
 if(!(d.fetch>0&&d.fetch<=800)||!(d.depth>0)){say(b.id,'a fetch with no answer',`${d.d}: fetch ${d.fetch}, depth ${d.depth}`);continue;}
-const T=SHIPS_SEA.windSea(U,d.fetch*1000,d.depth,to),H=4*Math.sqrt(T.reduce((q,w)=>q+w[3]*w[3] / 2,0));
-let ex=0,ez=0;T.forEach(w=>{const e=w[3]*w[3],n=Math.hypot(w[0],w[1]);ex+=e*w[0] / n;ez+=e*w[1] / n;});
-const turn=Math.acos(Math.min(1,(ex*-Math.sin(to)+ez*Math.cos(to)) / Math.hypot(ex,ez)))*180 / Math.PI;
+const T=SHIPS_SEA.windSea(U,d.fetch*1000,d.depth,to),H=4*Math.sqrt(T.reduce((q,w)=>q+w[3]*w[3]/2,0));
+let ex=0,ez=0;T.forEach(w=>{const e=w[3]*w[3],n=Math.hypot(w[0],w[1]);ex+=e*w[0]/ n;ez+=e*w[1]/ n;});
+const turn=Math.acos(Math.min(1,(ex*-Math.sin(to)+ez*Math.cos(to))/ Math.hypot(ex,ez)))*180/ Math.PI;
 if(Math.abs(H-T.Hs)>.02*T.Hs||H>.0289*Math.max(.25,U*U))say(b.id,'a sea its wind did not raise',`${d.d}: ${H.toFixed(2)} m from a table that states ${T.Hs.toFixed(2)}, the wind's full sea ${(0.0288 * U * U).toFixed(2)}`);
 if(!(turn<15))say(b.id,'a sea that runs across its wind',`${d.d}: ${turn.toFixed(0)} degrees`);}}
 for(const f of['app','battle','passage','shipwright','yard']){const t=await(await fetch('js/'+f+'.js',{cache:'no-store'})).text();
@@ -11510,12 +11528,12 @@ for(const p of along==='x'?[[1.4,0],[-1.4,0],[0,.7],[0,-.7]]:[[0,1.4],[0,-1.4],[
 if(worst>.12)say('sea.js','a ship that floats on other water',`${worst.toFixed(2)} m from the surface at ${at}`);
 for(const[n,m]of[['shipwright',typeof SW!=='undefined'&&SW.ground],['close-up',SHIPS_PSG.PSG.sea],['action',SHIPS_BT.BT.sea]]){if(!m)continue;
 const u=m.material.uniforms.uMesh,P=m.geometry.attributes.position,I=m.geometry.index;if(!u){say(n,'a sea whose mesh draws waves it cannot hold','no uMesh');continue;}
-let g=0;for(let i=Math.floor(I.count / 2 / 3)*3,e=Math.min(I.count,i+6000);i+2<e;i+=3)for(const[a,b]of[[0,1],[1,2]]){const x=I.getX(i+a),y=I.getX(i+b),rr=Math.max(Math.hypot(P.getX(x),P.getY(x)),Math.hypot(P.getX(y),P.getY(y)));g=Math.max(g,Math.min(Math.abs(Math.hypot(P.getX(x),P.getY(x))-Math.hypot(P.getX(y),P.getY(y)))||1e9,1e9) / rr);}
+let g=0;for(let i=Math.floor(I.count/2/3)*3,e=Math.min(I.count,i+6000);i+2<e;i+=3)for(const[a,b]of[[0,1],[1,2]]){const x=I.getX(i+a),y=I.getX(i+b),rr=Math.max(Math.hypot(P.getX(x),P.getY(x)),Math.hypot(P.getX(y),P.getY(y)));g=Math.max(g,Math.min(Math.abs(Math.hypot(P.getX(x),P.getY(x))-Math.hypot(P.getX(y),P.getY(y)))||1e9,1e9)/ rr);}
 if(g<1e8&&u.value<.9*g)say(n,'a sea whose mesh draws waves it cannot hold',`uMesh ${u.value.toFixed(4)}, the rings stand ${g.toFixed(4)} apart`);}
-for(const n of['SEA_VERT.vert','SEA_FRAG.frag']){const src=SHADERS[n],nums=t=>(t.match(/\d+\.\d+/g)||[]).map(Number).sort().join(),m= /return (1\.5 \* sin[^;]+);/.exec(src),q= /return (1\.5 \* Math\.sin[^;]+);/.exec(SHIPS_SEA.crestPhase?SHIPS_SEA.crestPhase.toString():'');
+for(const n of['SEA_VERT.vert','SEA_FRAG.frag']){const src=SHADERS[n],nums=t=>(t.match(/\d+\.\d+/g)||[]).map(Number).sort().join(),m=/return (1\.5 \* sin[^;]+);/.exec(src),q=/return (1\.5 \* Math\.sin[^;]+);/.exec(SHIPS_SEA.crestPhase?SHIPS_SEA.crestPhase.toString():'');
 if(!m||!q||[...new Set(nums(m[1]).split(','))].join()!==[...new Set(nums(q[1]).split(','))].join()||(src.match(/crestPhase\(/g)||[]).length<2)say('sea.js','a hull and a mesh on two phases',n);}
 const V=SHADERS['SEA_VERT.vert'],G=SHADERS['SEA_FRAG.frag'];
-if(!/smoothstep\(L \/ 5\.0, L \/ 2\.5, r \* uMesh\)/.test(V)||Math.abs(SHIPS_SEA.meshVis(100,13,.02)-1)>1||Math.abs(SHIPS_SEA.meshVis(100,6,.02)-(()=>{const k=Math.min(1,Math.max(0,(2-1.2) / 1.2));return 1-k*k*(3-2*k);})())>1e-6)say('sea.js','a hull and a mesh that lose a wave by two laws','meshVis');
+if(!/smoothstep\(L \/ 5\.0, L \/ 2\.5, r \* uMesh\)/.test(V)||Math.abs(SHIPS_SEA.meshVis(100,13,.02)-1)>1||Math.abs(SHIPS_SEA.meshVis(100,6,.02)-(()=>{const k=Math.min(1,Math.max(0,(2-1.2)/1.2));return 1-k*k*(3-2*k);})())>1e-6)say('sea.js','a hull and a mesh that lose a wave by two laws','meshVis');
 if(/varying\s+vec3\s+vN|vCrest/.test(V+G))say('SEA_FRAG','a wave read at a vertex','the swell’s normal or crest is a varying');
 }
 {const s=await(await fetch('js/app.js',{cache:'no-store'})).text(),i=s.search(/NP\.sky\.visible\s*=\s*false/),j=s.search(/NP\.sky\.visible\s*=\s*true/),w=s.slice(i,j);

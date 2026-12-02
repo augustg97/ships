@@ -18,6 +18,9 @@ minifier corrupts a file silently. The state machine below tracks strings, templ
 
 A NUMBER'S LEADING ZERO GOES (round 412): 0.5 is published as .5, which is the same number. First paint stood 72 bytes over.
 
+A SLASH'S SPACES GO (round 417) except where they part // or /* or a regex from a word after it.
+First paint stood 1,995 bytes under.
+
 SPACES BETWEEN TOKENS GO (round 383): first paint stood at 8.58 MB of 8.6, and the spaces around
 operators were about 70 KB of it. They are dropped in code only, never inside a string, template,
 regex or shader, and kept wherever the two neighbours could read as one token.
@@ -105,7 +108,10 @@ def minify_js(src: str) -> str:
             word = lambda ch: ch.isalnum() or ch in '_$\\' or ord(ch) > 127
             # a space is kept where removing it could join two tokens into another one: two words,
             # ++ and --, // and /* and a regex, a number's point, ?., <!-- and -->
-            if ((word(a) and word(b)) or (a in '+-' and b in '+-') or '/' in (a, b)
+            # r417: a slash keeps its space only where dropping it would make a comment (// /* */) or read a
+            # word after a regex as its flags (/x/ in; a flag is never a digit, so x / 2 is x/2). Division never needed it: 2,700 spaced slashes, ~5 KB.
+            if ((word(a) and word(b)) or (a in '+-' and b in '+-')
+                    or (a == '/' and (b in '/*' or (word(b) and not b.isdigit()))) or (b == '/' and a in '/*')
                     or b == '.' or (a, b) in (('<', '!'), ('-', '>'))):
                 out.append(' ')
             i = j

@@ -10,11 +10,11 @@ const SEA_R=260000;
 const PATCH_M=SEA_R*1.15;
 function psgInit(R,globeCamera){
 if(PSG.scene)return;
-PSG.M_PER_UNIT=6371000 / R;
+PSG.M_PER_UNIT=6371000/ R;
 PSG.scene=new THREE.Scene();
 PSG.cam=new THREE.PerspectiveCamera(globeCamera.fov,1,.35,PATCH_M*1.6);
 PSG.anchor=new THREE.Object3D();
-PSG.anchor.scale.setScalar(1 / PSG.M_PER_UNIT);
+PSG.anchor.scale.setScalar(1/ PSG.M_PER_UNIT);
 PSG.sun=new THREE.DirectionalLight(0xfff4e2,3.0);
 PSG.sun.castShadow=true;
 PSG.sun.shadow.mapSize.set(2048,2048);
@@ -46,10 +46,10 @@ uWakeBody:{value:Array.from({length:6},()=>new THREE.Vector4())},
 uWakeN:{value:0},
 uWave:{value:SHIPS_SEA.seaWaveUniform()},
 uDepth:{value:null},uAnchor:{value:new THREE.Vector2()},
-uSeaLevel:{value:0},uHasDepth:{value:0},uTexel:{value:1 / 8192},
+uSeaLevel:{value:0},uHasDepth:{value:0},uTexel:{value:1/8192},
 },
 }));
-PSG.sea.rotation.x=-Math.PI / 2;
+PSG.sea.rotation.x=-Math.PI/2;
 PSG.sea.receiveShadow=true;
 PSG.sea.renderOrder=2;
 PSG.scene.add(PSG.sea);
@@ -59,25 +59,25 @@ vertexShader:SHADERS['LAND_VERT.vert'],fragmentShader:SHADERS['LAND_FRAG.frag'],
 uniforms:{
 uDepth:{value:null},uAnchor:{value:new THREE.Vector2()},
 uSeaLevel:{value:0},uSun:{value:new THREE.Vector3(.4,.7,.5)},
-uCam:{value:new THREE.Vector3()},uTexel:{value:1 / 8192},uClim:{value:null},uMonth:{value:6},
+uCam:{value:new THREE.Vector3()},uTexel:{value:1/8192},uClim:{value:null},uMonth:{value:6},
 uLandLift:{value:1.8},
 },
 }));
-PSG.land.rotation.x=-Math.PI / 2;
+PSG.land.rotation.x=-Math.PI/2;
 PSG.scene.add(PSG.land);
 }
-function discMesh(r0,r1,rings,seg){return Math.max(Math.pow(r1 / r0,1 / (rings-1))-1,2*Math.PI / seg);}
+function discMesh(r0,r1,rings,seg){return Math.max(Math.pow(r1/ r0,1/(rings-1))-1,2*Math.PI/ seg);}
 function radialDisc(r0,r1,rings,seg,curveR){
 const pos=[],idx=[],uv=[];
 pos.push(0,0,0);uv.push(.5,.5);
-const gr=Math.pow(r1 / r0,1 / (rings-1));
+const gr=Math.pow(r1/ r0,1/(rings-1));
 for(let i=0;i<rings;i++){
 const r=r0*Math.pow(gr,i);
 const drop=curveR?(Math.sqrt(Math.max(0,curveR*curveR-r*r))-curveR):0;
 for(let j=0;j<seg;j++){
-const a=j / seg*Math.PI*2;
+const a=j/ seg*Math.PI*2;
 pos.push(Math.cos(a)*r,Math.sin(a)*r,drop);
-uv.push(.5+Math.cos(a)*.5*(r / r1),.5+Math.sin(a)*.5*(r / r1));
+uv.push(.5+Math.cos(a)*.5*(r/ r1),.5+Math.sin(a)*.5*(r/ r1));
 }
 }
 for(let j=0;j<seg;j++)idx.push(0,1+j,1+(j+1)%seg);
@@ -97,7 +97,7 @@ g.computeVertexNormals();
 return g;
 }
 function psgFrame(lon,lat,R){
-const p=lon*Math.PI / 180,a=lat*Math.PI / 180;
+const p=lon*Math.PI/180,a=lat*Math.PI/180;
 const up=new THREE.Vector3(Math.cos(a)*Math.sin(p),Math.sin(a),Math.cos(a)*Math.cos(p));
 const east=new THREE.Vector3(Math.cos(p),0,-Math.sin(p));
 const north=new THREE.Vector3().crossVectors(up,east);
@@ -109,14 +109,14 @@ psgInit(R,globeCamera);
 psgClearShip();
 PSG.track=tr;PSG.vessel=vessel;
 PSG.loa=(vessel.hull&&vessel.hull.loa)||30;
-PSG.beam=(vessel.hull&&vessel.hull.beam)||PSG.loa / 7.0;
-PSG.draught=(vessel.hull&&vessel.hull.draught)||PSG.loa / 20.0;
+PSG.beam=(vessel.hull&&vessel.hull.beam)||PSG.loa/7.0;
+PSG.draught=(vessel.hull&&vessel.hull.draught)||PSG.loa/20.0;
 let obj=null;
 try{obj=window.SHIPS_HULL.buildShip(vessel.hull,{fine:true});}catch(e){obj=null;}
 if(!obj)return false;
 window.SHIPS_HULL.castShadows(obj);
 const holder=new THREE.Group();
-obj.rotation.y=Math.PI / 2;
+obj.rotation.y=Math.PI/2;
 obj.position.y=-(obj.userData.waterlineY||0);
 holder.add(obj);
 PSG.ship=holder;
@@ -128,11 +128,11 @@ SHIPS_SEA.rippleRange(PSG.cam,(typeof renderer!=='undefined'&&renderer.domElemen
 const bb=new THREE.Box3().setFromObject(holder);
 const ctr=new THREE.Vector3();bb.getCenter(ctr);
 const rad=Math.max(1,bb.max.distanceTo(ctr));
-const vfov=globeCamera.fov*Math.PI / 180;
+const vfov=globeCamera.fov*Math.PI/180;
 const aspect=Math.max(.5,globeCamera.aspect||1.5);
 const half=Math.min(vfov*.5,Math.atan(Math.tan(vfov*.5)*aspect));
-PSG.dist=Math.max(.9,(rad / Math.sin(half)*1.06) / PSG.loa);
-PSG.elev=Math.min(.42,Math.max(.09,(bb.max.y*.26) / PSG.loa));
+PSG.dist=Math.max(.9,(rad/ Math.sin(half)*1.06)/ PSG.loa);
+PSG.elev=Math.min(.42,Math.max(.09,(bb.max.y*.26)/ PSG.loa));
 PSG.aim=ctr.y-PSG.dist*PSG.loa*Math.tan(vfov*.5)*.13;
 PSG.orbit=1.15;
 PSG.on=true;
@@ -168,13 +168,13 @@ PSG.track=null;PSG.vessel=null;
 PSG.ref=null;
 }
 const SUN_WARM=new THREE.Color(0xfff4e2);
-const sstep=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a) / (b-a)));return t*t*(3-2*t);};
+const sstep=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
 const moonlit=(h)=>1-sstep(-.02,.06,h);
-const airMass=(h)=>1 / (h+.50572*Math.pow(Math.asin(h)*180 / Math.PI+6.07995,-1.6364));
+const airMass=(h)=>1/(h+.50572*Math.pow(Math.asin(h)*180/ Math.PI+6.07995,-1.6364));
 function sunTint(h){
 const m=Math.max(airMass(Math.max(.04,Math.min(1,h)))-1.387,0);
 const T=[.10,.15,.24].map((k)=>Math.exp(-k*m)),l=.2126*T[0]+.7152*T[1]+.0722*T[2];
-return T.map((x)=>x / l);
+return T.map((x)=>x/ l);
 }
 function keyK(h){return Math.min(1,.35+1.5*Math.max(h,0))*(1-moonlit(h))+.10*moonlit(h);}
 function sunRig(L,far){
@@ -251,7 +251,7 @@ PSG.cam.near=Math.max(.3,Math.min(220,altM*.02));
 PSG.cam.far=Math.max(20000,Math.min(SEA_R*1.5,hor*1.8));
 PSG.cam.updateProjectionMatrix();
 PSG.cam.updateMatrixWorld(true);
-PSG.sky.scale.setScalar(PSG.cam.far*.5 / (PATCH_M*1.3));
+PSG.sky.scale.setScalar(PSG.cam.far*.5/(PATCH_M*1.3));
 const lsun=new THREE.Vector3(sun.dot(fr.west),sun.dot(fr.up),sun.dot(fr.north)).normalize();
 PSG.sun.target.position.set(0,0,0);
 sunRig(lsun,hor);
@@ -273,7 +273,7 @@ PSG.sea.material.uniforms.uSeaLevel.value=gm.uSeaLevel.value;
 PSG.sea.material.uniforms.uTexel.value=gm.uTexel.value;
 PSG.sea.material.uniforms.uHasDepth.value=1;
 }
-PSG.sea.material.uniforms.uAnchor.value.set(lon*Math.PI / 180,lat*Math.PI / 180);
+PSG.sea.material.uniforms.uAnchor.value.set(lon*Math.PI/180,lat*Math.PI/180);
 if(PSG.land&&gm){
 const lu=PSG.land.material.uniforms;
 lu.uDepth.value=gm.uDepth.value;
@@ -290,12 +290,12 @@ if(!PSG.fleetPool){PSG.fleetPool=new Map();PSG.fleetGroup=new THREE.Group();
 PSG.scene.add(PSG.fleetGroup);}
 const seen=new Set();
 const alat=PSG.anchor.userData.lat,alon=PSG.anchor.userData.lon;
-PSG.ref={lon:Math.round(alon / 5)*5,lat:Math.round(alat / 5)*5};
+PSG.ref={lon:Math.round(alon/5)*5,lat:Math.round(alat/5)*5};
 {
 let dl=alon-PSG.ref.lon;
 if(dl>180)dl-=360;else if(dl<-180)dl+=360;
-const dE=dl*Math.PI / 180*Math.cos(alat*Math.PI / 180)*6371000;
-const dN=(alat-PSG.ref.lat)*Math.PI / 180*6371000;
+const dE=dl*Math.PI/180*Math.cos(alat*Math.PI/180)*6371000;
+const dN=(alat-PSG.ref.lat)*Math.PI/180*6371000;
 if(PSG.sea&&PSG.sea.material.uniforms.uDrift)
 PSG.sea.material.uniforms.uDrift.value.set(-dE,dN);
 }
@@ -306,8 +306,8 @@ const ves=list.find(x=>x.id===tr.vesselId);
 if(!ves||!ves.hull)continue;
 let dlon=tr.at.lon-alon;
 if(dlon>180)dlon-=360;else if(dlon<-180)dlon+=360;
-const east=dlon*Math.PI / 180*Math.cos(tr.at.lat*Math.PI / 180)*6371000;
-const north=(tr.at.lat-alat)*Math.PI / 180*6371000;
+const east=dlon*Math.PI/180*Math.cos(tr.at.lat*Math.PI/180)*6371000;
+const north=(tr.at.lat-alat)*Math.PI/180*6371000;
 const r2=east*east+north*north;
 if(r2>(SEA_R*.7)*(SEA_R*.7))continue;
 seen.add(tr.name);
@@ -322,7 +322,7 @@ if(!e){
 let obj=null;
 try{obj=window.SHIPS_HULL.buildShip(ves.hull,{fine:wantFine});}catch(x){continue;}
 window.SHIPS_HULL.castShadows(obj);
-obj.rotation.y=Math.PI / 2;
+obj.rotation.y=Math.PI/2;
 obj.position.y=-(obj.userData.waterlineY||0);
 const holder=new THREE.Group();
 holder.add(obj);
@@ -337,12 +337,12 @@ const drop=Math.sqrt(Math.max(0,6371000*6371000-r2))-6371000;
 const yaw=-tr.at.hdg;
 e.holder.rotation.set(0,yaw,0);
 if(!e.mates){
-const together= /treasure|carrack|indiaman/.test(ves.id)?3
-: /container|steamer/.test(ves.id)?1
-: /canoe|dugout/.test(ves.id)?2:1;
+const together=/treasure|carrack|indiaman/.test(ves.id)?3
+:/container|steamer/.test(ves.id)?1
+:/canoe|dugout/.test(ves.id)?2:1;
 e.mates=[];
 const stations=[];
-for(let n=0;n<together;n++)stations.push(n-(together-1) / 2);
+for(let n=0;n<together;n++)stations.push(n-(together-1)/2);
 stations.sort((a,b)=>Math.abs(a)-Math.abs(b));
 stations.shift();
 let n=0;
@@ -351,7 +351,7 @@ n++;
 let co=null;
 try{co=window.SHIPS_HULL.buildShip(ves.hull);}catch(x){break;}
 window.SHIPS_HULL.castShadows(co);
-co.rotation.y=Math.PI / 2;
+co.rotation.y=Math.PI/2;
 co.position.y=-(co.userData.waterlineY||0);
 const mh=new THREE.Group();
 mh.add(co);mh.rotation.order='YXZ';
@@ -364,7 +364,7 @@ PSG.fleetGroup.add(mh);
 for(const mh of e.mates){
 mh.visible=true;
 const st=mh.userData.st,ph=mh.userData.ph;
-const wob=(a,b,k2)=>Math.sin(t / a+k2)*.62+Math.sin(t / b+k2*1.7)*.38;
+const wob=(a,b,k2)=>Math.sin(t/ a+k2)*.62+Math.sin(t/ b+k2*1.7)*.38;
 const amp=Math.hypot(st.x,st.z)*.085;
 const sx=st.x+wob(37.0,61.0,ph)*amp;
 const sz=st.z+wob(43.0,71.0,ph*1.31)*amp;
@@ -408,7 +408,7 @@ if(PSG.fleetPool.has(tr.name))return true;
 let obj=null;
 try{obj=window.SHIPS_HULL.buildShip(ves.hull,{fine:true});}catch(e){return false;}
 window.SHIPS_HULL.castShadows(obj);
-obj.rotation.y=Math.PI / 2;
+obj.rotation.y=Math.PI/2;
 obj.position.y=-(obj.userData.waterlineY||0);
 const holder=new THREE.Group();
 holder.add(obj);

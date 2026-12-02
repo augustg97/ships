@@ -49,7 +49,7 @@ uCam:{value:new THREE.Vector3()},uTime:{value:0},
 uWind:{value:6.5},uScale:{value:150},uRip:{value:3000},
 uWave:{value:SHIPS_SEA.seaWaveUniform(6.5)},uMesh:{value:SW.mesh}},
 }));
-gm.rotation.x=-Math.PI / 2;
+gm.rotation.x=-Math.PI/2;
 gm.receiveShadow=true;
 gm.frustumCulled=false;
 gm.renderOrder=2;
@@ -58,7 +58,7 @@ SW.ground=gm;SW.scene.add(gm);
 const R0=15000,seg=720,pos=[],idx=[];
 const drop=Math.sqrt(Math.max(0,6371000*6371000-R0*R0))-6371000;
 for(let j=0;j<=seg;j++){
-const a=j / seg*Math.PI*2;
+const a=j/ seg*Math.PI*2;
 const x=Math.sin(a)*R0,z=-Math.cos(a)*R0;
 const envelope=.62*Math.sin(a+.524)
 +.30*Math.sin(a*2+1.571)
@@ -130,8 +130,8 @@ if(fb)fb.onclick=()=>swSetFurled(!SW.furled);
 function swPick(e){
 const cv=document.getElementById('swCanvas');
 const r=cv.getBoundingClientRect();
-const m=new THREE.Vector2(((e.clientX-r.left) / r.width)*2-1,
--((e.clientY-r.top) / r.height)*2+1);
+const m=new THREE.Vector2(((e.clientX-r.left)/ r.width)*2-1,
+-((e.clientY-r.top)/ r.height)*2+1);
 SW.ray.setFromCamera(m,SW.cam);
 const hits=SW.ray.intersectObjects(SW.hit.filter(o=>o.visible),false);
 if(!hits.length){swSelect(null);return;}
@@ -241,7 +241,7 @@ const n=H.funnels||1;
 return n>1?(['','','two','three','four','five','six'][n]||n)+' funnels':'funnel';
 }
 if(k==='mast'){
-const nm=[...names.mast].filter(n=> /mast$/i.test(n)).length;
+const nm=[...names.mast].filter(n=>/mast$/i.test(n)).length;
 return Math.max(nm,(H.masts||[]).length)>1?'masts':'mast';
 }
 if(k==='forecast')return[...names.forecast].map(n=>n.toLowerCase()).join(', ');
@@ -333,7 +333,7 @@ if(k==='quarterRudder'){
 const q=names[k].size;
 return q>1?swNum(q)+' quarter rudders, one on each side aft':'a quarter rudder';
 }
-if(k==='crossbeam')return[...names[k]].some(t=> /through-beam/i.test(t))
+if(k==='crossbeam')return[...names[k]].some(t=>/through-beam/i.test(t))
 ?'through-beams with their knees and carlings':'crossbeams';
 if(k==='funnel')return(H.funnels||1)>1?swNum(H.funnels)+' funnels':'a funnel';
 if(k==='top')return[...names[k]].map(t=>t==='Top'?'tops at the lower mastheads'
@@ -348,7 +348,7 @@ if(k==='gundeck')return[...names[k]].filter(t=>!/^(Stanchion|Deck beam|Deck clam
 .map(t=>t==='Sangjang'?'the sangjang (a fighting deck built over the rowers)'
 :t==='Gun deck'?'a gun deck over the rowers'
 :t==='Tate-ita'?'the tate-ita (the shield wall)'
-: /yagura$/i.test(t)?'the '+t.toLowerCase()+' (the fighting superstructure)'
+:/yagura$/i.test(t)?'the '+t.toLowerCase()+' (the fighting superstructure)'
 :t.toLowerCase());
 if(k==='sangjang')return'the oar deck\'s walls and oar ports';
 if(['castle','castles','poop'].includes(k))return nameList(k).map(t=>'the '+t);
@@ -364,7 +364,7 @@ const l=keys.filter(k=>!SAIL_SKIP.has(k)&&!(skip||[]).includes(k)).map(phrase).f
 return[...new Set(l)];
 };
 if(stage===3){
-const open=parts.filter(p=>p.key==='deck'&& /^Open hull/.test(p.name)).length;
+const open=parts.filter(p=>p.key==='deck'&&/^Open hull/.test(p.name)).length;
 const joined=open>1&&has('crossbeam');
 let t=joined?'Her '+swNum(open)+' hulls are left open, with no deck laid in either. '
 +'Crossbeams join them'+(has('platform')?' and carry a platform between them.':'.')
@@ -458,7 +458,7 @@ bits.push(swCap(swNum(ng))+' gaff'+(ng===1?'':'s')+' and '+swNum(nb)+' boom'+(nb
 +' go up: a gaff holds the head of a fore-and-aft sail and a boom its foot.');
 }
 if(rigs.has('junk')){
-const nbat=yn.filter(x=> /^Batten/.test(x)).length;
+const nbat=yn.filter(x=>/^Batten/.test(x)).length;
 bits.push('Each mast gets a yard for the head of its sail, a boom for the foot and '
 +swNum(nbat)+' battens between them. The battens hold the sail flat, and it is '
 +'reefed by lowering it a panel at a time onto the boom.');
@@ -499,7 +499,7 @@ const who=swMastGroup(g.idx,n);
 const one=g.idx.length===1&&g.rig!=='square';
 const w=SAIL_RIG[g.rig][one?0:1];
 if(who==='her mast')return w+' on her mast';
-if(who==='both masts'|| /^all /.test(who))return w+' on '+who;
+if(who==='both masts'||/^all /.test(who))return w+' on '+who;
 return w+' on '+who;
 });
 const aft=n===3?'the mizzen':'the aftermost mast';
@@ -624,10 +624,10 @@ let cursor=0,prevL=0;
 all.forEach((v,i)=>{
 const L=v.hull.loa;
 const gap=i===0?0:Math.max(9,.30*Math.max(prevL,L));
-const x=cursor+(i===0?L / 2:prevL / 2+gap+L / 2);
+const x=cursor+(i===0?L/2:prevL/2+gap+L/2);
 cursor=x;prevL=L;
-const SPG=SHIPS_HULL.spritOf(v.hull,null),reach=SPG?-SPG.at(SPG.s1,SPG.off).x-L / 2:0;
-SW.layout.push({id:v.id,v,x:x+Math.max(0,reach) / 2,loa:L,obj:null,fine:false,built:false,
+const SPG=SHIPS_HULL.spritOf(v.hull,null),reach=SPG?-SPG.at(SPG.s1,SPG.off).x-L/2:0;
+SW.layout.push({id:v.id,v,x:x+Math.max(0,reach)/2,loa:L,obj:null,fine:false,built:false,
 furlBuilt:!!SW.furled});
 });
 const lay=document.getElementById('swLabels');
@@ -852,7 +852,7 @@ strip.innerHTML='';
 all.forEach(v=>{
 const b=document.createElement('button');
 b.className='fs'+(SW.spec&&SW.spec.id===v.id?' on':'');
-b.innerHTML='<i style="width:'+(Math.sqrt(v.hull.loa / max)*100).toFixed(1)+'%"></i>'
+b.innerHTML='<i style="width:'+(Math.sqrt(v.hull.loa/ max)*100).toFixed(1)+'%"></i>'
 +'<span class="n">'+v.name+'</span>'
 +'<span class="l">'+v.hull.loa.toFixed(0)+' m</span>';
 b.onclick=()=>swOpen(v);
@@ -903,7 +903,7 @@ if(!SW.renderer)return;
 const el=document.getElementById('shipwright');
 const w=el.clientWidth||innerWidth,h=el.clientHeight||innerHeight;
 SW.renderer.setSize(w,h,false);
-SW.cam.aspect=w / h;SW.cam.updateProjectionMatrix();
+SW.cam.aspect=w/ h;SW.cam.updateProjectionMatrix();
 }
 function swFrame(now){
 if(SW.sky){SW.sky.material.uniforms.uTime.value=clockS();
@@ -919,7 +919,7 @@ if(!SW.on||!SW.ship)return;
 const L=SW.spec.hull.loa;
 SW.lon=.42;
 if(SW.viewFromDeg!==undefined)
-SW.shipSpin=SW.lon+Math.PI / 2-SW.viewFromDeg*Math.PI / 180;
+SW.shipSpin=SW.lon+Math.PI/2-SW.viewFromDeg*Math.PI/180;
 SW.layout&&SW.layout.forEach(e=>{if(e.obj)e.obj.rotation.y=e.id===SW.spec.id?(SW.shipSpin||0):0;});
 if(SW.stage>=7&&SW.layout){
 const t=clockS();
@@ -940,9 +940,9 @@ const lookT=SW.lookAtY!==undefined
 ?Math.max(bot,Math.min(top,SW.lookAtY))
 :bot+(top-bot)*.34;
 const halfV=Math.max(top-lookT,lookT-bot);
-const tanV=Math.tan(SW.cam.fov*Math.PI / 360);
-const fitT=1.14*Math.max(halfV / tanV,
-SW.viewX / 2 / (tanV*Math.max(1.2,SW.cam.aspect)));
+const tanV=Math.tan(SW.cam.fov*Math.PI/360);
+const fitT=1.14*Math.max(halfV/ tanV,
+SW.viewX/2/(tanV*Math.max(1.2,SW.cam.aspect)));
 if(!isFinite(SW.fit)||!isFinite(SW.look)){SW.fit=fitT;SW.look=lookT;}
 const EASE=typeof FROZEN!=='undefined'&&FROZEN
 ?1.0
@@ -1002,12 +1002,12 @@ const el=document.getElementById('shipwright');
 const pxPer100=Math.abs(b.x-a.x)*.5*el.clientWidth;
 if(pxPer100>1){
 const targetPx=190;
-const rawM=targetPx / (pxPer100 / 100);
+const rawM=targetPx/(pxPer100/100);
 const steps=[1,2,5,10,20,50,100,200,500,1000];
 const m=steps.reduce((p,c)=>
-Math.abs(Math.log(c / rawM))<Math.abs(Math.log(p / rawM))?c:p,steps[0]);
+Math.abs(Math.log(c/ rawM))<Math.abs(Math.log(p/ rawM))?c:p,steps[0]);
 const r=document.getElementById('swRuler');
-r.querySelector('i').style.width=(m*pxPer100 / 100).toFixed(1)+'px';
+r.querySelector('i').style.width=(m*pxPer100/100).toFixed(1)+'px';
 r.querySelector('b').textContent=m+(m===1?' metre':' metres');
 }
 }

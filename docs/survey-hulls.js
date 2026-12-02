@@ -12,8 +12,8 @@ const meshes=[];
 g.traverse(o=>{
 if(!o.isMesh||!o.geometry)return;
 const geo=o.geometry;
-const tris=geo.index?geo.index.count / 3
-:(geo.attributes.position?geo.attributes.position.count / 3:0);
+const tris=geo.index?geo.index.count/3
+:(geo.attributes.position?geo.attributes.position.count/3:0);
 meshes.push({o,tris,key:(tagOf(o)||{}).key||'?',
 box:new THREE.Box3().setFromObject(o),
 mat:o.material&&o.material.uuid});
@@ -43,9 +43,9 @@ const boxyParts=Object.entries(byKey)
 rows.push({
 id:v.id,loa:v.hull.loa,
 tris:Math.round(tris),
-trisPerM:+(tris / v.hull.loa).toFixed(0),
+trisPerM:+(tris/ v.hull.loa).toFixed(0),
 meshes:meshes.length,boxMeshes:boxes,
-boxPct:+(100*boxes / meshes.length).toFixed(0),
+boxPct:+(100*boxes/ meshes.length).toFixed(0),
 materials:mats,
 floating,boxyParts,
 });

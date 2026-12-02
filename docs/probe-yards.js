@@ -18,10 +18,10 @@ if(!p||p.key!=='yard'||p.name!=='Yard')return;
 const bb=new THREE.Box3().setFromObject(o);
 const xE=bb.max.x-bb.min.x,yE=bb.max.y-bb.min.y,zE=bb.max.z-bb.min.z;
 if(zE<=xE||yE>zE*.25)return;
-yards.push({x:+((bb.min.x+bb.max.x) / 2).toFixed(1),
-y:+((bb.min.y+bb.max.y) / 2).toFixed(1),
+yards.push({x:+((bb.min.x+bb.max.x)/2).toFixed(1),
+y:+((bb.min.y+bb.max.y)/2).toFixed(1),
 len:+Math.hypot(xE,zE).toFixed(2),d:+yE.toFixed(3),
-LoverD:+(Math.hypot(xE,zE) / yE).toFixed(1)});
+LoverD:+(Math.hypot(xE,zE)/ yE).toFixed(1)});
 });
 if(yards.length)
 out.push({id:v.id,iron:!!H.iron,beam:H.beam,yards:yards.sort((a,b)=>a.x-b.x||a.y-b.y)});

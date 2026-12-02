@@ -2,7 +2,7 @@
 const APP={};
 const ELEV_MIN=-11000,ELEV_MAX=9000,ELEV_SPAN=ELEV_MAX-ELEV_MIN;
 const R=100;
-const MIN_ALT=500 / 63710;
+const MIN_ALT=500/63710;
 const MAP_FLOOR_M=300000;
 const FOLLOW_MAX_M=2600;
 const MONTH_NAMES=['January','February','March','April','May','June',
@@ -74,7 +74,7 @@ premultiplyAlpha:'none'});
 ctx.drawImage(bmp,sk,sk,core,core,tx*core,ty*core,core,core);
 bmp.close();
 done++;
-if(note)note(done / total);
+if(note)note(done/ total);
 })());
 }
 }
@@ -92,7 +92,7 @@ function carveDeclaredPassages(cv){
 const cx=cv.getContext('2d',{willReadFrequently:true});
 const img=cx.getImageData(0,0,cv.width,cv.height);
 const d=img.data;
-const u16=Math.round((-40+11000) / 20000*65535);
+const u16=Math.round((-40+11000)/20000*65535);
 const hi=(u16>>8)&255,lo=u16&255;
 const put=(x,y)=>{
 if(y<0||y>=cv.height)return;
@@ -100,15 +100,15 @@ const xx=((x%cv.width)+cv.width)%cv.width;
 const i=(y*cv.width+xx)*4;
 d[i]=hi;d[i+1]=lo;
 };
-const px=(lon,lat)=>[(((lon+180)%360+360)%360) / 360*cv.width,
-(90-lat) / 180*cv.height];
-const rad=Math.max(1,Math.round(cv.width / 2048));
+const px=(lon,lat)=>[(((lon+180)%360+360)%360)/360*cv.width,
+(90-lat)/180*cv.height];
+const rad=Math.max(1,Math.round(cv.width/2048));
 for(const c of window.SHIPS_ROUTE.CARVED){
 for(let s=0;s<c.line.length-1;s++){
 const a=px(c.line[s][0],c.line[s][1]),b=px(c.line[s+1][0],c.line[s+1][1]);
 const n=Math.max(2,Math.ceil(Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1])))*2);
 for(let i=0;i<=n;i++){
-const f=i / n;
+const f=i/ n;
 const x=Math.round(a[0]+(b[0]-a[0])*f),y=Math.round(a[1]+(b[1]-a[1])*f);
 for(let dy=-rad;dy<=rad;dy++)for(let dx=-rad;dx<=rad;dx++)put(x+dx,y+dy);
 }
@@ -136,7 +136,7 @@ const FROZEN=new URLSearchParams(location.search).has('frozen');
 const FROZEN_S=FROZEN
 ?(parseFloat(new URLSearchParams(location.search).get('frozen'))||0)
 :0;
-function clockS(){return FROZEN?FROZEN_S:performance.now() / 1000;}
+function clockS(){return FROZEN?FROZEN_S:performance.now()/1000;}
 if(FROZEN){
 const still=document.createElement('style');
 still.textContent=
@@ -161,11 +161,11 @@ if(!window.__FRAME_READY)window.__FRAME_READY=true;
 }
 function applyHash(){
 const h=location.hash;
-const em= /[#&]e=(\d+)/.exec(h);
-const tm= /[#&]t=(-?[\d.]+)/.exec(h);
-const fm= /[#&]f=([a-z0-9-]+)/i.exec(h);
-const cm= /[#&]card=era\b/.exec(h);
-const bm= /[#&]battle=([a-z0-9-]+)/i.exec(h);
+const em=/[#&]e=(\d+)/.exec(h);
+const tm=/[#&]t=(-?[\d.]+)/.exec(h);
+const fm=/[#&]f=([a-z0-9-]+)/i.exec(h);
+const cm=/[#&]card=era\b/.exec(h);
+const bm=/[#&]battle=([a-z0-9-]+)/i.exec(h);
 if(!em&&!tm&&!fm&&!cm&&!bm)return;
 const chs=APP.chapters.chapters||[];
 let era=em?Math.max(0,Math.min(chs.length-1,+em[1])):null;
@@ -196,24 +196,24 @@ if(isFinite(v)){yr.value=v;S.year=v;onTime();}
 if(cm&&chs[S.era])showEraCard(chs[S.era]);
 }
 function applyHashView(){
-const vm= /[#&]v=(sea|ship|action)/.exec(location.hash);
+const vm=/[#&]v=(sea|ship|action)/.exec(location.hash);
 const h=location.hash;
-const askedShip= /[#&](s|sail|b)=/i.test(h);
-const askedOther= /[#&](e|t|card|f|battle|c|bt|day)=/i.test(h);
+const askedShip=/[#&](s|sail|b)=/i.test(h);
+const askedOther=/[#&](e|t|card|f|battle|c|bt|day)=/i.test(h);
 const fallback=(askedShip||!askedOther)?'ship'
 :(/[#&](bt|day)=/i.test(h)?'action':'sea');
 if(typeof setView==='function')setView(vm?vm[1]:fallback);
-const sm= /[#&]s=([a-z0-9-]+)/i.exec(location.hash);
+const sm=/[#&]s=([a-z0-9-]+)/i.exec(location.hash);
 if(sm){
 shipSelectPending=true;
 let tries=0;
 const want=sm[1].toLowerCase();
-const bm= /[#&]b=(-?[\d.]+)/.exec(location.hash);
-const zm= /[#&]z=([\d.]+)/.exec(location.hash);
-const lm= /[#&]l=([\d.]+)/.exec(location.hash);
-const ym= /[#&]y=(-?[\d.]+)/.exec(location.hash);
-const xm= /[#&]x=(-?[\d.]+)/.exec(location.hash);
-const fu= /[#&]sail=(furled|set)/.exec(location.hash);
+const bm=/[#&]b=(-?[\d.]+)/.exec(location.hash);
+const zm=/[#&]z=([\d.]+)/.exec(location.hash);
+const lm=/[#&]l=([\d.]+)/.exec(location.hash);
+const ym=/[#&]y=(-?[\d.]+)/.exec(location.hash);
+const xm=/[#&]x=(-?[\d.]+)/.exec(location.hash);
+const fu=/[#&]sail=(furled|set)/.exec(location.hash);
 const tryPick=()=>{
 const SWs=window.SHIPS_SW&&window.SHIPS_SW.SW;
 if(fu&&window.SHIPS_SW&&window.SHIPS_SW.swSetFurled)
@@ -224,7 +224,7 @@ const settled=entry&&Math.abs((SWs.shipX||0)-entry.x)<.5&&
 if(settled){
 if(bm)SWs.viewFromDeg=parseFloat(bm[1]);
 if(zm)SWs.dist=Math.max(.35,Math.min(8.0,parseFloat(zm[1])));
-if(lm)SWs.lat=Math.max(.02,Math.min(.90,parseFloat(lm[1])*Math.PI / 180));
+if(lm)SWs.lat=Math.max(.02,Math.min(.90,parseFloat(lm[1])*Math.PI/180));
 if(ym)SWs.lookAtY=parseFloat(ym[1]);
 if(xm)SWs.lookAtX=parseFloat(xm[1]);
 shipSelectPending=false;return;
@@ -235,7 +235,7 @@ requestAnimationFrame(tryPick);
 };
 tryPick();
 }else{
-const fu= /[#&]sail=(furled|set)/.exec(location.hash);
+const fu=/[#&]sail=(furled|set)/.exec(location.hash);
 if(fu&&vm&&vm[1]==='ship'){
 let ft=0;
 const trySail=()=>{
@@ -246,8 +246,8 @@ else if(++ft<600)requestAnimationFrame(trySail);
 trySail();
 }
 }
-const btm= /[#&]bt=([a-z0-9-]+)/i.exec(location.hash);
-const dm= /[#&]day=(\d+)/.exec(location.hash);
+const btm=/[#&]bt=([a-z0-9-]+)/i.exec(location.hash);
+const dm=/[#&]day=(\d+)/.exec(location.hash);
 if((btm||dm)&&vm&&vm[1]==='action'){
 shipSelectPending=true;
 let bTries=0;
@@ -262,12 +262,12 @@ if(b&&BTs){
 if(wantB&&BTs.spec!==b)window.SHIPS_BT.btOpen(b);
 if(BTs.spec&&(!wantB||BTs.spec.id===b.id)&&(!BTs.spec.shore||BTs.shoreReady)){
 if(dm)window.SHIPS_BT.btGoDay(+dm[1]);
-const cb= /[#&]cb=(-?[\d.]+)/.exec(location.hash);
-const cd= /[#&]cd=([\d.]+)/.exec(location.hash);
-const ch= /[#&]ch=([\d.]+)/.exec(location.hash);
-if(cb)BTs.lon=parseFloat(cb[1])*Math.PI / 180;
+const cb=/[#&]cb=(-?[\d.]+)/.exec(location.hash);
+const cd=/[#&]cd=([\d.]+)/.exec(location.hash);
+const ch=/[#&]ch=([\d.]+)/.exec(location.hash);
+if(cb)BTs.lon=parseFloat(cb[1])*Math.PI/180;
 if(cd)BTs.dist=Math.max(90,Math.min(6000,parseFloat(cd[1])));
-if(ch)BTs.lat=Math.max(.012,Math.min(.85,parseFloat(ch[1])*Math.PI / 180));
+if(ch)BTs.lat=Math.max(.012,Math.min(.85,parseFloat(ch[1])*Math.PI/180));
 shipSelectPending=false;return;
 }
 }
@@ -278,7 +278,7 @@ requestAnimationFrame(tryBattle);
 };
 tryBattle();
 }
-const glm= /[#&]battle=([a-z0-9-]+)/i.exec(location.hash);
+const glm=/[#&]battle=([a-z0-9-]+)/i.exec(location.hash);
 if(glm&&(!vm||vm[1]==='sea')){
 const wantC=glm[1].toLowerCase();
 const bb=((APP.battles&&APP.battles.battles)||[])
@@ -302,7 +302,7 @@ requestAnimationFrame(tryBoard);
 tryBoard();
 }
 }
-const fm= /[#&]f=([a-z0-9-]+)/i.exec(location.hash);
+const fm=/[#&]f=([a-z0-9-]+)/i.exec(location.hash);
 if(fm){
 const wantId=fm[1].toLowerCase();
 const v=((APP.voyages&&APP.voyages.voyages)||[])
@@ -322,10 +322,10 @@ if(!S.follow){followShip(tr);if(fly)fly.t0=-1e9;}
 const pool=window.SHIPS_PSG&&window.SHIPS_PSG.PSG.fleetPool;
 const e=pool&&pool.get(tr.name);
 if(e&&e.holder&&e.holder.visible){
-const fb= /[#&]fb=(-?[\d.]+)/.exec(location.hash);
-const fd= /[#&]fd=([\d.]+)/.exec(location.hash);
-const fz= /[#&]fz=([\d.]+)/.exec(location.hash);
-if(fb)S.followAz=(parseFloat(fb[1])-180)*Math.PI / 180;
+const fb=/[#&]fb=(-?[\d.]+)/.exec(location.hash);
+const fd=/[#&]fd=([\d.]+)/.exec(location.hash);
+const fz=/[#&]fz=([\d.]+)/.exec(location.hash);
+if(fb)S.followAz=(parseFloat(fb[1])-180)*Math.PI/180;
 if(fd)S.followDep=Math.max(4,Math.min(84,parseFloat(fd[1])));
 if(fz)S.followDist=Math.max(25,Math.min(FOLLOW_MAX_M,parseFloat(fz[1])));
 shipSelectPending=false;return;
@@ -336,12 +336,12 @@ requestAnimationFrame(board);
 };
 board();
 }
-const cm= /[#&]c=(-?[\d.]+),(-?[\d.]+)/.exec(location.hash);
-const zm= /[#&]z=([\d.]+)/.exec(location.hash);
+const cm=/[#&]c=(-?[\d.]+),(-?[\d.]+)/.exec(location.hash);
+const zm=/[#&]z=([\d.]+)/.exec(location.hash);
 if(cm||zm){
 fly=null;
 if(cm){S.lon=parseFloat(cm[1]);S.lat=parseFloat(cm[2]);}
-if(zm)S.dist=R+Math.max(MIN_ALT,Math.min(600,parseFloat(zm[1]) / 63710));
+if(zm)S.dist=R+Math.max(MIN_ALT,Math.min(600,parseFloat(zm[1])/63710));
 placeCamera();
 }
 }
@@ -352,11 +352,11 @@ const ship=APP.view==='ship'&&typeof SW==='object'&&SW.spec?`&s=${SW.spec.id}`:'
 const h=`#e=${S.era}&t=${Math.round(S.year)}${view}${ship}`;
 if(location.hash!==h)history.replaceState(null,'',h);
 }
-function globeLight(){window.SHIPS_HULL.setLight(seaKey.position,camera.position,seaKey.intensity / 2.9,1);}
+function globeLight(){window.SHIPS_HULL.setLight(seaKey.position,camera.position,seaKey.intensity/2.9,1);}
 let seaKey=null,seaSky=null;
 function sunVector(monthFrac){
-const dayOfYear=monthFrac / 12*365.25;
-const decl=-23.44*Math.PI / 180*Math.cos(2*Math.PI*(dayOfYear+10) / 365.25);
+const dayOfYear=monthFrac/12*365.25;
+const decl=-23.44*Math.PI/180*Math.cos(2*Math.PI*(dayOfYear+10)/365.25);
 const hour=clockS()*.006;
 return new THREE.Vector3(
 Math.cos(decl)*Math.sin(hour),
@@ -365,7 +365,7 @@ Math.cos(decl)*Math.cos(hour)
 ).normalize();
 }
 function placeCamera(){
-const la=S.lat*Math.PI / 180,lo=S.lon*Math.PI / 180;
+const la=S.lat*Math.PI/180,lo=S.lon*Math.PI/180;
 let d=S.dist;
 camera.position.set(
 d*Math.cos(la)*Math.sin(lo),
@@ -376,34 +376,34 @@ setCameraDepthRange();
 const altM=Math.max(1,(d-R)*63710);
 if(S.follow&&S.follow.at){
 const shipLon=S.follow.at.lon,shipLat=S.follow.at.lat;
-const dep=Math.max(4,Math.min(84,S.followDep))*Math.PI / 180;
+const dep=Math.max(4,Math.min(84,S.followDep))*Math.PI/180;
 const standM=Math.max(20,S.followDist)*Math.cos(dep);
 const eyeM=Math.max(6,Math.max(20,S.followDist)*Math.sin(dep));
-S.dist=R+eyeM / 63710;
+S.dist=R+eyeM/63710;
 d=S.dist;
 const brg=S.followAz+Math.PI;
-const dLat=standM*Math.cos(brg) / 111320;
-const dLon=standM*Math.sin(brg) / (111320*Math.max(.05,Math.cos(shipLat*Math.PI / 180)));
+const dLat=standM*Math.cos(brg)/111320;
+const dLon=standM*Math.sin(brg)/(111320*Math.max(.05,Math.cos(shipLat*Math.PI/180)));
 const cLat=Math.max(-84,Math.min(84,shipLat+dLat));
 const cLon=shipLon+dLon;
 S.lon=cLon;S.lat=cLat;
 camera.position.copy(lonLatToVec(cLon,cLat,d));
 const up=lonLatToVec(cLon,cLat,1);
-camera.up.set(0,1,0).lerp(up,Math.min(1,Math.max(0,1-(eyeM-2000) / 58000))).normalize();
-camera.lookAt(lonLatToVec(shipLon,shipLat,R+(S.follow.aimM||12) / 63710));
+camera.up.set(0,1,0).lerp(up,Math.min(1,Math.max(0,1-(eyeM-2000)/58000))).normalize();
+camera.lookAt(lonLatToVec(shipLon,shipLat,R+(S.follow.aimM||12)/63710));
 setCameraDepthRange();
 return;
 }
 const tilt=Math.max(0,Math.min(1,
-1-Math.log(altM / 2000) / Math.log(60000 / 2000)));
+1-Math.log(altM/2000)/ Math.log(60000/2000)));
 const sub=lonLatToVec(S.lon,S.lat,R);
 const up=sub.clone().normalize();
 camera.up.set(0,1,0).lerp(up,tilt).normalize();
 if(tilt<=.001){camera.lookAt(0,0,0);return;}
 const east=new THREE.Vector3(Math.cos(lo),0,-Math.sin(lo));
 const north=new THREE.Vector3().crossVectors(up,east).normalize();
-const dep=(90-79*tilt)*Math.PI / 180;
-const aheadU=(altM / 63710) / Math.tan(dep);
+const dep=(90-79*tilt)*Math.PI/180;
+const aheadU=(altM/63710)/ Math.tan(dep);
 camera.lookAt(sub.clone().addScaledVector(north,aheadU));
 }
 function setCameraDepthRange(){
@@ -413,7 +413,7 @@ camera.far=camera.position.length()*3+500;
 camera.updateProjectionMatrix();
 }
 function lonLatToVec(lon,lat,r){
-const la=lat*Math.PI / 180,lo=lon*Math.PI / 180;
+const la=lat*Math.PI/180,lo=lon*Math.PI/180;
 return new THREE.Vector3(
 r*Math.cos(la)*Math.sin(lo),
 r*Math.sin(la),
@@ -422,8 +422,8 @@ r*Math.cos(la)*Math.cos(lo)
 }
 function vecToLonLat(v){
 const n=v.clone().normalize();
-return{lon:Math.atan2(n.x,n.z)*180 / Math.PI,
-lat:Math.asin(Math.max(-1,Math.min(1,n.y)))*180 / Math.PI};
+return{lon:Math.atan2(n.x,n.z)*180/ Math.PI,
+lat:Math.asin(Math.max(-1,Math.min(1,n.y)))*180/ Math.PI};
 }
 function tangentBasis(up,fwd){
 const u=up.clone().normalize();
@@ -481,7 +481,7 @@ uSeaA:{value:seaA},uSeaB:{value:seaB},
 uWindA:{value:winA},uWindB:{value:winB},
 uReach:{value:blank},
 uMonthMix:{value:S.month-Math.floor(S.month)},
-uTexel:{value:1.0 / z0.w},
+uTexel:{value:1.0/ z0.w},
 uSun:{value:new THREE.Vector3(1,.2,.4).normalize()},
 uCam:{value:new THREE.Vector3()},
 uTime:{value:0},
@@ -517,7 +517,7 @@ APP.phase&&APP.phase('  lv'+lv+' fetch in');
 const z=await loadLevel(lv,manifest,null);
 APP.phase&&APP.phase('  lv'+lv+' loaded');
 mat.uniforms.uDepth.value=z.tex;
-mat.uniforms.uTexel.value=1.0 / z.w;
+mat.uniforms.uTexel.value=1.0/ z.w;
 APP.level=lv;
 if(window.SHIPS_ROUTE&&window.SHIPS_ROUTE.maskUpgradeAvailable()){
 const t0=performance.now();
@@ -671,7 +671,7 @@ if(show&&m.kind==='port'&&!portExistsAt(m.item,S.year))show=false;
 if(show&&m.kind==='battle'&&era&&(m.item.year<era.from||m.item.year>era.to))
 show=false;
 {
-const cosLimb=R / S.dist;
+const cosLimb=R/ S.dist;
 if(show&&m.v.clone().normalize().dot(camDir)<cosLimb+(1-cosLimb)*.10)
 show=false;
 }
@@ -730,7 +730,7 @@ const ch=chs[i];
 document.querySelectorAll('.era').forEach((b,j)=>b.classList.toggle('on',j===i));
 S.year=ch.seek;
 const yr=document.getElementById('yr');
-yr.min=ch.from;yr.max=ch.to;yr.step=Math.max(1,Math.round((ch.to-ch.from) / 400));
+yr.min=ch.from;yr.max=ch.to;yr.step=Math.max(1,Math.round((ch.to-ch.from)/400));
 yr.value=S.year;
 buildEraFleet();
 document.getElementById('eraHd').textContent=ch.title;
@@ -771,8 +771,8 @@ placeCamera();
 function clearTrackVoyage(){S.trackVoyage=null;}
 function stepFly(now){
 if(!fly)return;
-const k=Math.min(1,(now-fly.t0) / fly.ms);
-const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3) / 2;
+const k=Math.min(1,(now-fly.t0)/ fly.ms);
+const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
 S.lon=fly.a.lon+(fly.b.lon-fly.a.lon)*e;
 S.lat=fly.a.lat+(fly.b.lat-fly.a.lat)*e;
 S.dist=fly.a.dist+(fly.b.dist-fly.a.dist)*e;
@@ -809,7 +809,7 @@ startVoyage(v);
 const t2=(eraTracks||[]).find(t=>t.name===v.name);
 const lon=t2&&t2._lo!==undefined?t2._lo:v.legs[0].lon;
 const lat=t2&&t2._la!==undefined?t2._la:v.legs[0].lat;
-flyTo(lon,lat,R+2200000 / 63710,1600);
+flyTo(lon,lat,R+2200000/63710,1600);
 S.trackVoyage=v.name;
 };
 host.appendChild(b);
@@ -862,9 +862,9 @@ if(v.legs&&v.legs.length>1){
 let nm=0;
 for(let i=1;i<v.legs.length;i++){
 const a=v.legs[i-1],b=v.legs[i];
-const p1=a.lat*Math.PI / 180,p2=b.lat*Math.PI / 180;
-const dp=p2-p1,dl=(b.lon-a.lon)*Math.PI / 180;
-const h=Math.sin(dp / 2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl / 2)**2;
+const p1=a.lat*Math.PI/180,p2=b.lat*Math.PI/180;
+const dp=p2-p1,dl=(b.lon-a.lon)*Math.PI/180;
+const h=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
 nm+=2*3440.065*Math.asin(Math.min(1,Math.sqrt(h)));
 }
 legRows.push(['Track in this model',
@@ -874,7 +874,7 @@ const trk=((typeof eraTracks!=='undefined'&&eraTracks)||[]).find(t=>t.name===v.n
 if(trk&&trk.give){
 const g=trk.give,RTg=window.SHIPS_ROUTE;
 const texKm=(RTg&&RTg.FINE&&RTg.FINE.w)
-?Math.round(40075 / RTg.FINE.w*10) / 10:5;
+?Math.round(40075/ RTg.FINE.w*10)/10:5;
 const parts=[];
 if(g.legs)parts.push(g.legs===1
 ?'1 leg could not be routed at sea and is drawn straight between its waypoints'
@@ -894,12 +894,12 @@ function slerpLonLat(lon1,lat1,lon2,lat2,f){
 const p1=lonLatToVec(lon1,lat1,1),p2=lonLatToVec(lon2,lat2,1);
 const d=Math.acos(Math.max(-1,Math.min(1,p1.dot(p2))));
 if(d<1e-6)return[lon1,lat1];
-const a=Math.sin((1-f)*d) / Math.sin(d),b=Math.sin(f*d) / Math.sin(d);
+const a=Math.sin((1-f)*d)/ Math.sin(d),b=Math.sin(f*d)/ Math.sin(d);
 const v=new THREE.Vector3(p1.x*a+p2.x*b,p1.y*a+p2.y*b,p1.z*a+p2.z*b);
 const ll=vecToLonLat(v);
 return[ll.lon,ll.lat];
 }
-function stepVoyage(dt){ }
+function stepVoyage(dt){}
 function inlineMD(src){
 return String(src===undefined||src===null?'':src)
 .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
@@ -1030,7 +1030,7 @@ function seaLevelAt(y){
 if(y>=0)return 0;
 for(let i=1;i<SEA_LEVEL.length;i++){
 const a=SEA_LEVEL[i-1],b=SEA_LEVEL[i];
-if(y<=b[0])return a[1]+(b[1]-a[1])*(y-a[0]) / (b[0]-a[0]);
+if(y<=b[0])return a[1]+(b[1]-a[1])*(y-a[0])/(b[0]-a[0]);
 }
 return 0;
 }
@@ -1107,8 +1107,8 @@ const cv=renderer.domElement;
 let drag=null;
 function raySphereDir(clientX,clientY,cam){
 const rect=cv.getBoundingClientRect();
-const nx=((clientX-rect.left) / rect.width)*2-1;
-const ny=-((clientY-rect.top) / rect.height)*2+1;
+const nx=((clientX-rect.left)/ rect.width)*2-1;
+const ny=-((clientY-rect.top)/ rect.height)*2+1;
 const rc=new THREE.Raycaster();
 rc.setFromCamera(new THREE.Vector2(nx,ny),cam);
 const hit=new THREE.Vector3();
@@ -1173,8 +1173,8 @@ S.followDist*(1+Math.sign(e.deltaY)*.13)));
 placeCamera();
 return;
 }
-const alt=Math.max(MAP_FLOOR_M / 63710,S.dist-R);
-S.dist=R+Math.max(MAP_FLOOR_M / 63710,
+const alt=Math.max(MAP_FLOOR_M/63710,S.dist-R);
+S.dist=R+Math.max(MAP_FLOOR_M/63710,
 Math.min(600,alt*(1+Math.sign(e.deltaY)*.11)));
 placeCamera();
 },{passive:false});
@@ -1189,7 +1189,7 @@ document.getElementById('about').classList.add('hidden');
 function resize(){
 W=innerWidth;H=innerHeight;
 renderer.setSize(W,H,false);
-camera.aspect=W / H;
+camera.aspect=W/ H;
 camera.updateProjectionMatrix();
 }
 function nextFrame(fn){
@@ -1199,7 +1199,7 @@ else requestAnimationFrame(fn);
 function armNext(){markReady();nextFrame(frame);}
 let last=performance.now();
 function frame(now){
-const rawDt=Math.min(.1,(now-last) / 1000);last=now;
+const rawDt=Math.min(.1,(now-last)/1000);last=now;
 const dt=FROZEN?0:rawDt;
 const t=FROZEN?FROZEN_S*1000:now;
 pumpFleetQueue(FROZEN?250:4);
@@ -1227,9 +1227,9 @@ if(FROZEN){voyT=clockS();}
 else{
 const aM=Math.max(1,(camera.position.length()-R)*63710);
 const f=Math.max(0,Math.min(1,
-(Math.log(aM)-Math.log(1000)) / (Math.log(120000)-Math.log(1000))));
+(Math.log(aM)-Math.log(1000))/(Math.log(120000)-Math.log(1000))));
 const C=8577;
-voyT+=dt*(1 / C)*Math.pow(C,f);
+voyT+=dt*(1/ C)*Math.pow(C,f);
 }
 stepEraFleet(voyT);
 refreshFleetList(t);
@@ -1250,7 +1250,7 @@ passageReadout(A.lon,A.lat,A.hdg,PSGV.wind);
 }
 mat.uniforms.uMonthMix.value=S.month-Math.floor(S.month);
 mat.uniforms.uMonth.value=S.month;
-mat.uniforms.uTime.value=t / 1000;
+mat.uniforms.uTime.value=t/1000;
 mat.uniforms.uSun.value.copy(sunVector(S.month));
 mat.uniforms.uCam.value.copy(camera.position);
 if(!seaKey){
@@ -1265,14 +1265,14 @@ const up=new THREE.Vector3(camera.position.x,camera.position.y,camera.position.z
 seaKey.intensity=.55+2.35*Math.max(0,up.dot(sv));
 }
 const altU=Math.max(.0004,camera.position.length()-R);
-const altM=altU*(6371000 / R);
-const mpp=2*altM*Math.tan(camera.fov*Math.PI / 360)
+const altM=altU*(6371000/ R);
+const mpp=2*altM*Math.tan(camera.fov*Math.PI/360)
 / Math.max(1,renderer.domElement.clientHeight);
 mat.uniforms.uMPP.value=mpp;
 const lg=Math.log(Math.max(mpp,.02));
 mat.uniforms.uZoom.value=Math.max(0,Math.min(1,
-(Math.log(3000)-lg) / (Math.log(3000)-Math.log(4))));
-mat.uniforms.uRef.value.set(S.lon*Math.PI / 180,S.lat*Math.PI / 180);
+(Math.log(3000)-lg)/(Math.log(3000)-Math.log(4))));
+mat.uniforms.uRef.value.set(S.lon*Math.PI/180,S.lat*Math.PI/180);
 {
 const gw=window.SHIPS_ROUTE&&window.SHIPS_ROUTE.windAt
 ?window.SHIPS_ROUTE.windAt(S.lon,S.lat,S.month):null;
@@ -1311,7 +1311,7 @@ if(eraFleet&&!PSGV.on)eraFleet.visible=true;
 }
 if((PSGV.on&&window.SHIPS_PSG.PSG.on)||descending){
 const NP=window.SHIPS_PSG.PSG;
-const nearLight=()=>window.SHIPS_HULL.setLight(NP.sun.position.clone().sub(NP.sun.target.position),null,NP.sun.intensity / 3.0,NP.hemi.intensity / 1.55,NP.tint);
+const nearLight=()=>window.SHIPS_HULL.setLight(NP.sun.position.clone().sub(NP.sun.target.position),null,NP.sun.intensity/3.0,NP.hemi.intensity/1.55,NP.tint);
 window.SHIPS_PSG.psgShadow();
 renderer.shadowMap.autoUpdate=false;
 nearLight();
@@ -1528,17 +1528,17 @@ const ves=list.find(x=>x.id===v.vessel);
 if(!ves||!ves.hull)return;
 let proto;
 try{proto=hullProto(ves);}catch(e){return;}
-const together= /treasure|carrack|indiaman/.test(v.vessel)?3
-: /container|steamer/.test(v.vessel)?1
-: /canoe|dugout/.test(v.vessel)?2:1;
+const together=/treasure|carrack|indiaman/.test(v.vessel)?3
+:/container|steamer/.test(v.vessel)?1
+:/canoe|dugout/.test(v.vessel)?2:1;
 const grp=new THREE.Group();
 for(let n=0;n<together;n++){
 const holder=new THREE.Group();
 const sh=proto.clone();
-sh.rotation.y=Math.PI / 2;
+sh.rotation.y=Math.PI/2;
 holder.add(sh);
 const L0=ves.hull.loa;
-const t=together===1?0:(n-(together-1) / 2);
+const t=together===1?0:(n-(together-1)/2);
 holder.position.set(t*L0*1.9,0,-Math.abs(t)*L0*1.5);
 holder.userData.station={x:holder.position.x,z:holder.position.z};
 holder.userData.wander=n*2.399963+ves.hull.loa*.017;
@@ -1554,14 +1554,14 @@ const A=lonLatToVec(legsR[i].lon,legsR[i].lat,1);
 const B=lonLatToVec(legsR[i+1].lon,legsR[i+1].lat,1);
 km+=Math.acos(Math.max(-1,Math.min(1,A.dot(B))))*6371;
 }
-const hours=km / (kn*1.852);
+const hours=km/(kn*1.852);
 const want=hours*.42;
 const period=Math.max(45,want);
 if(want<45)paceClamped.push(v.name);
 let ph=0;
 for(let i=0;i<v.name.length;i++)ph=(ph*31+v.name.charCodeAt(i))>>>0;
 eraTracks.push({grp,legs:legsR,kn,period,km,vesselId:v.vessel,give:legsR.give||null,
-phase:(ph%1000) / 1000,name:v.name});
+phase:(ph%1000)/1000,name:v.name});
 }
 }
 let hoverTrack=null,hoverLine=null,hoverTag=null;
@@ -1596,13 +1596,13 @@ const LAND_REACH_KM=900;
 function landward(at){
 const RT=window.SHIPS_ROUTE;
 if(!at||!RT||!RT.isOcean||!RT.FINE||!RT.FINE.ready)return null;
-const cl=Math.max(.05,Math.cos(at.lat*Math.PI / 180));
+const cl=Math.max(.05,Math.cos(at.lat*Math.PI/180));
 const REACH=LAND_REACH_KM,NEAR=140;
 for(let km=3;km<=REACH;km+=(km<NEAR?3:18)){
 for(let b=0;b<48;b++){
-const th=b*Math.PI / 24;
-const lo=at.lon+Math.sin(th)*km / 111.32 / cl;
-const la=at.lat+Math.cos(th)*km / 111.32;
+const th=b*Math.PI/24;
+const lo=at.lon+Math.sin(th)*km/111.32/ cl;
+const la=at.lat+Math.cos(th)*km/111.32;
 if(!RT.isOcean(lo,la)){
 let h=0;
 if(APP.depthCanvasByLevel&&RT.FINE.level>=0){
@@ -1615,14 +1615,14 @@ landward._img=landward._cx.getImageData(0,0,cv.width,cv.height).data;
 landward._w=cv.width;landward._h=cv.height;
 }
 const x=Math.min(landward._w-1,
-Math.floor((((lo+180)%360)+360)%360 / 360*landward._w));
+Math.floor((((lo+180)%360)+360)%360/360*landward._w));
 const y=Math.max(0,Math.min(landward._h-1,
-Math.floor((90-la) / 180*landward._h)));
+Math.floor((90-la)/180*landward._h)));
 const i=(y*landward._w+x)*4;
-h=(landward._img[i]*256+landward._img[i+1]) / 65535*20000-11000;
+h=(landward._img[i]*256+landward._img[i+1])/65535*20000-11000;
 }
 }
-const drawKm=km<=NEAR?km:NEAR*(.72+.28*Math.min(1,NEAR / km));
+const drawKm=km<=NEAR?km:NEAR*(.72+.28*Math.min(1,NEAR/ km));
 return{az:th,km:drawKm,trueKm:km,h:Math.max(0,h),lon:lo,lat:la};
 }
 }
@@ -1635,9 +1635,9 @@ if(!lw)return base;
 const R_E=6371000;
 const dLand=Math.sqrt(2*R_E*Math.max(1,lw.h));
 const need=Math.max(0,lw.km*1000-dLand);
-const eye=Math.min(190,1.6*(need*need) / (2*R_E));
-const dep=15*Math.PI / 180;
-return Math.max(base,Math.min(FOLLOW_MAX_M,eye / Math.sin(dep)));
+const eye=Math.min(190,1.6*(need*need)/(2*R_E));
+const dep=15*Math.PI/180;
+return Math.max(base,Math.min(FOLLOW_MAX_M,eye/ Math.sin(dep)));
 }
 function followShip(tr){
 if(!tr||!tr.at)return;
@@ -1652,8 +1652,8 @@ S.followDist=standOffFor(ves.hull.loa,lw);
 tr.aimM=(ves.hull.loa||40)*.22;
 setHover(null);
 if(hoverLine){scene.remove(hoverLine);hoverLine=null;}
-const eye=Math.max(6,S.followDist*Math.sin(S.followDep*Math.PI / 180));
-flyTo(tr.at.lon,tr.at.lat,R+eye / 63710,2400);
+const eye=Math.max(6,S.followDist*Math.sin(S.followDep*Math.PI/180));
+flyTo(tr.at.lon,tr.at.lat,R+eye/63710,2400);
 window.SHIPS_PSG.psgInit(R,camera);
 requestAnimationFrame(()=>window.SHIPS_PSG.psgPrebuild(tr,ves));
 passageCard(tr,ves,lw);
@@ -1673,7 +1673,7 @@ if(eraFleet)eraFleet.visible=true;
 if(PSGV.card)PSGV.card.style.display='none';
 syncPanelInsets();
 document.body.classList.remove('in-passage');
-flyTo(lon,lat,R+MAP_FLOOR_M / 63710,ms||1800);
+flyTo(lon,lat,R+MAP_FLOOR_M/63710,ms||1800);
 }
 function releaseShip(){
 if(!S.follow)return;
@@ -1756,7 +1756,7 @@ const NAME_REACH_KM=150;
 const ports=(APP.ports&&APP.ports.ports)||[];
 let best=null,bestD=1e9;
 if(lw.lon!==undefined){
-const clat=Math.max(.05,Math.cos(lw.lat*Math.PI / 180));
+const clat=Math.max(.05,Math.cos(lw.lat*Math.PI/180));
 for(const pt of ports){
 if(!portExistsAt(pt,S.year))continue;
 const dl=((pt.lon-lw.lon+540)%360-180)*clat,dy=pt.lat-lw.lat;
@@ -1767,16 +1767,16 @@ if(best&&Math.sqrt(bestD)*111.32>NAME_REACH_KM)best=null;
 }
 const COMPASS=['N','NNE','NE','ENE','E','ESE','SE','SSE',
 'S','SSW','SW','WSW','W','WNW','NW','NNW'];
-const pt8=COMPASS[Math.round(((lw.az*180 / Math.PI)%360) / 22.5)%16];
-const texKm=40075 / ((RT&&RT.FINE&&RT.FINE.w)||8192)
-*Math.max(.05,Math.cos(tr.at.lat*Math.PI / 180));
+const pt8=COMPASS[Math.round(((lw.az*180/ Math.PI)%360)/22.5)%16];
+const texKm=40075/((RT&&RT.FINE&&RT.FINE.w)||8192)
+*Math.max(.05,Math.cos(tr.at.lat*Math.PI/180));
 const kmOut=lw.trueKm||lw.km;
 const range=kmOut<=texKm
-?'under '+Math.max(1,Math.ceil(texKm / 1.852))+' nm'
-:Math.round(kmOut / 1.852)+' nm';
+?'under '+Math.max(1,Math.ceil(texKm/1.852))+' nm'
+:Math.round(kmOut/1.852)+' nm';
 cell.textContent=(best?best.name+' · ':'')+range+' '+pt8;
 }else if(RT&&RT.FINE&&RT.FINE.ready){
-cell.textContent='none within '+Math.round(LAND_REACH_KM / 1.852)+' nm';
+cell.textContent='none within '+Math.round(LAND_REACH_KM/1.852)+' nm';
 }else cell.textContent='—';
 }
 const BEAUFORT=[.3,1.6,3.4,5.5,8.0,10.8,13.9,17.2,20.8,24.5,28.5,32.7];
@@ -1788,13 +1788,13 @@ if(!PSGV.card)return;
 const ns=lat>=0?'N':'S',ew=lon>=0?'E':'W';
 const fmt=(v,s)=>{
 const min=Math.round(Math.abs(v)*60);
-return Math.floor(min / 60)+'° '+String(min%60).padStart(2,'0')+'′ '+s;
+return Math.floor(min/60)+'° '+String(min%60).padStart(2,'0')+'′ '+s;
 };
 const pos=PSGV.card.querySelector('.pc-pos');
 const crs=PSGV.card.querySelector('.pc-crs');
 const wnd=PSGV.card.querySelector('.pc-wnd');
 if(pos)pos.textContent=fmt(lat,ns)+'  '+fmt(lon,ew);
-if(crs)crs.textContent=String(Math.round(((hdgRad*180 / Math.PI)%360+360)%360))
+if(crs)crs.textContent=String(Math.round(((hdgRad*180/ Math.PI)%360+360)%360))
 .padStart(3,'0')+'°';
 if(wnd&&wind!==undefined){
 let f=0;while(f<BEAUFORT.length&&wind>BEAUFORT[f])f++;
@@ -1805,8 +1805,8 @@ if(PSGV.track)fillLandRow(PSGV.card,PSGV.track);
 function pickShip(ev){
 if(!eraFleet||!eraTracks.length)return null;
 const cv=renderer.domElement,rect=cv.getBoundingClientRect();
-const nx=((ev.clientX-rect.left) / rect.width)*2-1;
-const ny=-((ev.clientY-rect.top) / rect.height)*2+1;
+const nx=((ev.clientX-rect.left)/ rect.width)*2-1;
+const ny=-((ev.clientY-rect.top)/ rect.height)*2+1;
 const rc=new THREE.Raycaster();
 rc.setFromCamera(new THREE.Vector2(nx,ny),camera);
 let best=null,bestD=Infinity;
@@ -1826,7 +1826,7 @@ for(const o of eraTracks){
 if(o===tr||o._lo===undefined)continue;
 const dLat=(o._la-tr._la)*111.32;
 let dl=o._lo-tr._lo;if(dl>180)dl-=360;else if(dl<-180)dl+=360;
-const dLon=dl*111.32*Math.cos(tr._la*Math.PI / 180);
+const dLon=dl*111.32*Math.cos(tr._la*Math.PI/180);
 const d=Math.hypot(dLat,dLon);
 const want=.9*((tr._drawKm||0)+(o._drawKm||0));
 if(d<want&&d>1e-6)need+=(want-d)*.5;
@@ -1842,18 +1842,18 @@ avoidPass();
 for(const tr of eraTracks){
 const n=tr.legs.length;
 const period=tr.period;
-const u=((t / period)+tr.phase)%1;
+const u=((t/ period)+tr.phase)%1;
 const f=u*(n-1),i=Math.min(n-2,Math.floor(f)),fr=f-i;
 const a=tr.legs[i],b=tr.legs[i+1];
 const va=lonLatToVec(a.lon,a.lat,1),vb=lonLatToVec(b.lon,b.lat,1);
 const dot=Math.max(-1,Math.min(1,va.dot(vb)));
 const ang=Math.acos(dot);
 const dir=ang<1e-6?va.clone()
-:va.clone().multiplyScalar(Math.sin((1-fr)*ang) / Math.sin(ang))
-.add(vb.clone().multiplyScalar(Math.sin(fr*ang) / Math.sin(ang)));
+:va.clone().multiplyScalar(Math.sin((1-fr)*ang)/ Math.sin(ang))
+.add(vb.clone().multiplyScalar(Math.sin(fr*ang)/ Math.sin(ang)));
 dir.normalize();
-let la=Math.asin(dir.y)*180 / Math.PI;
-let lo=Math.atan2(dir.x,dir.z)*180 / Math.PI;
+let la=Math.asin(dir.y)*180/ Math.PI;
+let lo=Math.atan2(dir.x,dir.z)*180/ Math.PI;
 {
 const RTf=window.SHIPS_ROUTE;
 if(RTf&&RTf.isOcean&&!RTf.isOcean(lo,la)){
@@ -1870,28 +1870,28 @@ if(RTf.isOcean(lo2,la2)){lo=lo2;la=la2;k=99;break;}
 }
 if((tr.avoidKm||0)>.5){
 const dl0=((b.lon-a.lon+540)%360)-180;
-const brgR=Math.atan2(Math.sin(dl0*Math.PI / 180)*Math.cos(b.lat*Math.PI / 180),
-Math.cos(a.lat*Math.PI / 180)*Math.sin(b.lat*Math.PI / 180)-
-Math.sin(a.lat*Math.PI / 180)*Math.cos(b.lat*Math.PI / 180)*Math.cos(dl0*Math.PI / 180));
-const stb=brgR+Math.PI / 2;
-const dLa=tr.avoidKm*Math.cos(stb) / 111.32;
-const dLo=tr.avoidKm*Math.sin(stb) / (111.32*Math.max(.05,Math.cos(la*Math.PI / 180)));
+const brgR=Math.atan2(Math.sin(dl0*Math.PI/180)*Math.cos(b.lat*Math.PI/180),
+Math.cos(a.lat*Math.PI/180)*Math.sin(b.lat*Math.PI/180)-
+Math.sin(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.cos(dl0*Math.PI/180));
+const stb=brgR+Math.PI/2;
+const dLa=tr.avoidKm*Math.cos(stb)/111.32;
+const dLo=tr.avoidKm*Math.sin(stb)/(111.32*Math.max(.05,Math.cos(la*Math.PI/180)));
 const RTa=window.SHIPS_ROUTE;
 if(!RTa||!RTa.isOcean||RTa.isOcean(lo+dLo,la+dLa)){lo+=dLo;la+=dLa;}
 }
 tr._lo=lo;tr._la=la;
 const w=lonLatToVec(lo,la,R*1.0002);
 tr.grp.position.copy(w);
-tr.grp.visible=w.clone().normalize().dot(camera.position.clone().normalize())>R / S.dist;
+tr.grp.visible=w.clone().normalize().dot(camera.position.clone().normalize())>R/ S.dist;
 {
-const tok=(S.dist*.0098) / tr.grp.userData.loa;
-const tru=R / 6371000;
+const tok=(S.dist*.0098)/ tr.grp.userData.loa;
+const tru=R/6371000;
 const altU=Math.max(MIN_ALT,S.dist-R);
-const hi=300000 / 63710,lo=window.SHIPS_PSG.DESCENT_M / 63710;
+const hi=300000/63710,lo=window.SHIPS_PSG.DESCENT_M/63710;
 const f=Math.max(0,Math.min(1,
-(Math.log(altU)-Math.log(lo)) / (Math.log(hi)-Math.log(lo))));
-tr.grp.scale.setScalar(tru*Math.pow(Math.max(tok / tru,1e-6),f));
-tr._drawKm=tr.grp.scale.x*tr.grp.userData.loa*6371 / R;
+(Math.log(altU)-Math.log(lo))/(Math.log(hi)-Math.log(lo))));
+tr.grp.scale.setScalar(tru*Math.pow(Math.max(tok/ tru,1e-6),f));
+tr._drawKm=tr.grp.scale.x*tr.grp.userData.loa*6371/ R;
 }
 const up=w.clone().normalize();
 let fwd=lonLatToVec(b.lon,b.lat,R).sub(lonLatToVec(a.lon,a.lat,R));
@@ -1908,7 +1908,7 @@ const rate=FROZEN?1:Math.min(.16,.02+ang*.10);
 tr.heading.slerp(want,rate);
 }
 tr.grp.quaternion.copy(tr.heading);
-const Rlocal=R / tr.grp.scale.x;
+const Rlocal=R/ tr.grp.scale.x;
 const RTm=window.SHIPS_ROUTE;
 tr.grp.updateMatrixWorld(true);
 for(const h of tr.grp.children){
@@ -1939,7 +1939,7 @@ h.userData.stationF=cf+(target-cf)*rate;
 const q=place(h.userData.stationF);
 const ph=h.userData.wander||0;
 const T=(typeof clockS==='function')?clockS():0;
-const wob=(a,b,k)=>Math.sin(T / a+k)*.62+Math.sin(T / b+k*1.7)*.38;
+const wob=(a,b,k)=>Math.sin(T/ a+k)*.62+Math.sin(T/ b+k*1.7)*.38;
 const amp=Math.hypot(st.x,st.z)*.085;
 if(amp>0){
 q.x+=wob(37.0,61.0,ph)*amp;
@@ -1950,7 +1950,7 @@ h.rotation.y=wob(53.0,79.0,ph*.77)*.045;
 }
 h.position.set(q.x,q.y,q.z);
 }
-const east=new THREE.Vector3(Math.cos(lo*Math.PI / 180),0,-Math.sin(lo*Math.PI / 180));
+const east=new THREE.Vector3(Math.cos(lo*Math.PI/180),0,-Math.sin(lo*Math.PI/180));
 const north=new THREE.Vector3().crossVectors(up,east);
 tr.at={lon:lo,lat:la,hdg:Math.atan2(fwd.dot(east),fwd.dot(north)),u};
 if(hoverTrack===tr&&hoverTag){
@@ -1968,7 +1968,7 @@ tr.grp.translateY(s.y*.00002*S.dist);
 }
 let campGroup=null,campWake=[],campShip=[],campWind=null;
 function bearingVec(lon,lat,degFromNorth){
-const la=lat*Math.PI / 180,lo=lon*Math.PI / 180,th=degFromNorth*Math.PI / 180;
+const la=lat*Math.PI/180,lo=lon*Math.PI/180,th=degFromNorth*Math.PI/180;
 const east=new THREE.Vector3(Math.cos(lo),0,-Math.sin(lo));
 const north=new THREE.Vector3(-Math.sin(la)*Math.sin(lo),Math.cos(la),-Math.sin(la)*Math.cos(lo));
 return north.multiplyScalar(Math.cos(th)).add(east.multiplyScalar(Math.sin(th))).normalize();
@@ -1997,8 +1997,8 @@ b.campaign.forEach(q=>{
 lo0=Math.min(lo0,q.lon,q.elon);lo1=Math.max(lo1,q.lon,q.elon);
 la0=Math.min(la0,q.lat,q.elat);la1=Math.max(la1,q.lat,q.elat);
 });
-const midLa=(la0+la1) / 2*Math.PI / 180;
-const stageU=Math.hypot((lo1-lo0)*Math.cos(midLa),la1-la0)*R*Math.PI / 180;
+const midLa=(la0+la1)/2*Math.PI/180;
+const stageU=Math.hypot((lo1-lo0)*Math.cos(midLa),la1-la0)*R*Math.PI/180;
 for(let k=0;k<FLEETS.length;k++){
 const F=FLEETS[k];
 if(!F){campShip.push(null);campWake.push(null);continue;}
@@ -2008,7 +2008,7 @@ const pts=[];
 const raw=track(side);
 for(let i=0;i<raw.length-1;i++)
 for(let j=0;j<20;j++)
-pts.push(slerpLonLat(raw[i][0],raw[i][1],raw[i+1][0],raw[i+1][1],j / 20));
+pts.push(slerpLonLat(raw[i][0],raw[i][1],raw[i+1][0],raw[i+1][1],j/20));
 pts.push(raw[raw.length-1]);
 const pos=new Float32Array(pts.length*3);
 pts.forEach((q,i)=>{
@@ -2031,15 +2031,15 @@ fleet.userData.loa=ves.hull.loa;
 fleet.userData.holders=[];
 fleet.userData.side=side;
 fleet.userData.heelK=F.furled?.2:1;
-const camAlt=b.cam[2] / 63.71;
-const frontU=F.form.front*camAlt*.0105 / ves.hull.loa;
+const camAlt=b.cam[2]/63.71;
+const frontU=F.form.front*camAlt*.0105/ ves.hull.loa;
 const nDraw=frontU<=.5*stageU?F.n:1;
 for(let n=0;n<nDraw;n++){
 const holder=new THREE.Group();
 const sh=proto.clone();
-sh.rotation.y=Math.PI / 2;
+sh.rotation.y=Math.PI/2;
 holder.add(sh);
-const t=nDraw===1?0:(n-(nDraw-1) / 2) / ((nDraw-1) / 2);
+const t=nDraw===1?0:(n-(nDraw-1)/2)/((nDraw-1)/2);
 const st=nDraw===1?{x:0,z:0}:window.SHIPS_BT.formStation(F.form,t,n);
 holder.position.set(st.x,0,st.z);
 fleet.add(holder);
@@ -2059,7 +2059,7 @@ campWind.userData.seed=Array.from({length:NW},(_,i)=>[
 const mLo=(lo1-lo0)*.25+.2,mLa=(la1-la0)*.25+.2;
 campWind.userData.box={lo:lo0-mLo,la:la0-mLa,
 dLo:(lo1-lo0)+2*mLo,dLa:(la1-la0)+2*mLa};
-flyTo(b.cam[0],b.cam[1],R+b.cam[2] / 63.71);
+flyTo(b.cam[0],b.cam[1],R+b.cam[2]/63.71);
 showCard({eyebrow:'Campaign',title:b.name,sub:b.date||'',
 rows:b.rows||[],prose:b.text||'',span:b.span||'',
 cite:b.cite||'',tags:b.tags});
@@ -2069,7 +2069,7 @@ const CAMP_DAY=2.3;
 function stepCampaign(dt){
 if(!S.camp||!campGroup)return;
 const C=S.camp.campaign;
-S.campT+=dt / CAMP_DAY;
+S.campT+=dt/ CAMP_DAY;
 if(S.campT>C.length-1+1.4)S.campT=0;
 const f=Math.min(S.campT,C.length-1);
 const i=Math.min(C.length-2,Math.floor(f)),fr=Math.min(1,f-i);
@@ -2087,7 +2087,7 @@ const lo=s0?a.lon+(bb.lon-a.lon)*fr:a.elon+(bb.elon-a.elon)*fr;
 const la=s0?a.lat+(bb.lat-a.lat)*fr:a.elat+(bb.elat-a.elat)*fr;
 const w=lonLatToVec(lo,la,R*1.006);
 sh.position.copy(w);
-sh.scale.setScalar(((S.dist-R)*.0105) / sh.userData.loa);
+sh.scale.setScalar(((S.dist-R)*.0105)/ sh.userData.loa);
 const nlo=s0?bb.lon:bb.elon,nla=s0?bb.lat:bb.elat;
 const plo=s0?a.lon:a.elon,pla=s0?a.lat:a.elat;
 const up=w.clone().normalize();
@@ -2102,7 +2102,7 @@ const wf=bearingVec(lo,la,a.w).negate();
 const rel=Math.atan2(wf.dot(side),wf.dot(fwd));
 const heel=Math.sin(rel)*(.030+a.f*.011)*(sh.userData.heelK||1);
 (sh.userData.holders||[]).forEach((h,n)=>{
-h.rotation.z=heel*(.82+.36*((n*7)%5) / 4);
+h.rotation.z=heel*(.82+.36*((n*7)%5)/4);
 h.rotation.x=Math.sin(S.campT*2.1+n)*.014;
 });
 }
@@ -2115,7 +2115,7 @@ const lon=box.lo+sd[0]*box.dLo,lat=box.la+sd[1]*box.dLa;
 const dir=bearingVec(lon,lat,wdir+180);
 const base=lonLatToVec(lon,lat,R*1.0045);
 const ph=(sd[2]+drift)%1;
-const len=R*box.dLo*.00144*(.5+force / 8);
+const len=R*box.dLo*.00144*(.5+force/8);
 const p0=base.clone().addScaledVector(dir,len*(ph*6-1.0));
 const p1=p0.clone().addScaledVector(dir,len);
 wp.setXYZ(j*2,p0.x,p0.y,p0.z);
@@ -2124,7 +2124,7 @@ wp.setXYZ(j*2+1,p1.x,p1.y,p1.z);
 wp.needsUpdate=true;
 campWind.material.opacity=.22+force*.045;
 const CARD=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
-const pt=CARD[Math.round(wdir / 22.5)%16];
+const pt=CARD[Math.round(wdir/22.5)%16];
 document.getElementById('campDay').textContent=
 a.d+' '+window.SHIPS_BT.btYear(S.camp.year);
 document.getElementById('campWind').innerHTML=

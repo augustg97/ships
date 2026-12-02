@@ -304,13 +304,18 @@
   },
   {
    "name": "action-gravelines",
-   "path": "/?frozen=1#v=action&bt=armada&day=9&cb=15&cd=1500&ch=11",
+   "path": "/?frozen=1#v=action&bt=armada&day=10&cb=15&cd=1500&ch=11",
    "note": "GRAVELINES from the water, day 9 at 110 m — the only close action of the Armada campaign, with the r84 DEM coast wearing the r85 data-keyed polder palette (pasture green, dune-sand waterline, Dunkirk dunes as fogged headlands E). Guards the shore-palette class: a coast wearing another climate's colours moves this frame."
   },
   {
    "name": "action-night",
    "path": "/?frozen=1#v=action&bt=armada&day=8&cb=15&cd=1500&ch=11",
    "note": "THE FIRESHIPS AT HALF PAST ELEVEN AT NIGHT, 7 August 1588 off Calais (r404; the hour from the Declaration and Howard's relation since r405): the Action's sun is the day's and the hour's, 22 degrees under the horizon, so the sky, the water, the land and the ships are moonlit together. Guards the night path of btSunRig and BT_LAND_FRAG; until r404 every day of every battle had one sun, 48 degrees up in the north-west."
+  },
+  {
+   "name": "action-fireships",
+   "path": "/?frozen=1#v=action&bt=armada&day=9&cb=290&cd=1800&ch=11",
+   "note": "THE HOUR AFTER THE FIRESHIPS, 00:30 on 8 August 1588 off Calais (r417), from the east: the eight fireships burning in a line in Calais Roads with their light on the water and their smoke going away north-east, the English at anchor beyond them under the coast, and the Armada scattered under sail in the foreground (`scat`), making way with the flood. Guards btFire/btStepFire, SEA_FRAG's uFire, the day's scatter, and the over-ground way with a fair stream (btSetDay's cap, btPlace's snap)."
   },
   {
    "name": "action-lepanto",

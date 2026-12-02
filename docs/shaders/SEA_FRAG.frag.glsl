@@ -67,6 +67,9 @@ uniform sampler2D uDepth;      // the globe's elevation field — RG is 16-bit e
 uniform vec2  uAnchor;         // lon, lat of the patch's origin, RADIANS
 uniform float uSeaLevel;       // metres relative to today, for deep time
 uniform float uHasDepth;       // 0 in the Shipwright, where there is no globe behind the water
+#ifdef BT_TIDE
+uniform vec4 uFire[8];         // r417: the Action's fireships: the centre of each one's flames, and w 1 where she burns
+#endif
 
 #include "RASTER.chunk.glsl"
 #include "CAPS.chunk.glsl"
@@ -434,6 +437,22 @@ void main(){
      dimmed only the haze TARGET, and to 0.10 — darker than anything else in the frame kept
      itself, and applied to nothing nearer than the haze. See ATMO.chunk.glsl. */
   col *= atmoBright(L);
+#ifdef BT_TIDE
+  /* r417: A FIRE IS A LIGHT ON THE WATER. Each burning ship lights the sea by the same facets the sun's glitter is drawn with, the light
+     coming from her flames' centre at this pixel's own bearing, so the road of light runs from the fire to the eye and spreads with
+     the wind. Her flames are some 12 m across, which widens the facets that can catch them by the angle they fill; the light falls
+     off as the square of the range. It is added after the night factor, because the fire is not the sky's light. Drawn, not measured:
+     3000 is chosen so that the water a ship's length from her is as bright as her flames' edge. */
+  for (int i = 0; i < 8; i++) {
+    if (uFire[i].w <= 0.0) continue;
+    vec3 Fv = uFire[i].xyz - vP; float d2 = dot(Fv, Fv); vec3 Lf = Fv * inversesqrt(d2);
+    vec3 Hf = normalize(Lf + V);
+    float sf = s2 + 72.0 / d2, nhf = max(dot(N, Hf), 0.05), tf = 1.0 / (nhf * nhf) - 1.0;
+    float Ff = 0.02 + 0.98 * pow(1.0 - clamp(dot(V, Hf), 0.0, 1.0), 5.0);
+    float gf = Ff * exp(-tf / sf) / (3.14159 * sf * nhf * nhf * nhf * nhf * 4.0 * mv);
+    col += vec3(1.0, 0.48, 0.16) * uFire[i].w * 3000.0 / (d2 + 900.0) * (gf + 0.002) * (1.0 - haze(dist));
+  }
+#endif
 
   gl_FragColor = vec4(pow(clamp(col, 0.0, 1.5), vec3(0.4545)), 1.0);
 }

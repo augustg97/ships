@@ -118,7 +118,7 @@ function btInit() {
                 uWind: { value: 9 }, uScale: { value: 240 }, uRip: { value: 3000 },
                 uWave: { value: SHIPS_SEA.seaWaveUniform() }, uMesh: { value: BT.mesh }, uBack: { value: 0 }, uDrift: { value: BT.over },
                 uWakePose: { value: Array.from({ length: BT_WAKES }, () => new THREE.Vector4()) }, uWakeBody: { value: Array.from({ length: BT_WAKES }, () => new THREE.Vector4()) }, uWakeN: { value: 0 }, uWakeHub: { value: new THREE.Vector3() }, uWakeGrid: { value: new THREE.DataTexture(new Uint8Array(64 * 64 * 4), 64, 64) }, uWakeTab: { value: new THREE.DataTexture(new Float32Array(BT_WAKES * 2 * 4), BT_WAKES, 2, THREE.RGBAFormat, THREE.FloatType) },   // the two seas share one program: a uniform one of them leaves out is the other's
-                uDepth: { value: null }, uAnchor: { value: new THREE.Vector2() }, uSeaLevel: { value: 0 },   // r396: the sea ends where the shore's raster is land
+                uDepth: { value: null }, uAnchor: { value: new THREE.Vector2() }, uSeaLevel: { value: 0 }, uFire: { value: Array.from({ length: BT_FIRE }, () => new THREE.Vector4()) },   // r396: the sea ends where the shore's raster is land
                 uHasDepth: { value: 0 }, uShoreB: { value: new THREE.Vector4() },
                 uShoreW: { value: null }, uBW: { value: new THREE.Vector4() } },   // r407: BTSHORE's wide patch; uBW all 0 is none
   }));
@@ -344,6 +344,7 @@ function btSetDay() {
   BT.curTo = (isFinite(d.cs) ? d.cs : 0) * Math.PI / 180;
   BT.anc = Array.isArray(d.anc) ? d.anc : [];
   btCanvas();
+  BT.curDay = d; btFire(d);
   BT.over.set(0, 0);
   BT.sea.material.uniforms.uWind.value = BT.tws;      // r396: the wind the ships sail in; it was 2.5 + 1.9 F, half a force more in a fresh breeze
   /* r397: the day's own sea: its wind over the fetch and the depth the record gives it (battles.json, seaProvenance) */
@@ -431,7 +432,10 @@ function btSetDay() {
      position and the next, wayProvenance), along its course, or at what its slowest ship can do on that course if that is less. */
   const hd0 = BT.fleetHd * Math.PI / 180;
   let rw0 = (BT.fleetHd - d.w) % 360; if (rw0 > 180) rw0 -= 360; if (rw0 < -180) rw0 += 360;
-  BT.way = Math.max(0, Math.min((d.way || 0) * KN, ...BT.ships.map(s => polarSpeed(s.P, BT.tws, rw0) * KN)));
+  /* r417: the way is over the ground and the polar is through the water, so the slowest ship's polar caps it with the stream's share
+     along the course added. Without it a fair flood (8 Aug, 00:30: 2.9 kn under a fleet making 4) cut the way to less than the
+     stream, and every ship turned across it to keep her station. */
+  BT.way = Math.max(0, Math.min((d.way || 0) * KN, Math.min(...BT.ships.map(s => polarSpeed(s.P, BT.tws, rw0) * KN)) + BT.curMs * Math.cos(BT.curTo - hd0)));
   BT.faced = BT.spec.fleets.some(F => F.face);
   BT.wayX = -Math.sin(hd0) * BT.way; BT.wayZ = Math.cos(hd0) * BT.way;
   document.getElementById('btGauge').textContent = BT.gauge;
@@ -466,6 +470,10 @@ function btPlace(snap) {
        starboard (+sx) is (-cos h, -sin h) — the compass-to-local map, west-positive x */
     s.tx = ox - (s.sx * Math.cos(h) + s.sz * Math.sin(h));
     s.tz = oz - s.sx * Math.sin(h) + s.sz * Math.cos(h);
+    /* r417: A FLEET OUT OF ITS STATION. A day may say its fleet was scattered (`scat`, metres): each ship stands that far at most off
+       her place in the formation, by a fixed draw per ship. After the fireships the Armada had cut its cables in the dark. */
+    const sc = BT.curDay && BT.curDay.scat, k = BT.ships.indexOf(s);
+    if (sc && s.side === 0) { s.tx += sc * (2 * btHash(k * 2.1) - 1); s.tz += sc * (2 * btHash(k * 7.3 + 1) - 1); }
     /* ── THE WORLD CONSTRAINS THE STATION ───────────────────────────────────────────────
        A formation is a drawing; a shore is a fact. Where the drawn station falls on dry
        land — a wing of the line overlapping a headland the record's own strait puts there —
@@ -492,7 +500,8 @@ function btPlace(snap) {
       if (!clear()) { s.tx = x0; s.tz = z0; }
     }
     set.push({ s, h: lies });
-    if (snap) { s.x = s.tx; s.z = s.tz; s.hd = lies; s.spd = s.thru = BT.way * Math.max(0, Math.cos(s.hd - h)); }
+    /* r417: she starts at the speed through the water that keeps her on station: the fleet's way less the stream, along her head */
+    if (snap) { s.x = s.tx; s.z = s.tz; s.hd = lies; s.spd = s.thru = Math.max(0, -Math.sin(s.hd) * (BT.wayX + Math.sin(BT.curTo) * BT.curMs) + Math.cos(s.hd) * (BT.wayZ - Math.cos(BT.curTo) * BT.curMs)); }
   });
 }
 
@@ -904,6 +913,8 @@ function btFrame(now, dt) {
     if (action && Math.random() < dt * 1.9) btPuff(s.x, s.z, s.hd, s.loa);
   });
 
+  btStepFire(dt, strX, strZ, windTo);
+
   /* r398: every hull's wake, nearest first; a ship's way through the water, so one lying to an anchor in a stream has one too */
   const U = BT.sea.material.uniforms;
   const W = BT.ships.filter(s => s.thru > 0.08).sort((a, b) => a.off - b.off).slice(0, BT_WAKES);
@@ -963,6 +974,88 @@ function btFrame(now, dt) {
   BT.renderer.render(BT.scene, BT.cam);
 }
 
+/* ── r417: THE FIRESHIPS ─────────────────────────────────────────────────────────────────────────────────────────────────────
+   A day may carry `fire`: [lon, lat, reach], the centre of a line of eight fireships across the stream, and how far aft of the bow
+   they burn (a share of the length). The battle names their model (`fireShip`) and the record (fireProvenance): eight merchant ships
+   let go on the flood with their main courses and fore courses set and the rudders lashed, "burning furiously in the bows" and then
+   "towards the stern". Each drifts with the stream and a knot of the wind's. The flames and the smoke are drawn from the clock alone
+   (a fixed draw per particle, so a frozen frame is one picture), and each ship's fire is a light on the water (SEA_FRAG, uFire). */
+const BT_FIRE = 8, FIRE_F = 34, FIRE_S = 26;
+function btHash(x) { const v = Math.sin(x * 12.9898 + 78.233) * 43758.5453; return v - Math.floor(v); }
+function btFirePts(n, add) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  g.setAttribute('size', new THREE.BufferAttribute(new Float32Array(n), 1));
+  g.setAttribute('col', new THREE.BufferAttribute(new Float32Array(n * 4), 4));
+  const P = new THREE.Points(g, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending,
+    uniforms: { uPx: { value: 1000 } },
+    vertexShader: `attribute float size; attribute vec4 col; uniform float uPx; varying vec4 vC;
+      void main(){ vC=col; vec4 mv=modelViewMatrix*vec4(position,1.0); gl_PointSize=size*uPx/-mv.z; gl_Position=projectionMatrix*mv; }`,
+    fragmentShader: `varying vec4 vC;
+      void main(){ float r=length(gl_PointCoord-0.5); if(r>0.5) discard;
+        gl_FragColor=vec4(vC.rgb, vC.a*smoothstep(0.5,${add ? '0.0' : '0.15'},r)); }` }));
+  P.frustumCulled = false; P.renderOrder = add ? 12 : 11; BT.scene.add(P);
+  return P;
+}
+function btFire(d) {
+  const F = BT.spec.fireShip && d.fire;
+  if (F && !BT.fire) {
+    const ves = fleetShip(BT.spec, BT.spec.fireShip), proto = window.SHIPS_HULL.buildShip(ves.hull, { fleet: true });
+    window.SHIPS_HULL.castShadows(proto);
+    BT.fire = { ves, ships: [], flame: btFirePts(BT_FIRE * FIRE_F, true), smoke: btFirePts(BT_FIRE * FIRE_S, false) };
+    for (let i = 0; i < BT_FIRE; i++) {
+      const o = i ? proto.clone() : proto, holder = new THREE.Group();
+      o.rotation.y = Math.PI / 2; o.position.y = -(proto.userData.waterlineY || 0);
+      holder.add(o); BT.scene.add(holder); BT.fire.ships.push({ obj: holder, deck: ves.hull.freeboard || 3 });
+    }
+  }
+  if (!BT.fire) return;
+  const on = !!F, U = BT.sea.material.uniforms.uFire.value;
+  BT.fire.on = on; BT.fire.flame.visible = BT.fire.smoke.visible = on;
+  BT.fire.ships.forEach((f, i) => {
+    f.obj.visible = on; U[i].w = 0;
+    if (!on) return;
+    const mLat = 111132, mLon = 111320 * Math.cos(d.lat * Math.PI / 180), cs = BT.curTo, w = 75;
+    const a = (i - (BT_FIRE - 1) / 2) * w, b = (btHash(i * 3.7) - .5) * 120;
+    f.x = -(d.fire[0] - d.lon) * mLon + Math.cos(cs) * a - Math.sin(cs) * b;
+    f.z = (d.fire[1] - d.lat) * mLat + Math.sin(cs) * a + Math.cos(cs) * b;
+    f.hd = (d.w + 180 + 20 + (btHash(i * 5.1) - .5) * 50) * Math.PI / 180;      // rudder lashed, sails set: she falls off before the wind
+    f.reach = d.fire[2] || .5; U[i].w = 1;
+  });
+}
+function btStepFire(dt, strX, strZ, windTo) {
+  const B = BT.fire; if (!B || !B.on) return;
+  const ves = B.ves, L = ves.hull.loa, Bm = ves.hull.beam, wx = -Math.sin(windTo), wz = Math.cos(windTo), U = BT.sea.material.uniforms.uFire.value;
+  const fp = B.flame.geometry.attributes, sp = B.smoke.geometry.attributes, uPx = BT.renderer.domElement.height / (2 * Math.tan(BT.cam.fov * Math.PI / 360));
+  B.flame.material.uniforms.uPx.value = B.smoke.material.uniforms.uPx.value = uPx;
+  B.ships.forEach((f, i) => {
+    f.x += (strX + wx * KN - BT.wayX) * dt; f.z += (strZ + wz * KN - BT.wayZ) * dt;
+    const o = f.obj, off = Math.hypot(f.x - BT.cam.position.x, f.z - BT.cam.position.z);
+    o.position.set(f.x, 0, f.z); o.rotation.set(0, -f.hd, 0);
+    o.position.y = SHIPS_SEA.rideWater(o, f.x, f.z, -f.hd, 'z', L, BT.t, BT.waves, Bm, ves.hull.draught, BT.over, off, BT.mesh).y;
+    const ax = -Math.sin(f.hd), az = Math.cos(f.hd), y0 = o.position.y + f.deck + 1;
+    const at = (u, v) => [f.x + ax * u * L - az * v * Bm, f.z + az * u * L + ax * v * Bm];
+    U[i].set(f.x + ax * L * (.5 - f.reach / 2), y0 + 6, f.z + az * L * (.5 - f.reach / 2), 1);
+    for (let j = 0; j < FIRE_F; j++) {                  // a flame: up from the deck in a second or two, leaning down the wind
+      const k = i * FIRE_F + j, r1 = btHash(k), r2 = btHash(k + .31), r3 = btHash(k + .57), r4 = btHash(k + .83);
+      const ph = (BT.t / (1.2 + r1) + r2) % 1, [x, z] = at(.5 - r3 * f.reach, (r4 - .5) * .8), hgt = ph * (10 + 14 * r1);
+      fp.position.setXYZ(k, x + wx * hgt * .4, y0 + hgt, z + wz * hgt * .4);
+      fp.size.setX(k, (6 + 8 * r2) * (1 - .55 * ph));
+      fp.col.setXYZW(k, 1, .82 - .5 * ph, .45 - .4 * ph, Math.sin(Math.PI * Math.min(1, ph * 1.3)) * .8);
+    }
+    for (let j = 0; j < FIRE_S; j++) {                  // the smoke: it rises off the flames and goes away down the wind, lit from under
+      const k = i * FIRE_S + j, r1 = btHash(k + 9.1), r2 = btHash(k + 9.4), r3 = btHash(k + 9.7);
+      const life = 16 + 10 * r1, ph = (BT.t / life + r2) % 1, up = 14 + ph * 110, run = ph * life * (1.2 + BT.force * .9);
+      const [x, z] = at(.5 - r3 * f.reach, 0), lit = Math.exp(-up / 28) * .9;
+      sp.position.setXYZ(k, x + wx * run, y0 + up, z + wz * run);
+      sp.size.setX(k, 12 + ph * 75);
+      sp.col.setXYZW(k, .05 + lit, .045 + lit * .42, .04 + lit * .12, Math.min(1, ph * 8) * (1 - ph) * .85);
+    }
+  });
+  [fp, sp].forEach(a => { a.position.needsUpdate = a.size.needsUpdate = a.col.needsUpdate = true; });
+}
+
 function btPuff(x, z, hd, loa) {
   const s = BT.sp.find(p => p.life < 0);
   if (!s) return;
@@ -998,4 +1091,4 @@ function btStepSmoke(dt, windTo) {
 }
 
 addEventListener('resize', btResize);
-window.SHIPS_BT = { btRides, btCanvas, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };
+window.SHIPS_BT = { btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };

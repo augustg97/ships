@@ -10,12 +10,12 @@ const cx=src.getContext('2d',{willReadFrequently:true});
 const img=cx.getImageData(0,0,cw,chh).data;
 const depth=new Float32Array(NAV_W*NAV_H);
 for(let y=0;y<NAV_H;y++){
-const sy=Math.min(chh-1,Math.floor((y+.5) / NAV_H*chh));
+const sy=Math.min(chh-1,Math.floor((y+.5)/ NAV_H*chh));
 for(let x=0;x<NAV_W;x++){
-const sx=Math.min(cw-1,Math.floor((x+.5) / NAV_W*cw));
+const sx=Math.min(cw-1,Math.floor((x+.5)/ NAV_W*cw));
 const i=(sy*cw+sx)*4;
 const u16=img[i]*256+img[i+1];
-depth[y*NAV_W+x]=u16 / 65535*20000-11000;
+depth[y*NAV_W+x]=u16/65535*20000-11000;
 }
 }
 NAV.depth=depth;
@@ -41,34 +41,34 @@ const d=cx.getImageData(0,0,img.width,img.height).data;
 const u=new Float32Array(NAV_W*NAV_H),v=new Float32Array(NAV_W*NAV_H);
 const ice=new Float32Array(NAV_W*NAV_H);
 for(let y=0;y<NAV_H;y++){
-const sy=Math.min(img.height-1,Math.floor((y+.5) / NAV_H*img.height));
+const sy=Math.min(img.height-1,Math.floor((y+.5)/ NAV_H*img.height));
 for(let x=0;x<NAV_W;x++){
-const sx=Math.min(img.width-1,Math.floor((x+.5) / NAV_W*img.width));
+const sx=Math.min(img.width-1,Math.floor((x+.5)/ NAV_W*img.width));
 const i=(sy*img.width+sx)*4;
 const k=y*NAV_W+x;
-u[k]=(d[i] / 255-.5019608)*2*25;
-v[k]=(d[i+1] / 255-.5019608)*2*25;
-ice[k]=d[i+2] / 255*100;
+u[k]=(d[i]/255-.5019608)*2*25;
+v[k]=(d[i+1]/255-.5019608)*2*25;
+ice[k]=d[i+2]/255*100;
 }
 }
 const out={u,v,ice};
 _windCache.set(m,out);
 return out;
 }
-const D2R=Math.PI / 180;
-function cellLat(y){return 90-(y+.5) / NAV_H*180;}
-function cellLon(x){return-180+(x+.5) / NAV_W*360;}
+const D2R=Math.PI/180;
+function cellLat(y){return 90-(y+.5)/ NAV_H*180;}
+function cellLon(x){return-180+(x+.5)/ NAV_W*360;}
 function haversineNm(lat1,lon1,lat2,lon2){
 const p1=lat1*D2R,p2=lat2*D2R;
 const dp=(lat2-lat1)*D2R,dl=(lon2-lon1)*D2R;
-const a=Math.sin(dp / 2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl / 2)**2;
+const a=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
 return 2*R_EARTH_NM*Math.asin(Math.min(1,Math.sqrt(a)));
 }
 function bearingDeg(lat1,lon1,lat2,lon2){
 const p1=lat1*D2R,p2=lat2*D2R,dl=(lon2-lon1)*D2R;
 const y=Math.sin(dl)*Math.cos(p2);
 const x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl);
-return(Math.atan2(y,x) / D2R+360)%360;
+return(Math.atan2(y,x)/ D2R+360)%360;
 }
 function compilePolar(polar){
 const STEP=1;
@@ -80,13 +80,13 @@ let lo=keys[0],hi=keys[keys.length-1];
 for(let i=1;i<keys.length;i++){
 if(a<=keys[i]){lo=keys[i-1];hi=keys[i];break;}
 }
-const f=hi===lo?0:(a-lo) / (hi-lo);
+const f=hi===lo?0:(a-lo)/(hi-lo);
 spd[a]=polar.curve[lo]*(1-f)+polar.curve[hi]*f;
 }
 let head=null;
 if(polar.floor){
 head=new Float32Array(n);
-for(let a=0;a<91;a++)head[a]=Math.cos(a*Math.PI / 180);
+for(let a=0;a<91;a++)head[a]=Math.cos(a*Math.PI/180);
 }
 return{spd,beatLight:polar.beatLight,beatHard:polar.beatHard,
 isEngine:polar.beatLight===0,STEP,
@@ -94,7 +94,7 @@ floorKn:polar.floor?polar.floor.kn:0,
 floorLoss:polar.floor?polar.floor.lossKnPerMs:0,head};
 }
 function polarBeat(P,twsMs){
-let hard=(twsMs-5.0) / 6.0;
+let hard=(twsMs-5.0)/6.0;
 hard=hard<0?0:(hard>1?1:hard);
 return P.beatLight+(P.beatHard-P.beatLight)*hard;
 }
@@ -106,7 +106,7 @@ if(P.isEngine)return base;
 let sail=0;
 const beat=polarBeat(P,twsMs);
 if(twa>=beat){
-const s=Math.sqrt((twsMs>.4?twsMs:.4) / 8.0);
+const s=Math.sqrt((twsMs>.4?twsMs:.4)/8.0);
 sail=base*(s>1.55?1.55:s);
 }
 if(!P.floorKn)return sail;
@@ -163,7 +163,7 @@ const[dx,dy]=NEIGH[n];
 const ny=y+dy;
 if(ny<0||ny>=NAV_H){dist[y*16+n]=-1;continue;}
 const nlat=cellLat(ny);
-const dlon=dx*(360 / NAV_W);
+const dlon=dx*(360/ NAV_W);
 dist[y*16+n]=haversineNm(lat,0,nlat,dlon);
 brg[y*16+n]=bearingDeg(lat,0,nlat,dlon);
 }
@@ -186,8 +186,8 @@ if(d>-draught)return false;
 if(wind.ice[k]>15)return false;
 return true;
 };
-let sx=Math.round((lon0+180) / 360*NAV_W-.5);
-let sy=Math.round((90-lat0) / 180*NAV_H-.5);
+let sx=Math.round((lon0+180)/360*NAV_W-.5);
+let sy=Math.round((90-lat0)/180*NAV_H-.5);
 sx=((sx%NAV_W)+NAV_W)%NAV_W;
 sy=Math.max(0,Math.min(NAV_H-1,sy));
 let seed=-1;
@@ -213,7 +213,7 @@ if(key>cost[k])continue;
 done[k]=1;
 expanded++;
 if(key>9600)continue;
-const y=(k / NAV_W)|0,x=k-y*NAV_W;
+const y=(k/ NAV_W)|0,x=k-y*NAV_W;
 const erow=y*16;
 for(let n=0;n<16;n++){
 const dy=NEIGH[n][1],dx=NEIGH[n][0];
@@ -233,7 +233,7 @@ const windFrom=(Math.atan2(-wu,-wv)*57.29577951308232+360)%360;
 const twa=Math.abs(((windFrom-brg+540)%360)-180);
 const stw=polarSpeed(polar,tws,twa);
 if(stw<=.05)continue;
-const nc=key+distNm / stw;
+const nc=key+distNm/ stw;
 if(nc<cost[nk]){cost[nk]=nc;heap.push(nc,nk);}
 }
 }
@@ -246,7 +246,7 @@ for(let i=0;i<NAV_W*NAV_H;i++){
 const c=cost[i];
 if(!isFinite(c)){px[i*4+3]=255;continue;}
 reached++;
-const q=Math.max(0,Math.min(65535,Math.round(c / 9600*65535)));
+const q=Math.max(0,Math.min(65535,Math.round(c/9600*65535)));
 px[i*4]=q>>8;
 px[i*4+1]=q&0xFF;
 px[i*4+2]=255;
@@ -277,12 +277,12 @@ S.layers.reach=1;
 const box=document.getElementById('lyReach');
 if(box)box.checked=true;
 const ms=performance.now()-t0;
-const pct=(reached / (NAV_W*NAV_H)*100);
+const pct=(reached/(NAV_W*NAV_H)*100);
 return{vessel:v,reached,pct,ms};
 }
 function passageHours(cost,lon,lat){
-const x=((Math.round((lon+180) / 360*NAV_W-.5)%NAV_W)+NAV_W)%NAV_W;
-const y=Math.max(0,Math.min(NAV_H-1,Math.round((90-lat) / 180*NAV_H-.5)));
+const x=((Math.round((lon+180)/360*NAV_W-.5)%NAV_W)+NAV_W)%NAV_W;
+const y=Math.max(0,Math.min(NAV_H-1,Math.round((90-lat)/180*NAV_H-.5)));
 let best=Infinity;
 for(let dy=-2;dy<=2;dy++){
 for(let dx=-2;dx<=2;dx++){
@@ -296,9 +296,9 @@ return best;
 }
 function seaDepthAt(lon,lat){
 if(!buildNavGrid())return-4000;
-let x=Math.floor(((lon+180)%360) / 360*NAV_W);
+let x=Math.floor(((lon+180)%360)/360*NAV_W);
 if(x<0)x+=NAV_W;
-const y=Math.floor((90-lat) / 180*NAV_H);
+const y=Math.floor((90-lat)/180*NAV_H);
 if(y<0||y>=NAV_H)return-4000;
 return NAV.depth[y*NAV_W+Math.min(NAV_W-1,x)];
 }
@@ -343,18 +343,18 @@ const elev=new Int16Array(cw*ch);
 for(let k=0;k<elev.length;k++){
 const i=k*4;
 elev[k]=Math.max(-32768,Math.min(32767,
-Math.round((img[i]*256+img[i+1]) / 65535*20000-11000)));
+Math.round((img[i]*256+img[i+1])/65535*20000-11000)));
 }
 FINE.elev=elev;FINE.w=cw;FINE.h=ch;FINE.level=level;FINE.ready=true;
 }
 function fineIsWater(lon,lat){
 if(!FINE.ready)return true;
-const x=Math.min(FINE.w-1,Math.floor((((lon+180)%360)+360)%360 / 360*FINE.w));
-const y=Math.max(0,Math.min(FINE.h-1,Math.floor((90-lat) / 180*FINE.h)));
+const x=Math.min(FINE.w-1,Math.floor((((lon+180)%360)+360)%360/360*FINE.w));
+const y=Math.max(0,Math.min(FINE.h-1,Math.floor((90-lat)/180*FINE.h)));
 return FINE.elev[y*FINE.w+x]<FINE.datum+SHOAL_M;
 }
 function setSeaLevel(m,year){
-const v=Math.round((m||0) / 5)*5;
+const v=Math.round((m||0)/5)*5;
 const y=year===undefined?FINE.year:year;
 const sig=v+'|'+CARVED.map(c=>(c.from===undefined||y>=c.from)?1:0).join('');
 if(sig===FINE.sig)return false;
@@ -373,7 +373,7 @@ MASK.level=pick.level;
 MASK_W=2048;MASK_H=1024;
 MASK.w=MASK_W;MASK.h=MASK_H;
 const N=MASK_W*MASK_H;
-const fx=FINE.w / MASK_W,fy=FINE.h / MASK_H;
+const fx=FINE.w/ MASK_W,fy=FINE.h/ MASK_H;
 const water=new Uint8Array(N);
 for(let y=0;y<MASK_H;y++){
 const y0=Math.floor(y*fy),y1=Math.min(FINE.h,Math.ceil((y+1)*fy));
@@ -392,10 +392,10 @@ if(c.from!==undefined&&FINE.year<c.from)continue;
 for(let s2=0;s2<c.line.length-1;s2++){
 const a=maskCell(c.line[s2][0],c.line[s2][1]);
 const b=maskCell(c.line[s2+1][0],c.line[s2+1][1]);
-const ay=(a / MASK_W)|0,ax=a%MASK_W,by=(b / MASK_W)|0,bx=b%MASK_W;
+const ay=(a/ MASK_W)|0,ax=a%MASK_W,by=(b/ MASK_W)|0,bx=b%MASK_W;
 const n=Math.max(Math.abs(by-ay),Math.abs(bx-ax))*3+1;
 for(let i=0;i<=n;i++){
-const f=i / n;
+const f=i/ n;
 const y=Math.round(ay+(by-ay)*f),x=Math.round(ax+(bx-ax)*f);
 for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
 const yy=Math.max(0,Math.min(MASK_H-1,y+dy)),xx=(x+dx+MASK_W)%MASK_W;
@@ -410,7 +410,7 @@ let qh=0,qt=0;
 const seed=maskCell(-150,10);
 ocean[seed]=1;q[qt++]=seed;
 while(qh<qt){
-const k=q[qh++],y=(k / MASK_W)|0,x=k%MASK_W;
+const k=q[qh++],y=(k/ MASK_W)|0,x=k%MASK_W;
 for(let d=0;d<4;d++){
 const ny=y+(d===0?1:d===1?-1:0);
 const nx=(x+(d===2?1:d===3?-1:0)+MASK_W)%MASK_W;
@@ -425,7 +425,7 @@ for(let k=0;k<N;k++)if(!ocean[k]){coast[k]=0;q[qt++]=k;}
 while(qh<qt){
 const k=q[qh++],c=coast[k];
 if(c>=6)continue;
-const y=(k / MASK_W)|0,x=k%MASK_W;
+const y=(k/ MASK_W)|0,x=k%MASK_W;
 for(let d=0;d<4;d++){
 const ny=y+(d===0?1:d===1?-1:0);
 const nx=(x+(d===2?1:d===3?-1:0)+MASK_W)%MASK_W;
@@ -439,13 +439,13 @@ if(MASK.cache&&FINE.sig)MASK.cache.set(FINE.sig,{ocean,coast});
 return true;
 }
 function maskCell(lon,lat){
-const x=Math.min(MASK_W-1,Math.floor((((lon+180)%360)+360)%360 / 360*MASK_W));
-const y=Math.max(0,Math.min(MASK_H-1,Math.floor((90-lat) / 180*MASK_H)));
+const x=Math.min(MASK_W-1,Math.floor((((lon+180)%360)+360)%360/360*MASK_W));
+const y=Math.max(0,Math.min(MASK_H-1,Math.floor((90-lat)/180*MASK_H)));
 return y*MASK_W+x;
 }
 function cellLonLat(k){
-const y=(k / MASK_W)|0,x=k%MASK_W;
-return{lon:(x+.5) / MASK_W*360-180,lat:90-(y+.5) / MASK_H*180};
+const y=(k/ MASK_W)|0,x=k%MASK_W;
+return{lon:(x+.5)/ MASK_W*360-180,lat:90-(y+.5)/ MASK_H*180};
 }
 function isOcean(lon,lat){
 if(!buildMask())return true;
@@ -457,7 +457,7 @@ return!!MASK.ocean[maskCell(lon,lat)];
 }
 function snapToOcean(k,maxR){
 if(MASK.ocean[k])return k;
-const y0=(k / MASK_W)|0,x0=k%MASK_W;
+const y0=(k/ MASK_W)|0,x0=k%MASK_W;
 for(let r=1;r<=(maxR||40);r++){
 for(let dy=-r;dy<=r;dy++){
 for(let dx=-r;dx<=r;dx++){
@@ -505,7 +505,7 @@ i=s;
 }
 return top;
 }
-const CELL_NM=180 / MASK_H*60;
+const CELL_NM=180/ MASK_H*60;
 function seaPath(lon0,lat0,lon1,lat1){
 if(!buildMask())return null;
 const a=snapToOcean(maskCell(lon0,lat0)),b=snapToOcean(maskCell(lon1,lat1));
@@ -517,16 +517,16 @@ _AS.g=new Float32Array(N);_AS.from=new Int32Array(N);
 _AS.stamp=new Int32Array(N);_AS.hk=new Float32Array(1<<16);_AS.hv=new Int32Array(1<<16);
 }
 const run=++_AS.run;
-const by=(b / MASK_W)|0,bx=b%MASK_W;
+const by=(b/ MASK_W)|0,bx=b%MASK_W;
 const h=(y,x)=>{
 const dy=Math.abs(y-by);
-let dx=Math.abs(x-bx);if(dx>MASK_W / 2)dx=MASK_W-dx;
-const kx=Math.cos((90-(y+.5) / MASK_H*180)*Math.PI / 180);
+let dx=Math.abs(x-bx);if(dx>MASK_W/2)dx=MASK_W-dx;
+const kx=Math.cos((90-(y+.5)/ MASK_H*180)*Math.PI/180);
 return Math.hypot(dy,dx*kx);
 };
 _AS.hn=0;
 _AS.g[a]=0;_AS.stamp[a]=run;_AS.from[a]=-1;
-heapPush(h((a / MASK_W)|0,a%MASK_W),a);
+heapPush(h((a/ MASK_W)|0,a%MASK_W),a);
 const closed=new Set();
 let guard=0;
 while(_AS.hn>0&&guard++<4000000){
@@ -534,8 +534,8 @@ const cur=heapPop();
 if(closed.has(cur))continue;
 closed.add(cur);
 if(cur===b)break;
-const cy=(cur / MASK_W)|0,cxx=cur%MASK_W;
-const kx=Math.cos((90-(cy+.5) / MASK_H*180)*Math.PI / 180);
+const cy=(cur/ MASK_W)|0,cxx=cur%MASK_W;
+const kx=Math.cos((90-(cy+.5)/ MASK_H*180)*Math.PI/180);
 for(let dy=-1;dy<=1;dy++){
 const ny=cy+dy;if(ny<0||ny>=MASK_H)continue;
 for(let dx=-1;dx<=1;dx++){
@@ -573,7 +573,7 @@ return refineAgainstFine(pts);
 function refineAgainstFine(ptsIn){
 if(!FINE.ready||ptsIn.length<2)return ptsIn;
 const toV=(lon,lat)=>{
-const p=lat*Math.PI / 180,l=lon*Math.PI / 180;
+const p=lat*Math.PI/180,l=lon*Math.PI/180;
 return[Math.cos(p)*Math.sin(l),Math.sin(p),Math.cos(p)*Math.cos(l)];
 };
 const pts=[];
@@ -581,20 +581,20 @@ for(let i=0;i<ptsIn.length-1;i++){
 const a=ptsIn[i],b=ptsIn[i+1];
 const va=toV(a.lon,a.lat),vb=toV(b.lon,b.lat);
 const dot=Math.max(-1,Math.min(1,va[0]*vb[0]+va[1]*vb[1]+va[2]*vb[2]));
-const ang=Math.acos(dot),degs=ang*180 / Math.PI;
-const n=Math.max(1,Math.ceil(degs / .045));
+const ang=Math.acos(dot),degs=ang*180/ Math.PI;
+const n=Math.max(1,Math.ceil(degs/.045));
 const sn=Math.sin(ang);
 for(let k=0;k<n;k++){
-const f=k / n;
+const f=k/ n;
 let x,y,z;
 if(sn<1e-9){x=va[0];y=va[1];z=va[2];}
 else{
-const wa=Math.sin((1-f)*ang) / sn,wb=Math.sin(f*ang) / sn;
+const wa=Math.sin((1-f)*ang)/ sn,wb=Math.sin(f*ang)/ sn;
 x=va[0]*wa+vb[0]*wb;y=va[1]*wa+vb[1]*wb;z=va[2]*wa+vb[2]*wb;
 }
 const r=Math.hypot(x,y,z);
-pts.push({lon:Math.atan2(x,z)*180 / Math.PI,
-lat:Math.asin(y / r)*180 / Math.PI});
+pts.push({lon:Math.atan2(x,z)*180/ Math.PI,
+lat:Math.asin(y/ r)*180/ Math.PI});
 }
 }
 pts.push(ptsIn[ptsIn.length-1]);
@@ -603,14 +603,14 @@ for(let i=0;i<pts.length;i++){
 const p=pts[i];
 if(fineIsWater(p.lon,p.lat)){out.push(p);continue;}
 const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];
-const cl=Math.max(.08,Math.cos(p.lat*Math.PI / 180));
+const cl=Math.max(.08,Math.cos(p.lat*Math.PI/180));
 let bx=(b.lon-a.lon)*cl,by=b.lat-a.lat;
-const bl=Math.hypot(bx,by)||1;bx /=bl;by /=bl;
+const bl=Math.hypot(bx,by)||1;bx/=bl;by/=bl;
 let best=null;
 for(let d=1;d<=14&&!best;d++){
 for(const side of[1,-1]){
 const off=d*.05*side;
-const nlon=p.lon+(-by*off) / cl,nlat=p.lat+(bx*off);
+const nlon=p.lon+(-by*off)/ cl,nlat=p.lat+(bx*off);
 if(fineIsWater(nlon,nlat)){best={lon:nlon,lat:nlat};break;}
 }
 }
@@ -640,14 +640,14 @@ if(!moved)break;
 }
 const clear=gcWet;
 const brgOf=(A,B)=>{
-const dl=(B.lon-A.lon)*Math.PI / 180,l1=A.lat*Math.PI / 180,l2=B.lat*Math.PI / 180;
+const dl=(B.lon-A.lon)*Math.PI/180,l1=A.lat*Math.PI/180,l2=B.lat*Math.PI/180;
 return Math.atan2(Math.sin(dl)*Math.cos(l2),
 Math.cos(l1)*Math.sin(l2)-Math.sin(l1)*Math.cos(l2)*Math.cos(dl));
 };
 for(let sweep=0;sweep<6;sweep++){
 let cut=0;
 for(let i=1;i<cur.length-1;){
-let d=Math.abs((brgOf(cur[i],cur[i+1])-brgOf(cur[i-1],cur[i]))*180 / Math.PI);
+let d=Math.abs((brgOf(cur[i],cur[i+1])-brgOf(cur[i-1],cur[i]))*180/ Math.PI);
 if(d>180)d=360-d;
 if(d>45&&clear(cur[i-1],cur[i+1])){cur.splice(i,1);cut++;}
 else i++;
@@ -659,34 +659,34 @@ return cur;
 function segmentClear(ka,kb){
 const A=cellLonLat(ka),B=cellLonLat(kb);
 const toV=(lon,lat)=>{
-const p=lat*Math.PI / 180,l=lon*Math.PI / 180;
+const p=lat*Math.PI/180,l=lon*Math.PI/180;
 return[Math.cos(p)*Math.sin(l),Math.sin(p),Math.cos(p)*Math.cos(l)];
 };
 const va=toV(A.lon,A.lat),vb=toV(B.lon,B.lat);
 const dot=Math.max(-1,Math.min(1,va[0]*vb[0]+va[1]*vb[1]+va[2]*vb[2]));
 const ang=Math.acos(dot);
-const degs=ang*180 / Math.PI;
+const degs=ang*180/ Math.PI;
 if(degs>42)return false;
-const n=Math.max(2,Math.ceil(degs*MASK_H / 180*4));
+const n=Math.max(2,Math.ceil(degs*MASK_H/180*4));
 const s=Math.sin(ang);
 let prev=ka;
 for(let i=1;i<=n;i++){
-const f=i / n;
+const f=i/ n;
 let x,y,z;
 if(s<1e-9){x=va[0];y=va[1];z=va[2];}
 else{
-const wa=Math.sin((1-f)*ang) / s,wb=Math.sin(f*ang) / s;
+const wa=Math.sin((1-f)*ang)/ s,wb=Math.sin(f*ang)/ s;
 x=va[0]*wa+vb[0]*wb;y=va[1]*wa+vb[1]*wb;z=va[2]*wa+vb[2]*wb;
 }
 const r=Math.hypot(x,y,z);
-const lat=Math.asin(y / r)*180 / Math.PI;
-const lon=Math.atan2(x,z)*180 / Math.PI;
+const lat=Math.asin(y/ r)*180/ Math.PI;
+const lon=Math.atan2(x,z)*180/ Math.PI;
 const k=maskCell(lon,lat);
 if(k===prev)continue;
 if(!MASK.ocean[k])return false;
-const py=(prev / MASK_W)|0,px=prev%MASK_W;
-const cy=(k / MASK_W)|0,cx=k%MASK_W;
-let dxs=cx-px;if(dxs>MASK_W / 2)dxs-=MASK_W;else if(dxs<-MASK_W / 2)dxs+=MASK_W;
+const py=(prev/ MASK_W)|0,px=prev%MASK_W;
+const cy=(k/ MASK_W)|0,cx=k%MASK_W;
+let dxs=cx-px;if(dxs>MASK_W/2)dxs-=MASK_W;else if(dxs<-MASK_W/2)dxs+=MASK_W;
 if(cy!==py&&dxs!==0){
 if(!MASK.ocean[py*MASK_W+cx]||!MASK.ocean[cy*MASK_W+px])return false;
 }
@@ -698,27 +698,27 @@ function windAt(lon,lat,monthIndex){
 const m=((Math.floor(monthIndex)%12)+12)%12;
 const w=_windCache.get(m);
 if(!w){sampleWind(m);return null;}
-let x=Math.floor(((lon+180)%360+360)%360 / 360*NAV_W);
-const y=Math.max(0,Math.min(NAV_H-1,Math.floor((90-lat) / 180*NAV_H)));
+let x=Math.floor(((lon+180)%360+360)%360/360*NAV_W);
+const y=Math.max(0,Math.min(NAV_H-1,Math.floor((90-lat)/180*NAV_H)));
 const k=y*NAV_W+Math.min(NAV_W-1,x);
 return{u:w.u[k],v:w.v[k],speed:Math.hypot(w.u[k],w.v[k]),ice:w.ice[k]};
 }
-const R2D=180 / Math.PI,EARTH_KM=6371;
+const R2D=180/ Math.PI,EARTH_KM=6371;
 function toVec(lon,lat){
 const p=lat*D2R,l=lon*D2R;
 return[Math.cos(p)*Math.sin(l),Math.sin(p),Math.cos(p)*Math.cos(l)];
 }
 function toLL(v){
 const n=Math.hypot(v[0],v[1],v[2])||1;
-return{lon:Math.atan2(v[0] / n,v[2] / n)*R2D,
-lat:Math.asin(Math.max(-1,Math.min(1,v[1] / n)))*R2D};
+return{lon:Math.atan2(v[0]/ n,v[2]/ n)*R2D,
+lat:Math.asin(Math.max(-1,Math.min(1,v[1]/ n)))*R2D};
 }
 function gcSlerp(A,B,f){
 const a=toVec(A.lon,A.lat),b=toVec(B.lon,B.lat);
 const d=Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2]));
 const t=Math.acos(d);
 if(t<1e-7)return{lon:A.lon,lat:A.lat};
-const s=Math.sin(t),w0=Math.sin((1-f)*t) / s,w1=Math.sin(f*t) / s;
+const s=Math.sin(t),w0=Math.sin((1-f)*t)/ s,w1=Math.sin(f*t)/ s;
 return toLL([a[0]*w0+b[0]*w1,a[1]*w0+b[1]*w1,a[2]*w0+b[2]*w1]);
 }
 function gcKm(A,B){
@@ -730,7 +730,7 @@ function gcWet(A,B){
 const km=gcKm(A,B);
 const n=Math.max(2,Math.ceil(km));
 for(let i=1;i<n;i++){
-const p=gcSlerp(A,B,i / n);
+const p=gcSlerp(A,B,i/ n);
 if(!fineIsWater(p.lon,p.lat))return false;
 }
 return true;
@@ -749,7 +749,7 @@ let acc=0;
 for(let j=arr.length-1;j>0;j--){
 const seg=gcKm(arr[j-1],arr[j]);
 if(acc+seg>=d){
-const f=seg>1e-9?(d-acc) / seg:1;
+const f=seg>1e-9?(d-acc)/ seg:1;
 return{pt:gcSlerp(arr[j],arr[j-1],Math.max(0,Math.min(1,f))),cut:arr.length-j};
 }
 acc+=seg;
@@ -761,7 +761,7 @@ let acc=0;
 for(let j=i;j<arr.length-1;j++){
 const seg=gcKm(arr[j],arr[j+1]);
 if(acc+seg>=d){
-const f=seg>1e-9?(d-acc) / seg:1;
+const f=seg>1e-9?(d-acc)/ seg:1;
 return{pt:gcSlerp(arr[j],arr[j+1],Math.max(0,Math.min(1,f))),next:j+1};
 }
 acc+=seg;
@@ -783,10 +783,10 @@ const d=Math.min(60,R*Math.tan(Math.min(84,th*.5)*D2R));
 if(d<.25)break;
 const back=walkBack(out,d),fwd=walkFwd(pts,i,d);
 if(!back||!fwd)continue;
-const n=Math.max(3,Math.round(d*2 / step));
+const n=Math.max(3,Math.round(d*2/ step));
 const arc=[];let ok=true;
 for(let k=0;k<=n;k++){
-const t=k / n;
+const t=k/ n;
 const pt=gcSlerp(gcSlerp(back.pt,B,t),gcSlerp(B,fwd.pt,t),t);
 if(!fineIsWater(pt.lon,pt.lat)){ok=false;break;}
 arc.push(pt);
@@ -809,13 +809,13 @@ const cum=[0];
 for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+gcKm(pts[i-1],pts[i]));
 const total=cum[cum.length-1];
 if(!(total>0))return pts;
-const n=Math.max(2,Math.round(total / stepKm));
+const n=Math.max(2,Math.round(total/ stepKm));
 const out=[];let j=0;
 for(let k=0;k<=n;k++){
-const s=total*k / n;
+const s=total*k/ n;
 while(j<cum.length-2&&cum[j+1]<s)j++;
 const seg=cum[j+1]-cum[j];
-const f=seg>1e-9?(s-cum[j]) / seg:0;
+const f=seg>1e-9?(s-cum[j])/ seg:0;
 out.push(gcSlerp(pts[j],pts[j+1],Math.max(0,Math.min(1,f))));
 }
 return out;
@@ -824,8 +824,8 @@ function nearestWater(p,maxRings){
 const cl=Math.max(.08,Math.cos(p.lat*D2R));
 for(let r=1;r<=(maxRings||40);r++)
 for(let a=0;a<32;a++){
-const th=a*Math.PI / 16,dd=r*.03;
-const lo=p.lon+Math.cos(th)*dd / cl,la=p.lat+Math.sin(th)*dd;
+const th=a*Math.PI/16,dd=r*.03;
+const lo=p.lon+Math.cos(th)*dd/ cl,la=p.lat+Math.sin(th)*dd;
 if(fineIsWater(lo,la))return{lon:lo,lat:la};
 }
 return null;
@@ -843,33 +843,33 @@ function detourPoint(A,B,p){
 const cl=Math.max(.08,Math.cos(p.lat*D2R));
 let dl=B.lon-A.lon;if(dl>180)dl-=360;else if(dl<-180)dl+=360;
 const ex=dl*cl,ey=B.lat-A.lat,L=Math.hypot(ex,ey)||1;
-const px=-ey / L,py=ex / L;
+const px=-ey/ L,py=ex/ L;
 for(let r=1;r<=30;r++){
 const d=r*.04;
 for(const s of[1,-1]){
-const X={lon:p.lon+s*px*d / cl,lat:p.lat+s*py*d};
+const X={lon:p.lon+s*px*d/ cl,lat:p.lat+s*py*d};
 if(fineIsWater(X.lon,X.lat)&&gcWet(A,X)&&gcWet(X,B))return X;
 }
 }
 return null;
 }
 function fineAStar(A,B,marginDeg){
-const W=FINE.w,H=FINE.h,cw=360 / W,chh=180 / H;
-const gx=lon=>Math.floor(((((lon+180)%360)+360)%360) / cw);
-const gy=lat=>Math.max(0,Math.min(H-1,Math.floor((90-lat) / chh)));
+const W=FINE.w,H=FINE.h,cw=360/ W,chh=180/ H;
+const gx=lon=>Math.floor(((((lon+180)%360)+360)%360)/ cw);
+const gy=lat=>Math.max(0,Math.min(H-1,Math.floor((90-lat)/ chh)));
 const x0=gx(Math.min(A.lon,B.lon)-marginDeg),x1=gx(Math.max(A.lon,B.lon)+marginDeg);
 if(x1<=x0)return null;
 const y0=gy(Math.max(A.lat,B.lat)+marginDeg),y1=gy(Math.min(A.lat,B.lat)-marginDeg);
 const bw=x1-x0+1,bh=y1-y0+1;
 if(bw<3||bh<3||bw*bh>90000)return null;
 const N=bw*bh,lim=FINE.datum+SHOAL_M;
-const wet=k=>FINE.elev[(y0+((k / bw)|0))*W+(x0+(k%bw))]<lim;
+const wet=k=>FINE.elev[(y0+((k/ bw)|0))*W+(x0+(k%bw))]<lim;
 let sa=(gy(A.lat)-y0)*bw+(gx(A.lon)-x0);
 let sb=(gy(B.lat)-y0)*bw+(gx(B.lon)-x0);
 if(sa<0||sa>=N||sb<0||sb>=N)return null;
 const snap=k=>{
 if(wet(k))return k;
-const ky=(k / bw)|0,kx2=k%bw;
+const ky=(k/ bw)|0,kx2=k%bw;
 for(let r=1;r<Math.max(bw,bh);r++)
 for(let dy=-r;dy<=r;dy++)
 for(let dx=-r;dx<=r;dx++){
@@ -884,7 +884,7 @@ return-1;
 sa=snap(sa);sb=snap(sb);
 if(sa<0||sb<0||sa===sb)return null;
 const kx=Math.max(.05,Math.cos((A.lat+B.lat)*.5*D2R));
-const bx=sb%bw,by=(sb / bw)|0;
+const bx=sb%bw,by=(sb/ bw)|0;
 const g=new Float32Array(N).fill(Infinity),prev=new Int32Array(N).fill(-1);
 const done=new Uint8Array(N);
 const hk=new Float32Array(N+8),hv=new Int32Array(N+8);let hn=0;
@@ -903,7 +903,7 @@ const cur=pop();
 if(done[cur])continue;
 done[cur]=1;
 if(cur===sb)break;
-const cy=(cur / bw)|0,cx=cur%bw;
+const cy=(cur/ bw)|0,cx=cur%bw;
 for(let dy=-1;dy<=1;dy++){
 const ny=cy+dy;if(ny<0||ny>=bh)continue;
 for(let dx=-1;dx<=1;dx++){
@@ -923,7 +923,7 @@ const cells=[];
 for(let k=sb;k>=0;k=prev[k]){cells.push(k);if(k===sa)break;}
 cells.reverse();
 const pt=k=>({lon:(x0+(k%bw)+.5)*cw-180,
-lat:90-(y0+((k / bw)|0)+.5)*chh});
+lat:90-(y0+((k/ bw)|0)+.5)*chh});
 const raw=cells.map(pt),keep=[];
 let i=0;
 while(i<raw.length-1){
@@ -953,9 +953,9 @@ for(let pass=0;pass<4;pass++){
 const out=[cur[0]];let fixed=0;
 for(let i=1;i<cur.length;i++){
 const A=cur[i-1],B=cur[i];
-const n=Math.max(2,Math.ceil(gcKm(A,B) / stepKm));
+const n=Math.max(2,Math.ceil(gcKm(A,B)/ stepKm));
 for(let k=1;k<n;k++){
-const p=gcSlerp(A,B,k / n);
+const p=gcSlerp(A,B,k/ n);
 if(!fineIsWater(p.lon,p.lat)){
 FINE.blockedSeen++;
 const fix=detourPoint(A,B,p);
@@ -974,9 +974,9 @@ cur=out;
 if(!fixed)break;
 }
 const blocked=i=>{
-const n=Math.max(2,Math.ceil(gcKm(cur[i-1],cur[i]) / stepKm));
+const n=Math.max(2,Math.ceil(gcKm(cur[i-1],cur[i])/ stepKm));
 for(let k=1;k<n;k++){
-const p=gcSlerp(cur[i-1],cur[i],k / n);
+const p=gcSlerp(cur[i-1],cur[i],k/ n);
 if(!fineIsWater(p.lon,p.lat))return true;
 }
 return false;
@@ -1008,8 +1008,8 @@ return cur;
 }
 function landDist2(lon,lat){
 const W=FINE.w,H=FINE.h,lim=FINE.datum+SHOAL_M;
-const fx=(((lon+180)%360)+360)%360 / 360*W;
-const fy=(90-lat) / 180*H;
+const fx=(((lon+180)%360)+360)%360/360*W;
+const fy=(90-lat)/180*H;
 const x=Math.floor(fx),y=Math.max(0,Math.min(H-1,Math.floor(fy)));
 let best=9;
 for(let dy=-2;dy<=2;dy++){
@@ -1028,7 +1028,7 @@ return best;
 function standOffLand(pts){
 if(!FINE.ready||pts.length<3)return pts;
 const out=pts.map(p=>({lon:p.lon,lat:p.lat}));
-const texDeg=360 / FINE.w,step=.15*texDeg;
+const texDeg=360/ FINE.w,step=.15*texDeg;
 const near=[];
 for(let i=1;i<out.length-1;i++)
 if(fineIsWater(out[i].lon,out[i].lat)&&landDist2(out[i].lon,out[i].lat)<1)
@@ -1046,11 +1046,11 @@ const a=out[i-1],c=out[i+1];
 const cl=Math.max(.08,Math.cos(p.lat*D2R));
 const ex=(((c.lon-a.lon+540)%360)-180)*cl,ey=c.lat-a.lat;
 const L=Math.hypot(ex,ey)||1;
-const px=-ey / L,py=ex / L;
+const px=-ey/ L,py=ex/ L;
 const turn0=turnDeg(a,p,c);
 let best=null,bestD=d0;
 for(const s of[1,-1]){
-const X={lon:p.lon+s*px*step / cl,lat:p.lat+s*py*step};
+const X={lon:p.lon+s*px*step/ cl,lat:p.lat+s*py*step};
 if(!fineIsWater(X.lon,X.lat))continue;
 const dd=landDist2(X.lon,X.lat);
 if(dd<=bestD+1e-6)continue;
