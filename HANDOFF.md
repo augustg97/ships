@@ -33824,3 +33824,70 @@ Sources that failed: the DREAL Hauts-de-France POLMAR sheet, Ifremer's copy of S
 - **Witness, not a baseline:** `calais6near` (6 Aug, 17:00, cd 500): before and after in `wit/calais6near-ba.jpg`.
 - **Not captured:** the other 65 frames. Nothing else reads `btCanvas`, and no other battle has an anchored day with a fleet under sail.
 - Live stamp **1796212690**, read at 04:00 at https://augustg97.github.io/ships/index.html. The live battles.json carries 7 August's new text, and the live battle.js carries btCanvas.
+
+## Round 417 — 2026-12-02 — The fireships are drawn. On 7 August at half past eleven at night, eight ships come down on the anchored Armada in a line across the flood. Each is burning in the bows with her main course and fore course set, and each throws a road of firelight across the water toward the viewer. A new hour, half past midnight on 8 August, shows them an hour later. They burn in Calais Roads where the Armada had lain, the English are still at anchor to the west, and the Armada is scattered under sail to the north-east, running before the wind and the flood. Until this round the Action had no fireships. The 7 August frame drew the Armada at anchor at the hour the record has eight ships burning down on it.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r416's items 1 and 2. It opened at 04:11 with 3.0 GB free and a load of 2.5.
+
+**ITEM 1, FIRST PAINT** (`build/minify.py`). The minifier kept a space on both sides of every `/`. It now keeps one only where removing it would join two characters into a comment (`//`, `/*`, `*/`), or where a letter after a regex literal would be read as its flags (`/x/ in`). A flag is never a digit, so `x / 2` is now published as `x/2`. Proof (`build/staging/r417/ast_src.js`, `cmp/`, `ast/`): all 34 shipped JS files (web/js and Research) parse to the same acorn tree under the new minifier as under r416's. 31 of them also parse to the same tree as their source. The other three (app, battle, hull) already differed from their source under r416's minifier, because the line pass strips leading whitespace inside template-literal shaders. That is the same tree either way. The saving is about 4.4 KB. This round's fireships spent about 5.6 KB of it, so **first paint is 715 bytes under budget**.
+
+**ITEM 2, THE FIRESHIPS.**
+- **The record.** Howard's Relation (Laughton I, p. 15): "caused eight ships to be fired and let drive amongst the Spanish fleet; whereupon they were forced to let slip or cut cables at half and to set sail". Medina Sidonia's diary (CSP Spain iv, no. 402, pp. 401–402): "eight vessels with sails set, which were drifting with the current directly towards our flagship". The purser Calderon (the same volume, no. 439, p. 443): "burning furiously in the bows, with the mainsails and foresails set, and the rudders lashed. They continued to burn towards the stern until the day was well advanced." The allowance for the ships burned (Laughton II, pp. 287–288) lists eight ships of 90 to 200 tons, valued together at £5,111 10s. All of this is in `fireProvenance`.
+- **The data** (`battles.json`, armada). `fireShip: english-merchantman`. A day may carry `fire: [lon, lat, reach]`.
+  - 7 Aug: the line's centre is 700 m up the stream from the anchorage.
+  - New day 9 (8 Aug, 00:30): the line's centre is over the anchorage itself, one hour of a 2.4 kn flood later. The Armada stands at 1.90, 51.005 with `scat: 420` and makes 4 kn over the ground. The English are at anchor (`anc: [1]`) 3.3 km to the west.
+  - The tide script gives that hour 3.15 m above mean level, falling, with the flood at 2.9 kn ENE.
+  - Gravelines is now **day 10**. `frames.json`'s action-gravelines was moved to `day=10`.
+  - The hour's chip says that no source gives 00:30 for any one event.
+- **The engine** (`web/js/battle.js`).
+  - `btFire(d)` builds the fireship model once, the first time a fire day is reached (204 ms on Metal; 0.6 ms on later switches). It places eight clones 75 m apart across the stream, each with a fixed draw along it. Each is headed 20° off dead downwind, with the rudder lashed.
+  - `btStepFire` drifts them with the stream plus a knot of wind.
+  - Flames rise from the bow aft to `reach` of the hull's length: 0.4 on 7 Aug and 0.85 an hour later, from Calderon's "towards the stern".
+  - Smoke goes away down the wind and is lit orange from below. Every particle is a function of `BT.t` and a fixed hash, so a frozen frame is one picture. A step costs 0.16 ms.
+  - `scat` moves each ship of fleet 0 off her station by a fixed draw of up to that many metres.
+- **The light** (`SEA_FRAG`, `uFire[8]`, Action only, under `BT_TIDE`). Each burning ship lights the water by the facet law r401 uses for the sun's glitter, with the light coming from her flames' centre at each pixel's own bearing. The flames' 12 m breadth widens the facet spread, and the light falls off as the square of the range. It is added after the night factor. The constant (3000) is chosen by eye, and the comment and `fireProvenance` both say so.
+- **What it shows.** `build/staging/r417/run3/f7e.png` is 7 Aug from the east at 750 m: the line of eight burning ships coming down on the crescent, a road of firelight from each, and the smoke going away north-east. `run3/f0030e.png` is the new hour.
+
+**A FAULT THE NEW HOUR FOUND, FIXED FOR THE CLASS.** The first audit of day 9 convicted 22 ships with "a ship that leaves her course on her station". The fleet's `way` is over the ground, but btSetDay capped it at the slowest ship's polar speed, which is through the water. With a fair 2.9 kn flood under it, the cap cut the way below the stream, so each ship turned to stem the flood back toward the fireships. btPlace also started every ship at the over-ground way as her through-water speed, so she ran ahead of her station and turned back to it.
+- The cap is now the polar plus the stream's share along the course.
+- A ship now snaps at the through-water speed that keeps her on station.
+- The audit's "a fleet that lies stopped under sail" made the same mistake from the other side: it compared through-water speed with over-ground way. It now subtracts the stream.
+- With no stream, all three reduce to the old expressions. Gravelines (a foul ebb) and Myeongnyang are the days they touch.
+- `wayProvenance` says the 4 kn at 00:30 is an estimate. At the 1 kn that the next day's position gives, every ship would have had to stem the flood.
+
+**AUDIT.** The new rule A-FIRE convicts:
+- a fire day with no `fireShip` or `fireProvenance`;
+- a fire line more than 5 km from the day's position;
+- a btSetDay that does not call btFire, a btFrame that does not call btStepFire, a btStepFire that uses Math.random, or a SEA_FRAG with no uFire.
+
+With the battle open, it also convicts a fire day that does not show and light all eight, a day without fire that shows any, and a fireship on land.
+
+Results:
+- `a1.out` (headed Metal, `#v=ship`, the final tree): **33 hulls, 0 problems**.
+- Planted fault, `a2.out` (r416's battle.js): 2 problems, "A-FIRE fireships not drawn" and "a ship that leaves her course on her station, 8 Aug: 5 ships". The second is the over-ground/through-water fault, which r416's code still has.
+- Live branch, `act4.out` (`#v=action`, days 8 → 10 → 9): 8 lit on day 8, 0 shown and 0 lit on Gravelines, 8 lit on day 9. The fireships stand in 11 to 15 m of water. The only problems are the two known Action-view ones (setLight, the Shipwright's sea).
+
+**RULE 0** (`action-fireships`, 8 Aug 00:30, from the east at 1.8 km). Does this read as a rendered world rather than a chart? Yes. Three facts a viewer can read off it:
+1. Eight burning ships lie in a line off a low dark coast, each with a column of smoke going away down the wind and a bright reflection on the water below her.
+2. The English ships lie at anchor beyond the fireships, under the coast.
+3. The Armada's ships in the foreground are under sail and out of formation, with ragged gaps between them where the crescent stood on the day before.
+
+**NOT DONE.**
+- The fire lights only the water. The hulls, the sails and the smoke of nearby ships take no light from it; that needs a light term in HULL_FRAG and SAIL_FRAG.
+- The fireships' sails are drawn whole, and every sail of the merchantman's rig is set, where Calderon names the main course and fore course.
+- The 23:30 frame (action-night) frames the fireships at its right edge. The legible view of 7 August is from the east (`f7e`), and it is not a baseline.
+
+**FOR r418:**
+1. ⚠ **First paint is 715 bytes under budget.** Make room before anything is added to the first-paint scripts or data. Trailing zeros in numbers (`24.0`) are about 350 bytes. Code that only the Action reads (shore, hulls: about 6.7 KB) could be fetched when the Action opens.
+2. The fire's light on hulls and sails (above).
+3. Myeongnyang's stream (`ck`/`cs`) is still entered by hand with no `streamProvenance` (r415 item 3; r413 item 1).
+4. r412's items 2–4.
+
+**A FAULT THE RATCHET FOUND.** The first capture moved action-salamis by 0.679%, a control with no fireships. The diff showed an orange road of light that ended in a point at the fleet's origin. `new THREE.Vector4()` defaults w to 1, so every unused `uFire` slot was a fire at (0, 0, 0) on every Action day without fireships. The slots now start at w 0 (commit 07223fa0). Every frame from that first capture was discarded and captured again.
+
+**RATCHET RECEIPT (r417, 05:18).** Captured in one process (`build/staging/r417/cap.py`, `rat/`) and scored with r277's offline scorer.
+- **Moved, and accepted with a reason:** action-night 8.130% (mean 2.087): the eight fireships, their smoke and their light on the water; the slider gains a day.
+- **New, and accepted:** action-fireships (00:30 on 8 Aug, from the east).
+- **Controls under the gate:** action-salamis 0.030% (no stream, no fire) and action-gravelines 0.020% (now day 10; a foul ebb, so the new way cap and snap apply).
+- **Not captured:** action-myeongnyang (the other stream day) and the plain `action` frame. Both were in the killed first capture, and the 80-minute clock left no time to capture them again. The other 60 frames were not captured either. The minifier change is AST-identical and :8149 serves web/, so it cannot move a frame; the SEA_FRAG change is Action-only (`BT_TIDE`). **For r418: capture action and action-myeongnyang first.**
+- Live stamp **__STAMP__**, read at __TIME__ at https://augustg97.github.io/ships/index.html.
