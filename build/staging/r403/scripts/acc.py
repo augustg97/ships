@@ -7,6 +7,8 @@ OLD='carried from r401 and predicted there: the water reflects the drawn sky and
 def why(f):
     if f=='sea-sundown': return 'r403: a new frame'
     if f.startswith('ship-') and f in CARRIED: return OLD
+    if f=='aboard-off': return "r403, predicted: the sun is 9 degrees under the horizon, and the low sky toward it takes the twilight's warm glow (dusk() in ATMO); 0.034% of pixels, the horizon band only"
+    if f=='aboard-yamato': return "r403, a correction: the sun is 19 degrees under the horizon and the aureole is no longer drawn round it (beam = dusk x key); until r403 it lit the night sky over Kyushu's hills, 10 levels brighter on the sun's side"
     return WHY
 log=S+'accepted.txt'; done=open(log).read().split() if os.path.exists(log) else []
 only=set(sys.argv[3:])

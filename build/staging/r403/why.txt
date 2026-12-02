@@ -1,0 +1,1 @@
+r403, predicted: the sun's colour by its height and its glow (ATMO sunTint/skyLit/dusk)
