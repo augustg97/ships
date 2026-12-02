@@ -34126,3 +34126,43 @@ Results:
 - **Not captured:** the other 62 frames. The field exists only for a battle with `streamSections`, and the shader's race only under BT_TIDE with a field; the Sea and the Shipwright do not define BT_TIDE. build/minify.py changes docs/ only, which no frame loads.
 - ⚠ battle.js in web/ was edited once while run3 was capturing: btStreamVel was added for the audit and exported. Nothing that draws calls it.
 - Live stamp **1796232283**, read at 09:27 at https://augustg97.github.io/ships/index.html (Pages deploy 46933205418, success). The live Action at the neck loaded on Metal with no page error on the newly minified scripts. btStreamPeak read 8.95 kn and the race is drawn (`build/staging/r422/live-neck.jpg`, looked at).
+
+## Round 423 — 2026-12-02 — At Myeongnyang each ship now drifts with the water she is in. A ship under way is carried by the stream at her own position, and a ship at anchor lies head to it. Until this round every hull rode one stream, the basin's rate at the anchor, set along the record's bearing, while r422's field drew a stream that changes rate and direction across the strait. On 26 October at mid-morning the five Korean ships anchored at the western end of the line, 40 to 150 m off the bank, now lie at 207–228°, parallel to the shore, because the flood there runs along the bank at 19–36° and 1.4–2.3 knots. Until this round they lay at 140°, across the bank, into a stream set toward 320° that the field does not run there.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r422's item 1. It opened at 09:38 with 7.6 GB free and a load of 11.8.
+
+**THE CHANGE** (`web/js/battle.js`).
+- `btStreamHere(x, z)` returns the field's velocity at a point (btStreamVel), or null on a day with no field. Every place a hull reads the stream now reads it at her own position: her drift over the ground and what her helm allows for (btFrame), the heading she lies to at anchor (`btRides(sv)`, in btPlace and btFrame), the water going by her at anchor, which sets her wake (`thru`), her starting speed on a snap (btPlace), and the fireships' drift (btStepFire). Each ship keeps the stream she was read at as `s.strV`.
+- Where `btStreamHere` returns null, each caller keeps its old expression, so a battle without `streamSections` computes exactly what it did. action-night and shipwright are pixel-identical. action-fireships moved 0.016% in the flames, under the gate. The Armada has no field, so this change cannot reach that frame, and the flame difference is not from it.
+
+**MEASURED** (`build/staging/r423/a2.out`, `a4.out`, `ring.py`).
+- On the ebb (day 6, 14:20), the Japanese vanguard's 31 ships stand within 350 m of the anchor. The field under them runs 1.3–2.7 knots against the day's 1.9. After 300 s of simulated time (dt 0.5 s), most of them have moved about 60 m. Seven, in 2.1–2.7 knots of water, have moved 1–6 m: they are on their stations and their oars hold them there. **No ship stands in the neck,** where the field runs 6 knots on the ebb. The record's "oared ships in and near the neck cannot hold their place … and drift back through their own fleet" therefore still cannot happen, because the vanguard's stations are in the basin. That is a station question and is item 1 for r424.
+- The field's direction at the anchor is not the record's set. The anchor runs at ck by construction (r422), but its direction comes from the basin's shape: 341° on the flood against cs 320, and 161° on the ebb against cs 140, both 21° off. The header still names the record's set. Either the set (cs) should be read off the field, or the field's boundary condition should be turned so the anchor runs along cs. That decision depends on where KHOA's 'NW' was measured, which streamProvenance does not say.
+- The bank check (`ring.py`): for ships 0–4 the land lies from about 67° to 180° of each ship, so the bank runs NE–SW. The field there runs at 19–36°, along the bank, and each ship heads into it. Ships 5–7, nearer the point, lie at 150–174°; ships 8–12 in open water at 130–142°.
+
+**AUDIT.** A-STREAMRIDE (new). Where a battle has a field and is open, the audit steps btFrame once by half a second. For each ship under way, her drift over the ground, less her own way through the water and plus the fleet's way, must equal btStreamVel at her starting position to 1 cm/s. A step the shore refused is not read. For each ship at anchor, `thru` must equal the field's component along her keel. All state is restored afterwards.
+- `a2.out` (headed Metal, `#v=action&bt=myeongnyang&day=6`): 33 hulls; 44 ships read, none convicted. The only problems are the two that every Action-view run reports.
+- `a4.out` (day 3): 31 under way and 13 at anchor read, none convicted.
+- Planted fault, `a3.out` (on :8150 from `w150/`, btFrame's stream set back to the day's uniform one): "A-STREAMRIDE a hull off the water she is in", 44 of 44. Ship 0 drifts at 0.98 m/s where the water under her runs 0.53.
+
+**RULE 0** (`run1/action-myeongnyang.png`, full frame looked at). Does this read as a rendered world rather than a chart? Yes. Three facts a viewer can read off it:
+1. The Korean line runs from the point of the western shore out into the basin. Its five ships nearest the point lie along the shore, and the ships further out lie bows to the south-east.
+2. The Japanese vanguard is a crowd of small hulls with mat sails between the Korean line and the strait. The strait narrows to the neck beyond them, toward the sun.
+3. The sun is in the south-east, and its glitter runs down the strait over the boils in the neck. The header gives the flood at 2.8 knots setting north-west.
+
+**WITNESS** (`ebb300.jpg`): the ebb after 300 s of simulated time. The fleets have closed, and the vanguard has not drifted back, for the reason given under MEASURED.
+
+**FOR r424:**
+1. Put the vanguard where the record has it on the ebb: in and near the neck. The neck is at 126.3039, 34.5711 (r421's `action-neck` target), 1.4 km from the anchor; the day's `elon`/`elat` (126.308, 34.558) lies 1.5 km beyond it on the Japanese side. Then the ebb's 6 knots there would carry them back through their own fleet, which is what the day's text says.
+2. The field's direction at the anchor against the record's set (21° off, see MEASURED).
+3. Foam lines from the flow's convergence (r422's item 2, `neckhi`).
+4. The fireships' smoke at close range (`fire160`).
+5. r412's items 2–4.
+6. First paint is 13,883 bytes under budget.
+
+**RATCHET RECEIPT (r423).** Captured with `build/staging/r423/cap.py` (r422's script), scored by `ba.py` (pixels changed by more than 8).
+- **Moved, accepted with a reason:** action-myeongnyang 0.337% (mean 0.21), all of it in the Korean line (bbox 895–2439 × 871–970), in FRAME-LOG.md.
+- **Controls, pixel-identical:** shipwright, action-night, action-neck. At 2 km the anchored line in action-neck is too small for the heading change to reach a pixel.
+- **Under the gate:** action-fireships 0.016% (mean 0.008), in the flames (bbox 685–1053 × 612–631). The Armada has no field.
+- **Not captured:** the other 61 frames. The change acts only where `BT.strm` exists, which is only in the Action on a battle with `streamSections` (Myeongnyang).
+- Live stamp **1796234273** (see the HANDOFF commit for the read).

@@ -493,7 +493,7 @@ function btPlace(snap) {
        the ship takes the nearest afloat point back along the line to her fleet's anchor,
        which is validated water for every day. The line compresses against the coast, which
        at Salamis is not a compromise: it is the battle. */
-    const lies = btAnchored(s) ? btRides() : btLies(s, h + s.face);
+    const lies = btAnchored(s) ? btRides(btStreamHere(s.tx, s.tz)) : btLies(s, h + s.face);
     if (BT.shoreGrid && !btAfloat(s, s.tx, s.tz, lies)) {
       const vx = ox - s.tx, vz = oz - s.tz;
       const len = Math.hypot(vx, vz), n = Math.max(1, Math.ceil(len / 25));
@@ -514,7 +514,10 @@ function btPlace(snap) {
     }
     set.push({ s, h: lies });
     /* r417: she starts at the speed through the water that keeps her on station: the fleet's way less the stream, along her head */
-    if (snap) { s.x = s.tx; s.z = s.tz; s.hd = lies; s.spd = s.thru = Math.max(0, -Math.sin(s.hd) * (BT.wayX + Math.sin(BT.curTo) * BT.curMs) + Math.cos(s.hd) * (BT.wayZ - Math.cos(BT.curTo) * BT.curMs)); }
+    if (snap) {
+      const sv = btStreamHere(s.tx, s.tz), sX = sv ? sv[0] : -Math.sin(BT.curTo) * BT.curMs, sZ = sv ? sv[1] : Math.cos(BT.curTo) * BT.curMs;
+      s.x = s.tx; s.z = s.tz; s.hd = lies; s.spd = s.thru = Math.max(0, -Math.sin(s.hd) * (BT.wayX - sX) + Math.cos(s.hd) * (BT.wayZ - sZ));
+    }
   });
 }
 
@@ -553,9 +556,13 @@ function btCanvas() {
   });
 }
 function btAnchored(s) { return BT.anc.length > 0 && BT.anc.indexOf(s.side) >= 0; }
-function btRides() {
-  const w = 1025 * BT.curMs * BT.curMs, a = 1.2 * 3 * BT.tws * BT.tws, wTo = (BT.wind + 180) * Math.PI / 180;
-  const fx = -Math.sin(BT.curTo) * w - Math.sin(wTo) * a, fz = Math.cos(BT.curTo) * w + Math.cos(wTo) * a;
+/* r423: `sv` is the stream under her [west, north] m/s (btStreamHere); with none she takes the day's stream, uniform */
+function btRides(sv) {
+  const a = 1.2 * 3 * BT.tws * BT.tws, wTo = (BT.wind + 180) * Math.PI / 180;
+  let fx, fz;
+  if (sv) { const m = 1025 * Math.hypot(sv[0], sv[1]); fx = m * sv[0]; fz = m * sv[1]; }
+  else { const w = 1025 * BT.curMs * BT.curMs; fx = -Math.sin(BT.curTo) * w; fz = Math.cos(BT.curTo) * w; }
+  fx -= Math.sin(wTo) * a; fz += Math.cos(wTo) * a;
   return Math.atan2(fx, -fz);                         // the bearing of -F: x is WEST, so bearing = atan2(-(-fx), -fz)
 }
 
@@ -712,6 +719,12 @@ function btStreamVel(x, z) {
   const dx = btStrmLerp(S, S.Dx, x, z), dz = btStrmLerp(S, S.Dz, x, z), m = Math.hypot(dx, dz) || 1;
   return [dx / m * u, dz / m * u];
 }
+/* r423: THE STREAM UNDER A HULL. Until r423 every hull, anchored or under way, rode the day's one stream, the basin's rate at the
+   anchor, while the field drawn under her ran three times as fast in the neck. A ship goes with the water she is in: her drift over
+   the ground, the heading she lies to at anchor, the water going by her at anchor (her wake) and what her helm allows for are all
+   read from the field at her own position. Null where the day has no field, and then every caller keeps its old uniform arithmetic,
+   so a battle without `streamSections` is unchanged to the bit. */
+function btStreamHere(x, z) { return BT.strm ? btStreamVel(x, z) : null; }
 /* r422: the fastest the day's stream runs in the field, and where */
 function btStreamPeak() {
   const S = BT.strm; if (!S) return null;
@@ -980,6 +993,9 @@ function btFrame(now, dt) {
        head to the pull of the stream and the wind together (btRides, r415). She still
        fights: the gunfire path below never asks the helm. */
     const anchored = btAnchored(s);
+    /* r423: the water she is in (btStreamHere), or the day's one stream where there is no field */
+    const sv = btStreamHere(s.x, s.z), sX = sv ? sv[0] : strX, sZ = sv ? sv[1] : strZ;
+    s.strV = [sX, sZ];
     /* steer for the station — but the helm knows the gate. If the direct course would make
        no way (a square rig ordered dead upwind), she falls to the nearer beat limb and
        holds it, which is what a helmsman with a station to windward actually does. A hull
@@ -995,7 +1011,7 @@ function btFrame(now, dt) {
       let vx = dx * close, vz = dz * close;
       const ahead = -Math.sin(hd0) * vx + Math.cos(hd0) * vz;
       if (BT.way > 0 && ahead < -0.75 * BT.way) { const cut = -0.75 * BT.way - ahead; vx += -Math.sin(hd0) * cut; vz += Math.cos(hd0) * cut; }
-      vx += BT.wayX - strX; vz += BT.wayZ - strZ;
+      vx += BT.wayX - sX; vz += BT.wayZ - sZ;
       wantKn = Math.hypot(vx, vz) / KN;
       /* a fleet that meets another bow to bow keeps its bows there: with oars she backs water or rows to hold her place, at
          six tenths of her pace astern (class), and turns only when she is sixty metres out of it */
@@ -1016,9 +1032,10 @@ function btFrame(now, dt) {
     while (rel < -180) rel += 360;
     if (anchored) {
       s.spd += (0 - s.spd) * Math.min(1, dt * 0.6);
-      let e = btRides() - s.hd; while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI;
+      let e = btRides(sv) - s.hd; while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI;
       s.hd += Math.max(-0.05 * dt, Math.min(0.05 * dt, e));                 // r415: she swings to her cable, slowly
-      s.thru = BT.curMs * Math.cos(s.hd - BT.curTo + Math.PI);          // the stream goes by a ship at anchor
+      s.thru = sv ? Math.sin(s.hd) * sX - Math.cos(s.hd) * sZ               // the stream goes by a ship at anchor
+                  : BT.curMs * Math.cos(s.hd - BT.curTo + Math.PI);
     } else {
       const kn = Math.min(wantKn, polarSpeed(s.P, BT.tws, rel));
       s.spd += (kn * KN - s.spd) * Math.min(1, dt * 0.4);
@@ -1027,8 +1044,8 @@ function btFrame(now, dt) {
          The day's tide advects every hull not holding to an anchor. At Myeongnyang the
          staged ebb outruns the sekibune's own oar floor, so the record's stern-first
          drift back through the strait is arithmetic here, not animation. */
-      const nx = s.x + (-Math.sin(s.hd) * s.spd + strX - BT.wayX) * dt;
-      const nz = s.z + (Math.cos(s.hd) * s.spd + strZ - BT.wayZ) * dt;
+      const nx = s.x + (-Math.sin(s.hd) * s.spd + sX - BT.wayX) * dt;
+      const nz = s.z + (Math.cos(s.hd) * s.spd + sZ - BT.wayZ) * dt;
       /* a hull does not sail up a hillside: a step that would ground is refused, and she lies
          at the water's edge with her way coming off — the shore is a fact the helm obeys */
       if (!BT.shoreGrid || (btElevLocal(nx, nz) <= -2 && btHullTop(s, nx, nz, s.hd) <= Math.max(-.5, btHullTop(s, s.x, s.z, s.hd)))) { s.x = nx; s.z = nz; }
@@ -1175,7 +1192,8 @@ function btStepFire(dt, strX, strZ, windTo) {
   const fp = B.flame.geometry.attributes, sp = B.smoke.geometry.attributes, uPx = BT.renderer.domElement.height / (2 * Math.tan(BT.cam.fov * Math.PI / 360));
   B.flame.material.uniforms.uPx.value = B.smoke.material.uniforms.uPx.value = uPx;
   B.ships.forEach((f, i) => {
-    f.x += (strX + wx * KN - BT.wayX) * dt; f.z += (strZ + wz * KN - BT.wayZ) * dt;
+    const sv = btStreamHere(f.x, f.z);                  // r423: a fireship drifts with the water she is in, like any hull
+    f.x += ((sv ? sv[0] : strX) + wx * KN - BT.wayX) * dt; f.z += ((sv ? sv[1] : strZ) + wz * KN - BT.wayZ) * dt;
     const o = f.obj, off = Math.hypot(f.x - BT.cam.position.x, f.z - BT.cam.position.z);
     o.position.set(f.x, 0, f.z); o.rotation.set(0, -f.hd, 0);
     o.position.y = SHIPS_SEA.rideWater(o, f.x, f.z, -f.hd, 'z', L, BT.t, BT.waves, Bm, ves.hull.draught, BT.over, off, BT.mesh).y;
@@ -1236,4 +1254,4 @@ function btStepSmoke(dt, windTo) {
 }
 
 addEventListener('resize', btResize);
-window.SHIPS_BT = { btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };
+window.SHIPS_BT = { btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };
