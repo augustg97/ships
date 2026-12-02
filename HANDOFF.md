@@ -34236,3 +34236,44 @@ Results:
 - **Controls:** shipwright and action-night pixel-identical. action-fireships is 0.016%, in the flames, the same bbox as in r423 and r424, under the gate.
 - **Not captured:** the other 63 frames. The change acts only where a battle has `streamSections` (Myeongnyang). Elsewhere BT.curTo is `d.cs` as before, and the header's compass word is computed the same way (checked on action-fireships, which carries the Armada's tide chip).
 - Live stamp **1796242133**, read at 12:12 at https://augustg97.github.io/ships/index.html (Pages deploy 46960168229, success). The live battle.js carries btStreamRecordAt.
+
+## Round 426 — 2026-12-02 — At Myeongnyang the stream in the neck of Uldolmok now runs at the Korea Hydrographic and Oceanographic Agency's rate for the hour, and the rate in the basin where the fleets lay is read off the drawn stream there. At half past nine on 26 October the neck runs 7.7 knots, the hindcast's rate at that hour; until this round it ran 8.4. At the Korean anchor the flood runs 2.6 knots where it ran 2.8, and the ebb at its strongest 1.8 knots where it ran 1.9. The header gives the anchor's rate.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r425's item 1, and its item 2 with it. It opened at 12:22 with 8.9 GB free and a load of 4.6.
+
+**WHY THE RATES WERE OFF.** KHOA's hindcast is a rate at the neck. r420 turned it into a rate for the basin by the ratio of the two sections' widths on the shore raster (335 m over 920 m, 0.364), and r422's field was scaled so the anchor ran at that rate. The field's own ratio of neck to anchor is 2.98, not 2.75, so the neck ran 8 per cent faster than the record.
+
+**THE CHANGE** (`Research/myeongnyang-stream.py`, `web/data/battles.json`, `web/js/battle.js`).
+- The script writes each day's rate at the neck as `cn` (knots), the hindcast's quarter sine with no width conversion: 1.08, 7.69, 2.93, 0.21 and 5.25 for dawn, mid-morning, toward noon, the turn and the ebb. `ck` is still written by the width ratio and is the day's rate until the field can be solved.
+- `btStreamField` scales the field so it runs at `cn` at the battle's `streamAt` (the neck point, 126.3039, 34.5711), and sets `BT.curMs` (the rate at the anchor) from the field. `btKnHere(d)` gives the header's rate: the field's at the anchor where there is a field, `ck` where there is not. The chip's tooltip now says the neck's rate is the hindcast's for the hour.
+- **r425's item 2.** The gauge line and the fleet's way move out of btSetDay into `btGaugeWay(d)`. btSetDay calls it, and the shore raster's arrival calls it again after the field is solved, so both read the rate and set the field gives. At Myeongnyang the way is 0 and the gauge does not flip (mid-morning: "the tide runs with the Japanese vanguard"; the ebb: "with the Korean fleet"), so nothing on screen changes from this part.
+- streamProvenance (2) and (4) rewritten. (4) still described r422's first method, the rate at a point as the basin's rate times the ratio of section widths, where the code solves the flow of an ideal fluid. It now says what the code does, and gives the field's ratio (2.98) against the widths' (2.75). The ebb day's text gives "about 1.8 knots in the basin" for 1.9.
+
+**MEASURED** (`build/staging/r426/a1.out` mid-morning, `a2.out` the ebb; headed Metal on :8149).
+- Mid-morning: neck 7.69 kn (cn 7.69); anchor 2.58 kn, header "flood 2.6 kn NNW"; fastest cell 8.2 kn, where it was 8.9.
+- The ebb: neck 5.25 kn (cn 5.25); anchor 1.76 kn, header "ebb 1.8 kn SSE"; fastest cell 5.6 kn.
+- The set is unchanged (341° and 161° at the anchor, 314° and 134° in the neck). Scaling the field changes only its rate.
+
+**AUDIT.** 33 hulls. The only problems are the two that every Action-view run reports.
+- A-STREAMRATE (new). Where a battle has a field and names `streamAt`: the day must carry `cn`; the field read at streamAt must run at cn to 2 per cent; `ck` must be cn × 335/920 within the 0.05 kn its rounding allows; the header's rate must be the field's at the anchor to one decimal. Mid-morning and the ebb pass.
+- A-STREAM's source check for `streamGauge` now reads btSetDay and btGaugeWay together. It fired on the first run of this round, because the gauge code had moved.
+- Planted fault (`a3.out`): HEAD's battle.js with this round's data, on :8150 (`w150/`). It convicts: "at the neck of Uldolmok, where the hindcast was measured the field runs 8.35 kn where the hindcast gives 7.69".
+
+**RULE 0** (`run1/action-myeongnyang.png`, the full frame looked at, `my-full.jpg`). It reads as a rendered world, not a chart. Three facts a viewer can read off it:
+1. The Korean line stands in a row running east from the point of the western shore. Its first five ships lie close along that shore, in a group.
+2. The Japanese vanguard is a column of small hulls with mat sails. It runs from 350 m off the Korean line back up the basin toward the narrows, where the glitter is broken by the race's boils.
+3. The sun is 31° up in the south-east. The header gives the flood at 2.6 kn toward the NNW, and the gauge says the tide runs with the Japanese vanguard.
+
+**A CASCADE THE RATE REACHES** (`p150.out` HEAD, `p149.out` now). An anchored ship lies to the stream and the wind together (`btRides`). At the lower rate the wind's share is larger, so ships 0–4 at the western point turn 0.4–4.5°. The r398 separation pass, which keeps hulls in that crowd apart, then lays them out differently: ship 2 moves 50 m west, and ships 1, 3 and 4 move 9–23 m. Ships 5–12 keep their stations. **This exposed a fault for r427:** ship 0 lies at −129.5° where `btRides` at her final position gives −154.6°, and ships 1–4 are 1–10° off. Their headings are read at the station before the separation moves them into slower water near the bank. A-STREAMRIDE tests `thru` against the field along the keel, not the heading, so it cannot see this.
+
+**FOR r427:**
+1. Read an anchored ship's heading at the position the separation leaves her in (the cascade above). Then add a rule: at anchor, a ship's heading must be btRides at her own position, within a few degrees.
+2. The anchor group at the western point: five hulls in about 70 m along the bank, two pairs nearly touching. Their stations fall on land and are moved back toward the line's anchor, where they pile up. Decide from the record (the diary's line across the strait) where those five belong.
+3. r424's items 2–4: Lepanto's faced crescent; the clear-water search starting astern of the day's heading for a faced fleet; foam lines from the flow's convergence, and the fireships' smoke at close range.
+4. First paint: check build_site's figure before adding to it.
+
+**RATCHET RECEIPT (r426).** Captured with `build/staging/r426/cap.py` (r425's script) and scored by `ba.py` (pixels changed by more than 8). About 2.5 minutes a frame at load 3–10.
+- **Moved, accepted with a reason** (each written in FRAME-LOG.md and looked at): action-myeongnyang 0.62% (the header, the race, and ships 0–4 at the point; `action-myeongnyang-3.jpg`, `pt.jpg`), action-neck 0.43% (the header and the race; `action-neck-3.jpg`), action-ebb 0.015% (under the gate; accepted for the header's 1.8).
+- **Controls:** shipwright and action-night pixel-identical. action-fireships is 0.016%, in the flames, the same bbox as in r423–r425, under the gate.
+- **Not captured:** the other 63 frames. The change acts only where a battle has `streamSections` and `streamAt` (Myeongnyang). Elsewhere btKnHere returns `ck`, and btGaugeWay computes the same gauge and way from the same inputs.
+- Live stamp: see the commit after this one.
