@@ -13,7 +13,12 @@ THE MODEL. Two constituents, the principal lunar (M2) and principal solar (S2) s
   * The moon's hour angle is the sun's plus the sun's right ascension less the moon's. The moon is placed by the main terms of
     Meeus, Astronomical Algorithms, ch. 47 (six terms in longitude, one in latitude: about 0.3 degrees, a minute of transit);
     the sun by ch. 25's low-precision series. Delta-T in 1588 is about two minutes and is ignored.
-What it leaves out: the age of the tide (SHOM 2.3.2: springs follow syzygy by a day or two in the Channel), the diurnal
+  * r414: the age of the tide, A. SHOM (RAM 2019, 2.3.2) defines it as the delay between syzygy and the spring tide that
+    follows, and its chart (2.3.2.A) puts the whole Strait of Dover east of the 50-hour line: A = 51 h, read off the chart to
+    about an hour. Springs come when M2 and S2 are in phase, so S2's phase lags M2's by A (30 - 28.984) degrees, 51.8 degrees.
+    Both phases are then set so that the sum of the two still peaks Et hours after noon on the day of syzygy, which is what
+    the establishment records. Until r414 both peaked together on that day, so springs fell on the full moon itself.
+What it leaves out: the diurnal
 constituents, the shallow-water tides that make the Flemish flood shorter than its ebb, and every change to the coast since the
 period. The levels are today's. The hour itself comes from the record, and the record's hours are rounded, often to the hour.
 
@@ -30,6 +35,8 @@ PORTS = {
     'Dunkerque':  dict(lon=2.367, lat=51.050, et=12.16, pmve=6.05, pmme=5.00, nm=3.24, bmme=1.50, bmve=0.60),
 }
 # The shore patches a tide is drawn for: the patch whose intertidal ground is drawn (--flats), by battle.
+# SHOM RAM 2019, 2.3.2.A: the age of the semidiurnal tide in hours, the same for the three ports (all east of the 50 h line)
+AGE_H = 51.0
 PATCH = {'armada': (1.55, 50.85, 2.55, 51.15)}
 R = math.pi / 180
 
@@ -63,15 +70,30 @@ def tide_at(port, y, m, d, hr):
     P = PORTS[port]
     S = (P['pmve'] - P['bmve']) / 2; N = (P['pmme'] - P['bmme']) / 2
     m2, s2 = (S + N) / 2, (S - N) / 2
+    dl, dm = phases(m2, s2, P.get('age', AGE_H))
     def h(t):
         jd = jd_greg(y, m, d) + (t - P['lon'] / 15) / 24      # local mean time to UT, then true to mean by the equation of time
         ram, ras, eot, el = radec(jd)
         jd -= eot / 24
         ram, ras, eot, el = radec(jd)
         Hs = 15 * (t - 12); Hm = Hs + (ras - ram)
-        return m2 * math.cos(2 * (Hm - 14.492 * P['et']) * R) + s2 * math.cos(2 * (Hs - 15 * P['et']) * R), el
+        return m2 * math.cos((2 * (Hm - 14.492 * P['et']) - dm) * R) + s2 * math.cos((2 * (Hs - 15 * P['et']) - dm - dl) * R), el
     h0, el = h(hr); h1, _ = h(hr + 0.1)
     return h0, (h1 - h0) / 0.1, el, m2, s2
+
+
+def phases(m2, s2, age):
+    """S2's lag behind M2 (degrees) from the age of the tide, and M2's own offset dm that keeps the sum's high water at the
+    establishment on the day of syzygy: on that day, tau hours after noon, h = m2 cos(28.984 (tau - Et) - dm)
+    + s2 cos(30 (tau - Et) - dm - dl), and dh/dtau = 0 at tau = Et gives 28.984 m2 sin dm + 30 s2 sin(dm + dl) = 0."""
+    dl = age * (30.0 - 28.984)
+    lo, hi = -90.0, 0.0
+    f = lambda d: 28.984 * m2 * math.sin(d * R) + 30 * s2 * math.sin((d + dl) * R)
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if f(lo) * f(mid) <= 0: hi = mid
+        else: lo = mid
+    return dl, (lo + hi) / 2
 
 
 def nearest_port(lon):

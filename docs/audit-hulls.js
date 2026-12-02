@@ -10955,6 +10955,11 @@ say(bid,'A-TIDE a tide on a patch with no flats',`${tidal.length} days carry tid
 for(const d of tidal)
 if(!(Math.abs(d.tide.h)<4&&(d.tide.rise===1||d.tide.rise===-1)&&Array.isArray(d.tide.ev)))
 say(bid,'A-TIDE a malformed tide',`${d.d}: ${JSON.stringify(d.tide)}`);
+if(tidal.length&&b.tideProvenance){
+const tp=b.tideProvenance,nm=tp.indexOf('Not modelled');
+if(!/age of the tide/.test(nm<0?tp:tp.slice(0,nm))||(nm>=0&& /age of the tide/.test(tp.slice(nm))))
+say(bid,'A-TIDE springs on the full moon','tideProvenance must state the age of the tide as modelled (S2 lagging M2)');
+}
 }
 }
 if(B.spec&&B.spec.id===b.id&&B.shoreFor===b.id&&B.shoreGrid){

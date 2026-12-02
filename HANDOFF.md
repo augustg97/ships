@@ -33716,3 +33716,33 @@ Also Laughton, *State Papers relating to the Defeat of the Spanish Armada* (Navy
 - **Controls at 0.000%** (`run2/`, with the BT_TIDE shader and the tide days in battles.json): action (30 July, no shore patch), action-myeongnyang (the define with no flagged cell), shipwright (SEA_FRAG without the define).
 - **Not captured:** the other 64 frames. Nothing else reads the Gravelines raster or sets BT_TIDE, and the shipwright control covers the SEA_FRAG source change.
 - Live stamp **1796206286**, read at 02:13 at https://augustg97.github.io/ships/index.html. The published gravelines.png matches docs/ byte for byte (sha1 f7aed2c6…), and the live battles.json carries 8 August's tide.
+
+## Round 414 — 2026-12-02 — Off Calais the spring tides now come two days after the full moon, as they do in the Strait of Dover. The moon was full on 6 August 1588, and the largest tides of that fortnight fell on 8 and 9 August, the day of Gravelines and the day after: a range of 6.5 m at Calais, against 5.9 m on the day of the full moon. Until this round the model put the largest tides on the full moon itself. On the evening of 6 August, with the Armada at anchor in Calais Roads, low water is now 2.9 m below mean level; the old model drew it at 3.2 m. On the other two days the height changes by 6 cm or less.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r413's item 2 (the age of the tide). It opened at 02:24 with 2.9 GB free and a load of 10.
+
+**THE AGE OF THE TIDE** (`Research/tide-establishment.py`, `battles.json` `tide` and `tideProvenance`).
+1. **The source.** SHOM, *Références Altimétriques Maritimes*, 2019, §2.3.2 defines the age of the tide as the delay from new or full moon to the spring tide that follows. Its chart 2.3.2.A (printed page 30, PDF page 28 of `build/staging/r413/dl/ram.pdf`; crop `build/staging/r414/wit/age-strait.png`) puts the whole Strait from Boulogne to Dunkerque east of the 50-hour contour, and the next contour, 52 h, does not appear there. The model takes 51 h for all three ports, read to about an hour.
+2. **The model.** Springs come when M2 and S2 are in phase, so S2's phase lags M2's by 51 × (30 − 28.984)° = 51.8°. The establishment records the hour of high water on the day of syzygy, so both phases are shifted together until the sum of the two still peaks at the establishment on that day. M2 then peaks 9° (about 19 minutes) before the establishment, and S2 43° after it. `phases()` solves 28.984·M2·sin δ + 30·S2·sin(δ + Δ) = 0 by bisection.
+3. **The check.** The daily range at Calais from 3 to 11 August 1588: 4.17, 4.70, 5.34, 5.91 (6 Aug, the full moon), 6.24, 6.46, 6.50 (9 Aug), 6.43, 6.20 m. The peak is two and a half days after the full moon, as the 51-hour age requires.
+4. **The three days on the patch:**
+   - 6 August, 17:00, off Calais: −2.89 m, falling, low water 17:18. The old model gave −3.18 m.
+   - 7 August, 23:30, the fireships: +2.92 m, rising, high water 00:18. The old model gave +2.98 m.
+   - 8 August, 09:00, Gravelines: −1.07 m, rising, low water 06:42. The old model gave −1.05 m.
+5. **The record agrees on the fireship night.** Laughton I, p. 345–6: the fireships were let "drive with the flood amongst the Spaniards" about twelve at night. The Spanish account (Laughton II, `lau2.txt` l. 20602) has "fair wind and tide". The model has the water rising at 23:30, 48 minutes before high water. The stream itself is not modelled yet; see item 1 below.
+6. `tideProvenance` now describes the age as part of the model, cites §2.3.2, and states that the largest tides came on 8 and 9 August. The age is removed from its "Not modelled" list.
+
+**AUDIT.** A-TIDE now also convicts a tide provenance that does not state the age of the tide as modelled, or lists it under "Not modelled". `a1.out` (headed Metal, :8149, the final tree): **33 hulls, 0 problems**. Proven against the planted fault: `a2.out`, with r413's battles.json, gives exactly 1 problem, "A-TIDE springs on the full moon".
+
+**RULE 0** (`run1/action-gravelines.png`, `wit/grav-final.jpg`). Does this read as a rendered world rather than a chart? Yes. Three facts a viewer can read off it: (1) a band of dry sand several hundred metres wide lies between the green plain and the sea; (2) the two fleets are in close action just off that beach, with the English to the east; (3) the sea is whitecapped under a north-westerly of force 6, and the card gives the water as 1.1 m below mean level and rising.
+
+**FOR r415:**
+1. **The tidal stream off Calais** (r413 item 3). The record names it: the fireships went "with the flood", and Seymour on 7 August could not reach the fleet "by cause of the leeward tide of flood" (Laughton I, p. 336–7, `lau1.txt` l. 20146). The model's `cs`/`ck` drift the ships and print "tide N kn" on the card. ⚠ They also replace the weather-gauge line with "the tide runs with the …" (battle.js ~l. 400). That suits Myeongnyang but would be wrong at Gravelines, where the record's point is the wind, so the gauge line needs a record flag before any Armada day carries a stream. Sources tried this round: eOceanic's Folkestone page (ENE-going stream begins HW Dover −0155, spring rate 2 kn; unattributed aggregator, English side) and the Port of Dover marina guide (harbour-scale atlas only). Still needed: a hydrographic source for the French side, such as SHOM's *Instructions nautiques* C2.2, Admiralty NP 28, or tidal diamonds off Calais on BA chart 1892.
+2. r413's item 1 (the tide at Myeongnyang) and r412's items 2–4.
+3. ⚠ **First paint is 3,556 bytes under budget** (r412 left 5,423). battles.json grows with every tide and stream field.
+
+**RATCHET RECEIPT (r414, 02:40).** Predicted movers: action-gravelines and action-night, the two frames on tide days. Captured one process each (`build/staging/r414/cap.py`, which adds witness frames to the manifest) and scored with r277's offline scorer.
+- **Under the gate:** action-gravelines 0.042% (mean 0.028). The water is 2 cm lower, and the chip still reads "1.1 m below". action-night 0.011% (0.005); the chip now reads 2.9 m above mean level where it read 3.0.
+- **Witness, not a baseline:** `calais6` (`#v=action&bt=armada&day=7&cb=15&cd=1500&ch=11`), 6 August at 17:00. It was captured before (`run0/`, r413's battles.json swapped in and restored) and after (`run1/`): 0.019% of pixels change, all in the beach band. The sand under the Calais shore is a few metres narrower at −2.89 m (`wit/calais6-ba.png`, old above). The chip reads "water 2.9 m below mean level, falling, derived".
+- **Not captured:** the other 66 frames. Nothing else reads the battles' `tide`.
+- Live stamp: __STAMP__

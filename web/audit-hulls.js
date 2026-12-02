@@ -15186,6 +15186,14 @@
               for (const d of tidal)
                 if (!(Math.abs(d.tide.h) < 4 && (d.tide.rise === 1 || d.tide.rise === -1) && Array.isArray(d.tide.ev)))
                   say(bid, 'A-TIDE a malformed tide', `${d.d}: ${JSON.stringify(d.tide)}`);
+              /* r414: springs lag syzygy by the age of the tide (SHOM RAM 2.3.2: 50-52 h in the Strait of Dover), so S2's phase lags
+                 M2's. A model that peaks both at the establishment puts springs on the full moon itself, two days early; the
+                 provenance must say the age is in the model, and must not list it among what is left out. */
+              if (tidal.length && b.tideProvenance) {
+                const tp = b.tideProvenance, nm = tp.indexOf('Not modelled');
+                if (!/age of the tide/.test(nm < 0 ? tp : tp.slice(0, nm)) || (nm >= 0 && /age of the tide/.test(tp.slice(nm))))
+                  say(bid, 'A-TIDE springs on the full moon', 'tideProvenance must state the age of the tide as modelled (S2 lagging M2)');
+              }
             }
           }
           /* and every staged ship floats — only when the Action itself has THIS battle
