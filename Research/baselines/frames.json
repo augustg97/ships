@@ -308,6 +308,11 @@
    "note": "GRAVELINES from the water, day 9 at 110 m — the only close action of the Armada campaign, with the r84 DEM coast wearing the r85 data-keyed polder palette (pasture green, dune-sand waterline, Dunkirk dunes as fogged headlands E). Guards the shore-palette class: a coast wearing another climate's colours moves this frame."
   },
   {
+   "name": "action-night",
+   "path": "/?frozen=1#v=action&bt=armada&day=8&cb=15&cd=1500&ch=11",
+   "note": "THE FIRESHIPS AT HALF PAST MIDNIGHT, 7 August 1588 off Calais (r404): the Action's sun is the day's and the hour's, 22 degrees under the horizon, so the sky, the water, the land and the ships are moonlit together. Guards the night path of btSunRig and BT_LAND_FRAG; until r404 every day of every battle had one sun, 48 degrees up in the north-west."
+  },
+  {
    "name": "action-lepanto",
    "path": "/?frozen=1#v=action&bt=lepanto&day=7&cb=170&cd=1200&ch=9",
    "note": "Lepanto, early afternoon 7 October 1571 — the north flank: Barbarigo's wing and Scirocco's locked at 200 m under the Scropha rise, the delta spit at the waterline. Watches the lepanto.png shore render, the grounding rule, the third-fleet (side:0) staging and the authored day heading (hd)."

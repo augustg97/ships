@@ -6,6 +6,7 @@ spec:null,wind:225,force:5,smoke:null,sp:[],mats:[],
 land:null,shoreReady:false,shoreFor:null,shoreGrid:null,
 shoreW:0,shoreH:0,shoreB:null,dayLonR:0,dayLatR:0,
 curMs:0,curTo:0,anc:[],way:0,over:new THREE.Vector2(),
+sunDir:new THREE.Vector3(0.5,0.72,0.42).normalize(),keyDir:new THREE.Vector3(0.5,0.72,0.42).normalize(),hemi:null,sunK:1,skyK:1,tint:new THREE.Vector3(1,1,1),
 };
 const BT_WAKES=48;
 function btInit(){
@@ -18,7 +19,7 @@ BT.scene=new THREE.Scene();
 const HORIZON=0xe1ecf7;
 BT.scene.fog=new THREE.FogExp2(HORIZON,0.0000725);
 BT.scene.background=new THREE.Color(HORIZON);
-const SUN=new THREE.Vector3(0.5,0.72,0.42).normalize();
+const SUN=BT.sunDir;
 const sky=new THREE.Mesh(
 new THREE.SphereGeometry(40000,32,20),
 new THREE.ShaderMaterial({
@@ -29,14 +30,14 @@ sky.frustumCulled=false;sky.renderOrder=-1000;
 BT.sky=sky;
 BT.scene.add(sky);
 BT.cam=new THREE.PerspectiveCamera(38,1,0.5,90000);
-BT.scene.add(new THREE.HemisphereLight(0x9dc2d8,0x1e2a30,1.15));
+BT.hemi=new THREE.HemisphereLight(0x9dc2d8,0x1e2a30,1.15);BT.scene.add(BT.hemi);
 const sun=new THREE.DirectionalLight(0xfff0d6,1.5);sun.position.copy(SUN).multiplyScalar(800);
 BT.scene.add(sun);BT.sun=sun;
-sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);BT.scene.add(sun.target);BT.sunDir=SUN;
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);BT.scene.add(sun.target);
 BT.mesh=window.SHIPS_PSG.discMesh(20,70000,300,288);
 BT.sea=new THREE.Mesh(window.SHIPS_PSG.radialDisc(20,70000,300,288,6371000),new window.SHIPS_HULL.ShipMaterial({
 vertexShader:SEA_VERT,fragmentShader:SEA_FRAG,defines:{WAKES:BT_WAKES,WAKE_HUB:1},
-uniforms:{uSun:{value:new THREE.Vector3(0.5,0.72,0.42).normalize()},
+uniforms:{uSun:{value:BT.sunDir},
 uCam:{value:new THREE.Vector3()},uTime:{value:0},
 uWind:{value:9},uScale:{value:240},uRip:{value:3000},
 uWave:{value:SHIPS_SEA.seaWaveUniform()},uMesh:{value:BT.mesh},uBack:{value:0},uDrift:{value:BT.over},
@@ -106,6 +107,38 @@ function fleetShip(battle,id){
 const V=APP.vessels.vessels,own=(battle.hulls||{})[id],ves=V.find(x=>x.id===(own?own.like:id));
 return own?{ ...ves,hull:{ ...ves.hull, ...own.hull}}:ves;
 }
+const BT_FALLBACK_H=10;
+const SUN_AT={rise:[-0.833,0],set:[-0.833,1],light:[-6,0],dark:[-6,1]};
+function sunDecl(md,year){
+const N=[0,31,59,90,120,151,181,212,243,273,304,334][md[0]-1]+md[1]-1,r=Math.PI / 180;
+const eps=(23.4393-0.0130042*(year-2000) / 100)*r;
+return-Math.asin(Math.sin(eps)*Math.cos(0.98565*r*(N+10)+1.914*r*Math.sin(0.98565*r*(N-2))));
+}
+function sunEvent(phi,dec,h0,pm){
+const c=(Math.sin(h0)-Math.sin(phi)*Math.sin(dec)) / (Math.cos(phi)*Math.cos(dec));
+if(Math.abs(c)>1)return BT_FALLBACK_H;
+const H=Math.acos(c)*12 / Math.PI;return pm?12+H:12-H;
+}
+function btSunOf(b,d){
+const s=d.sun||{},r=Math.PI / 180,phi=(isFinite(d.lat)?d.lat:b.lat)*r,dec=sunDecl(s.md||[6,21],b.year);
+let hr=isFinite(s.h)?s.h:BT_FALLBACK_H;
+if(s.at&&SUN_AT[s.at])hr=sunEvent(phi,dec,SUN_AT[s.at][0]*r,SUN_AT[s.at][1])+(s.h||0);
+const H=(hr-12)*Math.PI / 12;
+const east=-Math.cos(dec)*Math.sin(H),north=Math.cos(phi)*Math.sin(dec)-Math.sin(phi)*Math.cos(dec)*Math.cos(H);
+const up=Math.sin(phi)*Math.sin(dec)+Math.cos(phi)*Math.cos(dec)*Math.cos(H);
+return{hr,dec,dir:new THREE.Vector3(-east,up,north),kind:s.md?(s.kind||'fallback'):'fallback',w:s.w||''};
+}
+function btSunRig(L){
+const P=window.SHIPS_PSG,n=P.moonlit(L.y);
+BT.sunDir.copy(L);
+BT.keyDir.set(L.x,Math.max(L.y,0.06+0.04*n),L.z).normalize();
+if(!BT.sun)return;
+BT.sun.position.copy(BT.keyDir).multiplyScalar(800);
+BT.sunK=P.keyK(L.y);BT.sun.intensity=1.5*BT.sunK;
+BT.skyK=1+(0.55 / 1.55-1)*n;BT.hemi.intensity=1.15*BT.skyK;
+BT.tint.fromArray(P.sunTint(L.y).map((x)=>x+(1-x)*n));
+BT.sun.color.set(0xfff0d6).multiply(new THREE.Color().setRGB(BT.tint.x,BT.tint.y,BT.tint.z));
+}
 function btYear(y){return y<0?(-y)+' BC':''+y;}
 function btOpen(battle){
 btInit();
@@ -170,6 +203,13 @@ document.getElementById('btWind').innerHTML=
 '<b>'+CARD[Math.round(d.w / 22.5)%16]+'</b> force '+d.f
 +(isFinite(d.ck)?' · tide '+d.ck+' kn '+CARD[Math.round(d.cs / 22.5)%16]:'');
 document.getElementById('btText').textContent=d.t;
+const SN=btSunOf(BT.spec,d);btSunRig(SN.dir);
+const el=Math.asin(SN.dir.y)*180 / Math.PI,az=(Math.atan2(-SN.dir.x,SN.dir.z)*180 / Math.PI+360)%360;
+const mins=Math.round((((SN.hr%24)+24)%24)*12)*5%1440,clock=String(mins / 60|0).padStart(2,'0')+':'+String(mins%60).padStart(2,'0');
+const at=el>0.5?'sun '+Math.round(el)+'° up in the '+CARD[Math.round(az / 22.5)%16]:el>-0.5?'sun on the horizon':'sun '+Math.round(-el)+'° under the horizon';
+const se=document.getElementById('btSun');
+se.textContent=(SN.kind==='fallback'?'hour not recorded, drawn at '+clock:clock+' sun time, '+(SN.kind==='inferred'?'inferred: ':'')+SN.w)+' · '+at;
+se.title=BT.spec.sunProvenance||'';
 const toWind=(d.w)*Math.PI / 180;
 const engSep=lonLatUpwind(d);
 BT.sep={x:-Math.sin(toWind)*d.rng*engSep,z:Math.cos(toWind)*d.rng*engSep};
@@ -322,7 +362,7 @@ vertexShader:SHADERS['BT_LAND_VERT.vert'],fragmentShader:SHADERS['BT_LAND_FRAG.f
 uniforms:{
 uShore:{value:null},uB:{value:new THREE.Vector4()},
 uDay:{value:new THREE.Vector2()},
-uSun:{value:new THREE.Vector3(0.5,0.72,0.42).normalize()},
+uSun:{value:BT.sunDir},
 uCam:{value:new THREE.Vector3()},
 uVegLo:{value:new THREE.Vector3()},uVegHi:{value:new THREE.Vector3()},
 uRock:{value:new THREE.Vector3()},uShoreC:{value:new THREE.Vector3()},
@@ -486,11 +526,11 @@ document.getElementById('btDay').value=BT.day;
 btSetDay();
 }
 }
-window.SHIPS_HULL.fitSun(BT.sun,BT.sunDir,new THREE.Vector3(0,12,0),Math.max(60,Math.min(1500,BT.dist*0.6)));
+window.SHIPS_HULL.fitSun(BT.sun,BT.keyDir,new THREE.Vector3(0,12,0),Math.max(60,Math.min(1500,BT.dist*0.6)));
 const key=[BT.spec.id,BT.day,BT.t,BT.dist,BT.ships.length,BT.shoreReady,BT.ships.reduce((q,s)=>q+s.x+s.z,0)].join();
 BT.renderer.shadowMap.autoUpdate=false;
 if(key!==BT.shadowKey){BT.shadowKey=key;BT.renderer.shadowMap.needsUpdate=true;}
-window.SHIPS_HULL.setLight(BT.sunDir);
+window.SHIPS_HULL.setLight(BT.keyDir,null,BT.sunK,BT.skyK,BT.tint);
 BT.renderer.render(BT.scene,BT.cam);
 }
 function btPuff(x,z,hd,loa){
@@ -524,4 +564,4 @@ al.setX(i,Math.sin(Math.min(1,f*3.2)*Math.PI*0.5)*(1-f));
 p.needsUpdate=true;sz.needsUpdate=true;al.needsUpdate=true;
 }
 addEventListener('resize',btResize);
-window.SHIPS_BT={closeBasins,btOpen,btClose,btFrame,btGoDay,btYear,formStation,fleetShip,btShoreElev,btElevLocal,btShoreLoad,SHORE_PALS,BT};
+window.SHIPS_BT={btSunOf,sunDecl,closeBasins,btOpen,btClose,btFrame,btGoDay,btYear,formStation,fleetShip,btShoreElev,btElevLocal,btShoreLoad,SHORE_PALS,BT};
