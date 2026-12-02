@@ -33715,4 +33715,4 @@ Also Laughton, *State Papers relating to the Defeat of the Spanish Armada* (Navy
 - **Steps on the way** (each scored): `run1/`, the flats with no tide: gravelines 7.482%, night 0.502%. `run2/`, a raster without the flag: the tide drew nothing, and the extra movement was card text. `run3/` and `run4/`, the flag before the flat colour.
 - **Controls at 0.000%** (`run2/`, with the BT_TIDE shader and the tide days in battles.json): action (30 July, no shore patch), action-myeongnyang (the define with no flagged cell), shipwright (SEA_FRAG without the define).
 - **Not captured:** the other 64 frames. Nothing else reads the Gravelines raster or sets BT_TIDE, and the shipwright control covers the SEA_FRAG source change.
-- Live stamp __STAMP__.
+- Live stamp **1796206286**, read at 02:13 at https://augustg97.github.io/ships/index.html. The published gravelines.png matches docs/ byte for byte (sha1 f7aed2c6…), and the live battles.json carries 8 August's tide.
