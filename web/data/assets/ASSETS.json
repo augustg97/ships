@@ -535,7 +535,7 @@
    "source": "Terrain Tiles on AWS (Mapzen 'terrarium' tiles, zoom 12, tiles x2314-2318 y1578-1581), an AWS Open Data set; land heights from SRTM/EU-DEM, offshore from ETOPO1",
    "license": "Public domain / CC0-equivalent per the Terrain Tiles on AWS attribution terms; underlying SRTM is US government public domain",
    "fetched": "2026-08-11",
-   "treatment": "Mercator tiles mosaicked and resampled to an equirectangular grid; water cells (elev <= 0) floored to -8 m because the raster's nearshore bathymetry gap encodes harbour water as 0 m and a 0 m seabed breaks the rendered sea surface. The coastline - the 0-crossing - is the raster's own."
+   "treatment": "Mercator tiles mosaicked and resampled to an equirectangular grid; water cells (elev <= 0) floored to -8 m because the raster's nearshore bathymetry gap encodes harbour water as 0 m and a 0 m seabed breaks the rendered sea surface. The coastline - the 0-crossing - is the raster's own. r408: the coastline is smoothed at the land source's cell, about 90 m (Research/smooth-coast.py): the land indicator is blurred by a Gaussian of 90 m and thresholded at one half. Land that stays land keeps its height; water that becomes land takes the blurred height of the land round it, at least 0.3 m; land that becomes water takes -8 m. Before this the bake copied the source's cells onto its own grid, and the coast stepped about 200 m at a time. Land and water narrower than about 120 m do not survive it."
   },
   {
    "path": "web/data/terrain/gravelines.png",
@@ -543,7 +543,7 @@
    "source": "Terrain Tiles on AWS (Mapzen 'terrarium' tiles, zoom 12, tiles x2065-2077 y1368-1373), an AWS Open Data set; land heights from SRTM/EU-DEM, offshore from ETOPO1",
    "license": "Public domain / CC0-equivalent per the Terrain Tiles on AWS attribution terms; underlying SRTM is US government public domain",
    "fetched": "2026-08-11",
-   "treatment": "Mercator tiles mosaicked and resampled to an equirectangular grid by Research/bake-shore.py; water cells (elev <= 0) floored to -8 m; land components never reaching 2 m drowned as shoal noise (8368 cells, mostly the tidal Flemish banks, which the sea surface owns). The coastline - the 0-crossing - is the raster's own."
+   "treatment": "Mercator tiles mosaicked and resampled to an equirectangular grid by Research/bake-shore.py; water cells (elev <= 0) floored to -8 m; land components never reaching 2 m drowned as shoal noise (8368 cells, mostly the tidal Flemish banks, which the sea surface owns). The coastline - the 0-crossing - is the raster's own. r408: the coastline is smoothed at the land source's cell, about 90 m (Research/smooth-coast.py): the land indicator is blurred by a Gaussian of 90 m and thresholded at one half. Land that stays land keeps its height; water that becomes land takes the blurred height of the land round it, at least 0.3 m; land that becomes water takes -8 m. Before this the bake copied the source's cells onto its own grid, and the coast stepped about 200 m at a time. Land and water narrower than about 120 m do not survive it."
   },
   {
    "source": "wikimedia-commons",
@@ -583,7 +583,7 @@
    "source": "Terrain Tiles on AWS (Mapzen 'terrarium' tiles, zoom 12, tiles x2286-2294 y1572-1579), an AWS Open Data set; land heights from SRTM/EU-DEM, offshore from ETOPO1",
    "license": "Public domain / open data per the Terrain Tiles on AWS usage terms; the underlying SRTM is US government public domain",
    "fetched": "2026-08-11",
-   "treatment": "Mercator tiles mosaicked and resampled to an equirectangular grid; water cells (elev <= 0) floored to -8 m because the raster's nearshore bathymetry gap encodes harbour water as 0 m and a 0 m seabed breaks the rendered sea surface; 38,186 land cells in components never reaching 2 m despeckled to -8 m (shoal noise off the delta). The coastline - the 0-crossing - is the raster's own."
+   "treatment": "Mercator tiles mosaicked and resampled to an equirectangular grid; water cells (elev <= 0) floored to -8 m because the raster's nearshore bathymetry gap encodes harbour water as 0 m and a 0 m seabed breaks the rendered sea surface; 38,186 land cells in components never reaching 2 m despeckled to -8 m (shoal noise off the delta). The coastline - the 0-crossing - is the raster's own. r408: the coastline is smoothed at the land source's cell, about 90 m (Research/smooth-coast.py): the land indicator is blurred by a Gaussian of 90 m and thresholded at one half. Land that stays land keeps its height; water that becomes land takes the blurred height of the land round it, at least 0.3 m; land that becomes water takes -8 m. Before this the bake copied the source's cells onto its own grid, and the coast stepped about 200 m at a time. Land and water narrower than about 120 m do not survive it."
   },
   {
    "source": "wikimedia-commons",
@@ -615,7 +615,7 @@
    "source": "Terrain Tiles on AWS (Mapzen 'terrarium' tiles, zoom 13, tiles x6965-6976 y3252-3261), an AWS Open Data set; land heights from SRTM, offshore from ETOPO1",
    "license": "Public domain / open data per the Terrain Tiles on AWS usage terms; the underlying SRTM is US government public domain",
    "fetched": "2026-08-25",
-   "treatment": "Mercator tiles mosaicked and resampled to an equirectangular grid; water cells (elev <= 0) floored to -8 m because the raster's nearshore bathymetry gap encodes harbour water as 0 m and a 0 m seabed breaks the rendered sea surface; 165,265 land cells in components never reaching 2 m despeckled to -8 m (the south-west coast's tidal-flat noise). The flats that survive read as land and pinch the drawn neck to ~120-260 m against the surveyed 293 m; the coastline - the 0-crossing - is the raster's own."
+   "treatment": "Mercator tiles mosaicked and resampled to an equirectangular grid; water cells (elev <= 0) floored to -8 m because the raster's nearshore bathymetry gap encodes harbour water as 0 m and a 0 m seabed breaks the rendered sea surface; 165,265 land cells in components never reaching 2 m despeckled to -8 m (the south-west coast's tidal-flat noise). The flats that survive read as land and pinch the drawn neck to ~120-260 m against the surveyed 293 m; the coastline - the 0-crossing - is the raster's own. r408: the coastline is smoothed at the land source's cell, about 90 m (Research/smooth-coast.py): the land indicator is blurred by a Gaussian of 90 m and thresholded at one half. Land that stays land keeps its height; water that becomes land takes the blurred height of the land round it, at least 0.3 m; land that becomes water takes -8 m. Before this the bake copied the source's cells onto its own grid, and the coast stepped about 200 m at a time. Land and water narrower than about 120 m do not survive it."
   }
  ]
 }

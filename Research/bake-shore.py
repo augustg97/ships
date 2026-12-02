@@ -16,6 +16,8 @@ Treatments, both stated in ASSETS.json when the patch ships:
   * sub-2 m offshore specks despeckled to -8 m — raster noise renders as grey
     pancakes among a fleet (the round-83 Salamis lesson, 382 specks in the channel).
 
+  * (r408) the coastline smoothed at the land source's ~90 m cell (smooth-coast.py) —
+    the bake's 30 m grid copied the source's cells and drew the coast as 200 m steps.
 A speck is a connected component of land (elev > 0) with no cell reaching
 --speck-max metres — shoal noise in the raster's nearshore gap. Real land
 (Psyttaleia at Salamis, a dune line at Gravelines) contains ground above the bar
@@ -56,6 +58,8 @@ def main():
     ap.add_argument("--zoom", type=int, default=12)
     ap.add_argument("--mpp", type=float, default=30.0, help="output metres per pixel")
     ap.add_argument("--speck-max", type=float, default=2.0)
+    ap.add_argument("--coast-sigma", type=float, default=90.0,
+                    help="r408: smooth the land/water line at the land source's cell (m); 0 = off. Wide (150 m) patches gain nothing")
     ap.add_argument("--cache", default="build/staging/tiles")
     a = ap.parse_args()
 
@@ -128,6 +132,12 @@ def main():
     Image.fromarray(out, "RGB").save(a.out, optimize=True)
     land_frac = float((E > 0).mean())
     print(f"wrote {a.out}  land {land_frac*100:.1f}%  elev {E.min():.0f}..{E.max():.0f} m")
+    if a.coast_sigma > 0:
+        # r408: the coast at the source's cell, not the bake's (Research/smooth-coast.py says why)
+        import subprocess
+        subprocess.run([sys.executable, str(Path(__file__).with_name("smooth-coast.py")), a.out, a.out,
+                        "--lon0", str(a.lon0), "--lat0", str(a.lat0), "--lon1", str(a.lon1), "--lat1", str(a.lat1),
+                        "--sigma", str(a.coast_sigma)], check=True)
 
 
 if __name__ == "__main__":

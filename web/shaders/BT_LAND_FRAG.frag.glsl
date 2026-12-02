@@ -49,6 +49,23 @@ void main(){
   float eF = shoreElevF(vLL);
   if (eF <= 0.0 && vE < 2.0) discard;
   float dist = length(vP - uCam);
+  /* r408: A CHORD OVER THE WATER IS A FACE ONLY IF THE VIEW RAY MEETS THE GROUND BEHIND IT. The disc's cells are 4.5 per cent
+     of their range across, 400 m at 9 km, and a chord from a dune's vertex to the sea's leans out over the water for a whole
+     cell. Kept wherever it stood 2 m up, it drew every far coast as a staircase of cells (r407 wit/hi-ba.jpg). The coast is
+     the raster's: follow the ray on from this point across one cell. If it comes down to the sea before it meets ground that
+     stands as high as it is, this pixel is water, and the sea draws it. If it meets the ground, this is the coast's face. */
+  float face = -1.0;
+  if (eF <= 0.0) {
+    vec3 R = (vP - uCam) / dist;                             /* vE - vP.y is the Earth's drop here, built into the disc */
+    float hz = max(length(R.xz), 1e-4), cell = 30.0 + 0.045 * sqrt(max(0.0, 2.0 * BTL_R * (vE - vP.y)));
+    for (int k = 1; k <= 12; k++) {
+      float t = cell * float(k) / 12.0 / hz, y = vE + R.y * t;   /* a twelfth of a cell on over the ground; y over the sea */
+      if (y <= 0.0) discard;
+      vec3 q = R * t;
+      float h = shoreElevF(vLL + vec2(-q.x / (BTL_R * max(0.05, cos(vLL.y))), q.z / BTL_R));
+      if (h >= y) { face = h; break; }
+    }
+  }
   /* the stencil follows the ground one pixel covers: the data is ~30 m, so never finer */
   float stepM = max(30.0, dist * 0.02);
   float cl = max(0.05, cos(vLL.y));
@@ -61,7 +78,8 @@ void main(){
 
   /* the named palette: vegetation on the gentle ground, the rock material where the slope
      passes its own threshold, a waterline band where the ground meets the sea */
-  float e0 = max(max(vE, eF), 0.0);
+  /* r408: the ground's own height, not the chord's: max(vE, eF) laid the sand band out by cells too */
+  float e0 = face > 0.0 ? face : max(eF <= 0.0 ? vE : eF, 0.0);   /* a ray that met neither in a cell keeps the chord's */
   float slope = 1.0 - nrm.y;                       /* 0 flat .. ~1 cliff */
   float foot = dist * dist * 4.0e-4 / max(uCam.y - vP.y, 1.0);   /* r401: the ground one pixel covers along the line of sight */
   float g1 = mix(vnoiseB(vP.xz * 0.011), 0.5, smoothstep(45.0, 150.0, foot));   /* vegetation patchiness, ~90 m */

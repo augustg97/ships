@@ -10904,6 +10904,20 @@ say(bid,'a campaign day anchored on dry land',
 `day ${i} ("${d.d}") at (${d.lon}, ${d.lat}) reads ${el.toFixed(1)} m`);
 });
 {
+const G=B.shoreGrid,W=B.shoreW,H=B.shoreH,seen=new Uint8Array(G.length),q=[];
+const put=i=>{if(!seen[i]&&G[i]<=0){seen[i]=1;q.push(i);}};
+for(let x=0;x<W;x++){put(x);put((H-1)*W+x);}
+for(let y=0;y<H;y++){put(y*W);put(y*W+W-1);}
+while(q.length){const i=q.pop(),x=i%W;
+if(x>0)put(i-1);if(x<W-1)put(i+1);if(i>=W)put(i-W);if(i<G.length-W)put(i+W);}
+(b.campaign||[]).forEach((d,i)=>{for(const[lo,la,who]of[[d.lon,d.lat,'station'],[d.elon,d.elat,'enemy station']]){
+const x=Math.floor((lo-sh.lon0) / (sh.lon1-sh.lon0)*W),y=Math.floor((sh.lat1-la) / (sh.lat1-sh.lat0)*H);
+if(x>=0&&x<W&&y>=0&&y<H&&G[y*W+x]<=0&&!seen[y*W+x])
+say(bid,'a station in water the sea does not reach',
+`day ${i} ("${d.d}") ${who} at (${lo}, ${la}): an inland pool, kept as sea only because a fleet is drawn in it`);
+}});
+}
+{
 const W=sh.wide,DISC=42000;
 if(!W||!W.src||!W.provenance)say(bid,'A-BTWIDE a shore with no wide patch','shore.wide with src and provenance is required');
 else{
