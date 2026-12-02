@@ -629,7 +629,7 @@ function btFile(d) {
     for (let h = 0; h < q.length; h++) { const k = q[h], i = k % N, j = (k / N) | 0;
       for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ii = i + di, jj = j + dj, n = jj * N + ii;
         if (ii >= 0 && jj >= 0 && ii < N && jj < N && clr[n] > clr[k] + 1) { clr[n] = clr[k] + 1; q.push(n); } } }
-    const cellOf = (x, z) => { const i = Math.floor((x - S.x0) / C), j = Math.floor((z - S.x0) / C);
+    const cellOf = (x, z) => { const i = Math.floor((x - S.x0) / C), j = Math.floor((z - S.z0) / C);
       if (i < 0 || j < 0 || i >= N || j >= N) return -1;
       let b = -1, bd = 1e9;                                       // the nearest wet cell, should the point lie on land
       for (let r = 0; r < 6 && b < 0; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) {
@@ -650,7 +650,7 @@ function btFile(d) {
           const nc = c + Math.hypot(di, dj) * (1 + 9 / (clr[n] * clr[n]));
           if (nc < cost[n]) { cost[n] = nc; from[n] = k; push(n, nc); } } }
       if (from[z] >= 0 || z === a) {
-        const cells = []; for (let k = z; k >= 0; k = from[k]) cells.unshift([S.x0 + (k % N + 0.5) * C, S.x0 + (((k / N) | 0) + 0.5) * C]);
+        const cells = []; for (let k = z; k >= 0; k = from[k]) cells.unshift([S.x0 + (k % N + 0.5) * C, S.z0 + (((k / N) | 0) + 0.5) * C]);
         const sm = cells.map((p, i) => { let x = 0, zz = 0, n = 0; for (let o = -2; o <= 2; o++) { const c = cells[Math.min(cells.length - 1, Math.max(0, i + o))]; x += c[0]; zz += c[1]; n++; } return [x / n, zz / n]; });
         pts = [[ox, oz], ...sm.slice(1, -1), [tx, tz]];
       }
@@ -785,14 +785,24 @@ function btStreamField(d) {
   if (U && U.uStreamB) U.uStreamB.value.set(0, 0, 0, 0);
   if (!sp || !sp.streamSections || !d || !BT.shoreGrid || !(BT.curMs > 0)) return null;
   /* r425: the edge is driven along the RECORD's set (d.cs), not BT.curTo, which this function replaces with the anchor's set */
-  const N = STRM_N, C = STRM_CELL, x0 = -N * C / 2, to = d.cs * Math.PI / 180, sx = -Math.sin(to), sz = Math.cos(to);
-  const key = [sp.id, d.lon, d.lat, to].join();
+  /* ── r428: THE FIELD'S BOX STANDS ON THE CHART, NOT ON THE DAY'S POINT ─────────────────────────────────────────────────────────
+     The box was centred on the day's point (d.lon, d.lat). The field is an ideal flow driven at the box's edges, so where the box's
+     edges cut the coast decides part of the answer: moving Myeongnyang's point 230 m along the Korean line in r428 re-solved the
+     water on a shifted box and turned the stream at ship 0's berth 17 degrees and slowed it at ship 12's by 0.58 kn, with the
+     ships, the neck's rate and the coast all unchanged. A battle with a field names where its box stands (`streamBox`, lon/lat
+     of the centre); the box is laid there, in the day's local metres, and every day of the battle solves the same cells. A
+     battle without it keeps the day's point. */
+  const N = STRM_N, C = STRM_CELL, to = d.cs * Math.PI / 180, sx = -Math.sin(to), sz = Math.cos(to);
+  const SB = sp.streamBox, Rb = 6371000.0;
+  const bx = SB ? -(SB.lon - d.lon) * Math.PI / 180 * Rb * Math.cos(SB.lat * Math.PI / 180) : 0, bz = SB ? (SB.lat - d.lat) * Math.PI / 180 * Rb : 0;
+  const x0 = bx - N * C / 2, z0 = bz - N * C / 2;
+  const key = [sp.id, d.lon, d.lat, to, bx, bz].join();
   let S = STRM_CACHE.get(key);
   if (!S) {
     const R = 6371000.0, lonA = d.lon * Math.PI / 180, latA = d.lat * Math.PI / 180;
     const wet = new Uint8Array(N * N), P = new Float64Array(N * N);
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-      const x = x0 + (i + 0.5) * C, z = x0 + (j + 0.5) * C, lat = latA + z / R;
+      const x = x0 + (i + 0.5) * C, z = z0 + (j + 0.5) * C, lat = latA + z / R;
       const e = btShoreElev((lonA - x / (R * Math.max(0.05, Math.cos(lat)))) * 180 / Math.PI, lat * 180 / Math.PI);
       const k = j * N + i; wet[k] = e <= 0 ? 1 : 0; P[k] = x * sx + z * sz;   // the uniform stream's potential, the edge's condition and the start
     }
@@ -829,7 +839,7 @@ function btStreamField(d) {
       }
       if (n) { F[k] = a / n; const m = Math.hypot(ax, az) || 1; Dx[k] = ax / m; Dz[k] = az / m; fill[k] = 3 + pass; }
     }
-    S = { F, Dx, Dz, wet, N, x0, cell: C, it, resid: big };
+    S = { F, Dx, Dz, wet, N, x0, z0, cell: C, it, resid: big };
     const f0 = btStrmLerp(S, S.F, 0, 0);
     if (!(f0 > 0)) return null;
     for (let k = 0; k < N * N; k++) F[k] /= f0;                       // the anchor runs at the day's rate
@@ -862,12 +872,12 @@ function btStreamField(d) {
       px[k * 4 + 1] = Math.round((S.Dx[k] * 0.5 + 0.5) * 255); px[k * 4 + 2] = Math.round((S.Dz[k] * 0.5 + 0.5) * 255); px[k * 4 + 3] = 255;
     }
     T.needsUpdate = true;
-    U.uStreamB.value.set(x0, x0, N * C, BT.curMs); U.uStreamTo.value.set(sx, sz);   // the race is drawn in the neck, along the record's set
+    U.uStreamB.value.set(x0, z0, N * C, BT.curMs); U.uStreamTo.value.set(sx, sz);   // the race is drawn in the neck, along the record's set
   }
   return BT.strm;
 }
 function btStrmLerp(S, A, x, z) {
-  const N = S.N, u = Math.min(N - 1.001, Math.max(0, (x - S.x0) / S.cell - 0.5)), v = Math.min(N - 1.001, Math.max(0, (z - S.x0) / S.cell - 0.5));
+  const N = S.N, u = Math.min(N - 1.001, Math.max(0, (x - S.x0) / S.cell - 0.5)), v = Math.min(N - 1.001, Math.max(0, (z - S.z0) / S.cell - 0.5));
   const i = u | 0, j = v | 0, fu = u - i, fv = v - j;
   return (A[j * N + i] * (1 - fu) + A[j * N + i + 1] * fu) * (1 - fv) + (A[(j + 1) * N + i] * (1 - fu) + A[(j + 1) * N + i + 1] * fu) * fv;
 }
@@ -875,14 +885,14 @@ function btStrmLerp(S, A, x, z) {
 function btStreamAt(x, z) {
   const S = BT.strm;
   if (!S) return BT.curMs;
-  const u = (x - S.x0) / S.cell - 0.5, v = (z - S.x0) / S.cell - 0.5;
+  const u = (x - S.x0) / S.cell - 0.5, v = (z - S.z0) / S.cell - 0.5;
   if (u < 0 || v < 0 || u > S.N - 1 || v > S.N - 1) return BT.curMs;
   return BT.curMs * btStrmLerp(S, S.F, x, z);
 }
 /* r422: the stream's velocity [west, north] in m/s at a point: the field's rate along its direction, or the day's stream uniform */
 function btStreamVel(x, z) {
   const S = BT.strm, u = btStreamAt(x, z);
-  if (!S || x < S.x0 || z < S.x0 || x > -S.x0 || z > -S.x0) return [-Math.sin(BT.curTo) * u, Math.cos(BT.curTo) * u];
+  if (!S || x < S.x0 || z < S.z0 || x > S.x0 + S.N * S.cell || z > S.z0 + S.N * S.cell) return [-Math.sin(BT.curTo) * u, Math.cos(BT.curTo) * u];
   const dx = btStrmLerp(S, S.Dx, x, z), dz = btStrmLerp(S, S.Dz, x, z), m = Math.hypot(dx, dz) || 1;
   return [dx / m * u, dz / m * u];
 }
@@ -898,7 +908,7 @@ function btStreamPeak() {
   let k = -1; const M = 16;
   for (let j = M; j < S.N - M; j++) for (let i = M; i < S.N - M; i++) { const q = j * S.N + i; if (S.wet[q] && (k < 0 || S.F[q] > S.F[k])) k = q; }
   if (k < 0) return null;
-  return { ms: BT.curMs * S.F[k], x: S.x0 + (k % S.N + 0.5) * S.cell, z: S.x0 + ((k / S.N | 0) + 0.5) * S.cell };
+  return { ms: BT.curMs * S.F[k], x: S.x0 + (k % S.N + 0.5) * S.cell, z: S.z0 + ((k / S.N | 0) + 0.5) * S.cell };
 }
 /* r426: the day's rate at the anchor in knots, as the header gives it: read off the field where there is one, else the record's ck */
 function btKnHere(d) { return BT.strm && BT.strm.day === d ? (BT.curMs / KN).toFixed(1) : d.ck; }

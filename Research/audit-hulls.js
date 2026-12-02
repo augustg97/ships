@@ -15106,8 +15106,14 @@
             say(bid, 'a shore that did not load',
                 `${sh.src} — no grid after btShoreLoad (staging the strait on open ocean)`);
           else {
+            /* r428: the witnesses testify to the RASTER, so they are read at mean level (BT.tide 0). Until r428 they were read at the
+               tide of whatever day the Action had open: at Gravelines on 8 Aug 09:00 (-1.07 m) the sea below Cap Blanc-Nez is r413's
+               drying foreshore and read 0.3 m, a fault in no patch. Each campaign day's anchor is read at that day's own tide. */
+            const elevAt = (lon, lat, h) => { const T = SHIPS_BT.BT, t0 = T.tide; T.tide = h || 0;
+              try { return SHIPS_BT.btShoreElev(lon, lat); } finally { T.tide = t0; } };
+            const dayTide = d => (d.tide && isFinite(d.tide.h) ? d.tide.h : 0);
             for (const p of pr) {
-              const el = SHIPS_BT.btShoreElev(p.lon, p.lat);
+              const el = elevAt(p.lon, p.lat, 0);
               if (p.land !== (el > 0))
                 say(bid, 'a shore that contradicts its witnesses',
                     `"${p.n}" (${p.lon}, ${p.lat}) reads ${el.toFixed(1)} m but must be ${p.land ? 'land' : 'water'} — ` +
@@ -15117,7 +15123,7 @@
                up a hillside before round 83, and the Gravelines wiring repeated the class
                on day 8 within the hour. Outside the patch btShoreElev is -30, open sea. */
             (b.campaign || []).forEach((d, i) => {
-              const el = SHIPS_BT.btShoreElev(d.lon, d.lat);
+              const el = elevAt(d.lon, d.lat, dayTide(d));
               if (el > -2.0)
                 say(bid, 'a campaign day anchored on dry land',
                     `day ${i} ("${d.d}") at (${d.lon}, ${d.lat}) reads ${el.toFixed(1)} m`);
@@ -15351,6 +15357,31 @@
                 if (bad.length) say(bid, 'A-LINEFIT a front piled where it meets the shore', `${day.d}: ${bad.length} of ${pairs} pairs; ${bad.slice(0, 4).join('; ')}`);
                 window.__LINEFIT = { day: day.d, pairs, bad: bad.length, fits: Object.fromEntries(Object.entries(fits).map(([k, v]) => [k, { a: v.a, b: v.b, lo: +v.lo.toFixed(0), hi: +v.hi.toFixed(0), shift: v.shift, scale: v.scale && +v.scale.toFixed(3) }])) };
               }
+              /* r428 A-DAYPOINT: a day's point (lon, lat) is the middle of its first fleet. It is the origin the other fleet is laid from
+                 (BT.sep), the point the camera orbits, the water the header's stream and the sea's fetch are read at. Where btFleetFits
+                 slides or closes that fleet's front onto its water, the front's middle must stay within 25 m of the point. Until r428
+                 the Korean line at Myeongnyang stood 228 m south-west of its point, and the header gave 2.6 kn toward 341 degrees where
+                 the line's middle rides 2.2 kn toward 317; seven days in three battles stood 30-318 m off their points.
+                 r428 A-STREAMBOX: a battle with a stream field names where the field's box stands (streamBox), and the open day's box is
+                 centred there to a metre, so moving a day's point does not move the water. */
+              if (B.spec && B.spec.id === b.id && B.ships && B.ships.length) {
+                const day = b.campaign[B.day], F = (B.fits || {})[0], K = B.ships.filter(s => s.fl === 0);
+                if (F && K.length) {
+                  const u = K.reduce((a, s) => a + F.f(s.sx) - s.sx, 0) / K.length;
+                  if (Math.abs(u) > 25) say(bid, 'A-DAYPOINT a day\'s point off its own line', `${day.d}: the ${b.fleets[0].name}'s front is fitted ${u.toFixed(0)} m along its line from the day's point (${day.lon}, ${day.lat})`);
+                  window.__DAYPOINT = { day: day.d, off: +u.toFixed(1) };
+                } else window.__DAYPOINT = { day: day.d, off: 0 };
+                if (b.streamSections && B.strm) {
+                  const SB = b.streamBox, R = 6371000;
+                  if (!SB || !isFinite(SB.lon) || !isFinite(SB.lat)) say(bid, 'A-STREAMBOX a stream field with no place for its box', 'streamBox {lon, lat} missing');
+                  else {
+                    const bx = -(SB.lon - day.lon) * Math.PI / 180 * R * Math.cos(SB.lat * Math.PI / 180), bz = (SB.lat - day.lat) * Math.PI / 180 * R;
+                    const S = B.strm, cx = S.x0 + S.N * S.cell / 2, cz = (S.z0 === undefined ? S.x0 : S.z0) + S.N * S.cell / 2, e = Math.hypot(cx - bx, cz - bz);
+                    if (e > 1) say(bid, 'A-STREAMBOX the stream field\'s box off its place', `${day.d}: the box is centred ${e.toFixed(0)} m from streamBox`);
+                    window.__STREAMBOX = { day: day.d, off: +e.toFixed(2) };
+                  }
+                }
+              }
               /* r427 A-ANCHORLIE: a ship at anchor lies head to the pull of the stream and the wind at her own berth (btRides of the
                  water there, btStreamHere), to 3 degrees. Her heading was read at her drawn station, and the shore and the separation
                  then moved her into other water: at Myeongnyang ship 0 lay at 230.5 where the pull at her berth gives 205.4, and ships
@@ -15426,10 +15457,14 @@
                  half the front and 150 m of it; and the rear row's station is within 150 m of its end. A day without `file` has none. */
               if (B.spec && B.spec.id === b.id && B.ships && B.ships.length && B.sep) {
                 const day = b.campaign[B.day], h = B.fleetHd * Math.PI / 180, ahead = [];
-                b.fleets.forEach((F, side) => {
+                /* r428: a ship belongs to the fleet block that built her (s.fl), and stands about her SIDE's origin. Until r428 the rule
+                   took the block's index for both, so Lepanto's galleasses (block 2, side 0, back -950: a station ahead of the line by
+                   the record) were read as rows of the League's line (block 0) and convicted 826-950 m ahead of its bows. */
+                b.fleets.forEach((F, fi) => {
                   if (!F.form || F.form.shape !== 'ranks' || (F.form.back || 0) < 0) return;
+                  const side = F.side !== undefined ? F.side : fi;
                   const ox = side ? B.sep.x : 0, oz = side ? B.sep.z : 0, hf = h + (F.face || 0) * Math.PI / 180;
-                  B.ships.forEach((s, i) => { if (s.side !== side) return;
+                  B.ships.forEach((s, i) => { if ((s.fl !== undefined ? s.fl : s.side) !== fi) return;
                     const a = (s.tx - ox) * -Math.sin(hf) + (s.tz - oz) * Math.cos(hf);
                     if (a > 100) ahead.push(`ship ${i} (${F.id}) ${a.toFixed(0)} m ahead`); });
                 });
@@ -16158,7 +16193,8 @@
       if (b.id === 'armada') for (const d of b.campaign) { const w = d.w * Math.PI / 180, up = (d.elon - d.lon) * Math.cos(d.lat * Math.PI / 180) * Math.sin(w) + (d.elat - d.lat) * Math.cos(w) > 0;
         if (up === (d.d === '30 July' || d.d === '2 Aug')) say(b.id, 'a day whose markers contradict its text', `${d.d}: the ${up ? 'English' : 'Armada'} to windward`); }
       if (b.shore) { SHIPS_BT.btOpen(b); for (let i = 0; i < 400 && !(SHIPS_BT.BT.shoreReady && SHIPS_BT.BT.shoreFor === b.id); i++) await new Promise(r => setTimeout(r, 25));
-        for (const d of b.campaign) { const e = SHIPS_BT.btShoreElev(d.lon, d.lat); if (e > 0) say(b.id, 'a fleet that stands on land', `${d.d}: ${e.toFixed(0)} m up`); } }
+        for (const d of b.campaign) { const T = SHIPS_BT.BT, t0 = T.tide; T.tide = d.tide && isFinite(d.tide.h) ? d.tide.h : 0;   // r428: each day at its own tide
+          let e; try { e = SHIPS_BT.btShoreElev(d.lon, d.lat); } finally { T.tide = t0; } if (e > 0) say(b.id, 'a fleet that stands on land', `${d.d}: ${e.toFixed(0)} m up`); } }
       if (!SHIPS_BT.fleetShip) { say(b.id, 'a ship in a fleet that is not whole', 'no fleetShip'); continue; }
       if (b.hulls && !b.hullsProvenance) say(b.id, 'a hull of a battle’s own with no provenance', 'hullsProvenance');
       for (const F of b.fleets) {

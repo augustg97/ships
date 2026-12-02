@@ -1,0 +1,6 @@
+   planted: 6 galleasses retagged to block 0
+== v=action&bt=lepanto&day=7&cb=170&cd=1200&ch=9 | (() => { const B=SHIPS_BT.BT, g=B.ships.filter(s=>s.fl===2); | 3 problems
+    A-RANKS-ASTERN a fleet's ranks ahead of its bows | 7 October, early afternoon — the north: 6 ships; ship 52 (galley) 826 m ahead; ship 53 (galley) 904 m ahead; ship 54 (galley) 950 m ahead; ship 55 (galley) 950 m ahead
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS {"day": "7 October, early afternoon \u2014 the north", "ahead": 6}

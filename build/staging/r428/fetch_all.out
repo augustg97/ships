@@ -1,0 +1,78 @@
+GEBCO 2026, 15 arc seconds
+armada
+gebco_2026_n90.0_s0.0_w-90.0_e0.0_geotiff.tif 21600 21600 strips 21600
+   30 July 247 6 fetch 651.0 km depth 80 m, moved 0.0 km
+   31 July 270 5 fetch 198.0 km depth 63 m, moved 0.0 km
+   1 Aug 270 4 fetch 185.0 km depth 56 m, moved 0.0 km
+gebco_2026_n90.0_s0.0_w0.0_e90.0_geotiff.tif 21600 21600 strips 21600
+   2 Aug 45 4 fetch 34.5 km depth 29 m, moved 0.0 km
+   3 Aug 180 3 fetch 123.0 km depth 55 m, moved 0.0 km
+   4 Aug 202 4 fetch 207.0 km depth 50 m, moved 0.0 km
+   5 Aug 225 5 fetch 70.9 km depth 41 m, moved 0.0 km
+   6 Aug 225 5 fetch 142.0 km depth 28 m, moved 0.0 km
+   7 Aug 225 6 fetch 123.0 km depth 28 m, moved 0.0 km
+   8 Aug 225 6 fetch 124.0 km depth 27 m, moved 0.0 km
+   8 Aug 315 6 fetch 109.0 km depth 27 m, moved 0.0 km
+   9 Aug 225 7 fetch 80.7 km depth 21 m, moved 0.0 km
+   10 Aug 225 6 fetch 117.0 km depth 38 m, moved 0.0 km
+   12 Aug 225 5 fetch 72.3 km depth 66 m, moved 0.0 km
+salamis
+   The week before 170 2 fetch 0.8 km depth 8 m, moved 0.0 km
+   The council, at night 165 1 fetch 0.8 km depth 11 m, moved 0.0 km
+   Dusk: Sicinnus 165 1 fetch 0.8 km depth 11 m, moved 0.0 km
+   Night: the encirclement 160 2 fetch 1.0 km depth 13 m, moved 0.0 km
+   Dawn 160 3 fetch 2.0 km depth 14 m, moved 0.0 km
+   Mid-morning 160 4 fetch 0.9 km depth 15 m, moved 0.0 km
+   Afternoon 165 4 fetch 0.4 km depth 16 m, moved 0.0 km
+   Evening 170 3 fetch 0.5 km depth 21 m, moved 0.0 km
+   The days after 170 3 fetch 0.9 km depth 15 m, moved 0.0 km
+lepanto
+   16 September 315 3 fetch 10.5 km depth 330 m, moved 0.0 km
+   27 September 300 4 fetch 0.3 km depth 1 m, moved 0.0 km
+   4 October 270 4 fetch 1.9 km depth 110 m, moved 0.0 km
+   6 October 45 2 fetch 3.3 km depth 39 m, moved 0.0 km
+   7 October, dawn 90 3 fetch 28.8 km depth 35 m, moved 0.0 km
+   7 October, mid-morning 90 2 fetch 29.6 km depth 41 m, moved 0.0 km
+   7 October, noon 270 2 fetch 66.0 km depth 230 m, moved 0.0 km
+   7 October, early afternoon — the north 270 2 fetch 38.4 km depth 390 m, moved 0.0 km
+   7 October, afternoon — the centre 270 2 fetch 69.2 km depth 220 m, moved 0.0 km
+   7 October, late afternoon — the south 270 3 fetch 131.0 km depth 260 m, moved 0.0 km
+   Evening, and after 225 5 fetch 32.0 km depth 140 m, moved 0.0 km
+myeongnyang
+gebco_2026_n90.0_s0.0_w90.0_e180.0_geotiff.tif 21600 21600 strips 21600
+   The month before 315 3 fetch 2.0 km depth 4 m, moved 0.0 km
+   25 October 315 3 fetch 6.1 km depth 14 m, moved 0.0 km
+   Dawn, 26 October 315 2 fetch 4.8 km depth 13 m, moved 0.0 km
+   Mid-morning 315 2 fetch 4.8 km depth 13 m, moved 0.0 km
+   Toward noon 315 2 fetch 4.8 km depth 13 m, moved 0.0 km
+   The turn 315 2 fetch 4.8 km depth 13 m, moved 0.0 km
+   The ebb 315 3 fetch 4.8 km depth 13 m, moved 0.0 km
+   Nightfall, and after 315 4 fetch 2.3 km depth 5 m, moved 0.0 km
+STALE ('armada', '6 Aug', 124.0, 142.0, 27.0, 28.0)
+STALE ('armada', '7 Aug', 103.0, 123.0, 26.0, 28.0)
+STALE ('armada', '8 Aug', 103.0, 124.0, 26.0, 27.0)
+STALE ('armada', '9 Aug', 80.6, 80.7, 21.0, 21.0)
+STALE ('salamis', 'The week before', 0.71, 0.789, 8.6, 8.4)
+STALE ('salamis', 'The council, at night', 0.752, 0.839, 11.0, 11.0)
+STALE ('salamis', 'Dusk: Sicinnus', 0.766, 0.842, 11.0, 11.0)
+STALE ('salamis', 'Night: the encirclement', 0.953, 1.0, 12.0, 13.0)
+STALE ('salamis', 'Dawn', 1.74, 2.02, 14.0, 14.0)
+STALE ('salamis', 'Mid-morning', 0.851, 0.855, 15.0, 15.0)
+STALE ('salamis', 'Afternoon', 0.449, 0.443, 16.0, 16.0)
+STALE ('salamis', 'Evening', 0.485, 0.476, 21.0, 21.0)
+STALE ('salamis', 'The days after', 0.857, 0.856, 15.0, 15.0)
+STALE ('lepanto', '4 October', 0.653, 1.93, 50.0, 110.0)
+STALE ('lepanto', '6 October', 2.91, 3.31, 43.0, 39.0)
+STALE ('lepanto', '7 October, dawn', 28.2, 28.8, 36.0, 35.0)
+STALE ('lepanto', '7 October, mid-morning', 26.5, 29.6, 41.0, 41.0)
+STALE ('lepanto', '7 October, early afternoon — the north', 38.3, 38.4, 400.0, 390.0)
+STALE ('lepanto', 'Evening, and after', 27.4, 32.0, 140.0, 140.0)
+STALE ('myeongnyang', 'The month before', 1.61, 2.01, 4.5, 4.2)
+STALE ('myeongnyang', '25 October', 3.58, 6.12, 15.0, 14.0)
+STALE ('myeongnyang', 'Dawn, 26 October', 3.52, 4.85, 13.0, 13.0)
+STALE ('myeongnyang', 'Mid-morning', 3.52, 4.85, 13.0, 13.0)
+STALE ('myeongnyang', 'Toward noon', 3.52, 4.85, 13.0, 13.0)
+STALE ('myeongnyang', 'The turn', 3.52, 4.85, 13.0, 13.0)
+STALE ('myeongnyang', 'The ebb', 3.52, 4.85, 13.0, 13.0)
+STALE ('myeongnyang', 'Nightfall, and after', 1.92, 2.33, 7.2, 5.4)
+days 42

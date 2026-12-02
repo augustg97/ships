@@ -1,0 +1,17 @@
+== v=action&bt=myeongnyang&day=3&cb=45&cd=1100&ch=13 | clean | 4 problems
+    A-DAYPOINT a day's point off its own line | Mid-morning: the Korean fleet's front is fitted 228 m along its line from the day's point (126.296, 34.582)
+    A-STREAMBOX a stream field with no place for its box | streamBox {lon, lat} missing
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "Mid-morning", "ahead": 0}, {"day": "Mid-morning", "off": 228}, null, "NW force 2 \u00b7 flood 2.6 kn NNW, derived", {"day": "Mid-morning", "anchored": 13, "off": 0, "worstDeg": 0}, {"day": "Mid-morning", "neck": 7.69, "cn": 7.69, "anchor": 2.58, "ck": 2.8, "hdr": "NW force 2 \u00b7 flood 2.6 kn NNW, derived", "bad": 0}]
+== v=action&bt=myeongnyang&day=6&ct=126.3000,34.5766&cb=135&cd=2200&ch=22 | clean | 4 problems
+    A-DAYPOINT a day's point off its own line | The ebb: the Korean fleet's front is fitted 228 m along its line from the day's point (126.296, 34.582)
+    A-STREAMBOX a stream field with no place for its box | streamBox {lon, lat} missing
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "The ebb", "ahead": 0}, {"day": "The ebb", "off": 228}, null, "NW force 3 \u00b7 ebb 1.8 kn SSE, derived", null, {"day": "The ebb", "neck": 5.25, "cn": 5.25, "anchor": 1.76, "ck": 1.9, "hdr": "NW force 3 \u00b7 ebb 1.8 kn SSE, derived", "bad": 0}]
+== v=action&bt=armada&day=10&cb=15&cd=1500&ch=11 | clean | 3 problems
+    A-DAYPOINT a day's point off its own line | 8 Aug: the Armada's front is fitted -190 m along its line from the day's point (2.12, 51.02)
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "8 Aug", "ahead": 0}, {"day": "8 Aug", "off": -190}, null, null, null, null]

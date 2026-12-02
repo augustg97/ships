@@ -1,0 +1,23 @@
+== v=action&bt=lepanto&day=7&cb=170&cd=1200&ch=9 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS {"day": "7 October, early afternoon \u2014 the north", "ahead": 0}
+   planted: League ship 0 moved 600 m ahead
+== v=action&bt=lepanto&day=7&cb=170&cd=1200&ch=9 | (() => { const B=SHIPS_BT.BT, s=B.ships.find(s=>s.fl===0), h | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS {"day": "7 October, early afternoon \u2014 the north", "ahead": 0}
+== v=action&bt=armada&day=10&cb=15&cd=1500&ch=11 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS {"day": "8 Aug", "ahead": 0}
+   planted: Calais Roads witness flipped to land
+== v=action&bt=armada&day=10&cb=15&cd=1500&ch=11 | (() => { const b = APP.battles.battles.find(x=>x.id==="armad | 3 problems
+    a shore that contradicts its witnesses | "Calais Roads" (1.87, 50.99) reads -12.9 m but must be land — mirrored, misplaced or misdecoded patch
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS {"day": "8 Aug", "ahead": 0}
+== v=action&bt=armada&day=9&cb=290&cd=1800&ch=11 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS {"day": "8 Aug", "ahead": 0}

@@ -78,7 +78,9 @@ decoded raster (build/staging/r158/, pick script in the round's staging), each w
 water clearance, not guessed from a map:
 
 - **The fight's water** (Korean anchor, battle phases): 126.296 E, 34.582 N — the basin just
-  north of the neck, off Usuyeong.
+  north of the neck, off Usuyeong. **r428:** days 2–6 now stand at 126.29408 E, 34.58067 N, the
+  middle of the Korean line as r427 fitted it to the water (230 m along the line, bearing 230°).
+  The old point is kept as the stream field's box centre (`streamBox`) and as a water witness.
 - **The neck** : 126.3039 E, 34.5711 N mid-channel — a water witness in the audit: if the
   raster ever closes the strait, the audit convicts before the render lies.
 - **Byeokpajin roadstead** (Yi's anchorage in the weeks before): 126.3501 E, 34.545 N.

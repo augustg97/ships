@@ -1,0 +1,12 @@
+== v=action&bt=myeongnyang&day=3&cb=45&cd=1100&ch=13 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "Mid-morning", "ahead": 0}, {"day": "Mid-morning", "off": 0}, {"day": "Mid-morning", "off": 0}, "NW force 2 \u00b7 flood 2.2 kn NW, derived", {"day": "Mid-morning", "anchored": 13, "off": 0, "worstDeg": 0}, {"day": "Mid-morning", "neck": 7.69, "cn": 7.69, "anchor": 2.23, "ck": 2.8, "hdr": "NW force 2 \u00b7 flood 2.2 kn NW, derived", "bad": 0}]
+== v=action&bt=myeongnyang&day=6&ct=126.3000,34.5766&cb=135&cd=2200&ch=22 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "The ebb", "ahead": 0}, {"day": "The ebb", "off": 0}, {"day": "The ebb", "off": 0}, "NW force 3 \u00b7 ebb 1.5 kn SE, derived", null, {"day": "The ebb", "neck": 5.25, "cn": 5.25, "anchor": 1.53, "ck": 1.9, "hdr": "NW force 3 \u00b7 ebb 1.5 kn SE, derived", "bad": 0}]
+== v=action&bt=armada&day=10&cb=15&cd=1500&ch=11 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "8 Aug", "ahead": 0}, {"day": "8 Aug", "off": 0}, null, null, null, null]
