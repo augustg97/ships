@@ -25,16 +25,12 @@ uniform sampler2D uShore;
 uniform vec4  uB;        /* patch bounds: lon0, lat0, lon1, lat1 — degrees */
 uniform vec2  uDay;      /* lon, lat of the local origin, radians */
 
+#include "BTSHORE.chunk.glsl"
+
 const float BTL_R = 6371000.0;
 
-float shoreElev(vec2 ll){
-  vec2 d = ll * 57.29577951;
-  vec2 uv = vec2((d.x - uB.x) / (uB.z - uB.x), (d.y - uB.y) / (uB.w - uB.y));
-  if (uv.x <= 0.0 || uv.x >= 1.0 || uv.y <= 0.0 || uv.y >= 1.0) return -30.0;
-  /* row 0 of the image is the patch's NORTH edge */
-  vec3 t = texture2D(uShore, vec2(uv.x, 1.0 - uv.y)).rgb;
-  return (t.r * 65280.0 + t.g * 255.0) / 65535.0 * 20000.0 - 11000.0;
-}
+/* row 0 of each image is its patch's NORTH edge */
+float shoreElev(vec2 ll){ return btShoreAt(uShore, uB, ll * 57.29577951); }
 
 void main(){
   vec3 P = (modelMatrix * vec4(position, 1.0)).xyz;

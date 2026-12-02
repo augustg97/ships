@@ -10903,6 +10903,34 @@ if(el>-2.0)
 say(bid,'a campaign day anchored on dry land',
 `day ${i} ("${d.d}") at (${d.lon}, ${d.lat}) reads ${el.toFixed(1)} m`);
 });
+{
+const W=sh.wide,DISC=42000;
+if(!W||!W.src||!W.provenance)say(bid,'A-BTWIDE a shore with no wide patch','shore.wide with src and provenance is required');
+else{
+if(!(W.lon0<=sh.lon0&&W.lat0<=sh.lat0&&W.lon1>=sh.lon1&&W.lat1>=sh.lat1))
+say(bid,'A-BTWIDE a wide patch that does not contain the fine one',JSON.stringify([W.lon0,W.lat0,W.lon1,W.lat1]));
+(b.campaign||[]).forEach((d,i)=>{
+const dla=DISC / 111132,dlo=DISC / (111320*Math.cos(d.lat*Math.PI / 180));
+const touches=!(d.lon+dlo<sh.lon0||d.lon-dlo>sh.lon1||d.lat+dla<sh.lat0||d.lat-dla>sh.lat1);
+if(touches&&!(d.lon-dlo>=W.lon0&&d.lon+dlo<=W.lon1&&d.lat-dla>=W.lat0&&d.lat+dla<=W.lat1))
+say(bid,'A-BTWIDE a land disc past the wide patch',`day ${i} ("${d.d}"): its 42 km disc reaches the fine patch and leaves the wide one`);
+});
+if(!B.wideGrid||!B.wideB||B.wideB.lon0!==W.lon0||B.wideB.lat1!==W.lat1)
+say(bid,'A-BTWIDE a wide patch that did not load',W.src);
+else{
+const mid=[(sh.lon0+sh.lon1) / 2,(sh.lat0+sh.lat1) / 2],eps=0.000005;
+for(const[lo,la,dlo,dla]of[[sh.lon0,mid[1],1,0],[sh.lon1,mid[1],-1,0],[mid[0],sh.lat0,0,1],[mid[0],sh.lat1,0,-1]]){
+const ein=SHIPS_BT.btShoreElev(lo+dlo*eps,la+dla*eps),eout=SHIPS_BT.btShoreElev(lo-dlo*eps,la-dla*eps);
+if(Math.abs(ein-eout)>1.5)say(bid,'A-BTWIDE a step at the fine patch\'s edge',`(${lo}, ${la}): ${ein.toFixed(1)} m inside, ${eout.toFixed(1)} m outside`);
+}
+}
+}
+for(const k of['BT_LAND_VERT.vert','BT_LAND_FRAG.frag','SEA_FRAG.frag'])
+if(!/float btShoreAt\(/.test(SHADERS[k]||'')||!/smoothstep\(0\.0, 1500\.0/.test(SHADERS[k]||''))
+say(bid,'A-BTWIDE a shader without the two-raster rule',k);
+if(!/\/ 1500/.test(SHIPS_BT.btShoreElev.toString())||!/wideGrid/.test(SHIPS_BT.btShoreElev.toString()))
+say(bid,'A-BTWIDE the grounding grid without the two-raster rule','btShoreElev must blend the wide patch over 1500 m as BTSHORE does');
+}
 }
 if(B.spec&&B.spec.id===b.id&&B.shoreFor===b.id&&B.shoreGrid){
 for(const s of B.ships){
@@ -11317,7 +11345,7 @@ b.campaign.forEach((d,i)=>{const s=d.sun;
 if(!s||!Array.isArray(s.md)||!(s.md[0]>=1&&s.md[0]<=12&&s.md[1]>=1&&s.md[1]<=31))return bad(b.id+': a day with no date for its sun',`day ${i}`);
 if(!['recorded','read','inferred','fallback'].includes(s.kind))bad(b.id+': an hour with no source',`day ${i}: kind ${s.kind}`);
 if(s.kind!=='fallback'&&!s.w)bad(b.id+': an hour with no words',`day ${i}`);
-if(s.kind==='recorded'&&!(typeof s.src==='string'&&s.src.length>12))bad(b.id+': a recorded hour that names no source',`day ${i}`);
+if(s.kind==='recorded'&&!(typeof s.srcProvenance==='string'&&s.srcProvenance.length>12))bad(b.id+': a recorded hour that names no source',`day ${i}`);
 if('contested'in s&&!(typeof s.contested==='string'&&s.contested.length>12))bad(b.id+': a contested hour that does not say how',`day ${i}`);
 if(s.kind==='fallback'&&(isFinite(s.h)||s.at))bad(b.id+': a fallback that names an hour',`day ${i}`);
 const v=BTS.btSunOf(b,d).dir;if(!(Math.abs(Math.hypot(v.x,v.y,v.z)-1)<1e-6))bad(b.id+': a sun of the wrong length',`day ${i}`);});}}

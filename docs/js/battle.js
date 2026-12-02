@@ -5,6 +5,7 @@ ships:[],day:0,t:0,playing:true,lon:0.6,lat:0.10,dist:900,eye:26,
 spec:null,wind:225,force:5,smoke:null,sp:[],mats:[],
 land:null,shoreReady:false,shoreFor:null,shoreGrid:null,
 shoreW:0,shoreH:0,shoreB:null,dayLonR:0,dayLatR:0,
+wideGrid:null,wideW:0,wideH:0,wideB:null,
 curMs:0,curTo:0,anc:[],way:0,over:new THREE.Vector2(),
 sunDir:new THREE.Vector3(0.5,0.72,0.42).normalize(),keyDir:new THREE.Vector3(0.5,0.72,0.42).normalize(),hemi:null,sunK:1,skyK:1,tint:new THREE.Vector3(1,1,1),
 };
@@ -43,7 +44,8 @@ uWind:{value:9},uScale:{value:240},uRip:{value:3000},
 uWave:{value:SHIPS_SEA.seaWaveUniform()},uMesh:{value:BT.mesh},uBack:{value:0},uDrift:{value:BT.over},
 uWakePose:{value:Array.from({length:BT_WAKES},()=>new THREE.Vector4())},uWakeBody:{value:Array.from({length:BT_WAKES},()=>new THREE.Vector4())},uWakeN:{value:0},uWakeHub:{value:new THREE.Vector3()},uWakeGrid:{value:new THREE.DataTexture(new Uint8Array(64*64*4),64,64)},uWakeTab:{value:new THREE.DataTexture(new Float32Array(BT_WAKES*2*4),BT_WAKES,2,THREE.RGBAFormat,THREE.FloatType)},
 uDepth:{value:null},uAnchor:{value:new THREE.Vector2()},uSeaLevel:{value:0},
-uHasDepth:{value:0},uShoreB:{value:new THREE.Vector4()}},
+uHasDepth:{value:0},uShoreB:{value:new THREE.Vector4()},
+uShoreW:{value:null},uBW:{value:new THREE.Vector4()}},
 }));
 BT.sea.rotation.x=-Math.PI / 2;BT.sea.frustumCulled=false;BT.sea.receiveShadow=true;
 BT.sea.renderOrder=2;
@@ -126,7 +128,7 @@ if(s.at&&SUN_AT[s.at])hr=sunEvent(phi,dec,SUN_AT[s.at][0]*r,SUN_AT[s.at][1])+(s.
 const H=(hr-12)*Math.PI / 12;
 const east=-Math.cos(dec)*Math.sin(H),north=Math.cos(phi)*Math.sin(dec)-Math.sin(phi)*Math.cos(dec)*Math.cos(H);
 const up=Math.sin(phi)*Math.sin(dec)+Math.cos(phi)*Math.cos(dec)*Math.cos(H);
-return{hr,dec,dir:new THREE.Vector3(-east,up,north),kind:s.md?(s.kind||'fallback'):'fallback',w:s.w||'',src:s.src||'',contested:s.contested||''};
+return{hr,dec,dir:new THREE.Vector3(-east,up,north),kind:s.md?(s.kind||'fallback'):'fallback',w:s.w||'',src:s.srcProvenance||'',contested:s.contested||''};
 }
 function btSunRig(L){
 const P=window.SHIPS_PSG,n=P.moonlit(L.y);
@@ -208,8 +210,10 @@ const el=Math.asin(SN.dir.y)*180 / Math.PI,az=(Math.atan2(-SN.dir.x,SN.dir.z)*18
 const mins=Math.round((((SN.hr%24)+24)%24)*12)*5%1440,clock=String(mins / 60|0).padStart(2,'0')+':'+String(mins%60).padStart(2,'0');
 const at=el>0.5?'sun '+Math.round(el)+'° up in the '+CARD[Math.round(az / 22.5)%16]:el>-0.5?'sun on the horizon':'sun '+Math.round(-el)+'° under the horizon';
 const se=document.getElementById('btSun');
-se.textContent=(SN.kind==='fallback'?'hour not recorded, drawn at '+clock:clock+' sun time, '+(SN.kind==='inferred'?'inferred: ':'')+SN.w+(SN.contested?' (contested)':''))+' · '+at;
+const chip=()=>{const SN=btSunOf(BT.spec,d);se.textContent=(SN.kind==='fallback'?'hour not recorded, drawn at '+clock:clock+' sun time, '+(SN.kind==='inferred'?'inferred: ':'')+SN.w+(SN.contested?' (contested)':''))+' · '+at;
 se.title=(SN.contested?'Contested: '+SN.contested+'\n\n':'')+(SN.src?'This hour: '+SN.src+'.\n\n':'')+(BT.spec.sunProvenance||'');
+};BT.curDay=d;chip();
+if(window.APP&&APP.loadProvenance)APP.loadProvenance().then(()=>{if(BT.curDay===d)chip();});
 const toWind=(d.w)*Math.PI / 180;
 const engSep=lonLatUpwind(d);
 BT.sep={x:-Math.sin(toWind)*d.rng*engSep,z:Math.cos(toWind)*d.rng*engSep};
@@ -293,19 +297,28 @@ const lat=BT.dayLatR+z / R;
 const lon=BT.dayLonR-x / (R*Math.max(0.05,Math.cos(lat)));
 return btShoreElev(lon*180 / Math.PI,lat*180 / Math.PI);
 }
-function btShoreElev(lonDeg,latDeg){
-const B=BT.shoreB;
-if(!B||!BT.shoreGrid)return-30;
+function btGridAt(G,W,H,B,lonDeg,latDeg){
 const u=(lonDeg-B.lon0) / (B.lon1-B.lon0);
 const v=(latDeg-B.lat0) / (B.lat1-B.lat0);
-if(u<=0||u>=1||v<=0||v>=1)return-30;
-const x=Math.min(BT.shoreW-1.001,Math.max(0,u*BT.shoreW-0.5));
-const y=Math.min(BT.shoreH-1.001,Math.max(0,(1-v)*BT.shoreH-0.5));
+if(u<=0||u>=1||v<=0||v>=1)return null;
+const x=Math.min(W-1.001,Math.max(0,u*W-0.5));
+const y=Math.min(H-1.001,Math.max(0,(1-v)*H-0.5));
 const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi;
-const G=BT.shoreGrid,W=BT.shoreW;
 const a=G[yi*W+xi]*(1-fx)+G[yi*W+xi+1]*fx;
 const b=G[(yi+1)*W+xi]*(1-fx)+G[(yi+1)*W+xi+1]*fx;
 return a*(1-fy)+b*fy;
+}
+function btShoreElev(lonDeg,latDeg){
+const B=BT.shoreB;
+if(!B||!BT.shoreGrid)return-30;
+const e=BT.wideGrid?btGridAt(BT.wideGrid,BT.wideW,BT.wideH,BT.wideB,lonDeg,latDeg):null;
+const f=btGridAt(BT.shoreGrid,BT.shoreW,BT.shoreH,B,lonDeg,latDeg);
+if(f===null)return e===null?-30:e;
+if(!BT.wideGrid)return f;
+const m=Math.min(Math.min(lonDeg-B.lon0,B.lon1-lonDeg)*111195*Math.cos(latDeg*Math.PI / 180),
+Math.min(latDeg-B.lat0,B.lat1-latDeg)*111195);
+const t=Math.min(1,Math.max(0,m / 1500)),s=t*t*(3-2*t);
+return(e===null?-30:e)+(f-(e===null?-30:e))*s;
 }
 const SHORE_PALS={
 phrygana:{vegLo:[0.335,0.330,0.230],vegHi:[0.420,0.385,0.270],
@@ -339,10 +352,21 @@ BT.shoreReady=false;BT.shoreGrid=null;BT.shoreFor=battle.id;
 if(BT.land)BT.land.visible=false;
 if(BT.sea)BT.sea.material.uniforms.uHasDepth.value=0;
 if(!sh){BT.shoreReady=true;return;}
-window.fetchRetry(sh.src,'blob')
-.then(b=>createImageBitmap(b,{colorSpaceConversion:'none'}))
-.then(img=>{
+BT.wideGrid=null;
+const dec=b=>createImageBitmap(b,{colorSpaceConversion:'none'});
+Promise.all([window.fetchRetry(sh.src,'blob').then(dec),sh.wide?window.fetchRetry(sh.wide.src,'blob').then(dec):null])
+.then(([img,imgW])=>{
 if(BT.shoreFor!==battle.id)return;
+let cvW=null;
+if(imgW){
+cvW=document.createElement('canvas');cvW.width=imgW.width;cvW.height=imgW.height;
+const cw=cvW.getContext('2d',{willReadFrequently:true});cw.drawImage(imgW,0,0);
+const iw=cw.getImageData(0,0,cvW.width,cvW.height),pw=iw.data,GW=new Float32Array(cvW.width*cvW.height);
+for(let i=0;i<GW.length;i++)GW[i]=(pw[i*4]*256+pw[i*4+1]) / 65535*20000-11000;
+if(closeBasins(GW,cvW.width,cvW.height,battle,sh.wide,pw))cw.putImageData(iw,0,0);
+BT.wideGrid=GW;BT.wideW=cvW.width;BT.wideH=cvW.height;
+BT.wideB={lon0:sh.wide.lon0,lat0:sh.wide.lat0,lon1:sh.wide.lon1,lat1:sh.wide.lat1};
+}
 const cv=document.createElement('canvas');
 cv.width=img.width;cv.height=img.height;
 const cx=cv.getContext('2d',{willReadFrequently:true});
@@ -368,6 +392,7 @@ uVegLo:{value:new THREE.Vector3()},uVegHi:{value:new THREE.Vector3()},
 uRock:{value:new THREE.Vector3()},uShoreC:{value:new THREE.Vector3()},
 uRockS:{value:new THREE.Vector2()},uBare:{value:new THREE.Vector3()},
 uShoreHi:{value:4.0},
+uShoreW:{value:null},uBW:{value:new THREE.Vector4()},
 },
 }));
 BT.land.rotation.x=-Math.PI / 2;
@@ -385,6 +410,13 @@ U.uB.value.set(sh.lon0,sh.lat0,sh.lon1,sh.lat1);
 U.uDay.value.set(BT.dayLonR,BT.dayLatR);
 const US=BT.sea.material.uniforms;
 US.uDepth.value=tex;US.uShoreB.value.copy(U.uB.value);US.uAnchor.value.copy(U.uDay.value);US.uHasDepth.value=2;
+if(cvW){
+const tw=new THREE.CanvasTexture(cvW);
+tw.minFilter=tw.magFilter=THREE.LinearFilter;tw.wrapS=tw.wrapT=THREE.ClampToEdgeWrapping;
+tw.generateMipmaps=false;tw.colorSpace=THREE.NoColorSpace;tw.flipY=false;
+U.uShoreW.value=US.uShoreW.value=tw;
+U.uBW.value.set(sh.wide.lon0,sh.wide.lat0,sh.wide.lon1,sh.wide.lat1);US.uBW.value.copy(U.uBW.value);
+}else{U.uBW.value.set(0,0,0,0);US.uBW.value.set(0,0,0,0);}
 if(!SHORE_PALS[sh.veg])
 console.warn('shore veg "'+sh.veg+'" names no palette — wearing phrygana as a LABELLED fallback');
 const pal=SHORE_PALS[sh.veg]||SHORE_PALS.phrygana;

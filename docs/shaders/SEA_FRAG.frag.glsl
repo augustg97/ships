@@ -70,6 +70,7 @@ uniform float uHasDepth;       // 0 in the Shipwright, where there is no globe b
 
 #include "RASTER.chunk.glsl"
 #include "CAPS.chunk.glsl"
+#include "BTSHORE.chunk.glsl"
 const float SEA_R_EARTH = 6371000.0;
 const float SEA_ELEV_MIN = -11000.0;
 const float SEA_ELEV_SPAN = 20000.0;
@@ -85,10 +86,7 @@ float seaElevAt(vec3 p){
   float cl;
   vec2 uv = seaUV(p, cl);
   if (uHasDepth > 1.5) {
-    vec2 q = vec2((uv.x - 0.5) * 360.0, (0.5 - uv.y) * 180.0);
-    q = (q - uShoreB.xy) / (uShoreB.zw - uShoreB.xy);
-    if (q.x <= 0.0 || q.x >= 1.0 || q.y <= 0.0 || q.y >= 1.0) return -30.0;
-    uv = vec2(q.x, 1.0 - q.y);
+    return btShoreAt(uDepth, uShoreB, vec2((uv.x - 0.5) * 360.0, (0.5 - uv.y) * 180.0)) - uSeaLevel;   // r407: the fine patch inside the wide one
   }
   else return rasterElev(vec2(uv.x - 0.5, 0.5 - uv.y) * vec2(6.2831853, 3.14159265)).x;   // r402: the surface the land is built on
   vec3 t = texture2D(uDepth, fract(uv)).rgb;

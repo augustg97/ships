@@ -27,15 +27,11 @@ uniform vec2  uRockS;   /* slope where rock takes over: smoothstep lo/hi  */
 uniform vec3  uBare;    /* bare-summit band: lo m, hi m, strength         */
 uniform float uShoreHi; /* the waterline band's upper edge, metres        */
 
+#include "BTSHORE.chunk.glsl"
+
 const float BTL_R = 6371000.0;
 
-float shoreElevF(vec2 ll){
-  vec2 d = ll * 57.29577951;
-  vec2 uv = vec2((d.x - uB.x) / (uB.z - uB.x), (d.y - uB.y) / (uB.w - uB.y));
-  if (uv.x <= 0.0 || uv.x >= 1.0 || uv.y <= 0.0 || uv.y >= 1.0) return -30.0;
-  vec3 t = texture2D(uShore, vec2(uv.x, 1.0 - uv.y)).rgb;
-  return (t.r * 65280.0 + t.g * 255.0) / 65535.0 * 20000.0 - 11000.0;
-}
+float shoreElevF(vec2 ll){ return btShoreAt(uShore, uB, ll * 57.29577951); }
 
 float hashB(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoiseB(vec2 p){

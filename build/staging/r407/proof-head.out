@@ -1,0 +1,102 @@
+[
+ {
+  "id": "battle-armada",
+  "rule": "A-BTWIDE a shore with no wide patch",
+  "detail": "shore.wide with src and cite is required"
+ },
+ {
+  "id": "battle-armada",
+  "rule": "A-BTWIDE a shader without the two-raster rule",
+  "detail": "BT_LAND_VERT.vert"
+ },
+ {
+  "id": "battle-armada",
+  "rule": "A-BTWIDE a shader without the two-raster rule",
+  "detail": "BT_LAND_FRAG.frag"
+ },
+ {
+  "id": "battle-armada",
+  "rule": "A-BTWIDE a shader without the two-raster rule",
+  "detail": "SEA_FRAG.frag"
+ },
+ {
+  "id": "battle-armada",
+  "rule": "A-BTWIDE the grounding grid without the two-raster rule",
+  "detail": "btShoreElev must blend the wide patch over 1500 m as BTSHORE does"
+ },
+ {
+  "id": "battle-salamis",
+  "rule": "A-BTWIDE a shore with no wide patch",
+  "detail": "shore.wide with src and cite is required"
+ },
+ {
+  "id": "battle-salamis",
+  "rule": "A-BTWIDE a shader without the two-raster rule",
+  "detail": "BT_LAND_VERT.vert"
+ },
+ {
+  "id": "battle-salamis",
+  "rule": "A-BTWIDE a shader without the two-raster rule",
+  "detail": "BT_LAND_FRAG.frag"
+ },
+ {
+  "id": "battle-salamis",
+  "rule": "A-BTWIDE a shader without the two-raster rule",
+  "detail": "SEA_FRAG.frag"
+ },
+ {
+  "id": "battle-salamis",
+  "rule": "A-BTWIDE the grounding grid without the two-raster rule",
+  "detail": "btShoreElev must blend the wide patch over 1500 m as BTSHORE does"
+ },
+ {
+  "id": "battle-lepanto",
+  "rule": "A-BTWIDE a shore with no wide patch",
+  "detail": "shore.wide with src and cite is required"
+ },
+ {
+  "id": "battle-lepanto",
+  "rule": "A-BTWIDE a shader without the two-raster rule",
+  "detail": "BT_LAND_VERT.vert"
+ },
+ {
+  "id": "battle-lepanto",
+  "rule": "A-BTWIDE a shader without the two-raster rule",
+  "detail": "BT_LAND_FRAG.frag"
+ },
+ {
+  "id": "battle-lepanto",
+  "rule": "A-BTWIDE a shader without the two-raster rule",
+  "detail": "SEA_FRAG.frag"
+ },
+ {
+  "id": "battle-lepanto",
+  "rule": "A-BTWIDE the grounding grid without the two-raster rule",
+  "detail": "btShoreElev must blend the wide patch over 1500 m as BTSHORE does"
+ },
+ {
+  "id": "battle-myeongnyang",
+  "rule": "A-BTWIDE a shore with no wide patch",
+  "detail": "shore.wide with src and cite is required"
+ },
+ {
+  "id": "battle-myeongnyang",
+  "rule": "A-BTWIDE a shader without the two-raster rule",
+  "detail": "BT_LAND_VERT.vert"
+ },
+ {
+  "id": "battle-myeongnyang",
+  "rule": "A-BTWIDE a shader without the two-raster rule",
+  "detail": "BT_LAND_FRAG.frag"
+ },
+ {
+  "id": "battle-myeongnyang",
+  "rule": "A-BTWIDE a shader without the two-raster rule",
+  "detail": "SEA_FRAG.frag"
+ },
+ {
+  "id": "battle-myeongnyang",
+  "rule": "A-BTWIDE the grounding grid without the two-raster rule",
+  "detail": "btShoreElev must blend the wide patch over 1500 m as BTSHORE does"
+ }
+]
