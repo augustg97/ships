@@ -34235,4 +34235,4 @@ Results:
 - **Moved, accepted with a reason** (each written in FRAME-LOG.md and looked at): action-myeongnyang 0.115% and action-neck 0.115%, both in the header text only ("NW" → "NNW", `hdr-ba.jpg`); action-ebb 0.028%, the header only ("SE" → "SSE", `ebb-ba.jpg`).
 - **Controls:** shipwright and action-night pixel-identical. action-fireships is 0.016%, in the flames, the same bbox as in r423 and r424, under the gate.
 - **Not captured:** the other 63 frames. The change acts only where a battle has `streamSections` (Myeongnyang). Elsewhere BT.curTo is `d.cs` as before, and the header's compass word is computed the same way (checked on action-fireships, which carries the Armada's tide chip).
-- Live stamp: __STAMP__ (build 1796242133).
+- Live stamp **1796242133**, read at 12:12 at https://augustg97.github.io/ships/index.html (Pages deploy 46960168229, success). The live battle.js carries btStreamRecordAt.
