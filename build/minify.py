@@ -16,6 +16,8 @@ depending on the previous significant token, which is the single classic way a n
 minifier corrupts a file silently. The state machine below tracks strings, template literals
 (including ${...} nesting), regex literals and both comment forms, so each is left alone.
 
+A NUMBER'S LEADING ZERO GOES (round 412): 0.5 is published as .5, which is the same number. First paint stood 72 bytes over.
+
 SPACES BETWEEN TOKENS GO (round 383): first paint stood at 8.58 MB of 8.6, and the spaces around
 operators were about 70 KB of it. They are dropped in code only, never inside a string, template,
 regex or shader, and kept wherever the two neighbours could read as one token.
@@ -108,6 +110,14 @@ def minify_js(src: str) -> str:
                 out.append(' ')
             i = j
             continue
+
+        # r412: a number's leading zero goes, 0.5 -> .5, where the 0 begins the number: not after a word character (x0.y is a
+        # member, 10.5 a number already begun) or a point. In code only, as every rule here. 121 of them in battle.js alone.
+        if (c == '0' and nxt == '.' and i + 2 < n and src[i + 2].isdigit()):
+            a = out[-1][-1] if out and out[-1] else '\n'
+            if not (a.isalnum() or a in '_$.\\' or ord(a) > 127):
+                i += 1
+                continue
 
         out.append(c)
         if not c.isspace():

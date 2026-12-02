@@ -26,7 +26,10 @@ web/data/terrain/gravelines.png OUT.png Research/osm-coast/coast-gravelines.json
 --lat1 51.15 --dug Research/osm-coast/dug-gravelines.json.gz, run on the r410 raster, gives the shipped one byte for byte.
 ⚠ --dug is for a coast whose harbours were dug out of land. At Salamis OSM tags Piraeus's natural bays as harbours, which were
 water in 480 BC, and the mask would keep the raster's smear in them as land (r411 HANDOFF). The pond rule runs on every patch, so
-this tool no longer reproduces r410's Salamis and Myeongnyang rasters; Lepanto still does.
+r412 re-cut Salamis and Myeongnyang with it.
+r412: a cut that runs to the patch's edge counts as reaching the sea, and --cliff (Research/osm-coast/cliff-<patch>.json.gz, from
+fetch_cliff.py) keeps the grade off the ground within 120 m of a cliff OSM maps. The four shipped rasters are made from r410's
+inputs (build/staging/r410/head/) by Research/osm-coast/recut.sh, byte for byte.
 
 Sides: OSM draws every coastline way with the land on its LEFT. The line is drawn into the grid as a 4-connected barrier;
 the cells between barriers are labelled by 4-connected flood; each segment casts a vote, land on its left and sea on its
@@ -52,6 +55,9 @@ def main():
     ap.add_argument('--mask', help='write the OSM sea mask (bool, row 0 = north) here')
     ap.add_argument('--dug', help="r411: Overpass extract of the patch's harbours, docks, canals, locks and piers (fetch_dug.py); "
                                   "OSM sea inside them is not cut, being water dug after the period")
+    ap.add_argument('--cliff', help="r412: Overpass extract of the patch's natural=cliff (fetch_cliff.py); the grade is not applied "
+                                    "within --cliff-reach metres of a mapped cliff")
+    ap.add_argument('--cliff-reach', type=float, default=120.0)
     a = ap.parse_args()
     px = np.asarray(Image.open(a.inp).convert('RGB')).astype(np.int64)
     H, W = px.shape[:2]
@@ -144,7 +150,8 @@ def main():
         n_dug = int((cut & dug).sum()); cut &= ~dug
         print(f'  OSM sea in a harbour, dock, canal, lock or pier ({int(dug.sum())} cells), not cut: {n_dug} cells')
     # A cut that does not reach the raster's own water would open a pond inland: the sea it belongs to is a dug channel whose
-    # mouth was excluded above, or water behind a lock. Only cut cells 4-connected through cut cells to the raster's water are cut.
+    # mouth was excluded above, or water behind a lock. Only cut cells 4-connected through cut cells to the raster's water, or to
+    # the patch's edge, are cut.
     reach = (e <= 0) | cut
     rl = np.full((H, W), -1, np.int32); comp_wet = []
     rf = rl.reshape(-1); rr = reach.reshape(-1); ef = (e <= 0).reshape(-1); nr = 0
@@ -153,6 +160,9 @@ def main():
         rf[s0] = nr; dq = deque([s0]); wet = False
         while dq:
             i = dq.popleft(); wet |= bool(ef[i]); y, x = divmod(i, W)
+            # r412: a cut that runs out of the patch runs into the sea beyond it. At Myeongnyang two inlets of 25 and 54 cells on
+            # the west and south edges were held back as ponds because their sea lay outside the grid.
+            wet |= x == 0 or x == W - 1 or y == 0 or y == H - 1
             for j, ok2 in ((i - 1, x > 0), (i + 1, x < W - 1), (i - W, y > 0), (i + W, y < H - 1)):
                 if ok2 and rr[j] and rf[j] == -1: rf[j] = nr; dq.append(j)
         comp_wet.append(wet); nr += 1
@@ -184,6 +194,20 @@ def main():
                 sh = cp[R + dy:R + dy + H, R + dx:R + dx + W]
                 d = np.where(sh & (d > dd), dd, d)
         graded = (out > 0.3) & (d < a.grade)
+        if a.cliff:
+            # r412: the grade draws a beach. Where OSM maps a cliff at the shore the ground behind the cut is the cliff, and the
+            # grade laid it back: under Cap Blanc-Nez it took a 50 m cell 60 m from the shore down to 34 m. Neither the height
+            # behind the shore nor the height of the smear in front of it tells a cliff from a beach: across the four patches
+            # both are spread continuously with one peak (r412 scripts/cliffmeasure.py, smear.py), so the cliff is taken from
+            # the record. Cells within --cliff-reach of a mapped cliff keep their height. OSM's cliff line is usually the top
+            # edge, which stands back from the foot by the face's own width; the reach (one SRTM cell and a 20 m cell more) covers it.
+            cm = cliff_mask(a.cliff, W, H, P)
+            Rc = int(math.ceil(a.cliff_reach / min(mxm, mym))); near = np.zeros((H, W), bool); cpad = np.pad(cm, Rc)
+            for dy in range(-Rc, Rc + 1):
+                for dx in range(-Rc, Rc + 1):
+                    if math.hypot(dx * mxm, dy * mym) <= a.cliff_reach: near |= cpad[Rc + dy:Rc + dy + H, Rc + dx:Rc + dx + W]
+            print(f'  mapped cliff ({int(cm.sum())} cells): {int((graded & near).sum())} cells within {a.cliff_reach:.0f} m keep their height')
+            graded &= ~near
         out[graded] = 0.3 + (out[graded] - 0.3) * d[graded] / a.grade
         print(f'  land within {a.grade:.0f} m of a cut graded to the shore: {int(graded.sum())} cells')
     ch = cut | graded
@@ -192,6 +216,21 @@ def main():
     o[ch, 0] = (v[ch] >> 8); o[ch, 1] = (v[ch] & 255)
     Image.fromarray(o).save(a.out, optimize=True)
     if a.mask: np.save(a.mask, np.stack([sea, known, cut, newer]))
+
+
+def cliff_mask(path, W, H, P):
+    """r412: the cells under OSM's natural=cliff lines, and the outlines of cliff areas."""
+    import gzip
+    from PIL import ImageDraw
+    src = gzip.open(path, 'rt') if path.endswith('.gz') else open(path)
+    im = Image.new('L', (W, H), 0); dr = ImageDraw.Draw(im)
+    for el in json.load(src)['elements']:
+        gs = [el['geometry']] if el.get('geometry') else [m['geometry'] for m in el.get('members', []) if m.get('geometry')]
+        for g in gs:
+            pts = [tuple(c - 0.5 for c in P(p['lon'], p['lat'])) for p in g]
+            if len(pts) >= 2: dr.line(pts, fill=1, width=1)
+            elif pts: dr.point(pts, fill=1)
+    return np.asarray(im).astype(bool)
 
 
 def dug_mask(path, W, H, P):

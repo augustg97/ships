@@ -15572,6 +15572,15 @@
         B.ships.forEach((s, i) => { if (SHIPS_BT.btElevLocal(s.x, s.z) > -1.9) dry++; for (let j = 0; j < i; j++) { const q = hit(s, B.ships[j]); if (q > 0.3) { n++; w = Math.max(w, q); } } });
         if (n) say(b.id, 'two hulls in one water', `${b.campaign[d].d}: ${n} pairs, the worst ${w.toFixed(1)} m`);
         if (dry) say(b.id, 'a ship on land', `${b.campaign[d].d}: ${dry}`);
+        /* r412: the test above reads one point, the ship's centre, so a 40 m galley could lie with her bow on an islet and pass (r410 saw one
+           in action-lepanto that looked so). The hull's waterplane is read at fifteen points, its ends and beam ends among them; any of them
+           on drawn land above the water is a hull across the shore. */
+        const across = [];
+        B.ships.forEach((s, i) => { const ax = [-Math.sin(s.hd), Math.cos(s.hd)], bm = [Math.cos(s.hd), Math.sin(s.hd)]; let top = -1e9;
+          for (const u of [-0.5, -0.25, 0, 0.25, 0.5]) for (const v of [-0.5, 0, 0.5]) {
+            const e = SHIPS_BT.btElevLocal(s.x + ax[0] * u * s.loa + bm[0] * v * s.beam, s.z + ax[1] * u * s.loa + bm[1] * v * s.beam); if (e > top) top = e; }
+          if (top > 0) across.push(`#${i} ${top.toFixed(1)} m`); });
+        if (across.length) say(b.id, 'a hull that lies across the shore', `${b.campaign[d].d}: ${across.length} ships (${across.slice(0, 4).join(', ')})`);
         if (d % 3 && !b.campaign[d].ck) continue;                       // the helm, on every third day and every day with a stream
         const h0 = B.ships.map(s => s.hd), on = B.on; B.on = true; const keep = B.renderer.render; B.renderer.render = () => {};
         try { for (let k = 0; k < 50; k++) SHIPS_BT.btFrame(0, 0.1); } finally { B.renderer.render = keep; B.on = on; }

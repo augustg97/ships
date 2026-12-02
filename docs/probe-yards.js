@@ -17,7 +17,7 @@ const p=tagOf(o);
 if(!p||p.key!=='yard'||p.name!=='Yard')return;
 const bb=new THREE.Box3().setFromObject(o);
 const xE=bb.max.x-bb.min.x,yE=bb.max.y-bb.min.y,zE=bb.max.z-bb.min.z;
-if(zE<=xE||yE>zE*0.25)return;
+if(zE<=xE||yE>zE*.25)return;
 yards.push({x:+((bb.min.x+bb.max.x) / 2).toFixed(1),
 y:+((bb.min.y+bb.max.y) / 2).toFixed(1),
 len:+Math.hypot(xE,zE).toFixed(2),d:+yE.toFixed(3),

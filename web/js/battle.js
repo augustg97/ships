@@ -453,18 +453,19 @@ function btPlace(snap) {
        the ship takes the nearest afloat point back along the line to her fleet's anchor,
        which is validated water for every day. The line compresses against the coast, which
        at Salamis is not a compromise: it is the battle. */
-    if (BT.shoreGrid && btElevLocal(s.tx, s.tz) > -2.0) {
+    const lies = btLies(s, h + s.face);
+    if (BT.shoreGrid && !btAfloat(s, s.tx, s.tz, lies)) {
       const vx = ox - s.tx, vz = oz - s.tz;
       const len = Math.hypot(vx, vz), n = Math.max(1, Math.ceil(len / 25));
       for (let k = 1; k <= n; k++) {
         const px = s.tx + vx * k / n, pz = s.tz + vz * k / n;
-        if (btElevLocal(px, pz) <= -2.0) { s.tx = px; s.tz = pz; break; }
+        if (btAfloat(s, px, pz, lies)) { s.tx = px; s.tz = pz; break; }
       }
     }
     /* r398: TWO SHIPS DO NOT LIE IN THE SAME WATER. A line pressed back off a shore put up to a score of hulls on one point (98 pairs of
        one hull inside another at Myeongnyang); a ship whose berth is taken has the nearest one that is afloat and clear. */
-    const lies = btLies(s, h + s.face), x0 = s.tx, z0 = s.tz;
-    const clear = () => !set.some(q => btFoul(s, lies, q.s, q.h) > 0) && (!BT.shoreGrid || btElevLocal(s.tx, s.tz) <= -2.0);
+    const x0 = s.tx, z0 = s.tz;
+    const clear = () => !set.some(q => btFoul(s, lies, q.s, q.h) > 0) && (!BT.shoreGrid || btAfloat(s, s.tx, s.tz, lies));
     for (let r = 4; r <= 900 && !clear(); r += 4) {
       const n = Math.max(8, Math.round(r * 0.8));
       for (let k = 0; k < n; k++) { const a = h + Math.PI * (1 + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 2 / n);      // from right astern outward, either side
@@ -483,6 +484,16 @@ function btLies(s, want) {
   if (rw > 180) rw -= 360; if (rw < -180) rw += 360;
   return polarSpeed(s.P, BT.tws, rw) > 0 ? want : (BT.wind + (rw < 0 ? -1 : 1) * polarBeat(s.P, BT.tws)) * Math.PI / 180;
 }
+
+/* r412: A HULL IS AFLOAT WHEN ALL OF HER IS. The station and the step tested the ship's centre alone, so a 40 m galley could lie with her
+   bow on an islet (action-lepanto, 7 October; 9 days in three battles). Her waterplane is read at fifteen points, ends and beam ends
+   among them: the highest ground under her, and afloat = the centre in her draught and all of her half a metre under the water. */
+function btHullTop(s, x, z, d) {
+  const a = -Math.sin(d), c = Math.cos(d); let t = -1e9;
+  for (const u of [-.5, -.25, 0, .25, .5]) for (const v of [-.5, 0, .5]) t = Math.max(t, btElevLocal(x + (a * u * s.loa + c * v * s.beam), z + (c * u * s.loa - a * v * s.beam)));
+  return t;
+}
+function btAfloat(s, x, z, d) { return btElevLocal(x, z) <= -2 && btHullTop(s, x, z, d) <= -.5; }
 
 /* elevation under a LOCAL point, from the battle's own shore raster; -30 where there is no
    data, which is open sea for every purpose this serves */
@@ -800,7 +811,7 @@ function btFrame(now, dt) {
       const nz = s.z + (Math.cos(s.hd) * s.spd + strZ - BT.wayZ) * dt;
       /* a hull does not sail up a hillside: a step that would ground is refused, and she lies
          at the water's edge with her way coming off — the shore is a fact the helm obeys */
-      if (!BT.shoreGrid || btElevLocal(nx, nz) <= -2.0) { s.x = nx; s.z = nz; }
+      if (!BT.shoreGrid || (btElevLocal(nx, nz) <= -2 && btHullTop(s, nx, nz, s.hd) <= Math.max(-.5, btHullTop(s, s.x, s.z, s.hd)))) { s.x = nx; s.z = nz; }
       else s.spd *= 0.85;
     }
 

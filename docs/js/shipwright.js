@@ -2,7 +2,7 @@
 const SW={
 on:false,renderer:null,scene:null,cam:null,ship:null,spec:null,
 yard:null,layout:null,shipX:0,panX:undefined,
-lon:0.9,lat:0.16,dist:1.12,spin:true,stage:7,sel:null,
+lon:.9,lat:.16,dist:1.12,spin:true,stage:7,sel:null,
 ray:null,hit:[],t0:0,
 };
 function swInit(){
@@ -13,16 +13,16 @@ SW.renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
 SW.renderer.shadowMap.enabled=true;
 SW.renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 SW.scene=new THREE.Scene();
-SW.cam=new THREE.PerspectiveCamera(34,1,0.05,40000);
+SW.cam=new THREE.PerspectiveCamera(34,1,.05,40000);
 SW.ray=new THREE.Raycaster();
-SW.ray.params.Line={threshold:0.35};
+SW.ray.params.Line={threshold:.35};
 SW.scene.add(new THREE.HemisphereLight(0xdCEBFF,0x3d5a68,2.2));
 const key=new THREE.DirectionalLight(0xfff6e8,3.1);key.position.set(90,120,70);
 key.castShadow=true;
 key.shadow.mapSize.set(2048,2048);
 SW.key=key;
-const fill=new THREE.DirectionalLight(0xa8c8e0,0.85);fill.position.set(-80,45,-55);
-const bounce=new THREE.DirectionalLight(0xd8c9a8,0.40);bounce.position.set(15,-60,25);
+const fill=new THREE.DirectionalLight(0xa8c8e0,.85);fill.position.set(-80,45,-55);
+const bounce=new THREE.DirectionalLight(0xd8c9a8,.40);bounce.position.set(15,-60,25);
 const rim=new THREE.DirectionalLight(0xdcecf6,1.15);rim.position.set(-40,70,-120);
 [key,fill,bounce,rim].forEach(l=>SW.scene.add(l));
 SW.renderer.outputColorSpace=THREE.SRGBColorSpace||SW.renderer.outputColorSpace;
@@ -34,7 +34,7 @@ const skyG=new THREE.SphereGeometry(18000,32,20);
 const skyM=new THREE.Mesh(skyG,new THREE.ShaderMaterial({
 vertexShader:SHADERS['SKY_VERT.vert'],fragmentShader:SHADERS['SKY_FRAG.frag'],
 side:THREE.BackSide,depthWrite:false,depthTest:false,
-uniforms:{uSun:{value:new THREE.Vector3(0.5,0.72,0.42).normalize()},
+uniforms:{uSun:{value:new THREE.Vector3(.5,.72,.42).normalize()},
 uTime:{value:0}},
 }));
 skyM.frustumCulled=false;
@@ -44,7 +44,7 @@ SW.mesh=window.SHIPS_PSG.discMesh(2,26000,240,192);
 const gg=window.SHIPS_PSG.radialDisc(2,26000,240,192,6371000);
 const gm=new THREE.Mesh(gg,new window.SHIPS_HULL.ShipMaterial({
 vertexShader:SEA_VERT,fragmentShader:SEA_FRAG,
-uniforms:{uSun:{value:new THREE.Vector3(0.5,0.72,0.42).normalize()},
+uniforms:{uSun:{value:new THREE.Vector3(.5,.72,.42).normalize()},
 uCam:{value:new THREE.Vector3()},uTime:{value:0},
 uWind:{value:6.5},uScale:{value:150},uRip:{value:3000},
 uWave:{value:SHIPS_SEA.seaWaveUniform(6.5)},uMesh:{value:SW.mesh}},
@@ -60,13 +60,13 @@ const drop=Math.sqrt(Math.max(0,6371000*6371000-R0*R0))-6371000;
 for(let j=0;j<=seg;j++){
 const a=j / seg*Math.PI*2;
 const x=Math.sin(a)*R0,z=-Math.cos(a)*R0;
-const envelope=0.62*Math.sin(a+0.524)
-+0.30*Math.sin(a*2+1.571)
-+0.26*Math.sin(a*3+2.618)
-+0.14*Math.sin(a*5+5.236)-0.06;
-const ridge=0.55+0.45*Math.sin(a*11+1.10)
-*(0.60+0.40*Math.sin(a*17-0.30))
-+0.18*Math.sin(a*29+2.20);
+const envelope=.62*Math.sin(a+.524)
++.30*Math.sin(a*2+1.571)
++.26*Math.sin(a*3+2.618)
++.14*Math.sin(a*5+5.236)-.06;
+const ridge=.55+.45*Math.sin(a*11+1.10)
+*(.60+.40*Math.sin(a*17-.30))
++.18*Math.sin(a*29+2.20);
 const h=Math.max(0,760*envelope*ridge);
 pos.push(x,drop,z,x,drop+h,z);
 }
@@ -91,8 +91,8 @@ cv.setPointerCapture(e.pointerId);
 cv.addEventListener('pointermove',e=>{
 if(!drag)return;
 if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>4)drag.moved=true;
-SW.shipSpin=drag.spin+(e.clientX-drag.x)*0.008;
-SW.lat=Math.max(0.02,Math.min(0.90,drag.lat+(e.clientY-drag.y)*0.004));
+SW.shipSpin=drag.spin+(e.clientX-drag.x)*.008;
+SW.lat=Math.max(.02,Math.min(.90,drag.lat+(e.clientY-drag.y)*.004));
 });
 cv.addEventListener('pointerup',e=>{
 if(drag&&!drag.moved)swPick(e);
@@ -100,7 +100,7 @@ drag=null;
 });
 cv.addEventListener('wheel',e=>{
 e.preventDefault();
-SW.dist=Math.max(0.35,Math.min(26.0,SW.dist*(1+Math.sign(e.deltaY)*0.11)));
+SW.dist=Math.max(.35,Math.min(26.0,SW.dist*(1+Math.sign(e.deltaY)*.11)));
 },{passive:false});
 const step=d=>{
 if(!SW.layout)return;
@@ -623,7 +623,7 @@ SW.layout=[];
 let cursor=0,prevL=0;
 all.forEach((v,i)=>{
 const L=v.hull.loa;
-const gap=i===0?0:Math.max(9,0.30*Math.max(prevL,L));
+const gap=i===0?0:Math.max(9,.30*Math.max(prevL,L));
 const x=cursor+(i===0?L / 2:prevL / 2+gap+L / 2);
 cursor=x;prevL=L;
 const SPG=SHIPS_HULL.spritOf(v.hull,null),reach=SPG?-SPG.at(SPG.s1,SPG.off).x-L / 2:0;
@@ -733,7 +733,7 @@ SW.hit=[];
 SW.ship.traverse(o=>{if(o.userData&&o.userData.part)SW.hit.push(o);});
 const U=SW.ship.userData;
 const L=vessel.hull.loa;
-SW.dryY=U.keelBottom-0.02*L;
+SW.dryY=U.keelBottom-.02*L;
 SW.waterY=U.waterlineY||0;
 SW.ground.position.set(SW.shipX,SW.stage>=7?SW.waterY:SW.dryY,0);
 SW.rigTop=U.rigTop;
@@ -756,9 +756,9 @@ document.getElementById('swDims').innerHTML=[
 U.rigTruckFrom||''],
 ].map(d=>'<div'+(d[2]?' title="'+d[2].replace(/"/g,'&quot;')+'"':'')+'><b>'+d[1]+'</b><span>'+d[0]+'</span></div>').join('');
 if(SW.key){
-const r=Math.max(L,U.rigTop)*0.85;
+const r=Math.max(L,U.rigTop)*.85;
 SW.scene.add(SW.key.target);
-window.SHIPS_HULL.fitSun(SW.key,SW.sky.material.uniforms.uSun.value,new THREE.Vector3(entry.x,U.rigTop*0.3,0),r);
+window.SHIPS_HULL.fitSun(SW.key,SW.sky.material.uniforms.uSun.value,new THREE.Vector3(entry.x,U.rigTop*.3,0),r);
 }
 swFillCard(vessel);
 swApplyStage();
@@ -917,7 +917,7 @@ SW.ground.position.y=SW.stage>=7?(SW.waterY||0):(SW.dryY||0);
 }
 if(!SW.on||!SW.ship)return;
 const L=SW.spec.hull.loa;
-SW.lon=0.42;
+SW.lon=.42;
 if(SW.viewFromDeg!==undefined)
 SW.shipSpin=SW.lon+Math.PI / 2-SW.viewFromDeg*Math.PI / 180;
 SW.layout&&SW.layout.forEach(e=>{if(e.obj)e.obj.rotation.y=e.id===SW.spec.id?(SW.shipSpin||0):0;});
@@ -938,7 +938,7 @@ SW.layout.forEach(e=>{if(!e.obj)return;e.obj.position.y=0;e.obj.rotation.z=0;e.o
 const top=SW.viewTop,bot=SW.viewBot;
 const lookT=SW.lookAtY!==undefined
 ?Math.max(bot,Math.min(top,SW.lookAtY))
-:bot+(top-bot)*0.34;
+:bot+(top-bot)*.34;
 const halfV=Math.max(top-lookT,lookT-bot);
 const tanV=Math.tan(SW.cam.fov*Math.PI / 360);
 const fitT=1.14*Math.max(halfV / tanV,
@@ -946,7 +946,7 @@ SW.viewX / 2 / (tanV*Math.max(1.2,SW.cam.aspect)));
 if(!isFinite(SW.fit)||!isFinite(SW.look)){SW.fit=fitT;SW.look=lookT;}
 const EASE=typeof FROZEN!=='undefined'&&FROZEN
 ?1.0
-:0.055;
+:.055;
 SW.fit+=(fitT-SW.fit)*EASE;
 SW.look+=(lookT-SW.look)*EASE;
 const look=SW.look;
@@ -970,7 +970,7 @@ const v=new THREE.Vector3();
 const cand=[];
 SW.layout.forEach(e=>{
 v.set(e.x,SW.viewBot!==undefined?SW.viewBot:0,0).project(SW.cam);
-const sx=(v.x*0.5+0.5)*w,sy=(-v.y*0.5+0.5)*h;
+const sx=(v.x*.5+.5)*w,sy=(-v.y*.5+.5)*h;
 const on=SW.spec&&e.id===SW.spec.id;
 const near=Math.abs(e.x-SW.panX);
 const vis=v.z<1&&sx>-40&&sx<w+40&&
@@ -999,7 +999,7 @@ c.e.el.classList.toggle('on',!!c.on);
 const a=new THREE.Vector3(SW.panX,SW.look,0).project(SW.cam);
 const b=new THREE.Vector3(SW.panX+100,SW.look,0).project(SW.cam);
 const el=document.getElementById('shipwright');
-const pxPer100=Math.abs(b.x-a.x)*0.5*el.clientWidth;
+const pxPer100=Math.abs(b.x-a.x)*.5*el.clientWidth;
 if(pxPer100>1){
 const targetPx=190;
 const rawM=targetPx / (pxPer100 / 100);

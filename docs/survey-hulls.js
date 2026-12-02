@@ -22,7 +22,7 @@ if(!meshes.length)continue;
 const tris=meshes.reduce((a,m)=>a+m.tris,0);
 const boxes=meshes.filter(m=>m.tris<=12).length;
 const mats=new Set(meshes.map(m=>m.mat)).size;
-const pad=Math.max(0.25,v.hull.loa*0.004);
+const pad=Math.max(.25,v.hull.loa*.004);
 let floating=[];
 for(let i=0;i<meshes.length;i++){
 const a=meshes[i].box.clone().expandByScalar(pad);
