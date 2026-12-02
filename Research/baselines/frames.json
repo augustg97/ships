@@ -310,7 +310,7 @@
   {
    "name": "action-night",
    "path": "/?frozen=1#v=action&bt=armada&day=8&cb=15&cd=1500&ch=11",
-   "note": "THE FIRESHIPS AT HALF PAST MIDNIGHT, 7 August 1588 off Calais (r404): the Action's sun is the day's and the hour's, 22 degrees under the horizon, so the sky, the water, the land and the ships are moonlit together. Guards the night path of btSunRig and BT_LAND_FRAG; until r404 every day of every battle had one sun, 48 degrees up in the north-west."
+   "note": "THE FIRESHIPS AT HALF PAST ELEVEN AT NIGHT, 7 August 1588 off Calais (r404; the hour from the Declaration and Howard's relation since r405): the Action's sun is the day's and the hour's, 22 degrees under the horizon, so the sky, the water, the land and the ships are moonlit together. Guards the night path of btSunRig and BT_LAND_FRAG; until r404 every day of every battle had one sun, 48 degrees up in the north-west."
   },
   {
    "name": "action-lepanto",
