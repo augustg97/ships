@@ -33372,3 +33372,9 @@ Also Laughton, *State Papers relating to the Defeat of the Spanish Armada* (Navy
 1. r403's item 2: the globe's terminator takes `sunTint` at the local sun height.
 2. r402's items 1, 2, 4, 5 and 6, and r401's item 4 (the corner of the Action's shore raster).
 3. The other battles' fallback days: Salamis 14 and 24 September, Lepanto 26 September and 7, 15, 16 October, Myeongnyang 26 September and 25 October.
+
+**RATCHET RECEIPT (r405, 18:37).** Predicted movers: the Action frames on Armada days whose hour changed (`action` on 30 July, `action-gravelines`, `action-night`), and nothing else, because the round changed only the Armada's and Myeongnyang's day records and the hour chip's text. Nine frames captured one process each (`run-skip.sh`, `chain.sh`), scored with r277's offline scorer (`score1.out`), each looked at over its baseline (`wit/ba-*.jpg`).
+- **Moved and accepted with reasons:** action 21.889% (30 July at 15:00, the sun in the WSW, the sails lit from the other side), action-gravelines 15.865% (09:00, the sun in the ESE, the chip "(contested)"), action-night 3.695% (23:30 on 7 August; the card's text and the moonlit sky). action-gravelines and action-night were captured twice; the first captures (`first/`) were taken before the diary edit and are not the accepted ones.
+- **Controls at 0.000%:** action-lepanto, action-myeongnyang (day 3; the changed text is day 0), action-salamis, board-salamis, globe-default, shipwright.
+- **Not captured:** the other 59 frames. No code path of this round reaches them: the Sea, the globe and the Shipwright do not read a campaign day's `sun`, and the six controls above confirm the chip change is invisible where nothing is contested.
+- Live stamp **1796178260** read at 18:26 at https://augustg97.github.io/ships/index.html, with the diary's hours in the published battles.json and `contested` in the published battle.js. The receipt commit changes no file under docs/.
