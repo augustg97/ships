@@ -1,0 +1,11 @@
+globe-default
+globe-crossing
+globe-steam
+globe-modern
+globe-era-card
+board-salamis
+passage-sahul
+aboard
+sea-ever-given
+shipwright
+action-salamis

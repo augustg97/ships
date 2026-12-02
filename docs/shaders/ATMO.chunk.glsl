@@ -36,3 +36,10 @@ vec3 skyLit(float h, float cosA, vec3 L){
    horizon, on the water, on the near land and on the Action's shore. Until r401 that was a colour half as bright as the sky's
    horizon, so the far sea ended in a dark band under it, and the Action's shore and spars had another haze of 2.4 km. */
 float haze(float dist){ return 1.0 - exp(-dist / 38000.0); }
+/* r406: the colour of the close-up's flat-ground light (LAND_FRAG's beam and sky) at a sun height h (its sine), over the same light under a white sun */
+vec3 groundSunC(float h){
+  float m = moonlit(h);
+  float D = 0.80 * max(h, 0.06 + 0.04 * m) * min(1.0, 0.35 + 1.5 * max(h, 0.0));
+  vec3 W = D * vec3(1.06, 1.0, 0.90), A = 0.26 * vec3(0.80, 0.96, 1.22);
+  return (W * mix(sunTint(h), vec3(1.0), m) + A) / (W + A);
+}

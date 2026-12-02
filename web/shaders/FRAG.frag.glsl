@@ -4,6 +4,8 @@ varying vec3 vPos;
 varying vec3 vNormalW;
 
 uniform sampler2D uDepth;      // RG = 16-bit elevation, B = roughness
+/* r406: ATMO is included here, beside the declarations, where the published bundle shares it whole with its other includers */
+#include "ATMO.chunk.glsl"
 uniform sampler2D uSeaA;       // R = SST, G = log chlorophyll, B = cloud   (month floor)
 uniform sampler2D uSeaB;       //                                          (month ceil)
 uniform sampler2D uWindA;      // R = u, G = v, B = ice concentration
@@ -39,6 +41,7 @@ uniform float uLySeafloor, uLyWind, uLyChl, uLyIce, uLyCloud, uLyReach;
  * uWave is THE SAME TABLE the Shipwright and the buoyancy code use — direction, wavelength in
  * metres, amplitude in metres. One sea, three views. */
 uniform float uZoom;
+
 #include "GROUND.chunk.glsl"
 #include "CAPS.chunk.glsl"
 uniform float uMPP;            // metres of ocean per screen pixel
@@ -600,9 +603,9 @@ void main(){
     float lit = 0.10 + 1.05 * smoothstep(-0.18, 0.42, dot(n, L));
     vec3 top = vec3(0.985, 0.985, 0.985), base = vec3(0.60, 0.645, 0.715);
     vec3 cc = mix(base, top, smoothstep(0.25, 0.85, cover)) * lit;
-    /* warm on the terminator, the way sunlit tops look from orbit at the day/night line */
-    cc = mix(cc, cc * vec3(1.16, 0.92, 0.78),
-             smoothstep(0.34, 0.02, abs(dot(n, L))) * 0.75);
+    /* r406: the warmth on the terminator is the sun's colour at its height, which the day term below gives the
+       cloud and the ground alike. Until r406 the cloud had a warm band of its own, (1.16, 0.92, 0.78) within
+       20 degrees of the line on both sides of it, and the ground under it was lit white. */
     col = mix(col, cc, cover * 0.93);
   }
 
@@ -611,9 +614,19 @@ void main(){
      lit ocean turns into a black disc. Ambient never goes to zero: a night ocean under a moon
      is dark, not absent, and a globe whose far half is pure black reads as a crescent, not a
      planet. */
-  float day = smoothstep(-0.26, 0.20, dot(n, normalize(uSun)));
+  float hSun = dot(n, normalize(uSun));
+  float day = smoothstep(-0.26, 0.20, hSun);
   /* 1.18 on the day side drove the lit hemisphere past white before the gamma even ran */
-  col *= mix(0.32, 1.00, day);
+  /* r406: THE GROUND ON THE GLOBE IS LIT AS THE CLOSE-UP'S GROUND IS, AT THE SUN'S HEIGHT THERE. hSun is the sine
+     of the sun's height over the local horizon. LAND_FRAG lights flat ground with a direct beam, 0.80 lam (1.06, 1, 0.90)
+     in the sun's colour (ATMO's sunTint, reddened by the air it comes through; the moon's at night), and a sky of
+     0.26 (0.80, 0.96, 1.22). groundSunC is that light's colour at hSun, over the same light under a white sun, so it
+     changes the hue and not the brightness, and from 46 degrees up it is 1. Near the terminator the beam is red but
+     weak against the sky, so the ground warms by about five per cent in red and cools as much in blue, over a
+     band from about 3 to 30 degrees of sun. A first cut tinted the whole lit share by sunTint and drew an orange
+     stripe on Africa and a green one on the sea (red light on blue water); the close-up's law says the sky lights
+     flat ground at a low sun, and the ground is not orange. The night floor (0.32) keeps no colour. */
+  col *= mix(vec3(0.32), groundSunC(hSun), day);
 
   /* limb haze: what makes a globe read as a planet rather than a ball */
   float rim = 1.0 - clamp(dot(normalize(vNormalW), normalize(uCam - vPos)), 0.0, 1.0);
