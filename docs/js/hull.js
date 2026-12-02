@@ -1826,7 +1826,8 @@ return mk.truckM/ K;
 }
 return mk.heightM!==undefined?mk.heightM:(mk.height||0)*steelMain-mastStepOf(S,mk);
 }
-function buildRig(S,group,mats,FINE,FURLED){
+function buildRig(S,group,mats,FINE,FURLED,SET){
+const furlOf=(mi, ...names)=>SET?!names.some(n=>SET.includes(mi+':'+n)):FURLED;
 const L=S.lwl,B=S.beam;
 const H=hullSurface(S);
 const deckAt=u=>H.deck(u);
@@ -1994,6 +1995,7 @@ let prevYard=deckMax(u-.10,u+.10)+lower*.13;
 let lastYardTop=-Infinity;
 let uncrossedAbove=false;
 const crossYard=(yy,yardLen,kind,hoist,listName,fracRec,courseRec,hoistRec)=>{
+const FURLED=furlOf(mi,listName||kind,kind);
 const RATE={course:.700,topsail:.625,topgallant:.600,royal:.600};
 const yRowX=SROW&&!Array.isArray(mk.yards)?SROW.yards[hoist&&typeof hoist==='object'?(hoist.tie>=2?'topgallant':hoist.tie===1?'topsail':'course'):'course']:null;
 const slingsD=yRowX?yRowX.in*.0254:S.iron?yardLen/50
@@ -2047,7 +2049,7 @@ if(bareRec)ym.userData.bare=Object.assign(bareRec,{y:+yY.toFixed(3)});
 const HELD=(S.iron&&hoist==='fixed')?'truss':'parrel';
 ym.userData.slung={mastX:+x.toFixed(3),axisX:+mxA(yy).toFixed(3),axisY:+yy.toFixed(3),
 off:+OFF.toFixed(3),mastR:+mastRs.toFixed(3),yardR:+(slingsD/2).toFixed(3),
-rollR:+rRoll.toFixed(3),furled:FURLED,rakeDeg:mk.rake||0,side:'fore',
+rollR:+rRoll.toFixed(3),furled:FURLED,mast:mi,tier:listName||kind,kind,rakeDeg:mk.rake||0,side:'fore',
 sideFrom:'class: a square yard lies before its mast, held to it by a parrel or a truss, '
 +'and the wind abaft the beam presses it onto the pole; the offset is the two radii, '
 +'and no plate reads it',
@@ -2114,7 +2116,7 @@ if(par)group.add(tag(par,'parrel'));
 const drop=setY-prevYard;
 prevYard=setY;
 lastYardTop=yY+slingsD/2+2*rRoll;
-mastYards.push({yy:yY,cx:ym.position.x,half:yardLen/2,drop,hoist,r:slingsD/2,name:listName||kind,kind,bare:!!bareRec});
+mastYards.push({yy:yY,cx:ym.position.x,half:yardLen/2,drop,hoist,r:slingsD/2,name:listName||kind,kind,bare:!!bareRec,furled:FURLED});
 if(bareRec){
 }else if(FURLED){
 const sT2=Math.sin(TRIM),cT2=Math.cos(TRIM),w2=yardLen*.48;
@@ -2615,6 +2617,7 @@ const upperIdx={1:0,[-1]:0};
 const lead=(list,from,uu,sgn,part)=>leadTo(list,from,uu,sgn,part,mi,()=>rail(uu,sgn));
 const belaysOf=part=>belayed.filter(b=>b.part===part&&b.mast===mi);
 mastYards.forEach((yd,k)=>{
+const FURLED=yd.furled;
 const above=mastYards[k+1];
 const hL=above?above.yy
 :(uncrossedAbove&&yd.hoist&&typeof yd.hoist==='object'&&segHeads[yd.hoist.tie]!==undefined)?segHeads[yd.hoist.tie]
@@ -2834,6 +2837,7 @@ let lateenHead=null;
 let crabHead=null;
 const lateenMizzen=mk.rig==='square'&&mk.lateenMizzen===true;
 if(mk.rig==='lateen'||lateenMizzen){
+const FURLED=furlOf(mi,'lateen');
 const mixed=(S.masts||[]).some(m=>m.rig==='square');
 const lr=(mixed&&mk.lateenRead&&typeof mk.lateenRead.yardOfMastSpacing==='number')?mk.lateenRead:null;
 const d2t=lr?lower*(lr.topAtOfLower||.90):0;
@@ -3063,6 +3067,7 @@ sails.push(cl);
 }
 }
 if(mk.rig==='crabclaw'){
+const FURLED=furlOf(mi,'crabclaw');
 const SG=mk.sail&&mk.sail.yard>0&&mk.sail.boom>0?mk.sail:null;
 const RAD=Math.PI/180;
 const aB0=SG?SG.boomAngle*RAD:.46;
@@ -3211,6 +3216,7 @@ sails.push(cl);
 }
 }
 if(mk.rig==='gaff'||(mk.rig==='square'&&mk.spanker)){
+const FURLED=furlOf(mi,'gaff','spanker');
 const boomL=openAft
 ?Math.max(lower*.16,Math.min(lower*.62,gapAft*1.6))
 :Math.max(lower*.16,Math.min(lower*.62,gapAft*.78));
@@ -3384,6 +3390,7 @@ sails.push(gt);
 }
 }
 if(mk.rig==='junk'){
+const FURLED=furlOf(mi,'junk');
 const nb=5;
 const THB=26*Math.PI/180;
 const THY=60*Math.PI/180;
@@ -3807,6 +3814,7 @@ if(!mk.staysails||!mi)return;
 const aftM=stayMasts[mi],fwdM=stayMasts[mi-1];
 if(!aftM||!fwdM)return;
 for(let k=0;k<mk.staysails;k++){
+const FURLED=furlOf(mi,'staysail');
 const t=mk.staysails===1?.5:k/(mk.staysails-1);
 const hiY=aftM.base+aftM.T*(.55+.38*t),loY=fwdM.base+fwdM.T*(.33+.38*t);
 const hi=[aftM.ax(hiY),hiY],lo=[fwdM.ax(loY),loY];
@@ -3874,6 +3882,7 @@ const truck=fbase+(fm.topmast?flower*.88+flower*.52*.80
 :flower*.94);
 const n=S.headsails;
 for(let k=0;k<n;k++){
+const FURLED=furlOf('head','jib');
 const t=n===1?.6:k/(n-1);
 const jib=SG&&k===n-1,sTack=!SG?0:jib?SG.s0+(SG.s1-SG.s0)*.95:SG.len*.90;
 const tackV=SG?SG.at(sTack,jib?SG.off+SG.rj(sTack)+.06:SG.overBoom(sTack)+.06):null;
@@ -14325,6 +14334,7 @@ function buildShip(S,opts){
 const FLEET=!!(opts&&opts.fleet);
 const FINE=FLEET||!!(opts&&opts.fine);
 const FURLED=!!(opts&&opts.furled);
+const SET=opts&&Array.isArray(opts.set)?opts.set:null;
 const group=new THREE.Group();
 const yearBuilt=S.year||0;
 const WELDED=!!S.iron&&yearBuilt>=1950;
@@ -14566,7 +14576,7 @@ canvas:new THREE.MeshStandardMaterial({color:0xded3b8,roughness:.94,
 side:THREE.DoubleSide}),
 ropeSolid:new THREE.MeshStandardMaterial({color:0x5a4326,roughness:.88}),
 };
-const sails=buildRig(S,group,mats,FINE,FURLED);
+const sails=buildRig(S,group,mats,FINE,FURLED&&!SET,SET);
 if(FINE){
 buildGuns(S,group,mats);
 buildPortLids(S,group,mats);
@@ -14691,7 +14701,7 @@ return Object.keys(byMi).map(Number).sort((a,b)=>a-b).map(k=>byMi[k]);})()};
 const coverLitN=FINE?lightUnderCovers(group,deckMat):0;
 const capstanUnseated=group.userData.capstanUnseated;
 const hatchUnseated=group.userData.hatchUnseated;
-group.userData={hullMat,sails,spec:S,furled:FURLED,capstanUnseated,hatchUnseated,coverLitN,
+group.userData={hullMat,sails,spec:S,furled:FURLED&&!SET,set:SET,capstanUnseated,hatchUnseated,coverLitN,
 rigTop:bb.max.y,keelBottom:bb.min.y,rigDeckY,rigTruckY,rigTruckFrom,rigTruckHow,
 extentX:bb.max.x-bb.min.x,
 waterlineY:0};

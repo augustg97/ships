@@ -33937,3 +33937,54 @@ Results:
 - **Control under the gate:** action-salamis 0.029% (mean 0.014). r417 measured it at 0.030% with no change that could reach it, so this is that capture's own variation.
 - **Not captured:** the other 64 frames. The docs/ number change cannot reach a frame, because :8149 serves web/.
 - Live stamp **1796220892**, read at 06:17 at https://augustg97.github.io/ships/index.html. The live ports.json carries 48.283333, and the live shaders.js carries fireOn.
+
+## Round 419 — 2026-12-02 — The fireships now come down under their fore course and main course only. Their fore and main topsails and their mizzen lateen are furled on the yards, and the topsail yards are lowered onto their caps. Calderon, purser of the Armada, saw the eight ships "with the mainsails and foresails set". Until this round every sail of the merchantman's rig was drawn set. Any ship can now be built with some sails set and the rest furled. Until this round the whole rig was either set or furled.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r418's item 1. It opened at 06:28 with 3.0 GB free and a load of 2.8.
+
+**ITEM 1, THE FIRESHIPS' CANVAS** (`web/js/hull.js` buildRig and buildShip, `battle.js` btFire, `battles.json` fireSet).
+- **The record.** Calderon (CSP Spain iv, no. 439, p. 443): "burning furiously in the bows, with the mainsails and foresails set, and the rudders lashed". In 1588 the mainsail and the foresail are the main course and the fore course. Calderon names those two and says nothing of the other sails. Drawing the topsails and the lateen furled is therefore inference, and `fireProvenance` says so.
+- **The data.** The armada battle carries `fireSet: ["0:course", "1:course"]`. Mast 0 is the fore and mast 1 the main of the merchantman (the carrack's hull, with the battle's own `hulls` entry).
+- **The builder.**
+  - `buildShip(hull, { set: [...] })` names the tiers that are set, as "<mast index>:<tier>". Every other tier is furled.
+  - The tier words are course, topsail, topgallant, royal, the record's own yard name (`mk.yards`), lateen, gaff or spanker, junk, crabclaw and staysail. The head sails are "head:jib".
+  - buildRig has `furlOf(mi, ...names)`. Each branch that draws one tier declares its own `FURLED` from it: crossYard (one square yard and its cloth or roll), the per-tier gear loop (clews, sheets, clewlines and buntlines, read from the yard's own `furled`), and the lateen, crab-claw, gaff, junk, staysail and head-sail branches.
+  - A furled tier is drawn by the same code as on a wholly furled ship. A furled topsail yard therefore comes down onto its cap (r314), its roll lies on the yard, and its clews hang under the yard.
+  - Without `set`, every call returns the old switch. Proof (`build/staging/r419/probe.js`, `hash.head.txt` and `hash.new.txt`): every one of the 33 hulls was built under HEAD's hull.js and under this round's, in three builds each (fine, fine furled, fleet). The geometry hashes are identical, so no Shipwright, Sea or Yard frame can move. Cog and ever-given do not build in Node (a canvas); that is the probe's known limit.
+  - Each square yard's `userData.slung` now records its `mast`, `tier` and `kind`. This is the record the audit reads.
+- **What the probe reads off the fireship** (`probe.js fire`). With fireSet: the fore and main courses are set, the fore and main topsails are furled and lowered, there are two rolls (on mast 0 at y 15.9 m and on mast 1 at y 17.0 m), and the lateen is furled. The fleet build's sails list reads cloth, roll, cloth, roll, furled lateen. Without fireSet it read four cloths and a set lateen.
+
+**AUDIT.** The new rule A-FIRE-SET convicts:
+- a battle with fireships that names no `fireSet`, or whose btFire does not pass it to buildShip;
+- a fireship built with fireSet in which any square yard or lateen is set when fireSet does not name it, or furled when it does, or in which a fireSet entry names a tier the ship does not have.
+
+With the battle open in the Action, it also convicts fireships whose model was not built with fireSet.
+
+Results:
+- `a1.out` (headed Metal, `#v=ship`, the final tree): **33 hulls, 0 problems.**
+- Live branch, `act1.out` (`#v=action`, days 8, 10, 9): 8, 0 and 8 fires lit, with the fireship model's `set` reading `["0:course","1:course"]`. The only problems are the two that every Action-view run reports (setLight, the Shipwright's sea).
+- Planted fault A, `a2.out` (r418's hull.js and battle.js on :8150 from `w150/`, this round's data and audit): exactly 1 problem, "A-FIRE-SET fireships under every sail".
+- Planted fault B, `a3.out` (this round's battle.js over r418's hull.js, which ignores `set`): exactly 1 problem, "A-FIRE-SET a fireship's canvas is not the record's". It names every yard and the lateen as set. The yards print as `undefined:undefined` because r418's yards do not record their mast or tier.
+
+**RULE 0** (`run1/f7near.png`, 7 Aug 23:30, from the east at 300 m; full frame looked at). Does this read as a rendered world rather than a chart? Yes. Three facts a viewer can read off it:
+1. Eight ships burn in a line across the water. Each throws a column of smoke away to the north-east and a column of firelight on the sea toward the viewer.
+2. Each fireship carries one tier of lit canvas, low over her hull, with her topmasts bare above it (`f7near-ba.png`: r418 above, two tiers; r419 below, one).
+3. In the foreground the Armada lies at anchor in a curve with every sail furled. Among the ships is a galleass, long and low, with her lateen yards.
+
+**NOT DONE.**
+- No view can be aimed at the fire line. The Action's camera orbits the fleets (`cb`/`cd`/`ch`), and the nearest frame of the fireships is about 700 m off. At that range a course is about 12 px across.
+- The courses are drawn whole while the bows burn under them, and no source says how long they stood.
+- The fire still lights only what three.js's ShaderMaterial ships draw. It does not reach the 19 MeshStandardMaterial parts (r418).
+
+**FOR r420:**
+1. Myeongnyang's stream (`ck`/`cs`) is still entered by hand, with no `streamProvenance` (r415 item 3; r413 item 1).
+2. A camera target for the Action (`&ct=fire` or a lon/lat), so a frame can be taken of the fireships at 150 m.
+3. r412's items 2–4.
+4. First paint is 5,674 bytes under budget.
+
+**RATCHET RECEIPT (r419).** Captured with `build/staging/r419/cap.py` (r418's script) and scored by `ba.py` (pixels changed by more than 8).
+- **Moved, and accepted with a reason:** action-night 0.060% (mean 0.047). All of it is in the fireships' box (x 2369–2879, y 783–953). The fireships' topsails and lateen are furled there, where they were set.
+- **Under the gate, not accepted:** action-fireships 0.016% (mean 0.008), the fireships at 1.8 km.
+- **Controls:** __CONTROLS__
+- **Not captured:** the other 62 frames. The hash proof shows every build without `set` to be identical, and only a fire day passes `set`.
+- Live stamp __STAMP__.

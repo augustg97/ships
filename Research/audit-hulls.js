@@ -15257,6 +15257,30 @@
                   say(bid, 'A-FIRE-LIGHT the fire does not light the ships', lightless.length ? lightless.join(', ') + ' without fireOn' : 'btFrame must pass the sea\'s uFire to setLight, and setLight write it');
                 const litShips = ((H.SHIP_LIGHT.uFire || {}).value || []).filter(v => v.w > 0).length;
                 if (litShips && !(B.spec && B.fire && B.fire.on)) say(bid, 'A-FIRE-LIGHT a fire lights a scene that has none', `${litShips} lit in SHIP_LIGHT`);
+                /* r419 A-FIRE-SET: a fireship sets the sails the record names and has the rest furled. Calderon names the main course and
+                   the fore course; until r419 buildShip had one canvas switch for the whole rig, so the fireships came down under every
+                   sail of the merchantman's rig. The battle names the set tiers (`fireSet`, "<mast>:<tier>"), btFire passes them to
+                   buildShip, and the fireship built with them must have exactly those tiers set: every square yard and every lateen
+                   that fireSet names carries set cloth, every other one is furled, and every entry names a tier the ship has.
+                   Where the Action shows the fireships, their model is the one built with fireSet. */
+                if (!Array.isArray(b.fireSet) || !b.fireSet.length || !/set: BT\.spec\.fireSet/.test(String(SHIPS_BT.btFire)))
+                  say(bid, 'A-FIRE-SET fireships under every sail', 'the battle must name the set sails (fireSet) and btFire pass them to buildShip');
+                else {
+                  const fv = SHIPS_BT.fleetShip(b, b.fireShip), G = H.buildShip(fv.hull, { fine: true, set: b.fireSet }), wrong = [], hits = new Set();
+                  G.traverse(o => { const u = o.userData || {};
+                    const t = u.slung && !u.bare ? { mi: u.slung.mast, names: [u.slung.tier, u.slung.kind], furled: !!u.slung.furled }
+                      : u.lateen && o.isMesh ? { mi: u.lateen.mast, names: ['lateen'], furled: !!u.lateen.furled } : null;
+                    if (!t) return;
+                    const named = t.names.map(n => t.mi + ':' + n).filter(k => b.fireSet.includes(k));
+                    named.forEach(k => hits.add(k));
+                    if ((named.length > 0) === t.furled) wrong.push(t.mi + ':' + t.names[0] + (t.furled ? ' furled' : ' set')); });
+                  const unknown = b.fireSet.filter(k => !hits.has(k));
+                  if (wrong.length || unknown.length) say(bid, 'A-FIRE-SET a fireship\'s canvas is not the record\'s', (wrong.length ? 'wrong: ' + wrong.join(', ') : '') + (unknown.length ? ' no such tier: ' + unknown.join(', ') : ''));
+                  if (B.spec && B.spec.id === b.id && B.fire && B.fire.ships.length) {
+                    const pu = B.fire.ships[0].obj.children[0].userData;
+                    if (JSON.stringify(pu.set) !== JSON.stringify(b.fireSet)) say(bid, 'A-FIRE-SET fireships under every sail', 'the Action\'s fireship was not built with fireSet');
+                  }
+                }
               }
             }
           }

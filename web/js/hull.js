@@ -3036,7 +3036,17 @@ function mastLowerOf(mk, steelMain, footY, S) {
   }
   return mk.heightM !== undefined ? mk.heightM : (mk.height || 0) * steelMain - mastStepOf(S, mk);
 }
-function buildRig(S, group, mats, FINE, FURLED) {
+function buildRig(S, group, mats, FINE, FURLED, SET) {
+  /* ── r419: A SHIP MAY SET SOME OF HER SAILS AND HAVE THE REST FURLED ─────────────────────────────────
+     FURLED used to be one switch for the whole rig, so a ship was drawn either under all plain sail or with
+     every sail furled. The Armada's fireships (Calderon, CSP Spain iv, no. 439, p. 443: "with the mainsails
+     and foresails set") set two sails of a ship-rig's five. `SET` is a list of "<mast index>:<tier>"
+     entries (tier: course, topsail, topgallant, royal, the record's own yard name, lateen, gaff, junk,
+     crabclaw, staysail; "head:jib" for the head sails). With SET given, every tier it names is set and
+     every other tier is furled, each by the same branch that furls it on a furled ship. Each tier's
+     branch below reads its own state from furlOf; without SET every call returns FURLED, so every
+     other ship builds as before. */
+  const furlOf = (mi, ...names) => SET ? !names.some(n => SET.includes(mi + ':' + n)) : FURLED;
   const L = S.lwl, B = S.beam;
   const H = hullSurface(S);
   const deckAt = u => H.deck(u);
@@ -3418,6 +3428,7 @@ function buildRig(S, group, mats, FINE, FURLED) {
        lower topgallant). The running gear below draws from this record, so a rope can
        only ever lead to the mechanism the yard actually rides. */
     const crossYard = (yy, yardLen, kind, hoist, listName, fracRec, courseRec, hoistRec) => {   // r324: hoistRec, where a segment-rig hoisting yard hangs and why
+      const FURLED = furlOf(mi, listName || kind, kind);   // r419: this tier's own canvas state
         // r283: listName is the record's word for the tier (mk.yards), kind the plan's; r285: fracRec, where the yard hangs and why; r313: courseRec, where a segment-rig course hangs and why
       /* ── A YARD IS AS THICK AS ITS OWN LENGTH ASKS — THE SPAR-MAKER'S OWN RATES ──────
          Steel 1794, "Proportional Diameters of Yards" (maritime.org full text): main and
@@ -3565,7 +3576,7 @@ function buildRig(S, group, mats, FINE, FURLED) {
       const HELD = (S.iron && hoist === 'fixed') ? 'truss' : 'parrel';
       ym.userData.slung = { mastX: +x.toFixed(3), axisX: +mxA(yy).toFixed(3), axisY: +yy.toFixed(3),
         off: +OFF.toFixed(3), mastR: +mastRs.toFixed(3), yardR: +(slingsD / 2).toFixed(3),
-        rollR: +rRoll.toFixed(3), furled: FURLED, rakeDeg: mk.rake || 0, side: 'fore',
+        rollR: +rRoll.toFixed(3), furled: FURLED, mast: mi, tier: listName || kind, kind, rakeDeg: mk.rake || 0, side: 'fore',   // r419: mast, tier
         sideFrom: 'class: a square yard lies before its mast, held to it by a parrel or a truss, '
           + 'and the wind abaft the beam presses it onto the pole; the offset is the two radii, '
           + 'and no plate reads it',
@@ -3666,7 +3677,7 @@ function buildRig(S, group, mats, FINE, FURLED) {
       const drop = setY - prevYard;       // r314: the SET depth; a lowered yard keeps its sail's cloth
       prevYard = setY;
       lastYardTop = yY + slingsD / 2 + 2 * rRoll;
-      mastYards.push({ yy: yY, cx: ym.position.x, half: yardLen / 2, drop, hoist, r: slingsD / 2, name: listName || kind, kind, bare: !!bareRec });   // r281: the yard's radius, for the clew garnet's block; r283: the tier's names (the record's and the plan's), for its own gear figures
+      mastYards.push({ yy: yY, cx: ym.position.x, half: yardLen / 2, drop, hoist, r: slingsD / 2, name: listName || kind, kind, bare: !!bareRec, furled: FURLED });   // r281: the yard's radius, for the clew garnet's block; r283: the tier's names (the record's and the plan's), for its own gear figures
       if (bareRec) {
         /* r315 (0y¹⁴⁹): the crossjack is crossed bare, set or furled */
       } else if (FURLED) {
@@ -4566,6 +4577,7 @@ function buildRig(S, group, mats, FINE, FURLED) {
       const lead = (list, from, uu, sgn, part) => leadTo(list, from, uu, sgn, part, mi, () => rail(uu, sgn));
       const belaysOf = part => belayed.filter(b => b.part === part && b.mast === mi);
       mastYards.forEach((yd, k) => {
+        const FURLED = yd.furled;   // r419: the tier's own state, as crossYard drew it
         const above = mastYards[k + 1];
         /* the lift leads to the next yard's slings — which is where the cap of this yard's
            own mast section stands in the drop chain — or to the cap itself for the topmost */
@@ -4925,6 +4937,7 @@ function buildRig(S, group, mats, FINE, FURLED) {
        carrack's and the fluyt's), read from no plate of either hull. */
     const lateenMizzen = mk.rig === 'square' && mk.lateenMizzen === true;
     if (mk.rig === 'lateen' || lateenMizzen) {
+      const FURLED = furlOf(mi, 'lateen');   // r419
       /* ── THE LATEEN IS DETERMINED BY THE SHIP, NOT BY THE MAST ─────
          Three sourced facts, and together they leave NO free parameters:
            (1) the yard is as long as the hull.  Pâris (*Essai sur la construction navale des
@@ -5373,6 +5386,7 @@ function buildRig(S, group, mats, FINE, FURLED) {
       }
     }
     if (mk.rig === 'crabclaw') {
+      const FURLED = furlOf(mi, 'crabclaw');   // r419
       /* Same rule, independently attested in the Pacific. Pâris on the Tongan kalia: the sail
          "is always the same length as the boat"; on the Caroline proa: "a triangular mat as long
          as the proa". Layard's Vanuatu field notes: "each spar is carefully measured to equal
@@ -5654,6 +5668,7 @@ function buildRig(S, group, mats, FINE, FURLED) {
       }
     }
     if (mk.rig === 'gaff' || (mk.rig === 'square' && mk.spanker)) {
+      const FURLED = furlOf(mi, 'gaff', 'spanker');   // r419
       /* ── THE GAFF SCHOONER ─────────────────────────────────────────
          A quadrilateral fore-and-aft sail set between a BOOM along the deck and a GAFF angled
          up from the mast. It is the rig that made the big American schooners possible, and the
@@ -5991,6 +6006,7 @@ function buildRig(S, group, mats, FINE, FURLED) {
       }
     }
     if (mk.rig === 'junk') {
+      const FURLED = furlOf(mi, 'junk');   // r419
       /* ── THE BATTENED LUG, to Reddish's measured average ────────────
          Vincent Reddish scaled and averaged ELEVEN photographs of Chinese ocean-trading junks
          under sail and published the proportions (*Practical Boat Owner*, 2022): usually FIVE
@@ -6658,6 +6674,7 @@ function buildRig(S, group, mats, FINE, FURLED) {
     const aftM = stayMasts[mi], fwdM = stayMasts[mi - 1];
     if (!aftM || !fwdM) return;
     for (let k = 0; k < mk.staysails; k++) {
+      const FURLED = furlOf(mi, 'staysail');   // r419
       const t = mk.staysails === 1 ? 0.5 : k / (mk.staysails - 1);
       /* r387: both ends on the mast's axis at their own height. Until this round they stood over the mast's foot, so on
          a raked mast the stay ended in the air: 2.2 m before the 74's mizen and up to 1.0 m abaft her fore mast. */
@@ -6763,6 +6780,7 @@ function buildRig(S, group, mats, FINE, FURLED) {
                            : flower * 0.94);
       const n = S.headsails;
       for (let k = 0; k < n; k++) {
+        const FURLED = furlOf('head', 'jib');   // r419
         const t = n === 1 ? 0.6 : k / (n - 1);
         /* round 390: with a jib-boom the jib's tack is on the traveller at its end and the fore topmast staysail's on the
            bowsprit within the cap; both stays come from the fore topmast's head */
@@ -21646,6 +21664,8 @@ function buildShip(S, opts) {
      not a fact of the ship, so it arrives as an option — the record owns what canvas she
      carries, the caller owns whether she is shown wearing it. */
   const FURLED = !!(opts && opts.furled);
+  /* r419: or the caller names the sails that are set, and every other sail is furled (buildRig, SET) */
+  const SET = opts && Array.isArray(opts.set) ? opts.set : null;
   const group = new THREE.Group();
 
   /* ── THE DRESS IS A DATE ─────────────────────────────────────────────────────────────
@@ -22020,7 +22040,7 @@ function buildShip(S, opts) {
        aboard is now prism geometry in this one material, and takes the light.) */
     ropeSolid: new THREE.MeshStandardMaterial({ color: 0x5a4326, roughness: 0.88 }),
   };
-  const sails = buildRig(S, group, mats, FINE, FURLED);
+  const sails = buildRig(S, group, mats, FINE, FURLED && !SET, SET);
   if (FINE) {
     buildGuns(S, group, mats);
     buildPortLids(S, group, mats);
@@ -22225,7 +22245,7 @@ function buildShip(S, opts) {
   const coverLitN = FINE ? lightUnderCovers(group, deckMat) : 0;   // r354
   const capstanUnseated = group.userData.capstanUnseated;   // r346, set by seatClassCapstans
   const hatchUnseated = group.userData.hatchUnseated;       // r384, set by seatHatches
-  group.userData = { hullMat, sails, spec: S, furled: FURLED, capstanUnseated, hatchUnseated, coverLitN,
+  group.userData = { hullMat, sails, spec: S, furled: FURLED && !SET, set: SET, capstanUnseated, hatchUnseated, coverLitN,
                      rigTop: bb.max.y, keelBottom: bb.min.y, rigDeckY, rigTruckY, rigTruckFrom, rigTruckHow,
                      extentX: bb.max.x - bb.min.x,     // a lateen yard overhangs the stem
                      /* ── THE FLOAT DATUM IS A CONSTRUCTION FACT, NOT A MEASUREMENT ──────

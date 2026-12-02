@@ -637,7 +637,7 @@ return P;
 function btFire(d){
 const F=BT.spec.fireShip&&d.fire;
 if(F&&!BT.fire){
-const ves=fleetShip(BT.spec,BT.spec.fireShip),proto=window.SHIPS_HULL.buildShip(ves.hull,{fleet:true});
+const ves=fleetShip(BT.spec,BT.spec.fireShip),proto=window.SHIPS_HULL.buildShip(ves.hull,{fleet:true,set:BT.spec.fireSet});
 window.SHIPS_HULL.castShadows(proto);
 BT.fire={ves,ships:[],flame:btFirePts(BT_FIRE*FIRE_F,true),smoke:btFirePts(BT_FIRE*FIRE_S,false)};
 for(let i=0;i<BT_FIRE;i++){
