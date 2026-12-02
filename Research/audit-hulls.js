@@ -15214,8 +15214,9 @@
               if ((b.campaign || []).some(d => SOf(d)) && !b.streamProvenance) say(bid, 'A-STREAM a stream with no provenance', 'streamProvenance');
               if (SHIPS_BT.btSetDay && !/btStreamOf\(d\)/.test(String(SHIPS_BT.btSetDay)))
                 say(bid, 'A-STREAM a stream record the header cannot read', 'btSetDay must read the day\'s stream through btStreamOf');
-              if (SHIPS_BT.btSetDay && !/streamGauge/.test(String(SHIPS_BT.btSetDay)))
-                say(bid, 'A-STREAM the stream takes the weather gauge on every day', 'btSetDay must ask streamGauge before replacing the gauge line');
+              /* r426: the gauge line is written in btGaugeWay, which btSetDay calls and the shore's arrival calls again */
+              if (SHIPS_BT.btSetDay && !/streamGauge/.test(String(SHIPS_BT.btSetDay) + String(SHIPS_BT.btGaugeWay || '')))
+                say(bid, 'A-STREAM the stream takes the weather gauge on every day', 'btSetDay (or btGaugeWay) must ask streamGauge before replacing the gauge line');
               if (!/btRides/.test(String(SHIPS_BT.btFrame)))
                 say(bid, 'A-STREAM an anchored ship on the fleet heading', 'btFrame must swing an anchored ship to btRides');
               /* r416 A-FURL: a ship riding to her anchor has her canvas furled. Until r416 the canvas was built once a fleet, in
@@ -15345,6 +15346,25 @@
                 }
                 if (P.length) say(bid, 'A-STREAMSET the set off the water', `${day.d}: ${P.join('; ')}`);
                 window.__STREAMSET = { day: day.d, set: +((set + 360) % 360).toFixed(1), anchor: +((fa + 360) % 360).toFixed(1), word, hdr, at: RA && [+((RA.to + 360) % 360).toFixed(1), +RA.kn.toFixed(2)], cs: day.cs, bad: P.length };
+              }
+              /* r426 A-STREAMRATE: the hindcast is a rate at the neck (streamAt), and the field runs at it there. Each day with a field
+                 carries the neck's rate (`cn`, knots), and the field read at streamAt must run at it to 2 per cent. The day's `ck` must be
+                 cn times the sections' widths (335/920) to the 0.05 kn its rounding allows, since that is how the script derives it. The
+                 header's rate must be the field's at the anchor, to its one decimal. Until r426 the field was scaled so the anchor ran at
+                 ck, and the neck ran at 8.35 kn on the mid-morning flood where the hindcast has 7.7. */
+              if (b.streamSections && b.streamAt && B.spec && B.spec.id === b.id && B.strm) {
+                const day = b.campaign[B.day], P = [], A = b.streamAt, R = 6371000, K = 0.514444;
+                const x = -(A.lon - day.lon) * Math.PI / 180 * R * Math.cos(A.lat * Math.PI / 180), z = (A.lat - day.lat) * Math.PI / 180 * R;
+                const w = SHIPS_BT.btStreamVel(x, z), kn = Math.hypot(w[0], w[1]) / K, v0 = SHIPS_BT.btStreamVel(0, 0), ka = Math.hypot(v0[0], v0[1]) / K;
+                const hdr = (document.getElementById('btWind') || {}).textContent || '';
+                if (!(isFinite(day.cn) && day.cn >= 0)) P.push(`no rate at ${A.w} (cn)`);
+                else {
+                  if (Math.abs(kn - day.cn) > 0.02 * day.cn + 0.01) P.push(`at ${A.w} the field runs ${kn.toFixed(2)} kn where the hindcast gives ${day.cn}`);
+                  if (Math.abs(day.ck - day.cn * 335 / 920) > 0.0501) P.push(`ck ${day.ck} is not cn ${day.cn} times 335/920 (${(day.cn * 335 / 920).toFixed(2)})`);
+                }
+                if (!new RegExp(' ' + ka.toFixed(1).replace('.', '\\.') + ' kn ').test(hdr)) P.push(`the header reads "${hdr}" where the field at the anchor runs ${ka.toFixed(2)} kn`);
+                if (P.length) say(bid, 'A-STREAMRATE the stream off its record', `${day.d}: ${P.join('; ')}`);
+                window.__STREAMRATE = { day: day.d, neck: +kn.toFixed(2), cn: day.cn, anchor: +ka.toFixed(2), ck: day.ck, hdr, bad: P.length };
               }
               /* r424 A-RANKS-ASTERN: a `ranks` fleet's rows stand astern of its own bows. Where the Action has the battle open, no ship of a
                  ranks fleet whose formation has no rows ahead (back >= 0) may have her station more than 100 m ahead of her fleet's centre,

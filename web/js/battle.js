@@ -368,7 +368,7 @@ function btSetDay() {
      so the header is written in chip(), which runs again once the field is solved */
   const windChip = () => { document.getElementById('btWind').innerHTML =
     '<b>' + CARD[Math.round(d.w / 22.5) % 16] + '</b> force ' + d.f
-    + (isFinite(d.ck) ? (ST ? ' · ' + ST[0] + ' ' : ' · tide ') + d.ck + ' kn ' + CARD[Math.round(BT.curTo * 180 / Math.PI / 22.5 + 16) % 16] + (ST ? ', derived' : '') : ''); };
+    + (isFinite(d.ck) ? (ST ? ' · ' + ST[0] + ' ' : ' · tide ') + btKnHere(d) + ' kn ' + CARD[Math.round(BT.curTo * 180 / Math.PI / 22.5 + 16) % 16] + (ST ? ', derived' : '') : ''); };
   document.getElementById('btText').textContent = d.t;
   /* r404: the day's sun, from its date and hour (battles.json `sun`, sunProvenance); the card says where the hour came from */
   const SN = btSunOf(BT.spec, d); btSunRig(SN.dir);
@@ -393,8 +393,9 @@ function btSetDay() {
     const RA = PK ? btStreamRecordAt(d) : null, deg = a => Math.round((a % 360 + 360) % 360) + '°';
     windChip();
     document.getElementById('btWind').title = ST ? 'The ' + ST[0] + ' began at ' + ST[1] + ' sun time and turns at '
-      + ST[2] + '.' + (PK ? ' It runs ' + d.ck + ' kn here, setting ' + deg(BT.curTo * 180 / Math.PI) + ', and ' + (PK.ms / KN).toFixed(1) + ' kn where it runs fastest.' : '')
-      + (RA ? ' In ' + RA.w + ', it sets ' + deg(RA.to) + ' at ' + RA.kn.toFixed(1) + ' kn; the record\'s set there is ' + deg(d.cs) + '.' : '')
+      + ST[2] + '.' + (PK ? ' It runs ' + btKnHere(d) + ' kn here, setting ' + deg(BT.curTo * 180 / Math.PI) + ', and ' + (PK.ms / KN).toFixed(1) + ' kn where it runs fastest.' : '')
+      + (RA ? ' In ' + RA.w + ', it sets ' + deg(RA.to) + ' at ' + RA.kn.toFixed(1) + ' kn' + (isFinite(d.cn) ? ', the hindcast\'s rate there at this hour' : '')
+         + '; the record\'s set there is ' + deg(d.cs) + '.' : '')
       + '\n\n' + (BT.spec.streamProvenance || '') : '';
   }; BT.curDay = d; chip();
   /* ⚠ APP is a script-scope const in app.js, not a window property (the FROZEN trap): window.APP is undefined */
@@ -419,19 +420,7 @@ function btSetDay() {
   BT.sea.material.uniforms.uAnchor.value.set(BT.dayLonR, BT.dayLatR);
   btStreamField(d); BT.chip = chip; chip();   // r422: the field, and the chip that names its fastest water
   BT.file = btFile(d);                         // r424: a fleet strung out along its fairway, after the field it is laid on
-  const FL = BT.spec.fleets;
-  let gaugeFleet = engSep > 0 ? FL[1] : FL[0];
-  BT.gauge = gaugeFleet.name + ' holds the weather gauge';
-  /* in a tide race the gauge that matters is the STREAM's: it runs with whichever fleet
-     it carries toward its enemy. At Myeongnyang that exchange — flood against ebb — IS
-     the battle, so on a day that states a stream the card states the water, not the wind. */
-  /* r415: ONLY WHERE THE RECORD MAKES THE STREAM THE CONTEST (streamGauge). At Gravelines the record's point is the wind, and a
-     derived stream there is a fact of the water, not the gauge. */
-  if (BT.curMs > 0 && BT.spec.streamGauge) {
-    const withF0 = (-Math.sin(BT.curTo)) * BT.sep.x + Math.cos(BT.curTo) * BT.sep.z > 0;
-    gaugeFleet = withF0 ? FL[0] : FL[1];
-    BT.gauge = 'the tide runs with the ' + gaugeFleet.name;
-  }
+  BT.engSep = engSep;
   /* the course is the track's own bearing, this day to the next — and on the LAST day the
      previous day to this one, the heading the fleet arrived on. The old fallback was a
      hardcoded 90, east up the Channel, which pointed the Armada at Norway on the one day
@@ -450,6 +439,30 @@ function btSetDay() {
     const mLat = 111132, mLon = 111320 * Math.cos(p.lat * Math.PI / 180);
     BT.fleetHd = Math.atan2((n.lon - p.lon) * mLon, (n.lat - p.lat) * mLat) * 180 / Math.PI;
   }
+  btGaugeWay(d);
+  BT.faced = BT.spec.fleets.some(F => F.face);
+  document.getElementById('btRange').textContent =
+    d.rng >= 1000 ? (d.rng / 1000).toFixed(1) + ' km apart' : d.rng + ' m apart';
+  btPlace(false);
+}
+
+/* r426: the weather gauge (or the stream's, where the record makes the stream the contest) and the fleet's way, from the day's stream.
+   btSetDay runs it, and the shore's arrival runs it again: the field is solved only once the raster is in, and solving it sets the
+   day's rate and set at the anchor (btStreamField). Until r426 the gauge and the way kept the values read before the field. */
+function btGaugeWay(d) {
+  const engSep = BT.engSep, FL = BT.spec.fleets;
+  let gaugeFleet = engSep > 0 ? FL[1] : FL[0];
+  BT.gauge = gaugeFleet.name + ' holds the weather gauge';
+  /* in a tide race the gauge that matters is the STREAM's: it runs with whichever fleet
+     it carries toward its enemy. At Myeongnyang that exchange — flood against ebb — IS
+     the battle, so on a day that states a stream the card states the water, not the wind. */
+  /* r415: ONLY WHERE THE RECORD MAKES THE STREAM THE CONTEST (streamGauge). At Gravelines the record's point is the wind, and a
+     derived stream there is a fact of the water, not the gauge. */
+  if (BT.curMs > 0 && BT.spec.streamGauge) {
+    const withF0 = (-Math.sin(BT.curTo)) * BT.sep.x + Math.cos(BT.curTo) * BT.sep.z > 0;
+    gaugeFleet = withF0 ? FL[0] : FL[1];
+    BT.gauge = 'the tide runs with the ' + gaugeFleet.name;
+  }
   /* r398: THE FLEET IS UNDER WAY. The frame goes with it at the rate the record gives (`way`, knots made good between this day's
      position and the next, wayProvenance), along its course, or at what its slowest ship can do on that course if that is less. */
   const hd0 = BT.fleetHd * Math.PI / 180;
@@ -458,13 +471,9 @@ function btSetDay() {
      along the course added. Without it a fair flood (8 Aug, 00:30: 2.9 kn under a fleet making 4) cut the way to less than the
      stream, and every ship turned across it to keep her station. */
   BT.way = Math.max(0, Math.min((d.way || 0) * KN, Math.min(...BT.ships.map(s => polarSpeed(s.P, BT.tws, rw0) * KN)) + BT.curMs * Math.cos(BT.curTo - hd0)));
-  BT.faced = BT.spec.fleets.some(F => F.face);
   BT.wayX = -Math.sin(hd0) * BT.way; BT.wayZ = Math.cos(hd0) * BT.way;
   document.getElementById('btGauge').textContent = BT.gauge;
   document.getElementById('btGauge').className = 'gauge ' + (gaugeFleet.chip || '');
-  document.getElementById('btRange').textContent =
-    d.rng >= 1000 ? (d.rng / 1000).toFixed(1) + ' km apart' : d.rng + ' m apart';
-  btPlace(false);
 }
 
 /* put each ship on its station; `snap` teleports, otherwise they sail to it */
@@ -776,6 +785,18 @@ function btStreamField(d) {
     STRM_CACHE.set(key, S);
   }
   BT.strm = Object.assign({ day: d }, S);
+  /* ── r426: THE RATE IS PINNED WHERE IT WAS MEASURED ───────────────────────────────────────────────────────────────────────────
+     KHOA's hindcast is a rate at the neck of Uldolmok (streamAt), and a day carries it as `cn`, knots at that hour. The field is
+     scaled so that it runs at `cn` there, and the day's rate at the anchor (BT.curMs, which the header gives) is read off the field.
+     Until r426 the field was scaled so the anchor ran at `ck`, the neck's rate times the two sections' widths (335/920). The field's
+     own ratio of neck to anchor is 2.98, not 2.75, so at 09:30 the neck ran 8.35 kn where the hindcast has 7.7, and the drawn neck
+     outran the record by 8 per cent. `ck` is still the day's rate before the shore raster is in and the field can be solved. */
+  const A = sp.streamAt;
+  if (A && isFinite(d.cn) && d.cn > 0) {
+    const R = 6371000.0, xA = -(A.lon - d.lon) * Math.PI / 180 * R * Math.cos(A.lat * Math.PI / 180), zA = (A.lat - d.lat) * Math.PI / 180 * R;
+    const fA = btStrmLerp(S, S.F, xA, zA);
+    if (fA > 0) BT.curMs = d.cn * KN / fA;
+  }
   /* ── r425: THE DAY'S SET IS THE WATER'S AT THE ANCHOR ─────────────────────────────────────────────────────────────────────────
      The record's set (cs) is the strait's axis, which is where KHOA measured (streamAt, the neck). The field turns with the banks,
      and at the Korean anchor it runs 21° off that axis, on the flood and on the ebb: 341° and 161° against 320° and 140°. Turning
@@ -828,6 +849,8 @@ function btStreamPeak() {
   if (k < 0) return null;
   return { ms: BT.curMs * S.F[k], x: S.x0 + (k % S.N + 0.5) * S.cell, z: S.x0 + ((k / S.N | 0) + 0.5) * S.cell };
 }
+/* r426: the day's rate at the anchor in knots, as the header gives it: read off the field where there is one, else the record's ck */
+function btKnHere(d) { return BT.strm && BT.strm.day === d ? (BT.curMs / KN).toFixed(1) : d.ck; }
 /* r425: the field where the record was measured (the battle's `streamAt`): { w, x, z, to (degrees toward), kn }, or null */
 function btStreamRecordAt(d) {
   const A = BT.spec && BT.spec.streamAt; if (!A || !BT.strm || !d) return null;
@@ -1005,7 +1028,7 @@ function btShoreLoad(battle) {
       U.uRockS.value.fromArray(pal.rockS); U.uBare.value.fromArray(pal.bare);
       U.uShoreHi.value = pal.shoreHi;
       BT.land.visible = true;
-      if (BT.curDay) { btStreamField(BT.curDay); if (BT.chip) BT.chip(); }   // r422: the field needs the raster
+      if (BT.curDay) { btStreamField(BT.curDay); if (BT.chip) BT.chip(); btGaugeWay(BT.curDay); }   // r422: the field needs the raster; r426: and sets the rate the gauge and the way read
       BT.shoreReady = true;
       /* re-place onto grounded-checked stations: a snap under ?frozen so the capture is the
          constrained picture; a re-target live, so ships sail clear rather than teleport.
@@ -1356,4 +1379,4 @@ function btStepSmoke(dt, windTo) {
 }
 
 addEventListener('resize', btResize);
-window.SHIPS_BT = { btStreamRecordAt, btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };
+window.SHIPS_BT = { btKnHere, btGaugeWay, btStreamRecordAt, btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };

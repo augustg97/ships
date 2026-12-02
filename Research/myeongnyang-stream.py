@@ -29,8 +29,13 @@ THREE CONVERSIONS, each an inference:
      Channel streams do.
 The sets are the strait's axis: the flood toward 320 degrees (north-west), the ebb toward 140 (south-east).
 
+r426: each day carries the NECK's rate as well, `cn` in knots: the hindcast's rate at the hour, with no conversion of width. The app
+scales its stream field so that the field runs at `cn` where the hindcast was measured (the battle's `streamAt`), and reads the
+basin's rate at the anchor off the field. `ck` stays the width-ratio derivation (2. above): it is what the day's stream is drawn at
+before the shore raster has loaded and the field can be solved.
+
   python3 Research/myeongnyang-stream.py web/data/battles.json            prints each day's stream
-  python3 Research/myeongnyang-stream.py web/data/battles.json --write    writes stream, ck and cs into each battle day
+  python3 Research/myeongnyang-stream.py web/data/battles.json --write    writes stream, ck, cs and cn into each battle day
 """
 import json, math, sys
 
@@ -70,7 +75,7 @@ def stream_at(h):
     else:
         return None
     f = math.sin(math.pi / 2 * ((h - a) / (m - a) if h < m else (b - h) / (b - m)))
-    return [name, hm(a), hm(b)], round(peak * MS_TO_KN * NECK_TO_BASIN * f, 1), to
+    return [name, hm(a), hm(b)], round(peak * MS_TO_KN * NECK_TO_BASIN * f, 1), to, round(peak * MS_TO_KN * f, 2)
 
 
 def main():
@@ -86,7 +91,7 @@ def main():
         r = stream_at(h) if h is not None else None
         print('%-22s %-6s %s' % (d['d'], hm(h) if h is not None else '-', r))
         if r and '--write' in sys.argv:
-            d['stream'], d['ck'], d['cs'] = r
+            d['stream'], d['ck'], d['cs'], d['cn'] = r
     print('neck: flood %.1f kn, ebb %.1f kn; basin: flood %.1f kn, ebb %.1f kn; turn %s sun time'
           % (FLOOD_MS * MS_TO_KN, EBB_MS * MS_TO_KN, FLOOD_MS * MS_TO_KN * NECK_TO_BASIN, EBB_MS * MS_TO_KN * NECK_TO_BASIN, hm(sun(EVENTS[2][0]))))
     if '--write' in sys.argv:
