@@ -33583,4 +33583,4 @@ Also Laughton, *State Papers relating to the Defeat of the Spanish Armada* (Navy
 - **Controls at 0.000%:** action, board-salamis, and action-gravelines and action-night, each captured again after Gravelines went back to HEAD (`run2/`). Their first captures, taken with Gravelines cut, are in `run0/`.
 - **Seen and not fixed:** in action-lepanto a galley stands on the low islet in front of the hills (x 1020, y 480 at 2000 px). It is in the old baseline as well. A-FLEET passes it, so either the islet comes from the wide raster, or the ship stands behind it and the land does not hide her. **Not checked** (r411).
 - **Not captured:** the other 62 frames. They are close-up, Shipwright and globe frames, and nothing this round changed reaches them.
-- Live stamp __STAMP__.
+- Live stamp **1796194953**, read at 23:04 at https://augustg97.github.io/ships/index.html. The three cut rasters, the Gravelines raster at HEAD and battles.json match the tree byte for byte (sha1).
