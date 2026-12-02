@@ -34352,3 +34352,4 @@ Results:
 1. The Korean line is one row of thirteen ships at even spacing. It runs across the basin from the tip of the western point to the eastern bank, all of it in frame.
 2. The Japanese vanguard is a column of small hulls with mat sails. It comes down the strait from the neck toward the middle of the Korean line.
 3. The sun is 31° up in the south-east, and its glitter runs up the strait between the banks. The header gives the flood at 2.2 knots toward the north-west.
+- Live stamp **1796252215**, read at 15:04 at https://augustg97.github.io/ships/index.html (Pages deploy 46990916259, success). The live battle.js carries streamBox.
