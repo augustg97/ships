@@ -613,7 +613,7 @@ window.SHIPS_HULL.fitSun(BT.sun,BT.keyDir,new THREE.Vector3(0,12,0),Math.max(60,
 const key=[BT.spec.id,BT.day,BT.t,BT.dist,BT.ships.length,BT.shoreReady,BT.ships.reduce((q,s)=>q+s.x+s.z,0)].join();
 BT.renderer.shadowMap.autoUpdate=false;
 if(key!==BT.shadowKey){BT.shadowKey=key;BT.renderer.shadowMap.needsUpdate=true;}
-window.SHIPS_HULL.setLight(BT.keyDir,null,BT.sunK,BT.skyK,BT.tint);
+window.SHIPS_HULL.setLight(BT.keyDir,null,BT.sunK,BT.skyK,BT.tint,BT.fire&&BT.fire.on&&BT.sea.material.uniforms.uFire.value);
 BT.renderer.render(BT.scene,BT.cam);
 }
 const BT_FIRE=8,FIRE_F=34,FIRE_S=26;

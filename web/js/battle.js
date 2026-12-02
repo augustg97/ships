@@ -970,7 +970,7 @@ function btFrame(now, dt) {
   const key = [BT.spec.id, BT.day, BT.t, BT.dist, BT.ships.length, BT.shoreReady, BT.ships.reduce((q, s) => q + s.x + s.z, 0)].join();
   BT.renderer.shadowMap.autoUpdate = false;
   if (key !== BT.shadowKey) { BT.shadowKey = key; BT.renderer.shadowMap.needsUpdate = true; }
-  window.SHIPS_HULL.setLight(BT.keyDir, null, BT.sunK, BT.skyK, BT.tint);   // r394; r404 the hour's key, strength and colour
+  window.SHIPS_HULL.setLight(BT.keyDir, null, BT.sunK, BT.skyK, BT.tint, BT.fire && BT.fire.on && BT.sea.material.uniforms.uFire.value);   // r394; r404 the hour's key, strength and colour; r418 the fireships
   BT.renderer.render(BT.scene, BT.cam);
 }
 

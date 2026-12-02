@@ -15244,6 +15244,19 @@
                   if (!day.fire && (lit || shown.length)) say(bid, 'A-FIRE fireships on a day without them', `${day.d}: ${shown.length} shown, ${lit} lit`);
                   if (day.fire && B.shoreGrid) for (const f of shown) if (SHIPS_BT.btElevLocal(f.x, f.z) > -2) say(bid, 'A-FIRE a fireship on land', `${day.d} at (${f.x.toFixed(0)}, ${f.z.toFixed(0)})`);
                 }
+                /* r418 A-FIRE-LIGHT: the fire lights the ships as well as the water. Every ship shader's light (shipLit, and the sail's two
+                   faces) adds fireOn at the fragment's world position, and the Action passes the sea's uFire to setLight, which writes it
+                   into the shared SHIP_LIGHT; a scene that passes none zeroes it. Until r418 the fireships' own sails stood white over
+                   their flames, and the Armada's sails took no light from eight ships burning a few hundred metres off. */
+                const SH = window.SHADERS || {}, H = window.SHIPS_HULL;
+                const lightless = ['HULL_FRAG.frag', 'DECK_FRAG.frag', 'STEEL_FRAG.frag', 'SAIL_FRAG.frag'].filter(k => {
+                  const src = SH[k] || '', sl = src.slice(src.indexOf('vec3 shipLit('), src.indexOf('vec3 shipLit(') + 600);
+                  return !/vec3 fireOn\(vec3 P, vec3 N\)/.test(src) || !/fireOn\(vP, N\)/.test(k === 'SAIL_FRAG.frag' ? src : sl) || (k === 'SAIL_FRAG.frag' && !/fireOn\(vP, -N\)/.test(src));
+                });
+                if (lightless.length || !/uFire/.test(String(SHIPS_BT.btFrame).match(/setLight\([^;]*/) || '') || !/fire/.test(String(H.setLight)))
+                  say(bid, 'A-FIRE-LIGHT the fire does not light the ships', lightless.length ? lightless.join(', ') + ' without fireOn' : 'btFrame must pass the sea\'s uFire to setLight, and setLight write it');
+                const litShips = H.SHIP_LIGHT.uFire.value.filter(v => v.w > 0).length;
+                if (litShips && !(B.spec && B.fire && B.fire.on)) say(bid, 'A-FIRE-LIGHT a fire lights a scene that has none', `${litShips} lit in SHIP_LIGHT`);
               }
             }
           }

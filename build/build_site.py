@@ -303,6 +303,23 @@ def _prov_merge(v, path, s):
     o[toks[-1]] = s
 
 
+def _num15(o):
+    """r418: every number published at the 15 significant digits a double carries. The 16th and 17th
+    digits of 48.28333300000003 (Abadan's longitude in ports.json) are the binary's arithmetic, not the
+    record's: the source said 48.283333. Over 834 port coordinates that noise was 4.4 KB of first paint,
+    6.4 KB across docs/data. The largest change to any value is 4.7e-15 of it (25 nm on a longitude).
+    A float with no fraction is published as an integer (24.0 -> 24); JSON.parse reads both as the same
+    Number, and docs/ has no reader but the browser. web/data keeps the source's own digits."""
+    if isinstance(o, float):
+        y = float(f"{o:.15g}")
+        return int(y) if y.is_integer() and abs(y) < 1e15 else y
+    if isinstance(o, dict):
+        return {k: _num15(v) for k, v in o.items()}
+    if isinstance(o, list):
+        return [_num15(v) for v in o]
+    return o
+
+
 def split_provenance(data_dir):
     """docs/data/vessels.json and battles.json (r399) -> the records without their provenance strings, plus
     docs/data/provenance.json = { <vessel or battle id>: { <path>: <string> } }. Round-tripped."""
@@ -532,7 +549,7 @@ def stamp_and_copy():
                 continue
             fp = os.path.join(root, f)
             raw = open(fp, encoding="utf-8").read()
-            out = json.dumps(json.loads(raw), separators=(",", ":"), ensure_ascii=False)
+            out = json.dumps(_num15(json.loads(raw)), separators=(",", ":"), ensure_ascii=False)
             open(fp, "w", encoding="utf-8").write(out)
             jb += len(raw.encode()); ja += len(out.encode())
     log(f"   compacted docs/data {jb/1e6:.2f} MB -> {ja/1e6:.2f} MB "

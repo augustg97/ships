@@ -6928,13 +6928,16 @@ function buildCoils(S, group, mats) {
 class SharedV3 extends THREE.Vector3 { clone() { return this; } }
 class SharedV2 extends THREE.Vector2 { clone() { return this; } }
 const SHIP_LIGHT = { uSun: { value: new SharedV3(0.5, 0.72, 0.42).normalize() }, uUp: { value: new SharedV3(0, 1, 0) },
-                     uLightK: { value: new SharedV2(1, 1) }, uSunC: { value: new SharedV3(1, 1, 1) } };
+                     uLightK: { value: new SharedV2(1, 1) }, uSunC: { value: new SharedV3(1, 1, 1) },
+                     uFire: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, 0)) } };   // r418: a cloned material slices the array and keeps these vectors
+/* fire: the scene's burning ships, vec4s of (flames' centre, 1), or nothing; a scene that passes none has none */
 /* dir: toward the sun in the scene's world; up: toward the sky (the globe's is radial); sunK and skyK: 1 by day */
-function setLight(dir, up, sunK, skyK, tint) {   // tint: the sun's colour, white when a scene gives none (r403)
+function setLight(dir, up, sunK, skyK, tint, fire) {   // tint: the sun's colour, white when a scene gives none (r403)
   if (tint) SHIP_LIGHT.uSunC.value.copy(tint); else SHIP_LIGHT.uSunC.value.set(1, 1, 1);
   SHIP_LIGHT.uSun.value.copy(dir).normalize();
   if (up) SHIP_LIGHT.uUp.value.copy(up).normalize(); else SHIP_LIGHT.uUp.value.set(0, 1, 0);
   SHIP_LIGHT.uLightK.value.set(sunK === undefined ? 1 : sunK, skyK === undefined ? 1 : skyK);
+  SHIP_LIGHT.uFire.value.forEach((v, i) => { if (fire && fire[i]) v.copy(fire[i]); else v.w = 0; });
 }
 /* ── EVERY SHADER OF THE SHIP STANDS IN THE SCENE'S SHADOWS (round 395) ────────────────────────
  * three.js hands a ShaderMaterial the light's shadow map when it says lights: true and carries the light
