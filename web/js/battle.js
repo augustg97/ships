@@ -309,7 +309,7 @@ function btOpen(battle) {
         face: (F.face || 0) * Math.PI / 180,
         /* bare spars barely heel: most of the heeling moment IS the canvas */
         heelK: F.furled ? 0.2 : 1,
-        sx: st.x, sz: st.z,
+        sx: st.x, sz: st.z, fl: fi,
         /* r424: her row in a `ranks` fleet, which the day can string out along a fairway (btFile) */
         ranks: F.form.shape === 'ranks', row: F.form.shape === 'ranks' ? i % F.form.rows : 0, rows: F.form.rows || 1, back: F.form.back || 0,
       });
@@ -492,8 +492,50 @@ function btFoul(a, ah, b, bh) {
   return Math.max(0, m);
 }
 
+/* ── r427: A LINE LIES ACROSS THE WATER IT HAS ─────────────────────────────────────────────────────────────────────────────
+   A fleet's front is a span across its own heading, laid about its anchor. Where an end of it fell on land, each ship on land was
+   taken back toward the anchor on her own, to the first point afloat, and the separation then spread the pile out: at Myeongnyang
+   the record's "single line across the basin north of the neck" put five of its thirteen ships within 70 m of one another at
+   the west end of Yangdo, because the anchor stands 220 m from that shore and the line's half-front is 400 m, while the water
+   runs on past the other end for more than 700 m.
+   The front is now fitted to the stretch of its own axis that is afloat through the anchor (afloat for the fleet's longest hull,
+   on the line's heading, at 10 m steps). If the stretch is as long as the front, the line keeps its spacing and slides along
+   its axis by the least distance that brings both ends afloat; if it is shorter, the spacing closes evenly to fill it. A line
+   whose ends are both afloat is not touched. A fleet strung along a fairway (btFile) stands across that fairway instead.
+   Ships still on land after this (a rear row behind a headland) take the old way back toward the anchor. */
+function btFleetFits() {
+  const out = {};
+  if (!BT.shoreGrid) return out;
+  const h = BT.fleetHd * Math.PI / 180, FI = BT.file, by = {};
+  BT.ships.forEach(s => (by[s.fl] = by[s.fl] || []).push(s));
+  for (const fl in by) {
+    const S = by[fl], s0 = S[0];
+    if (FI && FI.side === s0.side && s0.ranks) continue;
+    const hf = s0.ranks ? h + s0.face : h, c = Math.cos(hf), sn = Math.sin(hf);
+    const ox = s0.side === 0 ? 0 : BT.sep.x, oz = s0.side === 0 ? 0 : BT.sep.z;
+    const big = S.reduce((a, b) => (b.loa > a.loa ? b : a));
+    const wet = u => btAfloat(big, ox - u * c, oz - u * sn, hf);
+    if (!wet(0)) continue;
+    let lo = Infinity, hi = -Infinity;
+    S.forEach(s => { lo = Math.min(lo, s.sx); hi = Math.max(hi, s.sx); });
+    const reach = hi - lo + Math.max(-lo, hi), sp = Math.max(20, (hi - lo) / Math.max(1, S.length - 1));
+    /* the stretch ends at the shore: a shoal narrower than one station's spacing lies inside it (at Myeongnyang one 20 m patch,
+       60 m from the anchor, under a ship's length of 3.8 m water); a ship whose station falls on it is moved off it below */
+    const next = (u, dir) => { for (let k = 10; k <= sp; k += 10) if (wet(u + dir * k)) return u + dir * k; return null; };
+    let a = 0, b = 0, n;
+    while (a > -reach && (n = next(a, -1)) !== null) a = n;
+    while (b < reach && (n = next(b, 1)) !== null) b = n;
+    if (lo >= a && hi <= b) continue;
+    if (hi - lo <= b - a) { const d = lo < a ? a - lo : b - hi; out[fl] = { f: x => x + d, a, b, lo, hi, shift: d }; }
+    else out[fl] = { f: x => a + (x - lo) * (b - a) / (hi - lo), a, b, lo, hi, scale: (b - a) / (hi - lo) };
+  }
+  BT.fits = out;                           // read by the audit (A-LINEFIT)
+  return out;
+}
+
 function btPlace(snap) {
   const set = [];                          // the hulls that have their water already
+  const fits = btFleetFits();
   BT.ships.forEach(s => {
     const h = BT.fleetHd * Math.PI / 180;
     const ox = s.side === 0 ? 0 : BT.sep.x, oz = s.side === 0 ? 0 : BT.sep.z;
@@ -506,8 +548,9 @@ function btPlace(snap) {
     const hf = s.ranks ? h + s.face : h;
     /* station rotated into the fleet's heading: forward is (-sin h, cos h), the ship's own
        starboard (+sx) is (-cos h, -sin h) — the compass-to-local map, west-positive x */
-    s.tx = ox - (s.sx * Math.cos(hf) + s.sz * Math.sin(hf));
-    s.tz = oz - s.sx * Math.sin(hf) + s.sz * Math.cos(hf);
+    const sx = fits[s.fl] ? fits[s.fl].f(s.sx) : s.sx;      // r427: her place across a front fitted to its water
+    s.tx = ox - (sx * Math.cos(hf) + s.sz * Math.sin(hf));
+    s.tz = oz - sx * Math.sin(hf) + s.sz * Math.cos(hf);
     /* r424: on a day that strings her fleet out along a fairway, her row stands at its place along it and she at her place across it */
     let px = ox, pz = oz;
     const FI = BT.file && BT.file.side === s.side && s.ranks ? BT.file : null;
@@ -525,25 +568,33 @@ function btPlace(snap) {
        the ship takes the nearest afloat point back along the line to her fleet's anchor,
        which is validated water for every day. The line compresses against the coast, which
        at Salamis is not a compromise: it is the battle. */
-    const lies = btAnchored(s) ? btRides(btStreamHere(s.tx, s.tz)) : btLies(s, h + s.face);
+    /* r427: A SHIP AT ANCHOR LIES TO THE WATER SHE IS IN, WHEREVER HER BERTH ENDS UP. Her heading was read once, at the drawn
+       station, and the shore and the separation below then moved her as far as 50 m into other water: at Myeongnyang the five
+       ships at the western point lay up to 25 degrees off the pull at their own berths (ship 0 at 230.5 where btRides gives 205.4).
+       Every berth tried is now tried on the heading she would lie on there, and she keeps the heading of the berth she gets. A
+       ship under way lies on the fleet's heading wherever she stands. */
+    const anc = btAnchored(s), liesAt = (x, z) => anc ? btRides(btStreamHere(x, z)) : btLies(s, h + s.face);
+    let lies = liesAt(s.tx, s.tz);
     if (BT.shoreGrid && !btAfloat(s, s.tx, s.tz, lies)) {
       const vx = px - s.tx, vz = pz - s.tz;            // r424: toward her row's place on the fairway, where she has one
       const len = Math.hypot(vx, vz), n = Math.max(1, Math.ceil(len / 25));
       for (let k = 1; k <= n; k++) {
-        const px = s.tx + vx * k / n, pz = s.tz + vz * k / n;
-        if (btAfloat(s, px, pz, lies)) { s.tx = px; s.tz = pz; break; }
+        const px = s.tx + vx * k / n, pz = s.tz + vz * k / n, L = liesAt(px, pz);
+        if (btAfloat(s, px, pz, L)) { s.tx = px; s.tz = pz; lies = L; break; }
       }
     }
     /* r398: TWO SHIPS DO NOT LIE IN THE SAME WATER. A line pressed back off a shore put up to a score of hulls on one point (98 pairs of
        one hull inside another at Myeongnyang); a ship whose berth is taken has the nearest one that is afloat and clear. */
     const x0 = s.tx, z0 = s.tz;
-    const clear = () => !set.some(q => btFoul(s, lies, q.s, q.h) > 0) && (!BT.shoreGrid || btAfloat(s, s.tx, s.tz, lies));
+    const clear = () => { if (anc) lies = liesAt(s.tx, s.tz);
+      return !set.some(q => btFoul(s, lies, q.s, q.h) > 0) && (!BT.shoreGrid || btAfloat(s, s.tx, s.tz, lies)); };
     for (let r = 4; r <= 900 && !clear(); r += 4) {
       const n = Math.max(8, Math.round(r * 0.8));
       for (let k = 0; k < n; k++) { const a = h + Math.PI * (1 + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 2 / n);      // from right astern outward, either side
         s.tx = x0 - Math.sin(a) * r; s.tz = z0 + Math.cos(a) * r; if (clear()) break; }
       if (!clear()) { s.tx = x0; s.tz = z0; }
     }
+    if (anc) lies = liesAt(s.tx, s.tz);
     set.push({ s, h: lies });
     /* r417: she starts at the speed through the water that keeps her on station: the fleet's way less the stream, along her head */
     if (snap) {

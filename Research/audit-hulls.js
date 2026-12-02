@@ -15321,6 +15321,56 @@
                 if (bad.length) say(bid, 'A-STREAMRIDE a hull off the water she is in', `${day.d}: ${bad.length} of ${B.ships.length} (${far.length} in water the field runs 5 cm/s off the day's stream); ${bad.slice(0, 4).join('; ')}`);
                 window.__STREAMRIDE = { day: day.d, ships: B.ships.length, read, held, anchored: anc.filter(a => a).length, far: far.length, bad: bad.length };
               }
+              /* r427 A-LINEFIT: a fleet's front lies across the water it has (btFleetFits). Across the front, each row's ships stand in
+                 the order of their stations, and two neighbours in a row stand at least half as far apart, along the front's axis, as
+                 their fitted stations are. Until r427 a station on land was taken back toward the anchor alone, and at Myeongnyang
+                 five of the thirteen stood within 70 m of one another at the end of the line, where their stations were 67 m apart.
+                 A fleet strung along a fairway (btFile) is not read: it stands across the fairway, not across its own heading. */
+              if (B.spec && B.spec.id === b.id && B.ships && B.ships.length && B.shoreGrid) {
+                const h = B.fleetHd * Math.PI / 180, fits = B.fits || {}, bad = [], groups = {};
+                /* a fleet at anchor holds its berths; one under way is jostled into clear water by the separation (r398), and a
+                   scattered one (`scat`, r417) is out of its order by the record */
+                const dd = b.campaign[B.day] || {};
+                B.ships.forEach((s, i) => { if (B.file && B.file.side === s.side && s.ranks) return;
+                  if (B.anc.indexOf(s.side) < 0 || (dd.scat && s.side === 0)) return;
+                  const k = s.fl + ':' + s.row; (groups[k] = groups[k] || []).push([s, i]); });
+                let pairs = 0;
+                for (const k in groups) {
+                  const G = groups[k]; if (G.length < 2) continue;
+                  const s0 = G[0][0], hf = s0.ranks ? h + s0.face : h, ox = s0.side === 0 ? 0 : B.sep.x, oz = s0.side === 0 ? 0 : B.sep.z;
+                  const F = fits[s0.fl], f = F ? F.f : (x => x);
+                  G.sort((p, q) => p[0].sx - q[0].sx);
+                  for (let j = 1; j < G.length; j++) {
+                    const [p, pi] = G[j - 1], [q, qi] = G[j];
+                    const want = Math.abs(f(q.sx) - f(p.sx)), u = s => -((s.tx - ox) * Math.cos(hf) + (s.tz - oz) * Math.sin(hf));
+                    const got = u(q) - u(p); pairs++;
+                    if (got < 0.5 * want) bad.push(`ships ${pi} and ${qi} stand ${got.toFixed(0)} m apart across the front where their stations are ${want.toFixed(0)} m apart`);
+                  }
+                }
+                const day = b.campaign[B.day];
+                if (bad.length) say(bid, 'A-LINEFIT a front piled where it meets the shore', `${day.d}: ${bad.length} of ${pairs} pairs; ${bad.slice(0, 4).join('; ')}`);
+                window.__LINEFIT = { day: day.d, pairs, bad: bad.length, fits: Object.fromEntries(Object.entries(fits).map(([k, v]) => [k, { a: v.a, b: v.b, lo: +v.lo.toFixed(0), hi: +v.hi.toFixed(0), shift: v.shift, scale: v.scale && +v.scale.toFixed(3) }])) };
+              }
+              /* r427 A-ANCHORLIE: a ship at anchor lies head to the pull of the stream and the wind at her own berth (btRides of the
+                 water there, btStreamHere), to 3 degrees. Her heading was read at her drawn station, and the shore and the separation
+                 then moved her into other water: at Myeongnyang ship 0 lay at 230.5 where the pull at her berth gives 205.4, and ships
+                 1-4 lay 1-10 degrees off. A-STREAMRIDE tests the water going by her along her keel, whatever her heading, so it could
+                 not see this. Every open battle with a fleet at anchor; a battle with no field reads the day's one stream. */
+              if (B.spec && B.spec.id === b.id && B.ships && B.ships.length && B.anc && B.anc.length) {
+                const off = [], deg = a => a * 180 / Math.PI;
+                let n = 0, worst = 0;
+                B.ships.forEach((s, i) => {
+                  if (B.anc.indexOf(s.side) < 0) return;
+                  n++;
+                  let e = SHIPS_BT.btRides(SHIPS_BT.btStreamHere(s.x, s.z)) - s.hd;
+                  while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI;
+                  worst = Math.max(worst, Math.abs(deg(e)));
+                  if (Math.abs(deg(e)) > 3) off.push(`ship ${i} lies ${((deg(s.hd) % 360) + 360) % 360 | 0} where the pull at her berth gives ${((deg(s.hd + e) % 360) + 360) % 360 | 0}`);
+                });
+                const day = b.campaign[B.day];
+                if (off.length) say(bid, 'A-ANCHORLIE a ship at anchor off the pull at her berth', `${day.d}: ${off.length} of ${n} at anchor; ${off.slice(0, 4).join('; ')}`);
+                window.__ANCHORLIE = { day: day.d, anchored: n, off: off.length, worstDeg: +worst.toFixed(2) };
+              }
               /* r425 A-STREAMSET: where the stream is a field, the day's set (BT.curTo, which the header names and every uniform reading of
                  the stream takes) is the field's direction at the anchor, to 1 degree, and the header's compass word is that direction's.
                  The battle names where its record was measured (`streamAt`); that place is water, and the field there sets within half a
