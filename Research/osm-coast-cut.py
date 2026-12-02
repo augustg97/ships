@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""r410: cut a shore patch's land by OpenStreetMap's coastline, in one direction only.
+
+The fine patches' land is SRTM's at about 90 m, resampled to 20-30 m, and every cell SRTM saw as partly land is land. Along
+the Myeongnyang strait the drawn land reached 100-300 m past the real shore into the water, and Yangdo, an islet about 1 km
+across beside the Korean line's station, was joined to the Haenam shore (r409 wit/myo-osm-coast.png). OSM's coastline is
+traced from imagery at a few metres.
+
+OSM's coastline is the MODERN coast, so it cannot be copied whole. It differs from the coast of 1588, 1571, 1597 or 480 BC
+in one direction in every one of the four patches: the land has grown. Korea's south-west coast was diked and reclaimed in
+the 20th century; the coast at Gravelines has built out since 1588; the Acheloos delta has advanced on the Echinades since
+1571; the Piraeus shore carries moles and fill. None of the four has lost much land to the sea since the period. So:
+
+  * where OSM has SEA and the raster has land, the land is the raster's mixed cells, and the cell becomes water (-8 m,
+    the bake's floor). The sea of today was sea then.
+  * where OSM has LAND and the raster has water, the cell stays water. That land may be newer than the period (a seawall,
+    a polder, a harbour mole), and this tool does not decide.
+
+Sides: OSM draws every coastline way with the land on its LEFT. The line is drawn into the grid as a 4-connected barrier;
+the cells between barriers are labelled by 4-connected flood; each segment casts a vote, land on its left and sea on its
+right, into the component on each side; a component is sea when its sea votes win. A component with no votes is left as
+the raster has it. Barrier cells take the side of most of their four neighbours.
+
+  python3 Research/osm-coast-cut.py IN.png OUT.png COAST.json --lon0 .. --lat0 .. --lon1 .. --lat1 .. [--grade 90] [--mask OUT.npy]
+
+COAST.json (or .json.gz) is Overpass's `way[natural=coastline](bbox); out geom;` over the patch. The four patches' extracts,
+fetched 2026-12-01, are in Research/osm-coast/ (OpenStreetMap contributors, ODbL).
+"""
+import argparse, json, math
+from collections import deque
+import numpy as np
+from PIL import Image
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('inp'); ap.add_argument('out'); ap.add_argument('coast')
+    for k in ('lon0', 'lat0', 'lon1', 'lat1'): ap.add_argument('--' + k, type=float, required=True)
+    ap.add_argument('--grade', type=float, default=90.0, help='grade the land within this many metres of a cut down to the shore; 0 = off')
+    ap.add_argument('--mask', help='write the OSM sea mask (bool, row 0 = north) here')
+    a = ap.parse_args()
+    px = np.asarray(Image.open(a.inp).convert('RGB')).astype(np.int64)
+    H, W = px.shape[:2]
+    e = (px[..., 0] * 256 + px[..., 1]) / 65535 * 20000 - 11000
+    kx = W / (a.lon1 - a.lon0); ky = H / (a.lat1 - a.lat0)
+    def P(lon, lat): return ((lon - a.lon0) * kx, (a.lat1 - lat) * ky)
+
+    import gzip
+    src = gzip.open(a.coast, 'rt') if a.coast.endswith('.gz') else open(a.coast)
+    ways = [el['geometry'] for el in json.load(src)['elements'] if el.get('type') == 'way' and el.get('geometry')]
+    bar = np.zeros((H, W), bool)
+    votes = []   # (x, y, is_sea)
+    cl = math.cos(math.radians(0.5 * (a.lat0 + a.lat1)))
+    for g in ways:
+        for p, q in zip(g[:-1], g[1:]):
+            x0, y0 = P(p['lon'], p['lat']); x1, y1 = P(q['lon'], q['lat'])
+            n = max(2, int(math.ceil(4 * max(abs(x1 - x0), abs(y1 - y0)))))
+            pc = None
+            for t in np.linspace(0, 1, n + 1):
+                c = (int(math.floor(x0 + (x1 - x0) * t)), int(math.floor(y0 + (y1 - y0) * t)))
+                if pc and c != pc and c[0] != pc[0] and c[1] != pc[1]:
+                    for cx, cy in ((pc[0], c[1]), (c[0], pc[1])):   # close the diagonal so a 4-flood cannot pass
+                        if 0 <= cx < W and 0 <= cy < H: bar[cy, cx] = True
+                if 0 <= c[0] < W and 0 <= c[1] < H: bar[c[1], c[0]] = True
+                pc = c
+            # the land is on the way's left, in (east, north); one vote a side, 1.5 cells off the middle
+            de, dn = (q['lon'] - p['lon']) * cl, q['lat'] - p['lat']
+            L = math.hypot(de, dn)
+            if L == 0: continue
+            le, ln = -dn / L, de / L                     # left normal, east/north
+            mx, my = P(0.5 * (p['lon'] + q['lon']), 0.5 * (p['lat'] + q['lat']))
+            off = 1.5
+            # pixel x runs east, pixel y runs south
+            votes.append((mx + le * off, my - ln * off, False))
+            votes.append((mx - le * off, my + ln * off, True))
+
+    lab = np.full((H, W), -1, np.int32); lab[bar] = -2
+    nlab = 0
+    flat = lab.reshape(-1)
+    for s in range(H * W):
+        if flat[s] != -1: continue
+        flat[s] = nlab; dq = deque([s])
+        while dq:
+            i = dq.popleft(); y, x = divmod(i, W)
+            if x > 0 and flat[i - 1] == -1: flat[i - 1] = nlab; dq.append(i - 1)
+            if x < W - 1 and flat[i + 1] == -1: flat[i + 1] = nlab; dq.append(i + 1)
+            if y > 0 and flat[i - W] == -1: flat[i - W] = nlab; dq.append(i - W)
+            if y < H - 1 and flat[i + W] == -1: flat[i + W] = nlab; dq.append(i + W)
+        nlab += 1
+    sea_v = np.zeros(nlab); land_v = np.zeros(nlab)
+    for x, y, s in votes:
+        xi, yi = int(math.floor(x)), int(math.floor(y))
+        if 0 <= xi < W and 0 <= yi < H and lab[yi, xi] >= 0:
+            (sea_v if s else land_v)[lab[yi, xi]] += 1
+    voted = (sea_v + land_v) > 0
+    comp_sea = sea_v > land_v
+    sea = np.zeros((H, W), bool); known = np.zeros((H, W), bool)
+    ok = lab >= 0
+    sea[ok] = comp_sea[lab[ok]]; known[ok] = voted[lab[ok]]
+    # barrier cells: the side of most of their four neighbours
+    ys, xs = np.where(bar)
+    for y, x in zip(ys, xs):
+        s = k = 0
+        for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+            if 0 <= yy < H and 0 <= xx < W and known[yy, xx] and not bar[yy, xx]: k += 1; s += sea[yy, xx]
+        if k: known[y, x] = True; sea[y, x] = s * 2 > k
+    # An island narrower than the votes' offset has no interior the flood can label, so the barrier cells took the sea's side
+    # and r409's dune at the mouth of the Aa, a 4.6 ha ring of OSM coastline, was cut. Every closed ring that runs anticlockwise
+    # (land on its left, inside) is filled as land outright, outline included.
+    from PIL import ImageDraw
+    isl = Image.new('L', (W, H), 0); dr = ImageDraw.Draw(isl); n_isl = 0
+    for g in ways:
+        if len(g) < 4 or (g[0]['lon'], g[0]['lat']) != (g[-1]['lon'], g[-1]['lat']): continue
+        A2 = sum((p['lon'] * q['lat'] - q['lon'] * p['lat']) for p, q in zip(g[:-1], g[1:]))
+        if A2 <= 0: continue
+        pts = [tuple(c - 0.5 for c in P(p['lon'], p['lat'])) for p in g]   # PIL's pixel i is centred on i
+        dr.polygon(pts, fill=1, outline=1); n_isl += 1
+    isl = np.asarray(isl).astype(bool)
+    sea[isl] = False; known[isl] = True
+    print(f'  {n_isl} closed island rings filled as land')
+    mixed = int(((sea_v > 0) & (land_v > 0)).sum())
+    tot = sea_v + land_v; close = np.where((tot > 0) & (np.minimum(sea_v, land_v) > 0.2 * tot))[0]
+    if len(close):
+        cnt = np.bincount(lab[ok], minlength=nlab)
+        for c in close: print(f'  CLOSE VOTE: component {c}, {cnt[c]} cells, sea {int(sea_v[c])} land {int(land_v[c])}')
+    cut = sea & known & (e > 0)
+    newer = (~sea) & known & (e <= 0)
+    mxm = (a.lon1 - a.lon0) * 111195 * math.cos(math.radians(0.5 * (a.lat0 + a.lat1))) / W
+    mym = (a.lat1 - a.lat0) * 111195 / H
+    ha = mxm * mym / 1e4
+    print(f'{a.inp}: {len(ways)} coastline ways, {nlab} components ({int(voted.sum())} voted, {mixed} with votes both ways); '
+          f'OSM sea {sea[known].mean() * 100:.1f}% of the voted cells; unvoted {int((~known).sum())} cells')
+    print(f'  land the raster draws in OSM sea, cut to water: {int(cut.sum())} cells, {cut.sum() * ha:.0f} ha')
+    print(f'  water the raster draws on OSM land, left as water: {int(newer.sum())} cells, {newer.sum() * ha:.0f} ha')
+    out = e.copy(); out[cut] = -8.0
+    # The land behind a cut stood one source cell back from SRTM's coast, so its height is as mixed as the cut cells' were
+    # (median 5.4 m one cell from the new shore at Myeongnyang, against 0.8 m on the raster's own coast). Within --grade metres
+    # of a cut cell the ground is scaled down to 0.3 m at the shore: h' = 0.3 + (h - 0.3) * d / grade. Beyond it nothing moves.
+    graded = np.zeros((H, W), bool)
+    if a.grade > 0 and cut.any():
+        R = int(math.ceil(a.grade / min(mxm, mym)))
+        d = np.full((H, W), np.inf)
+        cp = np.pad(cut, R)
+        for dy in range(-R, R + 1):
+            for dx in range(-R, R + 1):
+                dd = math.hypot(dx * mxm, dy * mym)
+                if dd > a.grade: continue
+                sh = cp[R + dy:R + dy + H, R + dx:R + dx + W]
+                d = np.where(sh & (d > dd), dd, d)
+        graded = (out > 0.3) & (d < a.grade)
+        out[graded] = 0.3 + (out[graded] - 0.3) * d[graded] / a.grade
+        print(f'  land within {a.grade:.0f} m of a cut graded to the shore: {int(graded.sum())} cells')
+    ch = cut | graded
+    v = np.clip(np.round((out + 11000) / 20000 * 65535), 0, 65535).astype(np.int64)
+    o = px.astype(np.uint8).copy()
+    o[ch, 0] = (v[ch] >> 8); o[ch, 1] = (v[ch] & 255)
+    Image.fromarray(o).save(a.out, optimize=True)
+    if a.mask: np.save(a.mask, np.stack([sea, known, cut, newer]))
+
+
+if __name__ == '__main__':
+    main()
