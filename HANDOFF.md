@@ -33890,4 +33890,4 @@ Results:
 - **New, and accepted:** action-fireships (00:30 on 8 Aug, from the east).
 - **Controls under the gate:** action-salamis 0.030% (no stream, no fire) and action-gravelines 0.020% (now day 10; a foul ebb, so the new way cap and snap apply).
 - **Not captured:** action-myeongnyang (the other stream day) and the plain `action` frame. Both were in the killed first capture, and the 80-minute clock left no time to capture them again. The other 60 frames were not captured either. The minifier change is AST-identical and :8149 serves web/, so it cannot move a frame; the SEA_FRAG change is Action-only (`BT_TIDE`). **For r418: capture action and action-myeongnyang first.**
-- Live stamp **__STAMP__**, read at __TIME__ at https://augustg97.github.io/ships/index.html.
+- Live stamp **1796216672**, read at 05:18 at https://augustg97.github.io/ships/index.html.
