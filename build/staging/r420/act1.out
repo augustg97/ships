@@ -1,0 +1,13 @@
+{"2": ["Dawn, 26 October 1597", "NW force 2 \u00b7 flood 0.4 kn NW, derived", "The flood began at 06:11 sun time and turns at 12:02.\n\nThe stream on 26 October ", "the tide runs with the Japanese vanguard", "0.206"], "3": ["Mid-morning 1597", "NW force 2 \u00b7 flood 2.8 kn NW, derived", "The flood began at 06:11 sun time and turns at 12:02.\n\nThe stream on 26 October ", "the tide runs with the Japanese vanguard", "1.440"], "4": ["Toward noon 1597", "NW force 2 \u00b7 flood 1.1 kn NW, derived", "The flood began at 06:11 sun time and turns at 12:02.\n\nThe stream on 26 October ", "the tide runs with the Japanese vanguard", "0.566"], "5": ["The turn 1597", "NW force 2 \u00b7 flood 0.1 kn NW, derived", "The flood began at 06:11 sun time and turns at 12:02.\n\nThe stream on 26 October ", "the tide runs with the Japanese vanguard", "0.051"], "6": ["The ebb 1597", "NW force 3 \u00b7 ebb 1.9 kn SE, derived", "The ebb began at 12:02 sun time and turns at 18:37.\n\nThe stream on 26 October is", "the tide runs with the Korean fleet", "0.977"]}
+[
+ {
+  "id": "every ship",
+  "rule": "a ship lit by no scene",
+  "detail": "SHIPS_HULL.setLight is missing"
+ },
+ {
+  "id": "shipwright.js",
+  "rule": "water that takes no shadow",
+  "detail": "the sea of the Shipwright"
+ }
+]

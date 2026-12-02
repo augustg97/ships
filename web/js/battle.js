@@ -352,9 +352,12 @@ function btSetDay() {
   SHIPS_SEA.updateWaveUniform(BT.sea.material.uniforms.uWave.value, BT.waves);
   const CARD = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
   document.getElementById('btDate').textContent = d.d + ' ' + btYear(BT.spec.year);
+  /* r420: the day's stream record. Off Calais it rides on the height (tide.s, r415); at Myeongnyang the record is a dated hindcast
+     of the stream alone (`stream`, Research/myeongnyang-stream.py), on a patch with no drawn flats to carry a height. */
+  const ST = btStreamOf(d);
   document.getElementById('btWind').innerHTML =
     '<b>' + CARD[Math.round(d.w / 22.5) % 16] + '</b> force ' + d.f
-    + (isFinite(d.ck) ? (d.tide && d.tide.s ? ' · ' + d.tide.s[0] + ' ' : ' · tide ') + d.ck + ' kn ' + CARD[Math.round(d.cs / 22.5) % 16] + (d.tide && d.tide.s ? ', derived' : '') : '');
+    + (isFinite(d.ck) ? (ST ? ' · ' + ST[0] + ' ' : ' · tide ') + d.ck + ' kn ' + CARD[Math.round(d.cs / 22.5) % 16] + (ST ? ', derived' : '') : '');
   document.getElementById('btText').textContent = d.t;
   /* r404: the day's sun, from its date and hour (battles.json `sun`, sunProvenance); the card says where the hour came from */
   const SN = btSunOf(BT.spec, d); btSunRig(SN.dir);
@@ -374,8 +377,8 @@ function btSetDay() {
        + '. ' + (BT.spec.tideProvenance || '') : '');
     /* r415: a stream derived from the sailing directions (tide.s) says how on the wind chip; streamProvenance, like the tide's, is
        in provenance.json on the published site, so this is drawn again once it is merged */
-    document.getElementById('btWind').title = d.tide && d.tide.s ? 'The ' + d.tide.s[0] + ' began at ' + d.tide.s[1] + ' sun time and turns at '
-      + d.tide.s[2] + '.\n\n' + (BT.spec.streamProvenance || '') : '';
+    document.getElementById('btWind').title = ST ? 'The ' + ST[0] + ' began at ' + ST[1] + ' sun time and turns at '
+      + ST[2] + '.\n\n' + (BT.spec.streamProvenance || '') : '';
   }; BT.curDay = d; chip();
   /* ⚠ APP is a script-scope const in app.js, not a window property (the FROZEN trap): window.APP is undefined */
   if (typeof APP !== 'undefined' && APP.loadProvenance) APP.loadProvenance().then(() => { if (BT.curDay === d) chip(); });
@@ -585,6 +588,11 @@ function btGridAt(G, W, H, B, lonDeg, latDeg) {
   return a * (1 - fy) + b * fy;
 }
 /* r407: BTSHORE.chunk.glsl's rule. The wide patch outside the fine one; inside, the fine takes over across 1.5 km */
+/* r420: [which stream, the sun time it began, the sun time it turns], or null where the day's stream has no record */
+function btStreamOf(d) {
+  const s = d && (d.stream || (d.tide && d.tide.s));
+  return Array.isArray(s) && s.length === 3 ? s : null;
+}
 function btShoreElev(lonDeg, latDeg) {
   const B = BT.shoreB;
   if (!B || !BT.shoreGrid) return -30;
@@ -1091,4 +1099,4 @@ function btStepSmoke(dt, windTo) {
 }
 
 addEventListener('resize', btResize);
-window.SHIPS_BT = { btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };
+window.SHIPS_BT = { btStreamOf, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };

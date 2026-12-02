@@ -15203,7 +15203,17 @@
               for (const d of tidal)
                 if (!(Array.isArray(d.tide.s) && d.tide.s.length === 3 && isFinite(d.ck) && isFinite(d.cs) && d.ck >= 0 && d.ck < 6))
                   say(bid, 'A-STREAM a tide with no stream', `${d.d}: tide.s ${JSON.stringify(d.tide.s)}, ck ${d.ck}, cs ${d.cs}`);
-              if (tidal.some(d => d.tide.s) && !b.streamProvenance) say(bid, 'A-STREAM a stream with no provenance', 'streamProvenance');
+              /* r420: every day that drifts the hulls (ck) carries the record its rate came from: a height model's stream (tide.s) or
+                 a dated hindcast of the stream alone (stream). Until r420 Myeongnyang's five battle-day streams were typed in, 2 to 4
+                 kn, with nothing behind them, and the card called the strait's stream one that reverses every three hours. */
+              const SOf = SHIPS_BT.btStreamOf || (d => d.stream || (d.tide && d.tide.s));
+              for (const d of (b.campaign || []))
+                if (isFinite(d.ck) && !SOf(d)) say(bid, 'A-STREAM a stream entered by hand', `${d.d}: ck ${d.ck}, cs ${d.cs}, no stream record`);
+                else if (d.stream && !(Array.isArray(d.stream) && d.stream.length === 3 && isFinite(d.ck) && isFinite(d.cs) && d.ck >= 0 && d.ck < 6))
+                  say(bid, 'A-STREAM a malformed stream', `${d.d}: stream ${JSON.stringify(d.stream)}, ck ${d.ck}, cs ${d.cs}`);
+              if ((b.campaign || []).some(d => SOf(d)) && !b.streamProvenance) say(bid, 'A-STREAM a stream with no provenance', 'streamProvenance');
+              if (SHIPS_BT.btSetDay && !/btStreamOf\(d\)/.test(String(SHIPS_BT.btSetDay)))
+                say(bid, 'A-STREAM a stream record the header cannot read', 'btSetDay must read the day\'s stream through btStreamOf');
               if (SHIPS_BT.btSetDay && !/streamGauge/.test(String(SHIPS_BT.btSetDay)))
                 say(bid, 'A-STREAM the stream takes the weather gauge on every day', 'btSetDay must ask streamGauge before replacing the gauge line');
               if (!/btRides/.test(String(SHIPS_BT.btFrame)))

@@ -206,9 +206,10 @@ BT.waves=SHIPS_SEA.windSea(BT.tws,d.fetch*1000,d.depth,(d.w+180)*Math.PI/180);
 SHIPS_SEA.updateWaveUniform(BT.sea.material.uniforms.uWave.value,BT.waves);
 const CARD=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
 document.getElementById('btDate').textContent=d.d+' '+btYear(BT.spec.year);
+const ST=btStreamOf(d);
 document.getElementById('btWind').innerHTML=
 '<b>'+CARD[Math.round(d.w/22.5)%16]+'</b> force '+d.f
-+(isFinite(d.ck)?(d.tide&&d.tide.s?' · '+d.tide.s[0]+' ':' · tide ')+d.ck+' kn '+CARD[Math.round(d.cs/22.5)%16]+(d.tide&&d.tide.s?', derived':''):'');
++(isFinite(d.ck)?(ST?' · '+ST[0]+' ':' · tide ')+d.ck+' kn '+CARD[Math.round(d.cs/22.5)%16]+(ST?', derived':''):'');
 document.getElementById('btText').textContent=d.t;
 const SN=btSunOf(BT.spec,d);btSunRig(SN.dir);
 const el=Math.asin(SN.dir.y)*180/ Math.PI,az=(Math.atan2(-SN.dir.x,SN.dir.z)*180/ Math.PI+360)%360;
@@ -220,8 +221,8 @@ const chip=()=>{const SN=btSunOf(BT.spec,d);se.textContent=(SN.kind==='fallback'
 se.title=(SN.contested?'Contested: '+SN.contested+'\n\n':'')+(SN.src?'This hour: '+SN.src+'.\n\n':'')+(BT.spec.sunProvenance||'')
 +(d.tide?'\n\nThe tide at '+d.tide.port+': '+d.tide.ev.map(e=>e[0]+' '+e[1]+' sun time, '+(e[2]>=0?'+':'')+e[2]+' m').join('; ')
 +'. '+(BT.spec.tideProvenance||''):'');
-document.getElementById('btWind').title=d.tide&&d.tide.s?'The '+d.tide.s[0]+' began at '+d.tide.s[1]+' sun time and turns at '
-+d.tide.s[2]+'.\n\n'+(BT.spec.streamProvenance||''):'';
+document.getElementById('btWind').title=ST?'The '+ST[0]+' began at '+ST[1]+' sun time and turns at '
++ST[2]+'.\n\n'+(BT.spec.streamProvenance||''):'';
 };BT.curDay=d;chip();
 if(typeof APP!=='undefined'&&APP.loadProvenance)APP.loadProvenance().then(()=>{if(BT.curDay===d)chip();});
 const toWind=(d.w)*Math.PI/180;
@@ -351,6 +352,10 @@ const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi;
 const a=G[yi*W+xi]*(1-fx)+G[yi*W+xi+1]*fx;
 const b=G[(yi+1)*W+xi]*(1-fx)+G[(yi+1)*W+xi+1]*fx;
 return a*(1-fy)+b*fy;
+}
+function btStreamOf(d){
+const s=d&&(d.stream||(d.tide&&d.tide.s));
+return Array.isArray(s)&&s.length===3?s:null;
 }
 function btShoreElev(lonDeg,latDeg){
 const B=BT.shoreB;
@@ -722,4 +727,4 @@ al.setX(i,Math.sin(Math.min(1,f*3.2)*Math.PI*.5)*(1-f));
 p.needsUpdate=true;sz.needsUpdate=true;al.needsUpdate=true;
 }
 addEventListener('resize',btResize);
-window.SHIPS_BT={btRides,btCanvas,btFire,btStepFire,btSetDay,btSunOf,sunDecl,closeBasins,btOpen,btClose,btFrame,btGoDay,btYear,formStation,fleetShip,btShoreElev,btElevLocal,btShoreLoad,SHORE_PALS,BT};
+window.SHIPS_BT={btStreamOf,btRides,btCanvas,btFire,btStepFire,btSetDay,btSunOf,sunDecl,closeBasins,btOpen,btClose,btFrame,btGoDay,btYear,formStation,fleetShip,btShoreElev,btElevLocal,btShoreLoad,SHORE_PALS,BT};

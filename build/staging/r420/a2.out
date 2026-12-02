@@ -1,0 +1,27 @@
+[
+ {
+  "id": "battle-myeongnyang",
+  "rule": "A-STREAM a stream entered by hand",
+  "detail": "Dawn, 26 October: ck 2, cs 320, no stream record"
+ },
+ {
+  "id": "battle-myeongnyang",
+  "rule": "A-STREAM a stream entered by hand",
+  "detail": "Mid-morning: ck 3.5, cs 320, no stream record"
+ },
+ {
+  "id": "battle-myeongnyang",
+  "rule": "A-STREAM a stream entered by hand",
+  "detail": "Toward noon: ck 2, cs 320, no stream record"
+ },
+ {
+  "id": "battle-myeongnyang",
+  "rule": "A-STREAM a stream entered by hand",
+  "detail": "The turn: ck 1, cs 140, no stream record"
+ },
+ {
+  "id": "battle-myeongnyang",
+  "rule": "A-STREAM a stream entered by hand",
+  "detail": "The ebb: ck 4, cs 140, no stream record"
+ }
+]
