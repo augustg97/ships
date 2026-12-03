@@ -81,6 +81,9 @@ water clearance, not guessed from a map:
   north of the neck, off Usuyeong. **r428:** days 2–6 now stand at 126.29408 E, 34.58067 N, the
   middle of the Korean line as r427 fitted it to the water (230 m along the line, bearing 230°).
   The old point is kept as the stream field's box centre (`streamBox`) and as a water witness.
+- **25 October, Usuyeong** (day 1): 126.2879 E, 34.586 N. **r430:** the fleet now faces 140°, toward
+  the neck, as the line does on 26 October (`hd`, `hdProvenance`). Until r430 it took the bearing to
+  the next day's position, 820 m away (136°), and its line stood 42 m off its point; at 140° it fits.
 - **The neck** : 126.3039 E, 34.5711 N mid-channel — a water witness in the audit: if the
   raster ever closes the strait, the audit convicts before the render lies.
 - **Byeokpajin roadstead** (Yi's anchorage in the weeks before): 126.3501 E, 34.545 N.

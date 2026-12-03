@@ -112,3 +112,13 @@ eyewitness account (Aeschylus fought in the battle):
   (Kynosoura, Psyttaleia, Aigaleos) stood inside the view's 3.4 km haze and framed the whole
   fight. That is a real gap of this round, carried openly in HANDOFF rather than patched
   with a cardboard ridge that would break rule 0(a).
+- **r430: the Greek fleet's facing before the battle.** No source gives a compass facing for
+  the fleet off Salamis town. Days 0–4 (the week before, the council, Sicinnus, the night, the
+  dawn) now carry `hd`: the bearing from each day's position to mid-morning's (23.5548 E,
+  37.9535 N), the water the battle was fought in. Days 0–2 face 132°, day 3 133°, day 4 173°.
+  Until r430 each day was drawn on the bearing to the next day's position, which was 158–929 m
+  away; days 0–2 kept their facing to within 3°, the night turned from 38° to 133°. Days 2,
+  3 and 4 then moved to the middle of their lines as the shore fits them (100, 150 and 182 m,
+  `build/staging/r430/sweep1.out`): 23.54836/37.95937, 23.55047/37.95849, 23.55144/37.9616.
+  Days 5–8 still take the bearing to the next position (427–931 m); the audit's A-DAYHEADING
+  convicts a day whose bearing runs over less than 300 m.

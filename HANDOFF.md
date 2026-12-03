@@ -34390,3 +34390,39 @@ Results:
 1. The four days A-DAYPOINT convicts (Salamis 1, 2, 4; Myeongnyang 1), from r428's item 2. Decide each day's heading first: either the record gives a facing (`hd`), or the bearing is taken over the next position more than a kilometre on. Then move the points, then re-run Research/sea-fetch.py: A-SEASHORE will convict until it is re-run.
 2. r424's items 2–4: Lepanto's faced crescent; the clear-water search starting astern of the day's heading for a faced fleet; foam lines from the flow's convergence, and the fireships' smoke at close range.
 3. The shore patches carry no soundings (water floored at −8 m), so anything that reads depth off the patch reads 8 m across all the water at Salamis, Lepanto and Myeongnyang. Check which readers take depth from the patch (`uHasDepth`, the shallow-water tint) before deciding whether GEBCO's depth belongs in the raster's spare channel.
+
+## Round 430 — 2026-12-02 — At Salamis the Greek fleet now faces the same way on every day before the battle, and each day's position stands at the middle of its line. On the night of the encirclement the line now runs across the strait from the Salamis side toward the Attic shore, facing south-east down the channel toward the water the battle was fought in. Until this round it faced north-east, at the Attic shore, while the days before and after it faced south-east. That facing was the bearing to the next day's position, 604 m away. Three of the five days before the battle stood 100–182 m off the middle of their own line. At Myeongnyang on 25 October the fleet at Usuyeong now faces the neck at 140°, as the line does on 26 October, and its line is centred on its position.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r429's item 1. It opened at 16:08 with 8.3 GB free and a load of 2.7.
+
+**ITEM 1: THE FOUR DAYS A-DAYPOINT CONVICTED (Salamis 1, 2, 4; Myeongnyang 1).**
+- **The heading first.** A day with no `hd` is drawn on the bearing from its position to the next day's (btSetDay). Salamis days 0–4 are 158–929 m apart, so a move of a few tens of metres turned a day's line. A blanket rule, the bearing to the first position at least 1 km on (`hd.py`), was measured and rejected. At Salamis the whole campaign lies within 2 km, so the rule turns the evening and the days after by 167–175° and points them back at earlier positions. It also turns Myeongnyang 25 October to the north-west (−50°), toward the withdrawal of the 27th.
+- **The headings written** (`web/data/battles.json`, each with `hdProvenance`). No source gives a compass facing on these days.
+  - Salamis days 0–4: the bearing from each day's position to mid-morning's (23.5548 E, 37.9535 N). Days 0, 1 and 2 face 132° (they faced 132.1°, 129.1° and 131.8°), the night 133° (38°), the dawn 173° (173°).
+  - Myeongnyang 25 October: 140°, the facing of days 2–6 toward the neck (136.3° before).
+- **Then the points** (r428's `sweep.py`, `sweep1.out` then `sweep2.out`). On the new headings the fronts were fitted Salamis day 1 −10 m, day 2 −100 m, day 3 −150 m, day 4 +182 m, Myeongnyang day 1 0 m. Days 2, 3 and 4 moved to their lines' middles: 23.54836/37.95937, 23.55047/37.95849, 23.55144/37.9616. Re-swept, every fitted day in the four battles is within 18 m (Salamis day 1 at 10 m, the fit's own 10 m step, is not moved). No other day's heading changed (`hd.py` on the new record).
+- **Fetch and depth** re-measured with r429's tools on r429's grids (the shore is unchanged): Salamis day 2 0.856 → 1.08 km, day 3 1.08 → 1.37 km, day 4 2.03 → 1.83 km. Depth 11 → 13, 13 → 14, 14 → 13 m. seaShore's checksum updated, so A-SEASHORE passes.
+- **Witnessed** (same camera before on :8150 serving HEAD's battles.json, after on :8149; `sal3-ba.jpg`, `sal4-ba.jpg`, `myd1-crop.jpg`):
+  - The night (`sal3`): the two rows turned from lying along the channel to lying across it, from off Agios Georgios toward the Attic shore.
+  - The dawn (`sal4`): the line stands exactly where it stood. The fit had already put it there, so only the point under it moved, and the water.
+  - 25 October (`myd1`): the line turned 4° and centred on its point. **Open:** the two ships at the line's north end stand about half the line's spacing apart. Not probed this round.
+- **Not done: Salamis days 5–8** still take the bearing to the next position, 427–931 m away. Mid-morning (`action-salamis`) is one of them, at 124°.
+
+**AUDIT** (headed Metal on :8149, `a1.out`; HEAD's record on :8150, `a2.out`). Salamis dawn, Myeongnyang 25 October and mid-morning report only the two problems every Action-view run reports. A-DAYPOINT reads 2 m and 0 m. One new rule:
+- A-DAYHEADING: a day with no `hd` whose heading is the bearing to a position less than 300 m away convicts. A-DAYPOINT allows a point 25 m off its line, and 25 m across 300 m turns the heading by 5°. It is a data rule over every battle, so it runs whichever battle is open. Planted in the page (days 0 and 1's `hd` deleted): convicts "166 m from day 0 to day 1" and "191 m from day 1 to day 2". On HEAD's record it convicts days 0–2 (166, 158, 200 m), and A-DAYPOINT convicts the dawn at 182 m.
+
+**RATCHET RECEIPT (r430).** Captured with `build/staging/r430/cap.py` (r429's script), scored by `ba.py` (pixels changed by more than 8), at load 3–21.
+- action-salamis and action-myeongnyang pixel-identical to their baselines.
+- board-salamis: 0.006% of pixels changed (324 pixels), under the gate (0.05%), not accepted. They are single-pixel edges of the wind streaks over the strait (`board-crop.png`). Day 0's heading went from 132.1° to 132°.
+- **Not captured:** the other 69 frames. Only battles.json changed for the app, and it is read only by the Action and the globe's campaign board. None of the other Action frames shows a changed day: Myeongnyang's frames are days 3 and 6, and the Armada's and Lepanto's records did not change.
+
+**RULE 0** (`after/sal4.png`, the full frame looked at). It reads as a rendered world, not a chart. Three facts a viewer can read off it:
+1. The Greek fleet stands in two rows across the strait at dawn, from off the islet of Agios Georgios to the Attic shore.
+2. The rows end at the Attic point. The line fills the width of the water between the islet and the point.
+3. The sea is calm, flecked with a few whitecaps at force 3, under a grey dawn light.
+- Live stamp __STAMP__.
+
+**FOR r431:**
+1. Salamis days 5–8: decide each day's facing from the record (Herodotus 8.83–8.91, Aeschylus) before touching the points. Mid-morning is the `action-salamis` frame.
+2. Myeongnyang 25 October: the two ships at the north end of the line stand half a station apart. Probe btPlace's shore and clearance moves for those two ships.
+3. r429's items 2 and 3: Lepanto's faced crescent, the clear-water search for a faced fleet, foam lines and the fireships' smoke. Then which readers take depth from the shore patches, which floor the water at −8 m.

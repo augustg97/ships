@@ -2665,7 +2665,7 @@ say('battle','shared polar model unreachable',fn+' is not a page global — the 
 say(bid,'a campaign without its two fleets','the Action and the board need the two principals in battle.fleets[0] and [1]');else{b.fleets.slice(0,2).forEach((F,i)=>{if(F.side!==undefined&&F.side!==i)
 say(bid,'a principal fleet on the wrong side',`fleets[${i}] ("${F.name}") declares side ${F.side} — the gauge names FL[0]/FL[1] by index`);});b.fleets.slice(2).forEach(F=>{if(F.side!==0&&F.side!==1)
 say(bid,'an attached fleet with no side',`"${F.name}": a third fleet block must declare side 0 or 1 explicitly`);});}
-if(typeof b.powder!=='boolean')
+(b.campaign||[]).forEach((d,i,C)=>{if(isFinite(d.hd)||C.length<2)return;const j=Math.min(i,C.length-2),p=C[j],n=C[j+1];const m=Math.hypot((n.lon-p.lon)*111320*Math.cos(p.lat*Math.PI/180),(n.lat-p.lat)*111132);if(m<300)say(bid,'A-DAYHEADING a day\'s heading from a bearing too short to be a facing',`${d.d}: no hd, and its heading is the bearing over ${m.toFixed(0)} m from day ${j} to day ${j + 1}`);});if(typeof b.powder!=='boolean')
 say(bid,'a campaign without an armament record','powder must be true or false — the gunfire path asks it, and absence is not an answer');if(typeof b.year!=='number')
 say(bid,'a campaign without a year','the date line is d.d + btYear(year)');if(!Array.isArray(b.cam)||b.cam.length!==3||!b.cam.every(isFinite))
 say(bid,'a campaign without a board camera','cam is [lon, lat, altitude km]');for(const F of(b.fleets||[])){const ves=SHIPS_BT.fleetShip?SHIPS_BT.fleetShip(b,F.id):VS.find(x=>x.id===F.id);if(!ves||!ves.hull||!ves.polar)

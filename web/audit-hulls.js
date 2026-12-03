@@ -14990,6 +14990,18 @@
                 `"${F.name}": a third fleet block must declare side 0 or 1 explicitly`);
         });
       }
+      /* r430 A-DAYHEADING: a day with no recorded facing (`hd`) is drawn on the bearing from its position to the next day's
+         (btSetDay; on the last day, from the day before). Where that position is less than 300 m away the bearing is not a
+         facing: A-DAYPOINT lets a point stand 25 m off its line, and 25 m across 300 m turns the heading 5 degrees. Until r430
+         Salamis's first three days were 158-200 m apart, so moving one point to its line in r428 turned days 0-4 by 10-27
+         degrees. Such a day carries `hd` and an `hdProvenance` saying where the facing comes from. */
+      (b.campaign || []).forEach((d, i, C) => {
+        if (isFinite(d.hd) || C.length < 2) return;
+        const j = Math.min(i, C.length - 2), p = C[j], n = C[j + 1];
+        const m = Math.hypot((n.lon - p.lon) * 111320 * Math.cos(p.lat * Math.PI / 180), (n.lat - p.lat) * 111132);
+        if (m < 300) say(bid, 'A-DAYHEADING a day\'s heading from a bearing too short to be a facing',
+          `${d.d}: no hd, and its heading is the bearing over ${m.toFixed(0)} m from day ${j} to day ${j + 1}`);
+      });
       if (typeof b.powder !== 'boolean')
         say(bid, 'a campaign without an armament record',
             'powder must be true or false — the gunfire path asks it, and absence is not an answer');
