@@ -15442,7 +15442,7 @@
                  five of the thirteen stood within 70 m of one another at the end of the line, where their stations were 67 m apart.
                  A fleet strung along a fairway (btFile) is not read: it stands across the fairway, not across its own heading. */
               if (B.spec && B.spec.id === b.id && B.ships && B.ships.length && B.shoreGrid) {
-                const h = B.fleetHd * Math.PI / 180, fits = B.fits || {}, bad = [], groups = {};
+                const h = B.fleetHd * Math.PI / 180, fits = B.fits || {}, bad = [], groups = {}, X0 = SHIPS_BT;
                 /* a fleet at anchor holds its berths; one under way is jostled into clear water by the separation (r398), and a
                    scattered one (`scat`, r417) is out of its order by the record */
                 const dd = b.campaign[B.day] || {};
@@ -15459,6 +15459,8 @@
                     const [p, pi] = G[j - 1], [q, qi] = G[j];
                     const want = Math.abs(f(q.sx) - f(p.sx)), u = s => -((s.tx - ox) * Math.cos(hf) + (s.tz - oz) * Math.sin(hf));
                     const got = u(q) - u(p); pairs++;
+                    /* r439: a ship at anchor the shore moved needs her whole swing clear of it, which closes the line where it meets the shore */
+                    if (!B.swingOld && (p.shore || q.shore) && X0.btAnchored(p)) continue;
                     if (got < 0.5 * want) bad.push(`ships ${pi} and ${qi} stand ${got.toFixed(0)} m apart across the front where their stations are ${want.toFixed(0)} m apart`);
                   }
                 }
@@ -15478,10 +15480,13 @@
                   if (!s.shore) return; dry++;
                   const [fx, fz] = s.shore.from, anc = X.btAnchored(s);
                   const lie = (x, z) => anc ? X.btRides(X.btStreamHere(x, z)) : X.btLies(s, h + (s.face || 0));
+                  /* r439: at anchor her berth is afloat through her swing too, and the first rings run out to that swing */
+                  const sw = anc && !B.swingOld && X.btSwing, berth = (x, z, L) => X.btAfloat(s, x, z, L) && (!sw || X.btSwing(s, x, z, L) <= 0);
+                  const near = sw ? X.btAnchorOf(s, fx, fz, lie(fx, fz))[2] + s.loa / 2 : s.loa;
                   let dmin = null;
-                  for (let r = 1; r <= s.loa && dmin === null; r += 1)
+                  for (let r = 1; r <= near && dmin === null; r += 1)
                     for (let k = 0; k < 64; k++) { const a = k * Math.PI / 32, x = fx + Math.sin(a) * r, z = fz + Math.cos(a) * r;
-                      if (X.btAfloat(s, x, z, lie(x, z))) { dmin = r; break; } }
+                      if (berth(x, z, lie(x, z))) { dmin = r; break; } }
                   const got = Math.hypot(s.shore.to[0] - fx, s.shore.to[1] - fz);
                   /* r436: a station with no water within a ship's length is read too, against the nearest berth afloat from which the
                      water runs unbroken to her fleet's origin (s.shore.via), out to the move btPlace made. Until r436 such a station
@@ -15492,7 +15497,7 @@
                       for (let j = 1; j < m; j++) if (X.btElevLocal(x + (vx - x) * j / m, z + (vz - z) * j / m) > 0) return false; return true; };
                     for (let r = Math.ceil(s.loa); r < got - 3 && dmin === null; r += 1) { const n = Math.max(64, Math.ceil(2 * Math.PI * r));
                       for (let k = 0; k < n; k++) { const a = k * 2 * Math.PI / n, x = fx + Math.sin(a) * r, z = fz + Math.cos(a) * r;
-                        if (X.btAfloat(s, x, z, lie(x, z)) && open(x, z)) { dmin = r; break; } } }
+                        if (berth(x, z, lie(x, z)) && open(x, z)) { dmin = r; break; } } }
                     if (dmin === null) { read++; return; }
                   }
                   if (dmin === null) return; read++;
@@ -15513,8 +15518,15 @@
                   if (!s.sep || s.lh === undefined) return; read++;
                   const [x0, z0] = s.sep.from, anc = X.btAnchored(s), prev = B.ships.slice(0, i), tx = s.tx, tz = s.tz;
                   const lie = (x, z) => anc ? X.btRides(X.btStreamHere(x, z)) : X.btLies(s, h + (s.face || 0));
+                  /* r439: a ship at anchor also needs her swing afloat, and where the ground moved her or a ship before her, a swing
+                     clear of that ship's and off its cable (btPlace's `swings`) */
+                  const sw = anc && !B.swingOld && X.btSwing;
                   const ok = (x, z) => { const L = lie(x, z); if (B.shoreGrid && !X.btAfloat(s, x, z, L)) return false;
-                    s.tx = x; s.tz = z; const f = prev.some(q => X.btFoul(s, L, q, q.lh) > 0); s.tx = tx; s.tz = tz; return !f; };
+                    if (sw && B.shoreGrid && X.btSwing(s, x, z, L) > 0) return false;
+                    s.tx = x; s.tz = z; const A = sw ? X.btAnchorOf(s, x, z, L) : null;
+                    const f = prev.some(q => X.btFoul(s, L, q, q.lh) > 0 || (sw && q.anchor && (s.shore || q.shore)
+                      && (X.btSwingFoul(s, L, A, q, q.lh, q.anchor) > 0 || X.btOverCable(s, L, A, q, q.lh) > 0 || X.btOverCable(q, q.lh, q.anchor, s, L) > 0)));
+                    s.tx = tx; s.tz = tz; return !f; };
                   const got = Math.hypot(tx - x0, tz - z0);
                   let dmin = null;
                   for (let r = 1; r < got - 3 && dmin === null; r += 1) { const n = Math.max(64, Math.ceil(2 * Math.PI * r));
@@ -15565,6 +15577,40 @@
                 const day = b.campaign[B.day];
                 if (bad.length) say(bid, 'A-KEEL a ship\'s keel in the ground', `${day.d}: ${bad.length} of ${read}; ${bad.slice(0, 4).join('; ')}`);
                 window.__KEEL = { day: day.d, read, bad: bad.length };
+              }
+              /* r439 A-SWING: a ship at anchor has room to swing. When the tide turns she swings round her anchor to lie on its other side,
+                 and at Myeongnyang on 26 October the three ships at the south-west end of the Korean line lay where that swing put their
+                 keels 1.2-9.3 m into the point. The audit lays her anchor itself: the battle's scope (anchoring.scope) times the water at
+                 her stem, its run along the bottom, ahead of her stem. At every 15 degrees round it her keel (s.sole) must clear the ground
+                 by the same 0.1 m as A-KEEL. A berth the ground moved her to, and any ship beside one, must also swing clear of the
+                 other anchored ships' hulls (btFoul's overlap at every heading of the swing) and lie off their cables. */
+              if (B.spec && B.spec.id === b.id && B.ships && B.ships.length && B.shoreGrid && SHIPS_BT.btAnchored) {
+                const X = SHIPS_BT, bad = [], K = (b.anchoring && b.anchoring.scope) || 5, A = [];
+                B.ships.forEach((s, i) => {
+                  if (!X.btAnchored(s)) return;
+                  if (!s.sole || !s.sole.length) { bad.push(`ship ${i}: no built bottom`); return; }
+                  const d = s.lh, fx = -Math.sin(d), fz = Math.cos(d), dep = Math.max(.5, -X.btElevLocal(s.tx + fx * s.loa / 2, s.tz + fz * s.loa / 2));
+                  const r = Math.sqrt(Math.max(0, K * K * dep * dep - dep * dep)) + s.loa / 2, ax = s.tx + fx * r, az = s.tz + fz * r;
+                  A.push({ s, i, ax, az, r });
+                  let top = -1e9, at = 0;
+                  for (let k = 0; k < 24; k++) { const t = d + k * Math.PI / 12, cx = ax + Math.sin(t) * r, cz = az - Math.cos(t) * r, a = -Math.sin(t), c = Math.cos(t);
+                    for (const [u, h] of s.sole) { const e = X.btElevLocal(cx + a * u, cz + c * u) + h; if (e > top) { top = e; at = k * 15; } } }
+                  if (top > 0.1) bad.push(`ship ${i}: keel ${top.toFixed(2)} m into the ground swung ${at} degrees round her anchor (${r.toFixed(0)} m off)`);
+                });
+                for (let p = 0; p < A.length; p++) for (let q = p + 1; q < A.length; q++) { const a = A[p], c = A[q];
+                  if (!a.s.shore && !c.s.shore) continue;
+                  if (Math.hypot(a.ax - c.ax, a.az - c.az) > a.r + c.r + (a.s.loa + c.s.loa) / 2) continue;
+                  let w = 0;
+                  for (let k = 0; k < 24; k++) { const t = a.s.lh + k * Math.PI / 12;
+                    w = Math.max(w, X.btFoul({ tx: a.ax + Math.sin(t) * a.r, tz: a.az - Math.cos(t) * a.r, loa: a.s.loa, beam: a.s.beam, room: a.s.room }, t,
+                                             { tx: c.ax + Math.sin(t) * c.r, tz: c.az - Math.cos(t) * c.r, loa: c.s.loa, beam: c.s.beam, room: c.s.room }, t)); }
+                  if (w > 0.05) bad.push(`ships ${a.i} and ${c.i}: hulls ${w.toFixed(1)} m into each other in the swing`);
+                  for (const [x, y] of [[a, c], [c, a]]) { const ov = X.btOverCable(x.s, x.s.lh, [x.ax, x.az], y.s, y.s.lh);
+                    if (ov > 0.05) bad.push(`ship ${y.i}: ${ov.toFixed(1)} m over ship ${x.i}'s cable`); }
+                }
+                const day = b.campaign[B.day];
+                if (bad.length) say(bid, 'A-SWING a ship at anchor without room to swing', `${day.d}: ${bad.length} of ${A.length}; ${bad.slice(0, 4).join('; ')}`);
+                window.__SWING = { day: day.d, read: A.length, bad: bad.length };
               }
               /* r428 A-DAYPOINT: a day's point (lon, lat) is the middle of its first fleet. It is the origin the other fleet is laid from
                  (BT.sep), the point the camera orbits, the water the header's stream and the sea's fetch are read at. Where btFleetFits

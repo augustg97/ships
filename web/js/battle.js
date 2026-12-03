@@ -626,9 +626,10 @@ function btPlace(snap) {
        ship under way lies on the fleet's heading wherever she stands. */
     const anc = btAnchored(s), liesAt = (x, z) => anc ? btRides(btStreamHere(x, z)) : btLies(s, h + s.face);
     let lies = liesAt(s.tx, s.tz);
+    const berth = (x, z, L) => btAfloat(s, x, z, L) && (!anc || BT.swingOld || btSwing(s, x, z, L) <= 0);   // r439: and room to swing
     s.shore = null;                                   // r434: the move the shore made, read by the audit (A-SHORESTEP)
     s.st = [s.tx, s.tz];                              // r434: her station, before the shore and the other hulls move her
-    if (BT.shoreGrid && !btAfloat(s, s.tx, s.tz, lies)) {
+    if (BT.shoreGrid && !berth(s.tx, s.tz, lies)) {
       const fx = s.tx, fz = s.tz;
       /* ── r434: A STATION NEAR THE WATER STANDS OFF THE SHORE BY THE LEAST DISTANCE ──────────────────────────────────────────
          The walk below takes a station on land back toward her fleet's origin, 25 m a step. That is right for a wing on a
@@ -638,11 +639,12 @@ function btPlace(snap) {
          length now takes the nearest berth where all of her is afloat, tried in rings 2 m apart, 2 m apart around each ring, from right astern of her own bows
          outward on either side, each on the heading she would lie on there. A station deeper on land walks back as before. */
       const hb = h + (s.face || 0);
-      for (let r = 2; r <= s.loa && s.tx === fx && s.tz === fz; r += 2) {
+      const near = anc && !BT.swingOld ? btAnchorOf(s, fx, fz, lies)[2] + s.loa / 2 : s.loa;   // r439: at anchor, her swing
+      for (let r = 2; r <= near && s.tx === fx && s.tz === fz; r += 2) {
         const n = Math.max(8, Math.ceil(Math.PI * r));        // candidates 2 m apart around the ring
         for (let k = 0; k < n; k++) { const a = hb + Math.PI * (1 + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 2 / n);
           const qx = fx - Math.sin(a) * r, qz = fz + Math.cos(a) * r, L = liesAt(qx, qz);
-          if (btAfloat(s, qx, qz, L)) { s.tx = qx; s.tz = qz; lies = L; break; } }
+          if (berth(qx, qz, L)) { s.tx = qx; s.tz = qz; lies = L; break; } }
       }
       /* ── r436: A STATION DEEP ON LAND TAKES THE NEAREST WATER ON HER FLEET'S SIDE OF THE SHORE ──────────────────────────────
          A station with no water within a ship's length walked back toward her fleet's origin (or her row's place on a fairway)
@@ -658,12 +660,12 @@ function btPlace(snap) {
           for (let j = 1; j < m; j++) if (btElevLocal(qx + (px - qx) * j / m, qz + (pz - qz) * j / m) > 0) return false; return true; };
         let wlen = len;                                   // the walk's distance, which bounds the rings
         { const n = Math.max(1, Math.ceil(len / 25));
-          for (let k = 1; k <= n; k++) { const qx = fx + vx * k / n, qz = fz + vz * k / n; if (btAfloat(s, qx, qz, liesAt(qx, qz))) { wlen = len * k / n; break; } } }
+          for (let k = 1; k <= n; k++) { const qx = fx + vx * k / n, qz = fz + vz * k / n; if (berth(qx, qz, liesAt(qx, qz))) { wlen = len * k / n; break; } } }
         if (!BT.walkOld) for (let r = 2 * Math.ceil(s.loa / 2); r <= wlen && s.tx === fx && s.tz === fz; r += 2) {
           const n = Math.max(8, Math.ceil(Math.PI * r));
           for (let k = 0; k < n; k++) { const a = hb + Math.PI * (1 + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 2 / n);
             const qx = fx - Math.sin(a) * r, qz = fz + Math.cos(a) * r, L = liesAt(qx, qz);
-            if (btAfloat(s, qx, qz, L) && open(qx, qz)) { s.tx = qx; s.tz = qz; lies = L; break; } }
+            if (berth(qx, qz, L) && open(qx, qz)) { s.tx = qx; s.tz = qz; lies = L; break; } }
         }
       }
       if (s.tx === fx && s.tz === fz) {
@@ -671,7 +673,7 @@ function btPlace(snap) {
         const len = Math.hypot(vx, vz), n = Math.max(1, Math.ceil(len / 25));
         for (let k = 1; k <= n; k++) {
           const px = s.tx + vx * k / n, pz = s.tz + vz * k / n, L = liesAt(px, pz);
-          if (btAfloat(s, px, pz, L)) { s.tx = px; s.tz = pz; lies = L; break; }
+          if (berth(px, pz, L)) { s.tx = px; s.tz = pz; lies = L; break; }
         }
       }
       s.shore = { from: [fx, fz], to: [s.tx, s.tz], via: [px, pz] };
@@ -679,8 +681,14 @@ function btPlace(snap) {
     /* r398: TWO SHIPS DO NOT LIE IN THE SAME WATER. A line pressed back off a shore put up to a score of hulls on one point (98 pairs of
        one hull inside another at Myeongnyang); a ship whose berth is taken has the nearest one that is afloat and clear. */
     const x0 = s.tx, z0 = s.tz;
+    /* r439: a berth the ground moved her to is a berth she chose, and she chose it clear of the swing of the ships already riding there
+       (Falconer's "a proper distance from the shore and other vessels"), and off their cables; so is a station beside such a berth. Two ships that both
+       keep their stations in the record's formation are not tested against each other here: that is FOR r440. */
+    const swings = (A, q) => !anc || BT.swingOld || !q.s.anchor || !(s.shore || q.s.shore)
+      || (btSwingFoul(s, lies, A, q.s, q.h, q.s.anchor) <= 0 && btOverCable(s, lies, A, q.s, q.h) <= 0 && btOverCable(q.s, q.h, q.s.anchor, s, lies) <= 0);
     const clear = () => { if (anc) lies = liesAt(s.tx, s.tz);
-      return !set.some(q => btFoul(s, lies, q.s, q.h) > 0) && (!BT.shoreGrid || btAfloat(s, s.tx, s.tz, lies)); };
+      const A = anc ? btAnchorOf(s, s.tx, s.tz, lies) : null;
+      return !set.some(q => btFoul(s, lies, q.s, q.h) > 0 || !swings(A, q)) && (!BT.shoreGrid || berth(s.tx, s.tz, lies)); };
     const RS = BT.sepOld ? 4 : 2;                     // r436: BT.sepOld restores r398's ring for the A/B probe
     for (let r = RS; r <= 900 && !clear(); r += RS) {
       const n = BT.sepOld ? Math.max(8, Math.round(r * 0.8)) : Math.max(8, Math.ceil(Math.PI * r));
@@ -691,6 +699,7 @@ function btPlace(snap) {
     if (anc) lies = liesAt(s.tx, s.tz);
     s.sep = s.tx !== x0 || s.tz !== z0 ? { from: [x0, z0], to: [s.tx, s.tz] } : null;   // r436: the move the other hulls made (A-SEPSTEP)
     s.lh = lies;
+    s.anchor = anc ? btAnchorOf(s, s.tx, s.tz, lies) : null;        // r439: read by the audit (A-SWING)
     set.push({ s, h: lies });
     /* r417: she starts at the speed through the water that keeps her on station: the fleet's way less the stream, along her head */
     if (snap) {
@@ -860,6 +869,48 @@ function btTop(s, x, z, d) { return Math.max(btHullTop(s, x, z, d), btOarTop(s, 
 function btAfloat(s, x, z, d) {
   if (btElevLocal(x, z) + (s.sole && !BT.soleOld ? s.soleMid : 2) > 0) return false;
   return btHullTop(s, x, z, d) <= -.5 && btOarTop(s, x, z, d) <= -.5 && btKeelTop(s, x, z, d) <= 0;
+}
+
+/* ── r439: A SHIP AT ANCHOR NEEDS ROOM TO SWING ─────────────────────────────────────────────────────────────────────────────
+   A ship at anchor does not stay where she is: she lies at the end of her cable, and when the tide turns she swings round her anchor
+   to lie on its other side. Falconer (1769) defines her berth as "the extent of the space in which she ranges at the length of her
+   cables", at "a proper distance from the shore and other vessels". Until r439 an anchored ship's berth was tested where she lay
+   and on no other heading, and at Myeongnyang on 26 October the three ships at the south-west end of the Korean line lay where the
+   turn of the stream would have put them 1.2-9.3 m onto the ground under their keels.
+   Her anchor lies ahead of her stem by the cable's run along the bottom. The cable veered is `scope` times the water at her stem
+   (battles.json, anchoring.scopeProvenance), and its run is what that leaves after the depth. She is afloat in her berth when she is afloat,
+   on her own keel, oars and ends, at every 15 degrees round that anchor. BT.swingOld restores the test where she lies alone. */
+function btScope() { const A = BT.spec && BT.spec.anchoring; return A && isFinite(A.scope) ? A.scope : 5; }
+function btAnchorOf(s, x, z, d) {
+  const fx = -Math.sin(d), fz = Math.cos(d), dep = Math.max(.5, -btElevLocal(x + fx * s.loa / 2, z + fz * s.loa / 2)), L = btScope() * dep;
+  const r = Math.sqrt(L * L - dep * dep) + s.loa / 2;            // her centre from her anchor
+  return [x + fx * r, z + fz * r, r, L];
+}
+/* the ground over her bottom at the first heading round her anchor where she would take it (above 0), or the highest if none */
+function btSwing(s, x, z, d) {
+  const [ax, az, r] = btAnchorOf(s, x, z, d); let t = -1e9;
+  for (let k = 1; k < 24 && t <= 0; k++) { const h = d + k * Math.PI / 12; t = Math.max(t, btAground(s, ax + Math.sin(h) * r, az - Math.cos(h) * r, h)); }
+  return t;
+}
+/* r439: two ships at anchor in one stream swing together, each round her own anchor, and the depth they must clear is how far their hulls
+   overlap at the worst heading of the swing (btFoul's measure), or 0. Hulls of one length keep their distance through the swing; a
+   short ship and a long one, or a shallow berth and a deep one, close it. */
+function btSwingFoul(a, ah, A, b, bh, B) {
+  if (Math.hypot(A[0] - B[0], A[1] - B[1]) > A[2] + B[2] + (a.loa + b.loa) / 2) return 0;
+  let w = 0;
+  for (let k = 0; k < 24; k++) { const t = ah + k * Math.PI / 12;
+    w = Math.max(w, btFoul({ tx: A[0] + Math.sin(t) * A[2], tz: A[1] - Math.cos(t) * A[2], loa: a.loa, beam: a.beam, room: a.room }, t,
+                           { tx: B[0] + Math.sin(t) * B[2], tz: B[1] - Math.cos(t) * B[2], loa: b.loa, beam: b.beam, room: b.room }, t)); }
+  return w;
+}
+/* r439: how far b's hull lies over a's cable, which runs in plan from a's stem to her anchor A: metres inside, or 0 */
+function btOverCable(a, ah, A, b, bh) {
+  const fx = -Math.sin(ah), fz = Math.cos(ah), hx = a.tx + fx * a.loa / 2, hz = a.tz + fz * a.loa / 2, L = Math.hypot(A[0] - hx, A[1] - hz);
+  let w = 0;
+  for (const u of [-.5, -.25, 0, .25, .5]) { const qx = b.tx - Math.sin(bh) * u * b.loa, qz = b.tz + Math.cos(bh) * u * b.loa;
+    const t = Math.max(0, Math.min(L, (qx - hx) * fx + (qz - hz) * fz));
+    w = Math.max(w, b.beam / 2 - Math.hypot(qx - hx - fx * t, qz - hz - fz * t)); }
+  return w;
 }
 
 /* elevation under a LOCAL point, from the battle's own shore raster; -30 where there is no
@@ -1571,4 +1622,4 @@ function btStepSmoke(dt, windTo) {
 }
 
 addEventListener('resize', btResize);
-window.SHIPS_BT = { btAfloat, btHullTop, btOarTop, btKeelTop, btAground, btFoul, btLies, btAnchored, btDayHd, btEnemyBrg, btFaceOf, lonLatUpwind, btKnHere, btGaugeWay, btStreamRecordAt, btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };
+window.SHIPS_BT = { btAfloat, btSwing, btSwingFoul, btOverCable, btAnchorOf, btScope, btHullTop, btOarTop, btKeelTop, btAground, btFoul, btLies, btAnchored, btDayHd, btEnemyBrg, btFaceOf, lonLatUpwind, btKnHere, btGaugeWay, btStreamRecordAt, btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };
