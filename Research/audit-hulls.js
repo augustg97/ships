@@ -15002,6 +15002,35 @@
         if (m < 300) say(bid, 'A-DAYHEADING a day\'s heading from a bearing too short to be a facing',
           `${d.d}: no hd, and its heading is the bearing over ${m.toFixed(0)} m from day ${j} to day ${j + 1}`);
       });
+      /* r431 A-HDTO: a recorded facing taken as a bearing names what it is the bearing to (`hdTo`: a day's index, or "e" for the
+         day's enemy position, elon/elat), and must still be that bearing, within a degree, from the day's own position. r430 took
+         Salamis days 0-4's facing as the bearing to mid-morning's position, then moved days 2-4 to their lines: the dawn line faced
+         173 degrees where the bearing from its own position was 162. */
+      (b.campaign || []).forEach((d, i, C) => {
+        if (d.hdTo == null) return;
+        const q = d.hdTo === 'e' ? { lon: d.elon, lat: d.elat } : C[d.hdTo];
+        if (!q || !isFinite(d.hd)) { say(bid, 'A-HDTO a facing taken to a bearing it no longer is', `${d.d}: hdTo ${d.hdTo} names nothing, or no hd`); return; }
+        const t = Math.atan2((q.lon - d.lon) * 111320 * Math.cos(d.lat * Math.PI / 180), (q.lat - d.lat) * 111132) * 180 / Math.PI;
+        const off = ((d.hd - t) % 360 + 540) % 360 - 180;
+        if (Math.abs(off) > 1) say(bid, 'A-HDTO a facing taken to a bearing it no longer is',
+          `${d.d}: hd ${d.hd}, the bearing to ${d.hdTo === 'e' ? 'the enemy position' : 'day ' + d.hdTo} is ${((t % 360) + 360) % 360 | 0} (${off.toFixed(1)} off)`);
+      });
+      /* r431 A-DAYFACE: on an engaged day (`a`) of a battle in which a fleet is drawn turned to face the other (`face`), a heading
+         the record does not give (`hd`) must point at the other fleet, which btSetDay places at the day's range along the wind:
+         within 20 degrees of that bearing. Until r431 such a day took the bearing to the next day's position, and Salamis's
+         mid-morning and afternoon lines stood 36 and 84 degrees off the Persian line 130 and 350 m away. Reads the app's own
+         heading (SHIPS_BT.btDayHd); without it, the pre-r431 track bearing. */
+      if ((b.fleets || []).some(F => F.face)) (b.campaign || []).forEach((d, i, C) => {
+        if (!d.a || isFinite(d.hd)) return;
+        let h;
+        if (SHIPS_BT.btDayHd) h = SHIPS_BT.btDayHd(b, i);
+        else { const j = Math.min(i, C.length - 2), p = C[j], n = C[j + 1];
+          h = Math.atan2((n.lon - p.lon) * 111320 * Math.cos(p.lat * Math.PI / 180), (n.lat - p.lat) * 111132) * 180 / Math.PI; }
+        const tw = d.w * Math.PI / 180, ex = (d.elon - d.lon) * Math.cos(d.lat * Math.PI / 180), ez = d.elat - d.lat;
+        const eb = d.w + ((ex * Math.sin(tw) + ez * Math.cos(tw)) > 0 ? 0 : 180), off = ((h - eb) % 360 + 540) % 360 - 180;
+        if (Math.abs(off) > 20) say(bid, 'A-DAYFACE an engaged fleet not facing the fleet it fights',
+          `${d.d}: heading ${h.toFixed(0)}, the other fleet stands at ${((eb % 360) + 360) % 360} (${off.toFixed(0)} degrees off), no hd`);
+      });
       if (typeof b.powder !== 'boolean')
         say(bid, 'a campaign without an armament record',
             'powder must be true or false — the gunfire path asks it, and absence is not an answer');

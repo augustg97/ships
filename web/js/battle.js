@@ -187,6 +187,27 @@ function btInit() {
 
 /* +1 when the English lie upwind of the Armada, -1 when they do not. Read off the SAME
    lon/lat pair the globe uses, so the two views can never disagree about the weather gauge. */
+/* ── r431: THE DAY'S HEADING, ONE FUNCTION FOR THE APP AND THE AUDIT ───────────────────────────────────────────────────────
+   1. A facing the record attests: `hd`, with its `hdProvenance`.
+   2. r431: A FLEET IN ACTION FACES THE FLEET IT IS FIGHTING. On an engaged day (`a`) of a battle in which one fleet is drawn
+      turned to face the other (`face`, the galley battles), the heading is the bearing to the other fleet, which btSetDay places
+      at the day's range along the wind (`sep`). Until r431 such a day took the bearing to the next day's position, which is where
+      the story goes next, not where the enemy is. At Salamis it drew the Greek line at mid-morning 36 degrees off the Persian line
+      130 m away, and in the afternoon 84 degrees off it, nearly end-on to a fleet 350 m away. The Persian rows, turned on the same
+      heading, faced past the Greek line as well. A sailing battle (no `face`) keeps its course: the Armada sailed up the Channel
+      with the English astern of it.
+   3. Otherwise the bearing from this day's position to the next, and on the last day from the day before. */
+function btDayHd(spec, i) {
+  const C = spec.campaign || [], d = C[i];
+  if (!d) return 90;
+  if (isFinite(d.hd)) return d.hd;
+  if (d.a && (spec.fleets || []).some(F => F.face)) return ((d.w + (lonLatUpwind(d) > 0 ? 0 : 180)) % 360 + 360) % 360;
+  if (C.length < 2) return 90;
+  const j = Math.min(i, C.length - 2), p = C[j], n = C[j + 1];
+  const mLat = 111132, mLon = 111320 * Math.cos(p.lat * Math.PI / 180);
+  return Math.atan2((n.lon - p.lon) * mLon, (n.lat - p.lat) * mLat) * 180 / Math.PI;
+}
+
 function lonLatUpwind(d) {
   const toWind = d.w * Math.PI / 180;
   const dx = (d.elon - d.lon) * Math.cos(d.lat * Math.PI / 180), dz = d.elat - d.lat;
@@ -431,14 +452,7 @@ function btSetDay() {
      it pointed the League line north-west at a crescent standing to the east. Where the
      record attests a facing (the League met the crescent head-on, heading east into the
      mouth), the day carries it as `hd` and the track bearing is only the fallback. */
-  BT.fleetHd = 90;
-  if (isFinite(d.hd)) BT.fleetHd = d.hd;
-  else if (C.length > 1) {
-    const j = Math.min(BT.day, C.length - 2);
-    const p = C[j], n = C[j + 1];
-    const mLat = 111132, mLon = 111320 * Math.cos(p.lat * Math.PI / 180);
-    BT.fleetHd = Math.atan2((n.lon - p.lon) * mLon, (n.lat - p.lat) * mLat) * 180 / Math.PI;
-  }
+  BT.fleetHd = btDayHd(BT.spec, BT.day);
   btGaugeWay(d);
   BT.faced = BT.spec.fleets.some(F => F.face);
   document.getElementById('btRange').textContent =
@@ -1440,4 +1454,4 @@ function btStepSmoke(dt, windTo) {
 }
 
 addEventListener('resize', btResize);
-window.SHIPS_BT = { btKnHere, btGaugeWay, btStreamRecordAt, btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };
+window.SHIPS_BT = { btDayHd, lonLatUpwind, btKnHere, btGaugeWay, btStreamRecordAt, btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };
