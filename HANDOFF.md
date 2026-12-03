@@ -34555,3 +34555,49 @@ On today's record rule 2 reaches only Salamis mid-morning. Every other engaged d
 1. r430's item 2 (moved down from r432's item 2): at Myeongnyang on 25 October the south-west end ship stands 26 m from its neighbour on a 66.7 m station, moved 24.5 m inward by the rule that takes a station on land back toward its row. r432 measured it (`build/staging/r432/probe-myd1.py`). Read which test moved it (btAfloat at its station), and decide whether the line should be fitted or the station moved along the front.
 2. Salamis, the evening and the days after: the Persian fleet is at Phalerum, 6–9.5 km off, and is still placed by the wind's rule (`rng` 6000 and 9500 along 170°, toward the open sea). Phalerum is about 100° from the Greek position. Decide whether those days get `eb` toward Phalerum; the board's enemy positions already stand there.
 3. r429's items 2 and 3: Lepanto's faced crescent, foam lines and the fireships' smoke, and which readers take depth from the shore patches.
+
+## Round 434 — 2026-12-02 — At Myeongnyang on 25 October the south-west end ship of the Korean line now stands 50.6 m along the front from her neighbour, on a 50.7 m station, and 8 m astern of the line. Until this round she stood 26 m from him. A flat 8 cm under the surface reaches to 16 m ahead of the line at her station, and part of her hull lay over it. The rule for a station where a ship is not afloat walked her back toward the fleet's origin, 25 m a step. A station with water within one ship's length now takes the nearest berth where all of her is afloat. The same rule moves 42 ship-days in three battles, and on every one of those days the ships stand closer to their stations in sum.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r433's item 1 (r430's item 2). It opened at 19:38 with 7.5 GB free and a load of 16.
+
+**WHAT MOVED HER** (`build/staging/r434/probe1.out`, `probe2.out`). On 25 October the Korean fleet is under way at 140°, not at anchor, and `BT.fits` is empty because both ends of the line are afloat. Her station is at 392 m along the front. The water under her centre there is 4.4 m deep, so she was not on land. Her hull was over land: btHullTop reads the highest ground under fifteen points of her waterplane, and it was −0.1 m. Read across the line at her station (`dbg2.py`), the bottom is at −0.08 m from 16 m ahead to past 80 m, 1.9 m at 200 m ahead, and 8 m from 32 m astern. Read along the line, her hull is over the flat from 382 m to 406 m. The flat's edge reaches the line there. btAfloat needs all of her half a metre under the water. The rule then walked her back toward the fleet's origin in 25 m steps, and the first step (24.5 m) was afloat.
+
+**THE STRUCTURE** (battle.js, btPlace). A station where the ship is not afloat (btAfloat) is first searched in rings around itself, 2 m apart, with candidates 2 m apart around each ring. The search starts right astern of her own bows and works outward on either side, out to one ship's length. Each candidate is tried on the heading she would lie on there. The first afloat berth is hers. A station with no water within one ship's length (a wing on a headland, a rear row behind one) walks back toward its origin, or its row's place on a fairway, as before. Each ship now records her station (`s.st`) and, when the shore moved her, the move (`s.shore`: from, to). The audit reads both. `btAfloat`, `btLies` and `btAnchored` are exported on SHIPS_BT for the audit.
+
+**MEASURED** over every day of the four battles with fleets (`all.py` before and after, `before.json`, `after2.json`): 42 days. Ship-days moved: Armada 10 August (3), Lepanto 7 October early afternoon (1), Myeongnyang days 1–6 (38). On each moved day, the sum of the moved ships' distances from their stations:
+- Armada day 10: 237 → 196 m. Ship 35: 49 → 14 m. Ship 37: 167 → 170 m (worse by 3 m).
+- Lepanto day 7: 50 → 8 m (ship 53, one galley).
+- Myeongnyang day 1: 202 → 169 m. Ship 12, the end ship: 25 → 8 m. Ship 19 (Japanese): 129 → 145 m (worse by 16 m).
+- Myeongnyang day 2: 118 → 28 m. Day 3: 69 → 44 m. Days 4 and 5: 297 → 134 m (ship 41: 104 → 10 m). Day 6: 110 → 82 m.
+- The two ships that got worse were already 129 m and 167 m off their stations before this round. The separation rule had put them there because their berths were taken (r398). Their neighbours' berths changed, so the separation search found them different water. Neither is a shore move.
+- No ship's heading changed on any day.
+
+**AUDIT** (headed Metal on :8149, `a1.out`, `a2.out`):
+- **A-SHORESTEP** (new). For every ship the shore moved, the audit searches its own rings, 1 m apart at 64 bearings, for the nearest berth within one ship's length where she is afloat. The shore's move must be no longer than that distance plus 3 m.
+- The first version of the app's search took 8 bearings on every ring out to 10 m, 45° apart. A-SHORESTEP convicted it on 26 October: ship 41 moved 12 m where she is afloat 9 m away. The rings now place candidates 2 m apart, and day 4 passes.
+- **Planted** (`a2.out`): ship 12's move set back to the old berth on day 1. A-SHORESTEP convicted it: "moved 24.5 m off a dry station where she is afloat 7 m from it". The first planted run passed, because the audit places the day again before its rules run and rewrote `s.shore`; the plant is now pinned with defineProperty.
+- **Clean**: Myeongnyang days 1 and 4, Lepanto day 7, Armada day 10. Each reports only the two problems every Action-view run reports.
+
+**WITNESSED** (HEAD on :8150 before, this round on :8149 after; `m1a-ba.jpg`, `m1b-ba.jpg` in build/staging/r434, before on top). Both are 25 October, centred on the end ship's new berth, from the north-east.
+- m1a, from 350 m. Before, the end ship lies half a hull's length astern of her neighbour's quarter, the two hulls nearly touching in the frame. After, she stands a clear 50 m from him along the line.
+- m1b, from 900 m. Before, the three ships at the line's end stood at 26 m and 75 m apart. After, they stand at 51 m and 75 m.
+- The flat she stands off is not drawn. The water south-east of her renders the same as the 8 m water astern of her (see FOR r435, item 1).
+
+**RULE 0** (`after/m1b.png`, the full frame). It is a rendered world, not a chart, but a thin one: open water with three ships and a coast at the top edge. Three facts a viewer can read off it:
+1. Three Korean warships stand in a line, evenly spaced, bows to the south-east, sails furled.
+2. The sea is broken by small whitecaps everywhere: the wind is force 3, and the chip gives it from the north-west.
+3. Land lies across the top of the frame, about 1 km off, with tan hills beyond the water.
+A viewer cannot read off it that the end ship lies on the edge of a shoal, because the shoal is not drawn.
+
+**RATCHET RECEIPT (r434).** Captured with `cap.py` (300 s ready-wait), scored with the tool's own `compare` (`score.py`), at load 11–20 (about 4 min a frame). The full ratchet was not run. The change reaches a frame only where a ship's station is not afloat, and the measurement above names every day that has one. All five Action frames on those days were captured:
+- **action-ebb** (Myeongnyang day 6): 0.054%, over the 0.05% gate. Seven Japanese ships near the shore stand 2–28 m from where they stood. Looked at (`ebb-crop.jpg`) and accepted.
+- action-gravelines (Armada day 10) 0.044%, action-neck (day 3) 0.039%, action-myeongnyang (day 3) 0.024%, action-lepanto (day 7) 0.015%. All under the gate; each was looked at, and in each the same hulls stand a few pixels off. Not accepted.
+- No frame of a day the measurement shows unchanged was captured.
+- Build: first paint 8.59 of 8.6 MB, 5,454 bytes under.
+- Live stamp **__STAMP__**.
+
+**FOR r435:**
+1. The shoal flat off Usuyeong is not drawn. btShoreElev reads −0.08 m over at least 64 m south-east of the Korean line's south-west end on 25 October, and the render draws it as the same blue as 8 m water. Measure how much of each battle's raster lies between −0.5 m and 0 m, and read how BTSHORE.chunk.glsl colours water by depth. A ship standing off a shoal the viewer cannot see fails Rule 0's legibility test.
+2. Salamis, the evening and the days after (r433's item 2): the Persian fleet is at Phalerum, 6–9.5 km off, and is still placed by the wind's rule (`rng` 6000 and 9500 along 170°, toward the open sea). Phalerum is about 100° from the Greek position. Decide whether those days get `eb` toward Phalerum; the board's enemy positions already stand there.
+3. The hull-separation search (r398) still takes 0.8·r bearings on a ring of radius r, about 8 m apart around the ring, so a ship whose berth is taken can be put farther than the nearest clear water. It is the same coarse ring this round fixed in the shore search. Myeongnyang ship 19 on 25 October stands 145 m off her station. Measure how far the nearest clear berth is for each ship it moves, and whether the audit should convict it as A-SHORESTEP does.
+4. r429's items 2 and 3: Lepanto's faced crescent, foam lines and the fireships' smoke, and which readers take depth from the shore patches.
