@@ -35346,11 +35346,11 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 2. The Armada's ships stand hundreds of metres apart in a long arc, and the English fleet is one tight cluster far off to the east.
 3. On 31 July (`w-eddy`) the two fleets stand 900 m apart, the Armada in its crescent, with the coast about 15 km to the north. The card says "Action off Plymouth", and the coast is now there to show it.
 
-**FRAMES.** `action-lizard` moved 4.68% (mean 0.86). The coast now draws across the top of the frame, where there was open sea and haze. It was looked at and accepted for that reason. `action` (30 July, camera facing away from the coast) reads 0.0002%, under the gate. CONTROLS_LINE
+**FRAMES.** `action-lizard` moved 4.68% (mean 0.86). The coast now draws across the top of the frame, where there was open sea and haze. It was looked at and accepted for that reason. `action` (30 July, camera facing away from the coast) reads 0.0002%, under the gate. The nine other Action frames were captured as controls (`build/staging/r451/ctl/`, scored by `r450/scripts/score.py`), and all are under the gate: action-gravelines 0.0000%, action-night 0.0000%, action-lepanto-south 0.0023%, action-myeongnyang 0.0022%, action-neck 0.0045%, action-salamis 0.0048%, action-ebb 0.0083%, action-lepanto 0.0124% and action-fireships 0.0246%. The 55 non-Action frames were not captured. `battle.js` runs only in the Action, and A-SHORES runs only in the audit.
 
 **NOT DONE, FOR r452:**
 1. The Armada's other days off the English coast are still drawn on open sea: 1 August (Start Point, −3.2, 50.32), 2 August (Portland, −2.45, 50.48), 3 and 4 August (the Isle of Wight, −1.6 and −1.1) and 5 August (Beachy Head, 0.32, 50.77). Lepanto's 16 September (Messina) and 27 September (Corfu) are too. Each needs a patch: `Research/bake-shore.py` bakes one, and adding a `shores` entry with probes is enough, because the loader, A-SHORES and the placement all read `shores` now. Bake the wide patch to cover the 42 km disc round each day (A-SHORES checks this).
 2. The fetch grids (`sea-fetch*.py`) still read only the battle's own patch. The 30 July fetch (289 km) was measured on GEBCO in r449 and does not depend on the patch. A day on a `shores` patch whose fetch is limited by the patch's own coast would need the grids to read that patch.
 3. r449's items 2–5 stand: 31 July's position in the record, the 30 July range (25–30 km in the record, 7 km drawn), Lepanto 4 October's fetch, and r448's item 2.
 
-STAMP_LINE
+**Build:** first paint 8.50 of 8.6 MB, 95,053 bytes under (97,381 at r449). Live stamp **1796330934**, read at 12:51 on 3 December at https://augustg97.github.io/ships/index.html. The live battles.json carries `data/terrain/cornwall.png`.
