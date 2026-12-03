@@ -35311,4 +35311,4 @@ Live stamp **1796322292**, read at 11:16 on 3 December at https://augustg97.gith
 4. Lepanto 4 October's fetch (above).
 5. r448's item 2 (Ubaldino, Adams: the crescent's width on another day), r440's items 4–6 and r447's item 4 stand.
 
-Live stamp __STAMP__.
+Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.github.io/ships/index.html; battles.json served live with 30 July at −4.64, 50.21.
