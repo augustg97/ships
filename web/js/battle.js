@@ -342,6 +342,7 @@ function btOpen(battle) {
            in line ahead, but at Salamis the column met the line BOW TO BOW, and a line
            snapped stern-to its enemy is the aback fault at fleet scale */
         face: (F.face || 0) * Math.PI / 180,
+        face0: (F.face || 0) * Math.PI / 180,        // r433: the fleet's own turn; a day's `ehd` (btFaceOf) overrides it for that day
         /* bare spars barely heel: most of the heeling moment IS the canvas */
         heelK: F.furled ? 0.2 : 1,
         sx: st.x, sz: st.z, fl: fi,
@@ -566,8 +567,18 @@ function btFleetFits() {
   return out;
 }
 
+/* ── r433: THE OTHER FLEET'S OWN HEADING ───────────────────────────────────────────────────────────────────────────────────────
+   A fleet's `face` turns it on the day's heading for the whole battle: at Salamis the Persian fleet faced the Greek line (180). On
+   the afternoon of the rout the record has the Persians running out of the strait for Phalerum (Herodotus 8.91), and the fleet was
+   drawn turned toward its pursuers. A day can give the second side's own compass heading (`ehd`, with `ehdProvenance`); its
+   ships are turned on that, and their ranks are laid astern of it. Every other day keeps the fleet's `face`. */
+function btFaceOf(s, d) {
+  return s.side === 1 && d && isFinite(d.ehd) ? (d.ehd - BT.fleetHd) * Math.PI / 180 : s.face0;
+}
+
 function btPlace(snap) {
   const set = [];                          // the hulls that have their water already
+  { const dd = BT.spec.campaign[BT.day]; BT.ships.forEach(s => { s.face = btFaceOf(s, dd); }); }   // r433: before the fits, which lay ranks on it
   const fits = btFleetFits();
   BT.ships.forEach(s => {
     const h = BT.fleetHd * Math.PI / 180;
@@ -1473,4 +1484,4 @@ function btStepSmoke(dt, windTo) {
 }
 
 addEventListener('resize', btResize);
-window.SHIPS_BT = { btDayHd, btEnemyBrg, lonLatUpwind, btKnHere, btGaugeWay, btStreamRecordAt, btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };
+window.SHIPS_BT = { btDayHd, btEnemyBrg, btFaceOf, lonLatUpwind, btKnHere, btGaugeWay, btStreamRecordAt, btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };

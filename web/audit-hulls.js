@@ -15054,6 +15054,21 @@
         if (Math.abs(off) > 45) say(bid, 'A-EBPOINT a recorded enemy bearing the board does not draw',
           `${d.d}: eb ${d.eb}, the bearing to the day's enemy position is ${((t % 360) + 360) % 360 | 0} (${off.toFixed(0)} off)`);
       });
+      /* r433 A-EHD: a day can give the second side's own compass heading (`ehd`, btFaceOf), which overrides its fleet's `face` for
+         that day. It needs its `ehdProvenance`, and it must be a heading the fleet's `face` does not already give (a duplicate hides a
+         record behind the rule). Where the second side runs from the first (ehd within 90 degrees of the bearing to it), it must stand
+         ahead of the first fleet's own heading: a pursuit faces what it pursues. Until r433 the Persian fleet at Salamis was drawn
+         turned toward the Greeks in the afternoon, when Herodotus 8.91 has it running out of the strait for Phalerum. */
+      (b.campaign || []).forEach((d, i) => {
+        if (d.ehd == null) return;
+        if (!isFinite(d.ehd) || !d.ehdProvenance) { say(bid, 'A-EHD a recorded fleet heading without its source', `${d.d}: ehd ${d.ehd}, ehdProvenance ${!!d.ehdProvenance}`); return; }
+        if (!SHIPS_BT.btDayHd || !SHIPS_BT.btEnemyBrg) return;
+        const F1 = (b.fleets || []).find((F, k) => (F.side !== undefined ? F.side : k) === 1) || {}, h = SHIPS_BT.btDayHd(b, i);
+        const dd = (x, y) => ((x - y) % 360 + 540) % 360 - 180, e = SHIPS_BT.btEnemyBrg(d);
+        if (Math.abs(dd(d.ehd, h + (F1.face || 0))) < 1) say(bid, 'A-EHD a recorded fleet heading the fleet already has', `${d.d}: ehd ${d.ehd}, face gives ${((h + (F1.face || 0)) % 360 + 360) % 360 | 0}`);
+        if (Math.abs(dd(d.ehd, e)) < 90 && Math.abs(dd(h, e)) > 45) say(bid, 'A-EHD a running fleet not ahead of its pursuers',
+          `${d.d}: the ${F1.name || 'second fleet'} heads ${d.ehd} and stands at ${e | 0} from the first, whose heading is ${h.toFixed(0)} (${dd(h, e).toFixed(0)} off)`);
+      });
       if (typeof b.powder !== 'boolean')
         say(bid, 'a campaign without an armament record',
             'powder must be true or false — the gunfire path asks it, and absence is not an answer');
@@ -15544,7 +15559,9 @@
                 b.fleets.forEach((F, fi) => {
                   if (!F.form || F.form.shape !== 'ranks' || (F.form.back || 0) < 0) return;
                   const side = F.side !== undefined ? F.side : fi;
-                  const ox = side ? B.sep.x : 0, oz = side ? B.sep.z : 0, hf = h + (F.face || 0) * Math.PI / 180;
+                  const ox = side ? B.sep.x : 0, oz = side ? B.sep.z : 0;
+                  /* r433: the facing is the app's for the day (btFaceOf): a day's `ehd` turns the second side, and its ranks with it */
+                  const s0 = B.ships.find(s => s.fl === fi), hf = h + (s0 && SHIPS_BT.btFaceOf ? SHIPS_BT.btFaceOf(s0, day) : (F.face || 0) * Math.PI / 180);
                   B.ships.forEach((s, i) => { if ((s.fl !== undefined ? s.fl : s.side) !== fi) return;
                     const a = (s.tx - ox) * -Math.sin(hf) + (s.tz - oz) * Math.cos(hf);
                     if (a > 100) ahead.push(`ship ${i} (${F.id}) ${a.toFixed(0)} m ahead`); });
