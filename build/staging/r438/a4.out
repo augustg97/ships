@@ -1,0 +1,16 @@
+== v=action&bt=armada&day=10 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "8 Aug", "read": 40, "bad": 0}, {"day": "8 Aug", "read": 40, "oared": 1, "bad": 0}, {"day": "8 Aug", "dry": 8, "read": 8, "bad": 0}]
+== v=action&bt=lepanto&day=7 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "7 October, early afternoon \u2014 the north", "read": 58, "bad": 0}, {"day": "7 October, early afternoon \u2014 the north", "read": 58, "oared": 58, "bad": 0}, {"day": "7 October, early afternoon \u2014 the north", "dry": 1, "read": 1, "bad": 0}]
+   planted: 10
+== v=action&bt=armada&day=10 | () => { const X = SHIPS_BT, B = X.BT; B.soleOld = true; X.bt | 3 problems
+    A-KEEL a ship's keel in the ground | 8 Aug: 8 of 40; ship 20: keel 0.66 m into the ground at -4 m fwd, drawing 2.12 m; ship 21: keel 2.90 m into the ground at -5 m fwd, drawing 4.35 m; ship 33: keel 0.71 m into the ground at -4 m fwd, drawing 2.23 m; ship 35: keel 1.66 m into the ground at 7 m fwd, drawing 3.16 m
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "8 Aug", "read": 40, "bad": 8}, {"day": "8 Aug", "read": 40, "oared": 1, "bad": 0}, {"day": "8 Aug", "dry": 8, "read": 8, "bad": 0}]
+== v=ship | clean | 0 problems
+   RANKS [null, null, null]

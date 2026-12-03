@@ -1,0 +1,10 @@
+== v=action&bt=armada&day=10 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "8 Aug", "read": 40, "bad": 0}, {"day": "8 Aug", "read": 40, "oared": 1, "bad": 0}, {"day": "8 Aug", "dry": 8, "read": 8, "bad": 0}]
+== v=action&bt=salamis&day=2 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "Dusk: Sicinnus", "read": 56, "bad": 0}, {"day": "Dusk: Sicinnus", "read": 56, "oared": 56, "bad": 0}, {"day": "Dusk: Sicinnus", "dry": 0, "read": 0, "bad": 0}]
+== v=ship | clean | 0 problems
+   RANKS [null, null, null]

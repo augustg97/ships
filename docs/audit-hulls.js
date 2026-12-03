@@ -2779,6 +2779,9 @@ if(dmin!==null)bad.push(`ship ${i} moved ${got.toFixed(1)} m off a taken berth w
 if(B.spec&&B.spec.id===b.id&&B.ships&&B.ships.length&&B.shoreGrid&&SHIPS_BT.btElevLocal){const X=SHIPS_BT,bad=[];let read=0,oared=0;B.ships.forEach((s,i)=>{if(!s.oarU&&!s.ends)return;read++;const d=s.lh!==undefined?s.lh:s.hd,a=-Math.sin(d),c=Math.cos(d);const at=(u,v)=>X.btElevLocal(s.tx+a*u+c*v,s.tz+c*u-a*v);let top=-1e9,where='';if(s.oarU){oared++;for(let u=s.oarU[0];u<=s.oarU[1]+1e-6;u+=1)for(const v of[-s.room/2,s.room/2]){const e=at(u,v);if(e>top){top=e;where=`blade ${u.toFixed(0)} m fwd, ${sideOf(v)}`;}}}
 if(s.ends)for(const u of s.ends){const e=at(u,0);if(e>top){top=e;where=u>0?'drawn stem':'drawn stern';}}
 if(top>0)bad.push(`ship ${i}: ${where} over ground ${top.toFixed(2)} m above the water`);});const day=b.campaign[B.day];if(bad.length)say(bid,'A-FOOT a ship\'s oars or drawn ends over land',`${day.d}: ${bad.length} of ${read}; ${bad.slice(0, 4).join('; ')}`);window.__FOOT={day:day.d,read,oared,bad:bad.length};}
+if(B.spec&&B.spec.id===b.id&&B.ships&&B.ships.length&&B.shoreGrid&&SHIPS_BT.btElevLocal){const X=SHIPS_BT,bad=[];let read=0;B.ships.forEach((s,i)=>{read++;if(!s.sole||!s.sole.length){bad.push(`ship ${i}: no built bottom`);return;}
+const d=s.lh!==undefined?s.lh:s.hd,a=-Math.sin(d),c=Math.cos(d);let top=-1e9,where='';for(const[u,h]of s.sole){const e=X.btElevLocal(s.tx+a*u,s.tz+c*u)+h;if(e>top){top=e;where=`${u.toFixed(0)} m fwd, drawing ${h.toFixed(2)} m`;}}
+if(top>.1)bad.push(`ship ${i}: keel ${top.toFixed(2)} m into the ground at ${where}`);});const day=b.campaign[B.day];if(bad.length)say(bid,'A-KEEL a ship\'s keel in the ground',`${day.d}: ${bad.length} of ${read}; ${bad.slice(0, 4).join('; ')}`);window.__KEEL={day:day.d,read,bad:bad.length};}
 if(B.spec&&B.spec.id===b.id&&B.ships&&B.ships.length){const day=b.campaign[B.day],F=(B.fits||{})[0],K=B.ships.filter(s=>s.fl===0);if(F&&K.length){const u=K.reduce((a,s)=>a+F.f(s.sx)-s.sx,0)/ K.length;if(Math.abs(u)>25)say(bid,'A-DAYPOINT a day\'s point off its own line',`${day.d}: the ${b.fleets[0].name}'s front is fitted ${u.toFixed(0)} m along its line from the day's point (${day.lon}, ${day.lat})`);window.__DAYPOINT={day:day.d,off:+u.toFixed(1)};}else window.__DAYPOINT={day:day.d,off:0};if(b.streamSections&&B.strm){const SB=b.streamBox,R=6371000;if(!SB||!isFinite(SB.lon)||!isFinite(SB.lat))say(bid,'A-STREAMBOX a stream field with no place for its box','streamBox {lon, lat} missing');else{const bx=-(SB.lon-day.lon)*Math.PI/180*R*Math.cos(SB.lat*Math.PI/180),bz=(SB.lat-day.lat)*Math.PI/180*R;const S=B.strm,cx=S.x0+S.N*S.cell/2,cz=(S.z0===undefined?S.x0:S.z0)+S.N*S.cell/2,e=Math.hypot(cx-bx,cz-bz);if(e>1)say(bid,'A-STREAMBOX the stream field\'s box off its place',`${day.d}: the box is centred ${e.toFixed(0)} m from streamBox`);window.__STREAMBOX={day:day.d,off:+e.toFixed(2)};}
 }
 }
@@ -2806,7 +2809,7 @@ say(bid,'a ship on dry land',`side ${s.side} at local (${s.x.toFixed(0)}, ${s.z.
 }
 }
 if(typeof SHIPS_BT!=='undefined'&&SHIPS_BT.btFrame
-&&!/btElevLocal/.test(String(SHIPS_BT.btFrame)))
+&&!/btElevLocal|btAground/.test(String(SHIPS_BT.btFrame)))
 say(bid,'a helm that ignores the shore','btFrame no longer refuses a grounding step — ships will sail up the hillsides');}
 }
 if(window.SHIPS_BT){const src=String(SHIPS_BT.btFrame);if(/GRAVELINES/.test(src))

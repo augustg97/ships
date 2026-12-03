@@ -1,0 +1,20 @@
+   planted: 10
+== v=action&bt=armada&day=10 | () => { const X = SHIPS_BT, B = X.BT; B.soleOld = true; X.bt | 7 problems
+    A-KEEL a ship's keel in the ground | 8 Aug: 8 of 40; ship 20: keel 0.66 m into the ground at -4 m fwd, drawing 2.12 m; ship 21: keel 2.90 m into the ground at -5 m fwd, drawing 4.35 m; ship 33: keel 0.71 m into the ground at -4 m fwd, drawing 2.23 m; ship 35: keel 1.66 m into the ground at 7 m fwd, drawing 3.16 m
+    a helm that ignores the shore | btFrame no longer refuses a grounding step — ships will sail up the hillsides
+    a helm that ignores the shore | btFrame no longer refuses a grounding step — ships will sail up the hillsides
+    a helm that ignores the shore | btFrame no longer refuses a grounding step — ships will sail up the hillsides
+    a helm that ignores the shore | btFrame no longer refuses a grounding step — ships will sail up the hillsides
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "8 Aug", "read": 40, "bad": 8}, {"day": "8 Aug", "read": 40, "oared": 1, "bad": 0}, {"day": "8 Aug", "dry": 8, "read": 8, "bad": 0}]
+   planted: 2
+== v=action&bt=myeongnyang&day=2 | () => { const X = SHIPS_BT, B = X.BT; B.soleOld = true; X.bt | 7 problems
+    a helm that ignores the shore | btFrame no longer refuses a grounding step — ships will sail up the hillsides
+    a helm that ignores the shore | btFrame no longer refuses a grounding step — ships will sail up the hillsides
+    a helm that ignores the shore | btFrame no longer refuses a grounding step — ships will sail up the hillsides
+    A-KEEL a ship's keel in the ground | Dawn, 26 October: 1 of 44; ship 0: keel 0.67 m into the ground at -18 m fwd, drawing 2.25 m
+    a helm that ignores the shore | btFrame no longer refuses a grounding step — ships will sail up the hillsides
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "Dawn, 26 October", "read": 44, "bad": 1}, {"day": "Dawn, 26 October", "read": 44, "oared": 44, "bad": 0}, {"day": "Dawn, 26 October", "dry": 0, "read": 0, "bad": 0}]

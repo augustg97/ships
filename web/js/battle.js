@@ -339,6 +339,9 @@ function btOpen(battle) {
         obj: holder, K, set: o, furl: null, fleetFurled: !!F.furled, id: K.id, side, P, loa: ves.hull.loa, beam: ves.hull.beam, room: Math.max(ves.hull.beam, proto.userData.oarSpan), draught: ves.hull.draught,
         /* r437: the oar bank's reach along her length, metres forward of her centre (hull x runs aft) */
         ends: proto.userData.bodyX ? [-proto.userData.bodyX[1], -proto.userData.bodyX[0]] : null,   // r437: her drawn stern and stem, m forward of her centre
+        /* r438: her bottom as built, [metres forward of her centre, depth under the load waterline], one a metre */
+        sole: proto.userData.sole ? proto.userData.sole.map(([x, d]) => [-x, d]) : null,
+        soleMid: proto.userData.sole ? proto.userData.sole.reduce((a, b) => Math.abs(b[0]) < Math.abs(a[0]) ? b : a)[1] : 2,   // her depth at her centre
         oarU: proto.userData.oarX && proto.userData.oarSpan > ves.hull.beam + 0.5 ? [-proto.userData.oarX[1], -proto.userData.oarX[0]] : null,
         t, x: 0, z: 0, hd: 0, spd: 0, phase: i * 1.7,
         /* `face` turns the fleet on its snap heading: 1588's fleets ran the same course
@@ -838,8 +841,26 @@ function btOarTop(s, x, z, d) {
     for (const v of [-.5, .5]) t = Math.max(t, btElevLocal(x + (a * u + c * v * s.room), z + (c * u - a * v * s.room))); }
   return t;
 }
+/* r438: SHE FLOATS IN HER OWN DRAUGHT. The centre was tested in 2 m and the rest of her in half a metre, whatever she drew: a carrack
+   built to 4.87 m and a sekibune to 1.29 m stood on the same ground. Her keel line is read at every metre where the built hull goes under the
+   water (s.sole, measured off the body parts as built), and the ground there must lie under her depth at that metre. The result is the ground's
+   height over her bottom, the highest along her: above 0 she is on it. BT.soleOld restores the 2 m centre for the A/B probe and the
+   audit's planted run. The record gives galleys no margin beyond this: at Lepanto Barbarigo kept the League's left so close to the shore
+   that the Ottoman right could not go round it, and Mehmed Siroco, who knew the depths, put galleys between his line and the coast. */
+function btKeelTop(s, x, z, d) {
+  if (!s.sole || BT.soleOld) return btElevLocal(x, z) + 2;
+  const a = -Math.sin(d), c = Math.cos(d); let t = -1e9;
+  for (let i = 0; i < s.sole.length; i += 2) { const [u, h] = s.sole[i]; t = Math.max(t, btElevLocal(x + a * u, z + c * u) + h); }
+  const [u, h] = s.sole[s.sole.length - 1]; return Math.max(t, btElevLocal(x + a * u, z + c * u) + h);
+}
+/* how far she stands from floating: 0 or under is afloat, hull, blades and keel */
+function btAground(s, x, z, d) { return Math.max(btKeelTop(s, x, z, d), btHullTop(s, x, z, d) + .5, btOarTop(s, x, z, d) + .5); }
 function btTop(s, x, z, d) { return Math.max(btHullTop(s, x, z, d), btOarTop(s, x, z, d)); }
-function btAfloat(s, x, z, d) { return btElevLocal(x, z) <= -2 && btHullTop(s, x, z, d) <= -.5 && btOarTop(s, x, z, d) <= -.5; }
+/* the centre first: most berths a search tries fail there, and it costs one read where the whole test costs forty */
+function btAfloat(s, x, z, d) {
+  if (btElevLocal(x, z) + (s.sole && !BT.soleOld ? s.soleMid : 2) > 0) return false;
+  return btHullTop(s, x, z, d) <= -.5 && btOarTop(s, x, z, d) <= -.5 && btKeelTop(s, x, z, d) <= 0;
+}
 
 /* elevation under a LOCAL point, from the battle's own shore raster; -30 where there is no
    data, which is open sea for every purpose this serves */
@@ -1344,7 +1365,7 @@ function btFrame(now, dt) {
       const nz = s.z + (Math.cos(s.hd) * s.spd + sZ - BT.wayZ) * dt;
       /* a hull does not sail up a hillside: a step that would ground is refused, and she lies
          at the water's edge with her way coming off — the shore is a fact the helm obeys */
-      if (!BT.shoreGrid || (btElevLocal(nx, nz) <= -2 && btTop(s, nx, nz, s.hd) <= Math.max(-.5, btTop(s, s.x, s.z, s.hd)))) { s.x = nx; s.z = nz; }
+      if (!BT.shoreGrid || btAground(s, nx, nz, s.hd) <= Math.max(0, btAground(s, s.x, s.z, s.hd))) { s.x = nx; s.z = nz; }
       else s.spd *= 0.85;
     }
 
@@ -1550,4 +1571,4 @@ function btStepSmoke(dt, windTo) {
 }
 
 addEventListener('resize', btResize);
-window.SHIPS_BT = { btAfloat, btHullTop, btOarTop, btFoul, btLies, btAnchored, btDayHd, btEnemyBrg, btFaceOf, lonLatUpwind, btKnHere, btGaugeWay, btStreamRecordAt, btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };
+window.SHIPS_BT = { btAfloat, btHullTop, btOarTop, btKeelTop, btAground, btFoul, btLies, btAnchored, btDayHd, btEnemyBrg, btFaceOf, lonLatUpwind, btKnHere, btGaugeWay, btStreamRecordAt, btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };

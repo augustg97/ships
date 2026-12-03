@@ -1,0 +1,24 @@
+== v=action&bt=armada&day=10 | clean | 6 problems
+    a helm that ignores the shore | btFrame no longer refuses a grounding step — ships will sail up the hillsides
+    a helm that ignores the shore | btFrame no longer refuses a grounding step — ships will sail up the hillsides
+    a helm that ignores the shore | btFrame no longer refuses a grounding step — ships will sail up the hillsides
+    a helm that ignores the shore | btFrame no longer refuses a grounding step — ships will sail up the hillsides
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "8 Aug", "read": 40, "bad": 0}, {"day": "8 Aug", "read": 40, "oared": 1, "bad": 0}, {"day": "8 Aug", "dry": 8, "read": 8, "bad": 0}]
+== v=action&bt=myeongnyang&day=2 | clean | 6 problems
+    a helm that ignores the shore | btFrame no longer refuses a grounding step — ships will sail up the hillsides
+    a helm that ignores the shore | btFrame no longer refuses a grounding step — ships will sail up the hillsides
+    a helm that ignores the shore | btFrame no longer refuses a grounding step — ships will sail up the hillsides
+    a helm that ignores the shore | btFrame no longer refuses a grounding step — ships will sail up the hillsides
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "Dawn, 26 October", "read": 44, "bad": 0}, {"day": "Dawn, 26 October", "read": 44, "oared": 44, "bad": 0}, {"day": "Dawn, 26 October", "dry": 1, "read": 1, "bad": 0}]
+== v=action&bt=lepanto&day=7 | clean | 6 problems
+    a helm that ignores the shore | btFrame no longer refuses a grounding step — ships will sail up the hillsides
+    a helm that ignores the shore | btFrame no longer refuses a grounding step — ships will sail up the hillsides
+    a helm that ignores the shore | btFrame no longer refuses a grounding step — ships will sail up the hillsides
+    a helm that ignores the shore | btFrame no longer refuses a grounding step — ships will sail up the hillsides
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "7 October, early afternoon \u2014 the north", "read": 58, "bad": 0}, {"day": "7 October, early afternoon \u2014 the north", "read": 58, "oared": 58, "bad": 0}, {"day": "7 October, early afternoon \u2014 the north", "dry": 1, "read": 1, "bad": 0}]

@@ -15547,6 +15547,25 @@
                 if (bad.length) say(bid, 'A-FOOT a ship\'s oars or drawn ends over land', `${day.d}: ${bad.length} of ${read}; ${bad.slice(0, 4).join('; ')}`);
                 window.__FOOT = { day: day.d, read, oared, bad: bad.length };
               }
+              /* r438 A-KEEL: she floats in her own draught. btAfloat held every ship's centre in 2 m and the rest of her in half a metre, so on
+                 8 August eight Armada ships off Gravelines lay with their keels 0.5-3.1 m into the banks. The audit reads the ground under
+                 every metre of her built bottom (s.sole, the body parts' lowest point under the load waterline, measured in the weld pass), on
+                 the heading she lies on, and convicts a keel the ground stands above, by more than 0.1 m: btKeelTop reads every second metre.
+                 A ship with no measured bottom is convicted too, since the placement then falls back to the 2 m centre. */
+              if (B.spec && B.spec.id === b.id && B.ships && B.ships.length && B.shoreGrid && SHIPS_BT.btElevLocal) {
+                const X = SHIPS_BT, bad = []; let read = 0;
+                B.ships.forEach((s, i) => {
+                  read++;
+                  if (!s.sole || !s.sole.length) { bad.push(`ship ${i}: no built bottom`); return; }
+                  const d = s.lh !== undefined ? s.lh : s.hd, a = -Math.sin(d), c = Math.cos(d);
+                  let top = -1e9, where = '';
+                  for (const [u, h] of s.sole) { const e = X.btElevLocal(s.tx + a * u, s.tz + c * u) + h; if (e > top) { top = e; where = `${u.toFixed(0)} m fwd, drawing ${h.toFixed(2)} m`; } }
+                  if (top > 0.1) bad.push(`ship ${i}: keel ${top.toFixed(2)} m into the ground at ${where}`);
+                });
+                const day = b.campaign[B.day];
+                if (bad.length) say(bid, 'A-KEEL a ship\'s keel in the ground', `${day.d}: ${bad.length} of ${read}; ${bad.slice(0, 4).join('; ')}`);
+                window.__KEEL = { day: day.d, read, bad: bad.length };
+              }
               /* r428 A-DAYPOINT: a day's point (lon, lat) is the middle of its first fleet. It is the origin the other fleet is laid from
                  (BT.sep), the point the camera orbits, the water the header's stream and the sea's fetch are read at. Where btFleetFits
                  slides or closes that fleet's front onto its water, the front's middle must stay within 25 m of the point. Until r428
@@ -15762,7 +15781,7 @@
           }
         }
         if (typeof SHIPS_BT !== 'undefined' && SHIPS_BT.btFrame
-            && !/btElevLocal/.test(String(SHIPS_BT.btFrame)))
+            && !/btElevLocal|btAground/.test(String(SHIPS_BT.btFrame)))   // r438: the step reads btAground, which reads btElevLocal
           say(bid, 'a helm that ignores the shore',
               'btFrame no longer refuses a grounding step — ships will sail up the hillsides');
       }

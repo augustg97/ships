@@ -22271,6 +22271,7 @@ function buildShip(S, opts) {
 function weldShip(group) {
   group.updateMatrixWorld(true);
   const inv = group.matrixWorld.clone().invert(), bins = new Map(), gone = [], count = {}, v = new THREE.Vector3(); let oars = 0, oarX0 = 1e9, oarX1 = -1e9, bodyX0 = 1e9, bodyX1 = -1e9;
+  const sole = new Map();   // r438: the lowest point of her body under the water, by metre of her length
   const BODY = new Set(['keel', 'stempost', 'planking', 'wale', 'rail', 'deck', 'waterway', 'castles', 'head', 'spur', 'rudder', 'quarterRudder', 'bowtransom', 'sterntransom', 'fortress', 'gundeck', 'apostis']);
   const plain = m => m.type === 'MeshStandardMaterial' && !m.map && !m.transparent && !m.vertexColors && !m.emissive.getHex() && m.colorWrite;
   const like = m => plain(m) ? [Math.round(m.roughness * 5), m.metalness > 0.3, m.side, m.flatShading].join() : m.uuid;
@@ -22283,10 +22284,13 @@ function weldShip(group) {
     const sig = names.map(k => k + g.attributes[k].itemSize).join(), key = [like(o.material), sig, o.renderOrder].join('|');
     if (!bins.has(key)) bins.set(key, { material: o.material, order: o.renderOrder, names, size: names.map(k => g.attributes[k].itemSize), data: names.map(() => []), idx: [], base: 0, col: plain(o.material) ? [] : null });
     const B = bins.get(key), M = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld), N = new THREE.Matrix3().getNormalMatrix(M), flip = M.determinant() < 0;
+    let p = o; while (p && !(p.userData && p.userData.part)) p = p.parent;
+    const part = p ? p.userData.part.key : '-', body = BODY.has(part);
     names.forEach((k, a) => {
       const A = g.attributes[k], D = B.data[a];
       for (let i = 0; i < n; i++) {
-        if (k === 'position') { v.fromBufferAttribute(A, i).applyMatrix4(M); D.push(v.x, v.y, v.z); }
+        if (k === 'position') { v.fromBufferAttribute(A, i).applyMatrix4(M); D.push(v.x, v.y, v.z);
+          if (body && v.y < 0) { const b = Math.round(v.x); if (!(sole.get(b) <= v.y)) sole.set(b, v.y); } }
         else if (k === 'normal') { v.fromBufferAttribute(A, i).applyMatrix3(N).normalize(); D.push(v.x, v.y, v.z); }
         else for (let j = 0; j < A.itemSize; j++) D.push(A.array[i * A.itemSize + j]);
       }
@@ -22295,9 +22299,8 @@ function weldShip(group) {
     const m = g.index ? g.index.count : n, at = i => (g.index ? g.index.array[i] : i) + B.base;
     for (let i = 0; i + 2 < m; i += 3) B.idx.push(at(i), at(flip ? i + 2 : i + 1), at(flip ? i + 1 : i + 2));
     B.base += n;
-    let p = o; while (p && !(p.userData && p.userData.part)) p = p.parent;
-    const part = p ? p.userData.part.key : '-'; if (part === 'oar') { const b = new THREE.Box3().setFromBufferAttribute(g.attributes.position).applyMatrix4(M); oars = Math.max(oars, b.max.z, -b.min.z); oarX0 = Math.min(oarX0, b.min.x); oarX1 = Math.max(oarX1, b.max.x); }
-    else if (BODY.has(part)) { const b = new THREE.Box3().setFromBufferAttribute(g.attributes.position).applyMatrix4(M); bodyX0 = Math.min(bodyX0, b.min.x); bodyX1 = Math.max(bodyX1, b.max.x); } count[part] = (count[part] || 0) + m / 3;
+    if (part === 'oar') { const b = new THREE.Box3().setFromBufferAttribute(g.attributes.position).applyMatrix4(M); oars = Math.max(oars, b.max.z, -b.min.z); oarX0 = Math.min(oarX0, b.min.x); oarX1 = Math.max(oarX1, b.max.x); }
+    else if (body) { const b = new THREE.Box3().setFromBufferAttribute(g.attributes.position).applyMatrix4(M); bodyX0 = Math.min(bodyX0, b.min.x); bodyX1 = Math.max(bodyX1, b.max.x); } count[part] = (count[part] || 0) + m / 3;
   });
   gone.forEach(o => o.parent.remove(o));
   bins.forEach(B => {
@@ -22315,6 +22318,11 @@ function weldShip(group) {
   if (oars > 0) group.userData.oarX = [oarX0, oarX1];
   /* r437: the hull as drawn, stem to stern, spur, head and rudder with it: hull.loa is the record's length and leaves them out */
   if (bodyX1 > bodyX0) group.userData.bodyX = [bodyX0, bodyX1];
+  /* r438: HOW DEEP SHE GOES, ALONG HER LENGTH. The battle tested her centre in 2 m of water and all of her in half a metre, whatever she drew:
+     a carrack of 4.6 m could lie on ground a galley would touch. The lowest point of her body (keel, planking, stem, rudders) under the
+     load waterline, metre by metre of hull x, as [x, depth] pairs: the battle reads the ground under each against this, not against the record's
+     one draught, so a rising forefoot or a rudder that draws below the keel stands where it is built. */
+  if (sole.size) group.userData.sole = [...sole.entries()].sort((a, b) => a[0] - b[0]).map(([x, y]) => [x, +(-y).toFixed(2)]);
 }
 
 window.SHIPS_HULL = { ShipMaterial, setLight, SHIP_LIGHT, castShadows, fitSun, spritOf, sheerTableFn, cheekLines, hawseCentres, sideBands, tierPortRows, tierPortStations, steelPerpendiculars, waleFinish, PARTS, readWaleV, buildKeelGeometry, buildFramesGeometry, buildShip, buildHullGeometry, hullSurface, exponentForCm,
