@@ -305,7 +305,7 @@
   {
    "name": "action-lizard",
    "path": "/?frozen=1#v=action&bt=armada&day=0&cb=140&cd=6000&ch=14",
-   "note": "30 July 1588 off the Lizard (r448), from 6 km astern of the Armada's starboard quarter and 14 degrees up: the crescent drawn at Camden's seven miles, 11.3 km from horn to horn, 22 ships standing 536-946 m apart, and the English fleet 7 km to windward. Watches the day's own form (d.forms, btFormOf)."
+   "note": "30 July 1588 off Fowey (r448; moved there from Lizard Point in r449, Howard's Relation), from 6 km astern of the Armada's starboard quarter and 14 degrees up: the crescent drawn at Camden's seven miles, 11.3 km from horn to horn, 22 ships standing 536-946 m apart, heading east along the Cornish coast, and the English fleet 7 km off to leeward. Watches the day's own form (d.forms, btFormOf) and the day's position (fetch, heading)."
   },
   {
    "name": "action-gravelines",
