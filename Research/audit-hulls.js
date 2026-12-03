@@ -15896,6 +15896,26 @@
       if (typeof startCampaign === 'function' && !/formStation/.test(String(startCampaign)))
         say('battle', 'the board keeps its own formation',
             'startCampaign no longer draws SHIPS_BT.formStation — two shapes for one fleet');
+      /* r444 A-RANKSTEP: a row of ranks keeps its spacing. formStation's `jx` offset cycles by ship index and the row by i % rows, so
+         where rows was not a multiple of three two ships of one row stood 2·jx nearer than the row's spacing: the English fleet's
+         four rows put four pairs 18.8 m apart on 98.8 m. Every `ranks` fleet of every battle is read here, ship by ship along each
+         row, and a pair nearer than half the row's spacing is convicted. Planted fault: SHIPS_BT.BT.jxOld = true. */
+      if (typeof SHIPS_BT.formStation === 'function' && typeof APP !== 'undefined' && APP.battles) {
+        let rows = 0, pairs = 0; const bad = [];
+        (APP.battles.battles || []).forEach(b => (b.fleets || []).forEach(F => {
+          const f = F.form, n = F.n;
+          if (!f || f.shape !== 'ranks' || !(n > 1)) return;
+          const st = []; for (let i = 0; i < n; i++) st.push(SHIPS_BT.formStation(f, (i - (n - 1) / 2) / ((n - 1) / 2), i, n));
+          const R = f.rows || 1, step = R * f.front / (n - 1); rows += R;
+          for (let i = 0; i + R < n; i++) {
+            pairs++;
+            const d = Math.hypot(st[i + R].x - st[i].x, st[i + R].z - st[i].z);
+            if (d < step / 2 - 0.01) bad.push(`${b.id} ${F.name}: ships ${i} and ${i + R} of row ${i % R} ${d.toFixed(1)} m apart on a ${step.toFixed(1)} m spacing`);
+          }
+        }));
+        window.__RANKSTEP = { rows, pairs, bad: bad.length };
+        if (bad.length) say('battle', 'A-RANKSTEP two ships of one row nearer than half its spacing', `${bad.length} pairs; ${bad.slice(0, 4).join('; ')}`);
+      }
       /* years BC label as years BC */
       if (typeof SHIPS_BT.btYear !== 'function' || SHIPS_BT.btYear(-480) !== '480 BC'
           || SHIPS_BT.btYear(1588) !== '1588')

@@ -1,0 +1,16 @@
+== v=action&bt=armada&day=8 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "7 Aug", "read": 40, "pts": 118300, "tried": 960, "bad": 0}, {"day": "7 Aug", "read": 40, "oared": 1, "bad": 0}, {"day": "7 Aug", "read": 0, "bad": 0}, {"rows": 21, "pairs": 127, "bad": 0}]
+   planted: jx offset unbounded
+== v=action&bt=armada&day=8 | () => { SHIPS_BT.BT.jxOld = true; return "jx offset unbounde | 3 problems
+    A-RANKSTEP two ships of one row nearer than half its spacing | 4 pairs; armada English fleet: ships 2 and 6 of row 2 18.8 m apart on a 98.8 m spacing; armada English fleet: ships 5 and 9 of row 1 18.8 m apart on a 98.8 m spacing; armada English fleet: ships 8 and 12 of row 0 18.8 m apart on a 98.8 m spacing; armada English fleet: ships 11 and 15 of row 3 18.8 m
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "7 Aug", "read": 40, "pts": 118300, "tried": 960, "bad": 0}, {"day": "7 Aug", "read": 40, "oared": 1, "bad": 0}, {"day": "7 Aug", "read": 0, "bad": 0}, {"rows": 21, "pairs": 127, "bad": 4}]
+== v=ship | clean | 0 problems
+   RANKS [null, null, null, {"rows": 21, "pairs": 127, "bad": 0}]
+   planted: jx offset unbounded
+== v=ship | () => { SHIPS_BT.BT.jxOld = true; return "jx offset unbounde | 1 problems
+    A-RANKSTEP two ships of one row nearer than half its spacing | 4 pairs; armada English fleet: ships 2 and 6 of row 2 18.8 m apart on a 98.8 m spacing; armada English fleet: ships 5 and 9 of row 1 18.8 m apart on a 98.8 m spacing; armada English fleet: ships 8 and 12 of row 0 18.8 m apart on a 98.8 m spacing; armada English fleet: ships 11 and 15 of row 3 18.8 m
+   RANKS [null, null, null, {"rows": 21, "pairs": 127, "bad": 4}]

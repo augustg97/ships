@@ -35086,3 +35086,39 @@ Myeongnyang mid-morning is now under r441's 114 ms, which item 1 asked for. Prof
 3. r440's items 3–9 stand: the English formation's own spacing at Calais, the fire line on 7 August, the patches' bathymetry, Salamis `eb`, the "3.8 m water" comment, Myeongnyang 25 October ships 18–20 and Gravelines ship 39.
 
 Live stamp **1796305747**, read at 05:54 on 3 December at https://augustg97.github.io/ships/index.html.
+
+## Round 444 — 2026-12-03 — The English fleet in the Action no longer has ships standing 18.8 m apart in its rows. Its rows were drawn 98.8 m apart ship to ship, and four pairs in them stood 18.8 m apart, ships of 28–42 m. Every pair in a row now stands at least 49.4 m apart. At anchor off Calais the English fleet had to be opened 3.1 times its drawn size on 6 August, 3.1 on 7 August and 2.8 on 8 August before its ships could swing clear of each other. Those four pairs were the cause. It now opens 1.25 times on 6 August, not at all on 7 August and 1.06 times on 8 August, so on those nights it lies up to 1.4 km nearer its drawn stations. No Spanish ship moves, and on all 28 days at Myeongnyang, Lepanto and Salamis every ship stands where she stood, to the bit.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r440's item 3 (the English formation's own spacing at Calais), carried in r443's item 3. It opened at 06:04 with 10 GB free and a load of 4.9.
+
+**WHAT WAS WRONG.** `formStation` (web/js/battle.js) draws a `ranks` fleet: ship i stands in row i % rows, and the formation's `jx` moves her −jx, 0 or +jx along the front by i % 3. These two cycles line up only when the number of rows is a multiple of three. The Persians at Salamis have three rows, so for them jx staggers whole rows. Otherwise two ships of one row can stand 2·jx nearer each other than the row's spacing. The English fleet has 18 ships in four rows on a 420 m front with jx 40. Its rows' spacing is 98.8 m, and ships 2–6, 5–9, 8–12 and 11–15 stood 18.8 m apart. r440's swing-room rule then opened the whole fleet about three times to clear those four pairs at anchor.
+
+**MEASURED FIRST** (`build/staging/r444/pos2.js`, `before-armada.json`). The four pairs stand 18.8 m apart on every day. Under way, the nearest two English ships are 18.8 m apart (15.8 m on day 10, Gravelines). The swing-room factors were Armada 2.53 and English 3.13 on 6 August, 2.16 and 3.06 on 7 August, and English 2.78 on 8 August. Across every `ranks` fleet the nearest pair in a row stands at this fraction of the row's spacing: Greek 0.83, Holy League 0.82, Japanese vanguard 0.78, Korean line 0.76, Persian 1.0, English 0.19. Only the English fleet is out of line with the rest.
+
+**THE STRUCTURE.** Where the rows are not a multiple of three, the offset is now held to a quarter of the row's spacing (rows · front / (n − 1) / 4). No two ships of a row then stand nearer than half of it. formStation takes the number of ships drawn as a fourth argument, from btOpen and from the globe's campaign board. Every other fleet's jx is already under its quarter, so only the English fleet changes. `BT.jxOld` keeps the old offset.
+
+**RESULTS** (`after-armada.json`, `after-other.json`).
+- Under way (days 0–6, 10–13), the English stations move at most 15.3 m, and the nearest pair in a row stands 49.4 m apart. On day 10 at Gravelines two English ships still stand 15.1 m apart (ships 32 and 37), where ships 38 and 39 stood 15.8 m apart before. The banks set these pairs when they re-place ships whose stations lie on them, not the formation. That is r436's item about Gravelines and stands open.
+- At anchor, English swing room is 1.25 on 6 August (was 3.13), none on 7 August (was 3.06) and 1.06 on 8 August (was 2.78). The Armada's factors do not change. English ships move up to 1,250, 1,373 and 1,145 m on those three days, back toward their drawn stations.
+- `same.py`: Myeongnyang, Lepanto and Salamis are identical to r443's `after2.json` on all 28 days.
+
+**AUDIT** (headed Metal; `a1.out`, `a2.out`).
+- **A-RANKSTEP** (new): for every `ranks` fleet of every battle, it reads formStation ship by ship along each row and convicts a pair nearer than half the row's spacing. It runs in any view: 21 rows, 127 pairs.
+- Clean: Armada days 3, 7, 8, 9 and 10 report only the two problems every Action-view run reports. Every A-CEILING, A-FOOT and A-SEPSTEP count is 0. The Shipwright reports 0 problems.
+- Planted `BT.jxOld = true`: convicts exactly the four English pairs ("ships 2 and 6 of row 2 18.8 m apart on a 98.8 m spacing", and the other three), in the Action and in the Shipwright.
+
+**RULE 0** (`after/action-fireships.png`, the full frame). It reads as a rendered sea at night, not a chart. Three facts a viewer can read off it:
+1. Eight fireships burn in a line off the dark coast, and each throws its light down the water.
+2. The Armada lies scattered under sail to the north-east of them, out of formation.
+3. The headland of the French coast runs out to the left, under an overcast sky.
+
+**RATCHET RECEIPT (r444).** Only the English fleet's stations change, on Armada days only. The four Armada frames were captured (`cap.py`, `score.py`). action 0.0000%, action-night 0.0000% (the English fleet is out of frame) and action-fireships 0.0246% are under the gate. action-gravelines moved 0.4372% (mean 0.177), on the English group alone. It was accepted with its reason in FRAME-LOG.md, and `grav-ba.png` shows before over after: English ships overlapped in pairs before, and each group's ships stand apart after. The globe's board frame is Salamis, whose fleets do not change. The full ratchet was not run.
+
+**Build:** first paint 8.60 of 8.6 MB, **1,779 bytes under** (1,874 at r443).
+
+**FOR r445:**
+1. First paint is 1,779 bytes under. The next addition has to make room first: lazy-load chapters.json (21 KB), or move ports.json's card `rows` (61 KB) behind the card's first open.
+2. Gravelines (day 10): English ships 32 and 37 stand 15.1 m apart, and Spanish ship 39 stands off a station on the banks. Both are r436's item 8.
+3. r440's items 4–7 stand: the fire line on 7 August, the patches' bathymetry, Salamis `eb`, and the "3.8 m water" comment in btFleetFits.
+
+Live stamp **__STAMP__**, read at __TIME__ on 3 December at https://augustg97.github.io/ships/index.html.

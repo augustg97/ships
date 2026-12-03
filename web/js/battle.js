@@ -235,12 +235,19 @@ function lonLatUpwind(d) {
    formation, drawn by the Action at true scale and by the globe's campaign board at token
    scale. Two shapes cover every fleet staged so far: `crescent` — horns swept back, the
    strong ships in the centre, the Armada's own — and `ranks` — a front so many metres
-   across, so many rows deep. Params are metres. t runs -1..+1 across the front. */
-function formStation(form, t, i) {
+   across, so many rows deep. Params are metres. t runs -1..+1 across the front.
+   r444: `jx` moves ships -jx, 0, +jx across the front, by their index. Ship i stands in row i % rows, so the two cycles line
+   up only when the rows are a multiple of three (then jx staggers whole rows: Salamis's Persians). Otherwise two ships of one
+   row can stand 2·jx nearer each other than the row's spacing, and the English fleet's four rows put four pairs 18.8 m apart
+   on a 98.8 m spacing, ships of 28-42 m. The offset is now held to a quarter of the row's spacing, so no two ships of a row
+   stand nearer than half of it. n is the number of ships drawn. BT.jxOld keeps the old offset. */
+function formStation(form, t, i, n) {
   if (form.shape === 'crescent')
     return { x: t * form.front / 2,
              z: -Math.pow(Math.abs(t), 1.7) * form.depth + form.lead };
-  return { x: t * form.front / 2 + ((i % 3) - 1) * (form.jx || 0),
+  let j = form.jx || 0;
+  if (j && n > 1 && form.rows % 3 && !BT.jxOld) j = Math.min(j, form.rows * form.front / (n - 1) / 4);
+  return { x: t * form.front / 2 + ((i % 3) - 1) * j,
            z: -(form.back || 0) - (i % form.rows) * form.gap };
 }
 
@@ -334,7 +341,7 @@ function btOpen(battle) {
       holder.add(o);
       BT.scene.add(holder);
       const t = (i - (F.n - 1) / 2) / ((F.n - 1) / 2);
-      const st = formStation(F.form, t, i);
+      const st = formStation(F.form, t, i, F.n);
       BT.ships.push({
         obj: holder, K, set: o, furl: null, fleetFurled: !!F.furled, id: K.id, side, P, loa: ves.hull.loa, beam: ves.hull.beam, room: Math.max(ves.hull.beam, proto.userData.oarSpan), draught: ves.hull.draught,
         /* r437: the oar bank's reach along her length, metres forward of her centre (hull x runs aft) */

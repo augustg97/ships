@@ -3795,7 +3795,7 @@ function startCampaign(b) {
          implementation the Action draws at true scale — the board and the water can no
          longer disagree about what shape a fleet kept. */
       const t = nDraw === 1 ? 0 : (n - (nDraw - 1) / 2) / ((nDraw - 1) / 2);
-      const st = nDraw === 1 ? { x: 0, z: 0 } : window.SHIPS_BT.formStation(F.form, t, n);
+      const st = nDraw === 1 ? { x: 0, z: 0 } : window.SHIPS_BT.formStation(F.form, t, n, nDraw);
       holder.position.set(st.x, 0, st.z);
       fleet.add(holder);
       fleet.userData.holders.push(holder);

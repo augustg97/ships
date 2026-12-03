@@ -2829,7 +2829,9 @@ if(window.SHIPS_BT){const src=String(SHIPS_BT.btFrame);if(/GRAVELINES/.test(src)
 say('battle','gunfire by regex again','btFrame matches the day\'s prose for GRAVELINES — the a flag and powder are the record');if(!/\.a\b/.test(src)||!/powder/.test(src))
 say('battle','gunfire not asking the record','btFrame must gate its broadsides on the day\'s a flag and the battle\'s powder field');if(typeof SHIPS_BT.formStation!=='function')
 say('battle','the formation model unreachable','SHIPS_BT.formStation is the one implementation both views draw');if(typeof startCampaign==='function'&&!/formStation/.test(String(startCampaign)))
-say('battle','the board keeps its own formation','startCampaign no longer draws SHIPS_BT.formStation — two shapes for one fleet');if(typeof SHIPS_BT.btYear!=='function'||SHIPS_BT.btYear(-480)!=='480 BC'
+say('battle','the board keeps its own formation','startCampaign no longer draws SHIPS_BT.formStation — two shapes for one fleet');if(typeof SHIPS_BT.formStation==='function'&&typeof APP!=='undefined'&&APP.battles){let rows=0,pairs=0;const bad=[];(APP.battles.battles||[]).forEach(b=>(b.fleets||[]).forEach(F=>{const f=F.form,n=F.n;if(!f||f.shape!=='ranks'||!(n>1))return;const st=[];for(let i=0;i<n;i++)st.push(SHIPS_BT.formStation(f,(i-(n-1)/2)/((n-1)/2),i,n));const R=f.rows||1,step=R*f.front/(n-1);rows+=R;for(let i=0;i+R<n;i++){pairs++;const d=Math.hypot(st[i+R].x-st[i].x,st[i+R].z-st[i].z);if(d<step/2-.01)bad.push(`${b.id} ${F.name}: ships ${i} and ${i + R} of row ${i % R} ${d.toFixed(1)} m apart on a ${step.toFixed(1)} m spacing`);}
+}));window.__RANKSTEP={rows,pairs,bad:bad.length};if(bad.length)say('battle','A-RANKSTEP two ships of one row nearer than half its spacing',`${bad.length} pairs; ${bad.slice(0, 4).join('; ')}`);}
+if(typeof SHIPS_BT.btYear!=='function'||SHIPS_BT.btYear(-480)!=='480 BC'
 ||SHIPS_BT.btYear(1588)!=='1588')
 say('battle','a year that cannot go BC','btYear(-480) must read "480 BC" — Salamis is dated like the vessels are');const src158=String(SHIPS_BT.btFrame);if(BATS.some(b=>(b.campaign||[]).some(dd=>dd.ck!==undefined))
 &&!/curMs/.test(src158))

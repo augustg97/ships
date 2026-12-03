@@ -1,0 +1,27 @@
+== v=action&bt=armada&day=7 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "6 Aug", "read": 40, "pts": 578857, "tried": 960, "bad": 0}, {"day": "6 Aug", "read": 40, "oared": 1, "bad": 0}, {"day": "6 Aug", "read": 0, "bad": 0}, null]
+== v=action&bt=armada&day=8 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "7 Aug", "read": 40, "pts": 118300, "tried": 960, "bad": 0}, {"day": "7 Aug", "read": 40, "oared": 1, "bad": 0}, {"day": "7 Aug", "read": 0, "bad": 0}, null]
+== v=action&bt=armada&day=9 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "8 Aug", "read": 40, "pts": 112426, "tried": 960, "bad": 0}, {"day": "8 Aug", "read": 40, "oared": 1, "bad": 0}, {"day": "8 Aug", "read": 0, "bad": 0}, null]
+== v=action&bt=armada&day=10 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "8 Aug", "read": 40, "pts": 10478, "tried": 960, "bad": 0}, {"day": "8 Aug", "read": 40, "oared": 1, "bad": 0}, {"day": "8 Aug", "read": 4, "bad": 0}, null]
+== v=action&bt=armada&day=3 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "2 Aug", "read": 40, "pts": 10068, "tried": 960, "bad": 0}, {"day": "2 Aug", "read": 40, "oared": 1, "bad": 0}, {"day": "2 Aug", "read": 7, "bad": 0}, null]
+   planted: jx offset unbounded
+== v=action&bt=armada&day=8 | () => { SHIPS_BT.BT.jxOld = true; return "jx offset unbounde | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "7 Aug", "read": 40, "pts": 118300, "tried": 960, "bad": 0}, {"day": "7 Aug", "read": 40, "oared": 1, "bad": 0}, {"day": "7 Aug", "read": 0, "bad": 0}, null]
+== v=ship | clean | 0 problems
+   RANKS [null, null, null, null]
