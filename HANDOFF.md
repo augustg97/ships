@@ -35152,4 +35152,4 @@ Live stamp **1796308717**, read at 06:41 on 3 December at https://augustg97.gith
 3. r440's items 4–7 stand: the fire line on 7 August, the patches' bathymetry, Salamis `eb`, and the "3.8 m water" comment in btFleetFits.
 4. The WPI carries more per-port answers than the card shows (max vessel length and draught, shelter, tide, pilotage). Each would need the same Y/N/U reading, and they cost nothing at first paint now.
 
-Live stamp **__STAMP__**.
+Live stamp **1796312676**, read at 07:50 on 3 December at https://augustg97.github.io/ships/index.html; port-cards.json served live (84,835 bytes, 399 "Not reported").
