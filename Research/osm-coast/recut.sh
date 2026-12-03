@@ -18,3 +18,4 @@ python3 "$T" "$IN/myeongnyang.png" "$OUT/myeongnyang.png" "$D/coast-myeongnyang.
 python3 "$T" "$IN/cornwall.png"    "$OUT/cornwall.png"    "$D/coast-cornwall.json.gz"    --lon0 -4.95  --lat0 50.08 --lon1 -4.1   --lat1 50.42 --cliff "$D/cliff-cornwall.json.gz"
 python3 "$T" "$IN/torbay.png"      "$OUT/torbay.png"      "$D/coast-torbay.json.gz"      --lon0 -3.80  --lat0 50.18 --lon1 -2.95  --lat1 50.72 --cliff "$D/cliff-torbay.json.gz"
 python3 "$T" "$IN/portland.png"    "$OUT/portland.png"    "$D/coast-portland.json.gz"    --lon0 -2.95  --lat0 50.30 --lon1 -2.05  --lat1 50.74 --cliff "$D/cliff-portland.json.gz"
+python3 "$T" "$IN/wight.png"       "$OUT/wight.png"       "$D/coast-wight.json.gz"       --lon0 -1.95  --lat0 50.40 --lon1 -0.95  --lat1 50.85 --cliff "$D/cliff-wight.json.gz"
