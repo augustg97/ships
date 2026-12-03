@@ -34468,3 +34468,43 @@ On today's record rule 2 reaches only Salamis mid-morning. Every other engaged d
 2. The enemy's placement is the wind's (`sep` along the wind, at the day's range). At Salamis that contradicts Herodotus 8.85's wings, and in the afternoon it puts the Persian fleet against a shore. A day could carry the record's bearing to the enemy, with provenance, to override the wind. This is a structural decision: the weather-gauge chip is computed from the same geometry.
 3. r430's item 2: at Myeongnyang on 25 October, the two ships at the line's north end stand half a station apart.
 4. r429's items 2 and 3: Lepanto's faced crescent, foam lines and the fireships' smoke, and which readers take depth from the shore patches.
+
+## Round 432 — 2026-12-02 — At Lepanto in the late afternoon the Ottoman squadron now stands 600 m south-east of the League's join, ahead of a line facing 120°, and the chip gives the League the weather gauge. Until this round the squadron stood 600 m west of the League, astern of it, and the chip gave the Ottomans the weather gauge on an afternoon the record has the westerly at the League's back from noon. The cause was the rule that places the other fleet: it stood the fleet holding the weather gauge upwind, and the day's enemy position lay south-west of the League's, which counted as upwind of a westerly. A day can now carry the bearing to the other fleet (`eb`, with `ebProvenance`), which overrides the wind's rule.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r431's item 1, and the structure item 2 asked for. It opened at 17:57 with 11 GB free and a load of 5.7.
+
+**WHERE THE OTHER FLEET STANDS IS ONE FUNCTION NOW** (`btEnemyBrg(d)`, battle.js, exported on SHIPS_BT):
+1. A recorded `eb`, the compass bearing from the first fleet to the second, with its `ebProvenance`.
+2. Otherwise the wind's rule, unchanged: the fleet holding the weather gauge stands upwind, decided from the day's two lon/lat points.
+- btSetDay places the other fleet at the day's range (`rng`) along that bearing. On a day without `eb` the arithmetic is the old expression, so no other day moves.
+- `lonLatUpwind(d)`, which decides the gauge chip, reads the gauge off `eb` where the day has one: the second fleet holds the gauge when `eb` lies within 90° of the wind's direction.
+- btDayHd's rule 2 (an engaged day of a faced battle with no `hd` faces the other fleet) now calls btEnemyBrg.
+- The globe's campaign board (app.js) computes its own gauge from its 3D vectors. On a day with `eb` it now calls SHIPS_BT.lonLatUpwind, so the board and the Action give the same fleet.
+
+**THE RECORD** (`web/data/battles.json`, Lepanto day 9, "7 October, late afternoon — the south"):
+- `eb` 120. The ebProvenance says it is inferred from the day's narrative: Uluç Ali drew Doria south to seaward, then turned his squadron back north-west through the gap onto the galleys at the right of the centre. That puts the squadron south-east of the join, downwind of the League. No source gives a compass bearing.
+- The day's enemy position moved from 21.22 E, 38.18 N (south-west of the League's, bearing 218°) to 21.2677 E, 38.1874 N, 2.8 km from the League's position on bearing 120°. The board's Ottoman token now stands on the same side as the Action's squadron. The point is on water (the audit's station-on-land rule passes).
+- `hd` 120 is unchanged. It now carries `hdTo: "e"` and an `hdProvenance` saying it is inferred from the same narrative.
+- Fetch and depth are measured at the League's position, which did not move, so seaShore's checksum is unchanged.
+
+**AUDIT** (headed Metal on :8149, `a1.out`). The clean run reports only the two problems every Action-view run reports. Two new rules:
+- **A-ENEMYAFT.** On an engaged day of a faced battle, the other fleet (btEnemyBrg) must stand within 90° of the fleet's heading (btDayHd), forward of its beam.
+- **A-EBPOINT.** A day with `eb` must have `ebProvenance`, and its enemy position (elon, elat) must lie within 45° of `eb`, so the board and the Action draw the enemy on the same side.
+- **Planted** (one run): day 9's `eb` removed and its enemy position put back at 21.22, 38.18; day 6 given `eb` 300. A-ENEMYAFT convicts day 9 (−150°) and day 6 (140°), A-EBPOINT convicts day 6 (−147°), and A-HDTO convicts day 9 (−98°).
+- Measured over every engaged day of the three faced battles before the change: Lepanto day 9 was the only day with the other fleet abaft the beam. The next largest are Salamis afternoon (50°) and Lepanto early afternoon (45°, the north flank wheeling, recorded).
+
+**WITNESSED** (HEAD on :8150 before, this round on :8149 after; `l9a-ba.jpg`, `l9b-ba.jpg` in build/staging/r432, after on top):
+- l9a, from 2.4 km over the League's join looking north-north-east. Before, the Ottoman crescent stood in a line north-west of the League's two rows, behind them. After, it stands south-east of them, its front across the bearing, and the chip reads "Holy League holds the weather gauge".
+- l9b, the default camera, astern of the League. Before, the frame showed only the League's two rows and the galleasses; the crescent was behind the camera. After, the crescent stands across the League's front 600 m ahead.
+
+**RULE 0** (`after/l9b.png`, the full frame). It reads as a rendered world, not a chart. Three facts a viewer can read off it:
+1. The League's galleys stand in two rows with their lateen yards up and sails furled, under oars.
+2. A single long line of Ottoman galleys stands across their front, 600 m off, between them and the far shore.
+3. The wind is from the west at force 3: small whitecaps, and the sun is 12° up in the west-south-west behind the camera.
+
+**RATCHET RECEIPT (r432)** — written after the check; see the commit that follows.
+
+**FOR r433:**
+1. r431's item 2, now that the structure exists: at Salamis the Persian fleet is still placed by the wind (160° at mid-morning, 165° in the afternoon). Herodotus 8.85 puts the Phoenicians on the wing toward Eleusis and the Ionians toward the Piraeus, two lines along the strait. Decide from the text whether mid-morning and the afternoon get an `eb`; in the afternoon the Persians are running for Phalerum, which is 115° (the day's `hd`), 50° off where they are drawn.
+2. r430's item 2: at Myeongnyang on 25 October, the two ships at the line's north end stand half a station apart.
+3. r429's items 2 and 3: Lepanto's faced crescent, foam lines and the fireships' smoke, and which readers take depth from the shore patches.

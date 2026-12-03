@@ -3942,7 +3942,9 @@ function stepCampaign(dt) {
      named from the battle's own fleet records */
   const toWind = bearingVec(a.lon, a.lat, wdir);
   const sep = lonLatToVec(a.elon, a.elat, 1).sub(lonLatToVec(a.lon, a.lat, 1));
-  const gf = (S.camp.fleets || [])[sep.dot(toWind) > 0 ? 1 : 0];
+  /* r432: a day that records the bearing to the other fleet (eb) reads the gauge off that bearing, through the Action's own function */
+  const up = isFinite(a.eb) && window.SHIPS_BT ? window.SHIPS_BT.lonLatUpwind(a) > 0 : sep.dot(toWind) > 0;
+  const gf = (S.camp.fleets || [])[up ? 1 : 0];
   gauge.textContent = gf ? gf.name + ' holds the weather gauge' : '';
   gauge.className = 'gauge ' + ((gf && gf.chip) || '');
 }

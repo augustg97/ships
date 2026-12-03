@@ -201,14 +201,28 @@ function btDayHd(spec, i) {
   const C = spec.campaign || [], d = C[i];
   if (!d) return 90;
   if (isFinite(d.hd)) return d.hd;
-  if (d.a && (spec.fleets || []).some(F => F.face)) return ((d.w + (lonLatUpwind(d) > 0 ? 0 : 180)) % 360 + 360) % 360;
+  if (d.a && (spec.fleets || []).some(F => F.face)) return btEnemyBrg(d);
   if (C.length < 2) return 90;
   const j = Math.min(i, C.length - 2), p = C[j], n = C[j + 1];
   const mLat = 111132, mLon = 111320 * Math.cos(p.lat * Math.PI / 180);
   return Math.atan2((n.lon - p.lon) * mLon, (n.lat - p.lat) * mLat) * 180 / Math.PI;
 }
 
+/* ── r432: WHERE THE OTHER FLEET STANDS, ONE FUNCTION FOR THE ACTION, THE CHIP, THE BOARD AND THE AUDIT ──────────────────────────
+   The compass bearing from the first fleet to the second. A bearing the record gives (`eb`, with its `ebProvenance`); otherwise
+   the wind's: the fleet that holds the weather gauge stands upwind, and which fleet that is comes from the day's two lon/lat points.
+   Until r432 the wind was the only rule. On Lepanto's late afternoon the enemy point lay south-west of the League's, upwind of the
+   westerly, so the Ottoman crescent stood 600 m west of the League, astern of a line facing 120 degrees, and the chip gave the
+   Ottomans the weather gauge on the afternoon the record has the westerly at the League's backs. */
+function btEnemyBrg(d) {
+  if (isFinite(d.eb)) return ((d.eb % 360) + 360) % 360;
+  return ((d.w + (lonLatUpwind(d) > 0 ? 0 : 180)) % 360 + 360) % 360;
+}
+
+/* +1 when the second fleet stands upwind of the first. On a day with a recorded bearing (`eb`) it is read off that bearing, so the
+   gauge chip and the placement cannot disagree. */
 function lonLatUpwind(d) {
+  if (isFinite(d.eb)) return Math.cos((d.eb - d.w) * Math.PI / 180) > 0 ? 1 : -1;
   const toWind = d.w * Math.PI / 180;
   const dx = (d.elon - d.lon) * Math.cos(d.lat * Math.PI / 180), dz = d.elat - d.lat;
   return (dx * Math.sin(toWind) + dz * Math.cos(toWind)) > 0 ? 1 : -1;
@@ -428,12 +442,17 @@ function btSetDay() {
      the same geometry the campaign bar reports. So the two views cannot disagree about who had
      the wind, and the shrinking range from 900 m in the Channel to 110 m at Gravelines is the
      tactical argument of the whole campaign, visible as distance.
+     r432: UNLESS THE RECORD GIVES THE BEARING (`eb`, btEnemyBrg). Galleys fought under oars, and the wind does not say where the enemy stood: Lepanto's corsair
+     squadron came back on the League's join from seaward, downwind, and the wind's rule stood it astern of the League.
 
      ⚠ NOT from the lon/lat offsets. Those are drawn for legibility at ocean scale and would put
      the enemy 33 km away — over the horizon, in a view whose entire purpose is true scale. */
   const toWind = (d.w) * Math.PI / 180;               // bearing the wind comes FROM
   const engSep = lonLatUpwind(d);
-  BT.sep = { x: -Math.sin(toWind) * d.rng * engSep, z: Math.cos(toWind) * d.rng * engSep };
+  /* r432: or along the bearing the record gives (btEnemyBrg). x is west-positive: the compass bearing e is (-sin e, cos e). */
+  const ebR = btEnemyBrg(d) * Math.PI / 180;
+  BT.sep = isFinite(d.eb) ? { x: -Math.sin(ebR) * d.rng, z: Math.cos(ebR) * d.rng }
+                          : { x: -Math.sin(toWind) * d.rng * engSep, z: Math.cos(toWind) * d.rng * engSep };
   /* the day's geographic anchor: fleet 0's position, the origin of the local frame. The
      shore mesh and the grounding rule both derive lon/lat from local metres through this. */
   BT.dayLonR = d.lon * Math.PI / 180; BT.dayLatR = d.lat * Math.PI / 180;
@@ -1454,4 +1473,4 @@ function btStepSmoke(dt, windTo) {
 }
 
 addEventListener('resize', btResize);
-window.SHIPS_BT = { btDayHd, lonLatUpwind, btKnHere, btGaugeWay, btStreamRecordAt, btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };
+window.SHIPS_BT = { btDayHd, btEnemyBrg, lonLatUpwind, btKnHere, btGaugeWay, btStreamRecordAt, btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };

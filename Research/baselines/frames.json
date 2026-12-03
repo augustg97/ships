@@ -323,6 +323,11 @@
    "note": "Lepanto, early afternoon 7 October 1571 — the north flank: Barbarigo's wing and Scirocco's locked at 200 m under the Scropha rise, the delta spit at the waterline. Watches the lepanto.png shore render, the grounding rule, the third-fleet (side:0) staging and the authored day heading (hd)."
   },
   {
+   "name": "action-lepanto-south",
+   "path": "/?frozen=1#v=action&bt=lepanto&day=9",
+   "note": "Lepanto, late afternoon 7 October 1571 — the south, from astern of the League's two rows: Uluç Ali's squadron stands 600 m ahead on the recorded enemy bearing (eb 120, r432), and the chip gives the League the weather gauge. Until r432 the wind's rule put the squadron astern of the League, out of this frame. Watches btEnemyBrg and the gauge chip."
+  },
+  {
    "name": "action-myeongnyang",
    "path": "/?frozen=1#v=action&bt=myeongnyang&day=3&cb=45&cd=1100&ch=13",
    "note": "Myeongnyang mid-morning, 26 October 1597 — the anchored Korean line across the basin north of the neck, Kurushima's sekibune vanguard strung from 350 m off it back into the neck (r424), the strait winding SE between the Jindo and Haenam banks. Watches the r158 stream mechanism (tide on the wind line, 'the tide runs with the Japanese vanguard' as the gauge), the anc anchored-fleet rule, the myeongnyang.png DEM render and the mudflat shore palette."

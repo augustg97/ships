@@ -15027,9 +15027,32 @@
         else { const j = Math.min(i, C.length - 2), p = C[j], n = C[j + 1];
           h = Math.atan2((n.lon - p.lon) * 111320 * Math.cos(p.lat * Math.PI / 180), (n.lat - p.lat) * 111132) * 180 / Math.PI; }
         const tw = d.w * Math.PI / 180, ex = (d.elon - d.lon) * Math.cos(d.lat * Math.PI / 180), ez = d.elat - d.lat;
-        const eb = d.w + ((ex * Math.sin(tw) + ez * Math.cos(tw)) > 0 ? 0 : 180), off = ((h - eb) % 360 + 540) % 360 - 180;
+        const eb = SHIPS_BT.btEnemyBrg ? SHIPS_BT.btEnemyBrg(d) : d.w + ((ex * Math.sin(tw) + ez * Math.cos(tw)) > 0 ? 0 : 180), off = ((h - eb) % 360 + 540) % 360 - 180;
         if (Math.abs(off) > 20) say(bid, 'A-DAYFACE an engaged fleet not facing the fleet it fights',
           `${d.d}: heading ${h.toFixed(0)}, the other fleet stands at ${((eb % 360) + 360) % 360} (${off.toFixed(0)} degrees off), no hd`);
+      });
+      /* r432 A-ENEMYAFT: on an engaged day of a faced battle the other fleet must stand forward of the fleet's beam, within 90 degrees of
+         its heading. The heading is the app's (btDayHd) and the other fleet's bearing the app's (btEnemyBrg: a recorded `eb`, else the
+         wind's rule). Until r432 Lepanto's late afternoon faced 120 degrees with the Ottoman squadron placed at 270, 150 degrees off,
+         astern of the League: the wind's rule put it upwind because the day's enemy position lay south-west of the League's. */
+      if ((b.fleets || []).some(F => F.face)) (b.campaign || []).forEach((d, i) => {
+        if (!d.a || !SHIPS_BT.btDayHd) return;
+        const h = SHIPS_BT.btDayHd(b, i), tw = d.w * Math.PI / 180, ex = (d.elon - d.lon) * Math.cos(d.lat * Math.PI / 180), ez = d.elat - d.lat;
+        const e = SHIPS_BT.btEnemyBrg ? SHIPS_BT.btEnemyBrg(d) : d.w + ((ex * Math.sin(tw) + ez * Math.cos(tw)) > 0 ? 0 : 180);
+        const off = ((h - e) % 360 + 540) % 360 - 180;
+        if (Math.abs(off) > 90) say(bid, 'A-ENEMYAFT an engaged fleet with the enemy abaft its beam',
+          `${d.d}: heading ${h.toFixed(0)}, the other fleet stands at ${((e % 360) + 360) % 360 | 0} (${off.toFixed(0)} degrees off)`);
+      });
+      /* r432 A-EBPOINT: a recorded bearing to the other fleet (`eb`) places it in the Action; the day's enemy position (elon, elat)
+         places its token on the board. The two must agree within 45 degrees, or the board and the Action draw the enemy on different
+         sides. And `eb` needs its `ebProvenance`. */
+      (b.campaign || []).forEach(d => {
+        if (d.eb == null) return;
+        if (!isFinite(d.eb) || !d.ebProvenance) { say(bid, 'A-EBPOINT a recorded enemy bearing without its source', `${d.d}: eb ${d.eb}, ebProvenance ${!!d.ebProvenance}`); return; }
+        const t = Math.atan2((d.elon - d.lon) * 111320 * Math.cos(d.lat * Math.PI / 180), (d.elat - d.lat) * 111132) * 180 / Math.PI;
+        const off = ((d.eb - t) % 360 + 540) % 360 - 180;
+        if (Math.abs(off) > 45) say(bid, 'A-EBPOINT a recorded enemy bearing the board does not draw',
+          `${d.d}: eb ${d.eb}, the bearing to the day's enemy position is ${((t % 360) + 360) % 360 | 0} (${off.toFixed(0)} off)`);
       });
       if (typeof b.powder !== 'boolean')
         say(bid, 'a campaign without an armament record',
