@@ -15571,6 +15571,34 @@
                 if (bad.length) say(bid, 'A-FOOT a ship\'s oars, sides or drawn ends over land', `${day.d}: ${bad.length} of ${read}; ${bad.slice(0, 4).join('; ')}`);
                 window.__FOOT = { day: day.d, read, oared, bad: bad.length };
               }
+              /* r443 A-CEILING: the ceiling the placement clears open water on is a ceiling. btAfloat and btSwingClear pass a berth without
+                 reading it where btAreaTop, the highest node of the raster's pyramid over the box that holds all of her (or all of her swing),
+                 lies under her test; a ceiling that falls under the ground anywhere in its box passes a berth the full reads would refuse, and
+                 nothing on the screen would say so. For every ship the audit reads the ground every 2 m over the box of her swing (anchored)
+                 or of her footprint, and convicts any reading above btAreaTop over that box. Then it tries her test at 24 berths round her,
+                 8 bearings at 30, 90 and 200 m, with the ceiling and without it (BT.areaOld), and convicts any berth the two answer differently. */
+              if (B.spec && B.spec.id === b.id && B.ships && B.ships.length && B.shoreGrid && SHIPS_BT.btAreaTop && !B.areaOld) {
+                const X = SHIPS_BT, bad = []; let read = 0, pts = 0, tried = 0;
+                B.ships.forEach((s, i) => {
+                  read++;
+                  const d = s.lh !== undefined ? s.lh : s.hd, { A, B: Bw } = X.btReach(s);
+                  let x0, z0, x1, z1;
+                  if (X.btAnchored(s)) { const [ax, az, r] = X.btAnchorOf(s, s.tx, s.tz, d), q = r + Math.hypot(A, Bw); x0 = ax - q; z0 = az - q; x1 = ax + q; z1 = az + q; }
+                  else { const sa = Math.abs(Math.sin(d)), ca = Math.abs(Math.cos(d)), hx = sa * A + ca * Bw, hz = ca * A + sa * Bw; x0 = s.tx - hx; z0 = s.tz - hz; x1 = s.tx + hx; z1 = s.tz + hz; }
+                  const top = X.btAreaTop(x0, z0, x1, z1); let worst = -1e9, wx = 0, wz = 0;
+                  const nx = Math.ceil((x1 - x0) / 2), nz = Math.ceil((z1 - z0) / 2);
+                  for (let a = 0; a <= nx; a++) for (let c = 0; c <= nz; c++) { const x = x0 + (x1 - x0) * a / nx, z = z0 + (z1 - z0) * c / nz, e = X.btElevLocal(x, z); pts++;
+                    if (e > worst) { worst = e; wx = x; wz = z; } }
+                  if (worst > top + 1e-6) bad.push(`ship ${i}: ground ${worst.toFixed(2)} m at (${wx.toFixed(0)}, ${wz.toFixed(0)}) over the ceiling ${top.toFixed(2)} m`);
+                  for (const rr of [30, 90, 200]) for (let k = 0; k < 8; k++) { const x = s.tx + rr * Math.cos(k * Math.PI / 4), z = s.tz + rr * Math.sin(k * Math.PI / 4);
+                    const ask = () => X.btAfloat(s, x, z, d) && (!X.btAnchored(s) || X.btSwingClear(s, x, z, d));
+                    B.areaOld = true; const was = ask(); B.areaOld = false; const now = ask(); tried++;
+                    if (was !== now) bad.push(`ship ${i}: berth ${rr} m at ${k * 45} degrees ${was ? 'clear' : 'refused'} on the full reads, ${now ? 'clear' : 'refused'} on the ceiling`); }
+                });
+                const day = b.campaign[B.day];
+                if (bad.length) say(bid, 'A-CEILING a ground ceiling under the ground it bounds', `${day.d}: ${bad.length} problems over ${read} ships; ${bad.slice(0, 4).join('; ')}`);
+                window.__CEILING = { day: day.d, read, pts, tried, bad: bad.length };
+              }
               /* r438 A-KEEL: she floats in her own draught. btAfloat held every ship's centre in 2 m and the rest of her in half a metre, so on
                  8 August eight Armada ships off Gravelines lay with their keels 0.5-3.1 m into the banks. The audit reads the ground under
                  every metre of her built bottom (s.sole, the body parts' lowest point under the load waterline, measured in the weld pass), on

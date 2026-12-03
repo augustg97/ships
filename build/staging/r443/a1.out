@@ -1,0 +1,27 @@
+== v=action&bt=myeongnyang&day=3 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "Mid-morning", "read": 44, "pts": 81598, "tried": 1056, "bad": 0}, {"day": "Mid-morning", "read": 44, "oared": 44, "bad": 0}, {"day": "Mid-morning", "read": 1, "bad": 0}]
+== v=action&bt=myeongnyang&day=4 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "Toward noon", "read": 44, "pts": 81598, "tried": 1056, "bad": 0}, {"day": "Toward noon", "read": 44, "oared": 44, "bad": 0}, {"day": "Toward noon", "read": 2, "bad": 0}]
+== v=action&bt=armada&day=7 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "6 Aug", "read": 40, "pts": 662580, "tried": 960, "bad": 0}, {"day": "6 Aug", "read": 40, "oared": 1, "bad": 0}, {"day": "6 Aug", "read": 0, "bad": 0}]
+== v=action&bt=lepanto&day=6 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "7 October, noon", "read": 58, "pts": 31920, "tried": 1392, "bad": 0}, {"day": "7 October, noon", "read": 58, "oared": 58, "bad": 0}, {"day": "7 October, noon", "read": 2, "bad": 0}]
+== v=action&bt=salamis&day=4 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "Dawn", "read": 56, "pts": 16800, "tried": 1344, "bad": 0}, {"day": "Dawn", "read": 56, "oared": 56, "bad": 0}, {"day": "Dawn", "read": 0, "bad": 0}]
+   planted: pyramid built 1 m under the grid
+== v=action&bt=myeongnyang&day=3 | () => { const X = SHIPS_BT, B = X.BT; B.pyrG = X.btPyr(Float | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "Mid-morning", "read": 44, "pts": 81598, "tried": 1056, "bad": 0}, {"day": "Mid-morning", "read": 44, "oared": 44, "bad": 0}, {"day": "Mid-morning", "read": 1, "bad": 0}]
+== v=ship | clean | 0 problems
+   RANKS [null, null, null]

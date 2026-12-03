@@ -658,7 +658,12 @@ function btPlace(snap) {
        ship under way lies on the fleet's heading wherever she stands. */
     const anc = btAnchored(s), liesAt = (x, z) => anc ? btRides(btStreamHere(x, z)) : btLies(s, h + s.face);
     let lies = liesAt(s.tx, s.tz);
-    const berth = (x, z, L) => btAfloat(s, x, z, L) && (!anc || BT.swingOld || (BT.clearOld ? btSwing(s, x, z, L) <= 0 : btSwingClear(s, x, z, L)));   // r439: and room to swing
+    const berth = (x, z, L) => !anc || BT.swingOld || BT.clearOld || BT.orderOld
+      ? btAfloat(s, x, z, L) && (!anc || BT.swingOld || (BT.clearOld ? btSwing(s, x, z, L) <= 0 : btSwingClear(s, x, z, L)))   // r439: and room to swing
+      /* r443: the same test, cheapest read first. Near a point most berths that pass btAfloat fail the swing on its first read, so her
+         centre, then the ceiling over her whole swing, then that first read, and only then the forty points afloat. BT.orderOld */
+      : btElevLocal(x, z) + (s.sole && !BT.soleOld ? s.soleMid : 2) <= 0 && ((!BT.areaOld && btSwingArea(s, x, z, L))
+        || (!btSwingRefused(s, x, z, L) && btAfloat(s, x, z, L) && btSwingRest(s, x, z, L)));
     s.shore = null;                                   // r434: the move the shore made, read by the audit (A-SHORESTEP)
     s.st = [s.tx, s.tz];                              // r434: her station, before the shore and the other hulls move her
     if (BT.shoreGrid && !berth(s.tx, s.tz, lies)) {
@@ -937,9 +942,79 @@ function btAground(s, x, z, d) {
   const t = Math.max(btKeelTop(s, x, z, d), btHullTop(s, x, z, d, 4) + .5, btOarTop(s, x, z, d, 4) + .5);
   return t > 0 ? t : Math.max(t, btHullTop(s, x, z, d) + .5, btOarTop(s, x, z, d) + .5);
 }
+/* ── r443: A BERTH IN OPEN WATER IS CLEARED ON ONE CEILING ─────────────────────────────────────────────────────────────────
+   btAfloat read forty to eighty points under a ship that lies a kilometre from any ground, and btSwingClear read them again on each of
+   23 headings round her anchor: three quarters of a day change at Myeongnyang on 26 October went on btAfloat alone. The ground in a cell
+   of the raster is never higher than the cell's highest node (r442), so the highest node in the grid box that holds all of her, her hull,
+   blades, drawn ends and keel, is a ceiling on every point either test reads. Where that ceiling lies under her own test (half a metre for
+   her lines, her depth for her keel, whichever is deeper) every read would pass, and the berth is clear on four corner conversions and a
+   few reads. `btPyr` keeps the patch's nodes as a pyramid of block maxima (each level the maxima of 2 x 2 blocks of the one below), built
+   once per patch, and a box is read at the finest level where it spans at most four blocks a side. The tide comes off intertidal nodes
+   only (BTSHORE's rule), so at a rising tide the bare nodes are the ceiling and at a falling one the tide adds at most |tide| times the
+   box's highest mark. The answer is the full test's, to the bit; the ceiling only spares the reads. BT.areaOld turns it off. */
+function btPyr(G, W, H) {
+  const L = [{ a: G, w: W, h: H }];
+  for (;;) { const p = L[L.length - 1]; if (p.w <= 4 && p.h <= 4) return L;
+    const w = (p.w + 1) >> 1, h = (p.h + 1) >> 1, a = new Float32Array(w * h);
+    for (let j = 0; j < h; j++) { const j0 = 2 * j, j1 = Math.min(p.h - 1, j0 + 1);
+      for (let i = 0; i < w; i++) { const i0 = 2 * i, i1 = Math.min(p.w - 1, i0 + 1);
+        a[j * w + i] = Math.max(p.a[j0 * p.w + i0], p.a[j0 * p.w + i1], p.a[j1 * p.w + i0], p.a[j1 * p.w + i1]); } }
+    L.push({ a, w, h }); }
+}
+/* the highest node in nodes [i0, i1] x [j0, j1] of the grid, or above it by at most the coarse level's blocks */
+function btPyrMax(L, i0, j0, i1, j1) {
+  let k = 0; while (k < L.length - 1 && ((i1 >> k) - (i0 >> k) > 3 || (j1 >> k) - (j0 >> k) > 3)) k++;
+  const P = L[k]; let t = -1e9;
+  for (let j = j0 >> k; j <= Math.min(P.h - 1, j1 >> k); j++) for (let i = i0 >> k; i <= Math.min(P.w - 1, i1 >> k); i++) t = Math.max(t, P.a[j * P.w + i]);
+  return t;
+}
+/* the nodes btGridAt can read for any point with lon in [o0, o1] and lat in [l0, l1], as [i0, j0, i1, j1] */
+function btNodeBox(W, H, B, o0, l0, o1, l1) {
+  const cx = lon => Math.min(W - 1.001, Math.max(0, (lon - B.lon0) / (B.lon1 - B.lon0) * W - 0.5)),
+        cy = lat => Math.min(H - 1.001, Math.max(0, (1 - (lat - B.lat0) / (B.lat1 - B.lat0)) * H - 0.5));
+  return [Math.floor(cx(o0)), Math.floor(cy(l1)), Math.floor(cx(o1)) + 1, Math.floor(cy(l0)) + 1];
+}
+/* a ceiling on btElevLocal over the LOCAL box [x0, x1] x [z0, z1] */
+function btAreaTop(x0, z0, x1, z1) {
+  if (!BT.shoreGrid) return -30;
+  const S = BT.shoreB, E = BT.wideGrid ? BT.wideB : null, R = 6371000.0, D = 180 / Math.PI, e = 1e-9;
+  if (BT.pyrFor !== BT.shoreGrid) { BT.pyrFor = BT.shoreGrid; BT.pyrG = btPyr(BT.shoreGrid, BT.shoreW, BT.shoreH);
+    BT.pyrT = BT.tideGrid ? btPyr(BT.tideGrid, BT.shoreW, BT.shoreH) : null; BT.pyrW = BT.wideGrid ? btPyr(BT.wideGrid, BT.wideW, BT.wideH) : null; }
+  let o0 = 1e9, o1 = -1e9; const l0 = (BT.dayLatR + z0 / R) * D - e, l1 = (BT.dayLatR + z1 / R) * D + e;
+  for (const z of [z0, z1]) { const la = BT.dayLatR + z / R;   // btElevLocal's own conversion; lon is monotone in x and in cos(lat)
+    for (const x of [x0, x1]) { const lo = (BT.dayLonR - x / (R * Math.max(0.05, Math.cos(la)))) * D; o0 = Math.min(o0, lo); o1 = Math.max(o1, lo); } }
+  o0 -= e; o1 += e;
+  const inBox = B => o0 > B.lon0 && o1 < B.lon1 && l0 > B.lat0 && l1 < B.lat1, hits = B => o1 > B.lon0 && o0 < B.lon1 && l1 > B.lat0 && l0 < B.lat1;
+  let t = -1e9;
+  if (hits(S)) { const [i0, j0, i1, j1] = btNodeBox(BT.shoreW, BT.shoreH, S, o0, l0, o1, l1);
+    t = btPyrMax(BT.pyrG, i0, j0, i1, j1);
+    if (BT.tide < 0 && BT.pyrT) t -= BT.tide * btPyrMax(BT.pyrT, i0, j0, i1, j1); }
+  let m = 1e9;   // how far inside the patch the box lies, at its nearest corner: btShoreElev's blend runs over the first 1500 m
+  if (inBox(S)) for (const lo of [o0, o1]) for (const la of [l0, l1])
+    m = Math.min(m, Math.min(lo - S.lon0, S.lon1 - lo) * 111195 * Math.cos(la / D), Math.min(la - S.lat0, S.lat1 - la) * 111195);
+  if (!inBox(S) || (E && m < 1500)) {
+    if (E && hits(E)) { const [i0, j0, i1, j1] = btNodeBox(BT.wideW, BT.wideH, E, o0, l0, o1, l1); t = Math.max(t, btPyrMax(BT.pyrW, i0, j0, i1, j1)); }
+    if (!E ? !inBox(S) : !inBox(E)) t = Math.max(t, -30); }
+  return t - (BT.ceilLow || 0);   // ceilLow: the audit's planted fault, a ceiling that many metres under the ground; 0 in the app
+}
+/* her reach from her centre along her length and across it, every point the afloat test reads included; and the depth her test asks */
+function btReach(s) {
+  if (s.reach) return s.reach;
+  let A = s.loa / 2, B = s.beam / 2, need = Math.max(.5, s.soleMid || 2, s.sole ? 0 : 2);
+  for (const u of s.ends || []) A = Math.max(A, Math.abs(u));
+  if (s.oarU) { A = Math.max(A, Math.abs(s.oarU[0]), Math.abs(s.oarU[1])); B = Math.max(B, s.room / 2); }
+  for (const [u, h] of s.sole || []) { A = Math.max(A, Math.abs(u)); need = Math.max(need, h); }
+  return s.reach = { A, B, need };
+}
+/* true where the ceiling over all of her clears her test: btAfloat would read every point and pass */
+function btClearAt(s, x, z, d) {
+  const { A, B, need } = btReach(s), sa = Math.abs(Math.sin(d)), ca = Math.abs(Math.cos(d)), hx = sa * A + ca * B, hz = ca * A + sa * B;
+  return btAreaTop(x - hx, z - hz, x + hx, z + hz) + (BT.soleOld ? Math.max(need, 2) : need) <= 0;   // BT.soleOld reads every keel point 2 m down
+}
 /* the centre first: most berths a search tries fail there, and it costs one read where the whole test costs forty */
 function btAfloat(s, x, z, d) {
   if (btElevLocal(x, z) + (s.sole && !BT.soleOld ? s.soleMid : 2) > 0) return false;
+  if (!BT.areaOld && btClearAt(s, x, z, d)) return true;   // r443
   return btHullTop(s, x, z, d, 4) <= -.5 && btOarTop(s, x, z, d, 4) <= -.5 && btKeelTop(s, x, z, d) <= 0 && btHullTop(s, x, z, d) <= -.5 && btOarTop(s, x, z, d) <= -.5;
 }
 
@@ -983,12 +1058,28 @@ function btSwing(s, x, z, d) {
    26 October, 16,550 berths fail on the first read, and every one of the 2,850 that passed it and failed the full test failed on
    her keel. The audit keeps btSwing. */
 function btSwingClear(s, x, z, d) {
-  if (s.sole && !BT.soleOld) {
-    if (s.soleK === undefined) { let b = s.sole.length - 1;
-      for (let i = 0; i < s.sole.length; i += 2) if (Math.abs(s.sole[i][0]) < Math.abs(s.sole[b][0])) b = i; s.soleK = b; }
-    const [u, hh] = s.sole[s.soleK], [ax, az, r] = btAnchorOf(s, x, z, d);
-    for (let k = 1; k < 24; k++) { const h = d + k * Math.PI / 12, cx = ax + Math.sin(h) * r, cz = az - Math.cos(h) * r;
-      if (btElevLocal(cx - Math.sin(h) * u, cz + Math.cos(h) * u) + hh > 0) return false; }
+  if (!BT.areaOld && btSwingArea(s, x, z, d)) return true;
+  return !btSwingRefused(s, x, z, d) && btSwingRest(s, x, z, d);
+}
+/* r443: her whole swing under one ceiling: the disc round her anchor that holds every point she reads on every heading. Her berth is on
+   the disc too (she lies at the cable's end now as on every heading), so a berth this clears is afloat as well */
+function btSwingArea(s, x, z, d) {
+  const [ax, az, r] = btAnchorOf(s, x, z, d), { A, B, need } = btReach(s), q = r + Math.hypot(A, B);
+  return btAreaTop(ax - q, az - q, ax + q, az + q) + (BT.soleOld ? Math.max(need, 2) : need) <= 0;
+}
+/* r441's first read: the keel point nearest her centre on every heading; true where one of them is on the ground */
+function btSwingRefused(s, x, z, d) {
+  if (!s.sole || BT.soleOld) return false;
+  if (s.soleK === undefined) { let b = s.sole.length - 1;
+    for (let i = 0; i < s.sole.length; i += 2) if (Math.abs(s.sole[i][0]) < Math.abs(s.sole[b][0])) b = i; s.soleK = b; }
+  const [u, hh] = s.sole[s.soleK], [ax, az, r] = btAnchorOf(s, x, z, d);
+  for (let k = 1; k < 24; k++) { const h = d + k * Math.PI / 12, cx = ax + Math.sin(h) * r, cz = az - Math.cos(h) * r;
+    if (btElevLocal(cx - Math.sin(h) * u, cz + Math.cos(h) * u) + hh > 0) return true; }
+  return false;
+}
+/* the rest: her whole keel on every heading, then the five stations of each line, then btSwing */
+function btSwingRest(s, x, z, d) {
+  if (s.sole && !BT.soleOld) { const [ax, az, r] = btAnchorOf(s, x, z, d);
     for (let k = 1; k < 24; k++) { const h = d + k * Math.PI / 12; if (btKeelTop(s, ax + Math.sin(h) * r, az - Math.cos(h) * r, h) > 0) return false; }
   }
   if (!BT.lineOld) { const [ax, az, r] = btAnchorOf(s, x, z, d);   // r442: and the five stations of each line on every heading, before the metre read on any
@@ -1727,4 +1818,4 @@ function btStepSmoke(dt, windTo) {
 }
 
 addEventListener('resize', btResize);
-window.SHIPS_BT = { btAfloat, btSwing, btSwingClear, btMoored, btSwingFoul, btOverCable, btAnchorOf, btScope, btHullTop, btOarTop, btKeelTop, btAground, btFoul, btLies, btAnchored, btDayHd, btEnemyBrg, btFaceOf, lonLatUpwind, btKnHere, btGaugeWay, btStreamRecordAt, btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };
+window.SHIPS_BT = { btAfloat, btSwing, btSwingClear, btAreaTop, btReach, btPyr, btSwingArea, btMoored, btSwingFoul, btOverCable, btAnchorOf, btScope, btHullTop, btOarTop, btKeelTop, btAground, btFoul, btLies, btAnchored, btDayHd, btEnemyBrg, btFaceOf, lonLatUpwind, btKnHere, btGaugeWay, btStreamRecordAt, btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };

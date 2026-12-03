@@ -1,0 +1,19 @@
+   planted: ceiling 1 m low
+== v=action&bt=myeongnyang&day=3 | () => { SHIPS_BT.BT.ceilLow = 1; return "ceiling 1 m low"; } | 3 problems
+    A-CEILING a ground ceiling under the ground it bounds | Mid-morning: 37 problems over 44 ships; ship 2: ground 1.01 m at (-272, 172) over the ceiling 0.14 m; ship 5: ground -8.01 m at (-155, -79) over the ceiling -9.01 m; ship 6: ground -8.01 m at (-118, -110) over the ceiling -9.01 m; ship 7: ground -8.01 m at (-64, -156) over the ceiling -9.01 m
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "Mid-morning", "read": 44, "pts": 81598, "tried": 1056, "bad": 37}, {"day": "Mid-morning", "read": 44, "oared": 44, "bad": 0}, {"day": "Mid-morning", "read": 1, "bad": 0}]
+   planted: ship 26 moved by hand 364 m: one side over ground 0.24 m above the water, centreline and the other side under -0.89 m
+== v=action&bt=armada&day=8 | () => { const X = SHIPS_BT, B = X.BT;
+  for (const s of B.sh | 5 problems
+    A-FOOT a ship's oars, sides or drawn ends over land | 7 Aug: 1 of 40; ship 26: hull -5 m fwd, port over ground 0.24 m above the water
+    A-KEEL a ship's keel in the ground | 7 Aug: 1 of 40; ship 26: keel 2.36 m into the ground at -6 m fwd, drawing 3.27 m
+    A-SWING a ship at anchor without room to swing | 7 Aug: 1 of 40; ship 26: keel 3.84 m into the ground swung 15 degrees round her anchor (37 m off)
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "7 Aug", "read": 40, "pts": 112144, "tried": 960, "bad": 0}, {"day": "7 Aug", "read": 40, "oared": 1, "bad": 1}, {"day": "7 Aug", "read": 1, "bad": 0}]
+== v=action&bt=armada&day=8 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "7 Aug", "read": 40, "pts": 114128, "tried": 960, "bad": 0}, {"day": "7 Aug", "read": 40, "oared": 1, "bad": 0}, {"day": "7 Aug", "read": 1, "bad": 0}]

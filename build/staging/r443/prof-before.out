@@ -1,0 +1,47 @@
+1940.7999997138977
+   712.8 ms  btShoreElev:1214
+   333.6 ms  btHullTop:910
+   263.5 ms  btLineBound:886
+   235.4 ms  btKeelTop:929
+   188.7 ms  btOarTop:920
+   119.1 ms  (program):0
+    79.8 ms  btSwingClear:985
+    22.2 ms  berth:661
+    18.0 ms  (garbage collector):0
+    11.6 ms  btStreamVel:1180
+    11.5 ms  btRides:844
+    11.4 ms  btFile:755
+     9.4 ms  btSwingFoul:1003
+     8.5 ms  btSetDay:375
+     7.0 ms  (anon):622
+     5.4 ms  btFoul:523
+     3.6 ms  btStrmLerp:1166
+     3.4 ms  btStreamField:1069
+     1.7 ms  btPlace:617
+     1.7 ms  (anon):723
+inclusive:
+  2061.4 ms  (root)
+  1909.5 ms  evaluate
+  1908.6 ms  btGoDay
+  1882.8 ms  btPlace
+  1812.8 ms  berth
+   971.8 ms  btSetDay
+   762.1 ms  btHullTop
+   712.8 ms  btShoreElev
+   453.1 ms  btOarTop
+   444.3 ms  btSwingClear
+   426.8 ms  btKeelTop
+   263.5 ms  btLineBound
+   119.1 ms  (program)
+    77.4 ms  clear
+    67.4 ms  btAground
+    67.4 ms  btSwing
+    31.1 ms  btAfloat
+    26.7 ms  liesAt
+    18.0 ms  (garbage collector)
+    16.0 ms  btStreamHere
+    15.6 ms  btSwingFoul
+    15.3 ms  swings
+    15.1 ms  btStreamVel
+    14.4 ms  wet
+    14.4 ms  next

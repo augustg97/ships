@@ -35034,3 +35034,55 @@ Live stamp **1796298960**, read at 04:13 on 3 December at https://augustg97.gith
 3. r440's items 3–9 stand: the English formation's own spacing at Calais, the fire line on 7 August, the patches' bathymetry, Salamis `eb`, the "3.8 m water" comment, Myeongnyang 25 October ships 18–20 and Gravelines ship 39.
 
 Live stamp **1796302256**, read at 05:08 on 3 December at https://augustg97.github.io/ships/index.html.
+
+## Round 443 — 2026-12-03 — A day change at Myeongnyang on 26 October now takes 58–62 ms where it took 182–195 ms, and on every one of the 42 battle days every ship stands where she stood, to the bit. Off Calais on 8 August a day change takes 28 ms where it took 83 ms, and at Lepanto and Salamis 1–5 ms where it took 5–17 ms. A ship in open water is now cleared on one ceiling over all of her (or all of her swing) where the placement read forty to eighty points under her, on each of 23 headings for a ship at anchor. The audit has a new rule, A-CEILING, which convicts a ceiling that lies under the ground it bounds, and A-FOOT's reading of a ship's sides now has a planted conviction.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r442's items 1 (speed) and 2 (a planted side over ground). It opened at 05:18 with 7.0 GB free and a load of 4.2.
+
+**MEASURED FIRST** (`build/staging/r443/profni.py`, a CDP profile with TurboFan inlining off so each function keeps its own time; `profni-before.out`). Ten day changes at Myeongnyang took 2,617 ms. btAfloat took 1,956 ms of that, and btSwingClear 557 ms. btLineTop's point reads were 1,635 ms. r442's line ceiling, btLineBound, was 553 ms. Most of the time went on berths that pass: every ship in open water was read in full at her own berth.
+
+**THE STRUCTURE** (`web/js/battle.js`).
+- `btPyr` keeps the patch's nodes as a pyramid of block maxima. Each level holds the maxima of 2 x 2 blocks of the level below. It is built once per patch, for the ground, the intertidal mark and the wide grid: about 1.4 million floats per grid at Myeongnyang. `btPyrMax` reads a box of nodes at the finest level where it spans at most four blocks a side.
+- `btAreaTop(x0, z0, x1, z1)` is a ceiling on btElevLocal over a box in local metres. It converts the box's corners exactly as btElevLocal converts a point, takes the nodes btGridAt can read for any point inside, and reads the pyramid. A falling tide adds |tide| times the box's highest intertidal mark; a rising one takes nothing off. Within 1500 m of the patch's edge, where btShoreElev blends in the wide grid, the wide grid's nodes are read too, and −30 wherever the box leaves the grids.
+- `btReach(s)` is how far the afloat test reads from her centre, along her length (hull, drawn ends, oar bank, keel) and across her (beam, blades), and the depth it asks: half a metre for her lines, her deepest keel point for her keel, 2 m without a measured keel or under `BT.soleOld`.
+- btAfloat, after her centre, clears a berth where the ceiling over the box that holds all of her lies under that depth. `btSwingArea` does the same over the disc round her anchor that holds her on every heading. Her berth is on that disc, so a berth it clears is afloat too.
+- btSwingClear is split into `btSwingArea`, `btSwingRefused` (r441's keel point nearest her centre on every heading) and `btSwingRest`. btPlace's `berth` for a ship at anchor now asks her centre, then the swing's ceiling, then the refusal, and only then btAfloat and the rest. The old order read the whole of btAfloat on berths near the point that the swing then refused on its first read. A conjunction with no side effects answers the same in any order.
+- `BT.areaOld` turns off the ceilings and `BT.orderOld` the order. `BT.ceilLow` takes metres off every ceiling; it is the audit's planted fault and 0 in the app.
+
+**RESULTS.**
+- `same.py`, all 42 days, every ship's tx, tz and heading against r442's `after5.json`: identical to the bit (`after2.json`), on web/ and on the minified docs/ (`docs.json`, served on :8152).
+- Same-page A/B of `BT.areaOld`/`BT.orderOld` (`ab.py`, best of three, twice each):
+
+| day | r442 | r443 |
+|---|---|---|
+| Myeongnyang 26 Oct, early | 31 ms | 12 ms |
+| Myeongnyang mid-morning | 195 ms | 58 ms |
+| Myeongnyang toward noon | 182 ms | 62 ms |
+| Calais 6 Aug | 42 ms | 2.3 ms |
+| Calais 7 Aug | 83 ms | 28 ms |
+| Armada day 10 | 17 ms | 15 ms |
+| Lepanto 7 Oct, noon | 16 ms | 4.3 ms |
+
+Myeongnyang mid-morning is now under r441's 114 ms, which item 1 asked for. Profile after (`profni-1.out`, taken before the reordering): btAfloat fell from 1,956 to 1,425 ms; the reordering then took day 3 from 145 to 58 ms.
+
+**AUDIT** (headed Metal; `a1.out`, `a2.out`).
+- **A-CEILING** (new, `Research/audit-hulls.js`). For every ship it reads the ground every 2 m over the box of her swing (anchored) or of her footprint, and convicts any reading above btAreaTop over that box. Then it tries her test at 24 berths round her (8 bearings at 30, 90 and 200 m) with the ceiling and without it, and convicts any berth the two answer differently.
+- Clean: Myeongnyang days 3 and 4, Calais 6 Aug, Lepanto noon, Salamis dawn and Calais 7 Aug report only the two problems every Action-view run reports. A-CEILING read 81,598 points and 1,056 berths at Myeongnyang and 662,580 points at Calais 6 Aug, with no conviction. The Shipwright reports 0 problems.
+- Planted `BT.ceilLow = 1` (Myeongnyang day 3): A-CEILING convicts 37 of 44 ships. A plant that swaps the pyramid before the audit does not survive the audit: it reloads the shore, and the pyramid is rebuilt for the new grid. That is why the plant is a flag read at query time.
+- **Item 2**, planted side (`plant_side.js`, Calais 7 Aug): a sailing ship is moved by hand to the nearest berth where one side alone stands over ground. Ship 26, moved 364 m: "A-FOOT … ship 26: hull −5 m fwd, port over ground 0.24 m above the water". A-KEEL and A-SWING convict her too.
+
+**RULE 0** (`after/action-myeongnyang.png`, the full frame). It reads as a rendered strait, not a chart. Three facts a viewer can read off it:
+1. Thirteen Korean ships lie in one line across the basin, from the left shore to near the right one.
+2. The Japanese fleet comes out of the neck in rows between green hills, some thirty ships.
+3. The sun stands ahead and lays a glare path down the strait toward the camera.
+
+**RATCHET RECEIPT (r443).** No ship moved on any day, so no frame can move. Two frames were captured as witnesses: action-myeongnyang 0.0022% and action-neck 0.0045%, the figures r442 measured. Both are under the gate. No frame was accepted. The full ratchet was not run.
+
+**Build:** first paint 8.60 of 8.6 MB, **1,874 bytes under** (5,403 at r442). The ceiling and the split cost about 3.5 KB.
+
+**FOR r444:**
+1. First paint is 1,874 bytes under. The next addition has to make room first.
+2. Speed, what remains at Myeongnyang mid-morning (58 ms): berths near the point that pass the swing's first read. btLineBound could read the pyramid instead of its own box loops.
+3. r440's items 3–9 stand: the English formation's own spacing at Calais, the fire line on 7 August, the patches' bathymetry, Salamis `eb`, the "3.8 m water" comment, Myeongnyang 25 October ships 18–20 and Gravelines ship 39.
+
+Live stamp **__STAMP__**, read at __TIME__ on 3 December at https://augustg97.github.io/ships/index.html.
