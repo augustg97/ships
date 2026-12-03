@@ -35428,4 +35428,4 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 3. Run `Research/day-reach.py` every round that moves a day's anchor. It reads battles.json alone and takes about 20 s.
 4. r452's items 2 (the Fleet lagoon) and 3 (r451's items 2 and 3) stand.
 
-**Build:** first paint 8.51 of 8.6 MB, 86,707 bytes under. Live stamp: see the line below.
+**Build:** first paint 8.51 of 8.6 MB, 86,707 bytes under. Live stamp **1796337907**, read at 15:09 on 3 December at https://augustg97.github.io/ships/index.html; the live battles.json carries `beachy.png`, `messina.png` and `corfu.png`.
