@@ -34991,4 +34991,4 @@ btGoDay on Metal, the mean of three (`allpos.py`, `pos-before.json`, `pos-after2
 3. A-FOOT, Myeongnyang days 3 and 4: Japanese ship 20's port blades stand over ground 0.13 m above the water, 2 m abaft her centre (open since r439).
 4. r440's items 3–9 stand: the English formation's own spacing at Calais, the fire line on 7 August, the patches' bathymetry, Salamis `eb`, the "3.8 m water" comment, Myeongnyang 25 Oct ships 18–20 and Gravelines ship 39, and first paint.
 
-Live stamp: __STAMP__
+Live stamp **1796298960**, read at 04:13 on 3 December at https://augustg97.github.io/ships/index.html.

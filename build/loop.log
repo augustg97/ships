@@ -75900,3 +75900,296 @@ Round 429 is done and live. Stamp **1796254950** was read on the site at 15:57, 
 /Users/augustgweon/Ships/build/loop-round.sh: line 85: 55609 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
 ───────────────────────────────────────────────────────────────────────────
 2026-12-02 16:08:11  round starting
+Round 430 is done and live: stamp **1796258809**, read at 16:49, Pages deploy succeeded, and the live battles.json carries the new headings. Your second list is still worked in full, so the round took r429's item 1: the four battle days whose position sat off the middle of their fleet's line.
+
+**Headings first.** A day with no recorded facing was drawn on the bearing to the next day's position. At Salamis those positions are 158–929 m apart, so moving one point a few tens of metres turned the next day's fleet with it. I tested a general fix: take the bearing to the first position at least 1 km on. It fails. The whole Salamis campaign lies within 2 km, so the rule turned the evening and the days after by about 170°, and it pointed Myeongnyang 25 October north-west. So I wrote the facings into the record instead. No source gives a compass facing for these days, and each one carries a note saying where its number comes from.
+- **Salamis days 0–4:** the Greek fleet faces the water the battle was fought in (the bearing to mid-morning's position). Days 0–2 and the dawn change by less than 3°. The night of the encirclement turns from 38° to 133°, so its line now runs across the strait and faces down the channel, like the days either side of it.
+- **Myeongnyang 25 October:** 140°, toward the neck, the facing the line has on 26 October.
+
+**Then the positions.** Salamis days 2, 3 and 4 moved 100, 150 and 182 m to the middle of their lines. Every day whose line is fitted to the shore, in all four battles, now stands within 18 m of its position. No other day's heading changed. Fetch and depth were re-measured on the three moved days.
+
+**Looked at.** I captured before and after frames from the same camera:
+- **The night:** the two rows of ships turned from lying along the channel to lying across it.
+- **The dawn:** the ships stand exactly where they stood; only the position under them and the water changed.
+- **25 October:** the line turned 4° and is now centred on its position. The two ships at its north end stand about half the usual spacing apart. I didn't look into why; it's queued.
+
+**Audit:** only the two problems every Action-view run reports. A new rule, A-DAYHEADING, flags a day with no recorded facing whose heading comes from a position less than 300 m away. I planted that fault and the rule caught it. Run against the old record, it flags days 0–2 and the old 182 m offset on the dawn.
+
+**Frames:** action-salamis and action-myeongnyang are pixel-identical. board-salamis moved 0.006% of its pixels, edges of the wind streaks, which is under the gate. I captured only these three frames, plus the before/after witness shots. battles.json was the only file the app reads that changed, and only the Action and the campaign board read it.
+
+**Not done:** Salamis days 5–8, including the action-salamis day, still take their heading from the next position 427–931 m away. Deciding their facing from Herodotus and Aeschylus is item 1 for r431, followed by the bunched ships on 25 October.
+2026-12-02 16:49:59  round finished; HEAD is d8af23f1 Round 430: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 62808 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-02 16:59:59  round starting
+Round 431 is finished and live. Stamp 1796262272 is on https://augustg97.github.io/ships/, and the live data and code carry the change. August's second list has been fully worked since r57, so the round took the previous round's next item: which way the Greek fleet faces on Salamis days 5–8.
+
+**The fault.** On days with no recorded facing, the fleet's heading was the bearing to the next day's position, which is where the story goes next rather than where the enemy is.
+- At mid-morning the Greek line stood 36° off the Persian line 130 m away.
+- In the afternoon it stood 84° off, and the two fleets were drawn interleaved in one lattice.
+- In the evening and the days after it faced 292°, up the strait and away from the Persian fleet at Phalerum.
+
+**The fix.**
+- **One heading function, `btDayHd` in `battle.js`, used by the app and the audit.** Its order: a recorded heading first; then, on a fighting day in a galley battle (one where a fleet is drawn turned to face the other), the bearing to the other fleet; then the old bearing to the next day. The Armada keeps its course, since it sailed up the Channel with the English astern.
+- **Mid-morning** now faces the Persians at 160°.
+- **Afternoon:** the new rule was tried first and rejected. At 165° the Persian rows ran back into the shore and piled up. Herodotus (8.91) has them fleeing toward Phalerum by then, so the day now faces that pursuit, at 115°.
+- **Evening and the days after** face Phalerum at 102° and 103°, from Herodotus 8.96 and 8.108.
+- **The days before the battle** now face the mid-morning position from their own positions: 131°, 132°, 137°, 143° and 160°. r430 had taken those bearings before moving three of the positions, so the dawn line faced 173° where the bearing is 160°.
+- **Positions and wave fetch.** Mid-morning moved 30 m and day 1 moved 20 m to the middles of their lines, and both days' fetch was re-measured. Every Salamis day now sits at the middle of its line.
+- **The disputed layout is recorded as a `contested` field.** Herodotus 8.85 implies two lines lying along the strait and facing across it. The app draws the other reading: a Persian column coming up the channel, with the Greek line across it.
+
+**Checks.**
+- **Two new audit rules.** A-DAYFACE convicts a fighting fleet that is not facing its enemy. A-HDTO convicts a facing recorded as a bearing that no longer matches it after a position moves. Each convicts its planted fault.
+- **The audit** shows only the two false problems every Action-view audit run reports.
+- **Before-and-after images** of days 5, 6 and 7 were looked at.
+- **Baselines.** `action-salamis` moved 22.6% (ships turned, and the water moved with the fetch change) and was accepted with a written reason. The capture of the old code matched the old baseline exactly. `board-salamis` moved 0.008%, under the threshold.
+- **Not re-captured:** the other Action frames. Their days carry recorded facings, or belong to the Armada.
+
+**Next round** (written in HANDOFF.md):
+1. Lepanto's late afternoon has a recorded facing 150° off where the Ottoman fleet is placed.
+2. The enemy fleet is always placed along the wind direction. At Salamis that contradicts Herodotus and pushed the Persians against a shore in the afternoon. Changing it is a structural decision, because the weather-gauge label uses the same geometry.
+3. At Myeongnyang on 25 October, the two ships at the north end of the line stand half the line's spacing apart.
+2026-12-02 17:47:18  round finished; HEAD is 74351acd Round 431: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 69802 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-02 17:57:18  round starting
+Round 432 is done and live. Stamp **1796264448** was read on the site at 18:29, and the live `battles.json` and `battle.js` both carry the change.
+
+**What was wrong.** At Lepanto in the late afternoon (day 9), the League line faced 120°, but the Ottoman squadron stood 600 m west of it, behind the line. The chip and the globe board also both said "Ottoman fleet holds the weather gauge", though the record has the westerly at the League's back from noon. The cause was the placement rule: the side holding the weather gauge is put upwind, and day 9's enemy point lay south-west of the League's, which counts as upwind of a westerly.
+
+**What changed:**
+- **One function for where the other fleet stands.** `btEnemyBrg` in `battle.js` uses a bearing from the record if the day has one (`eb`, with a source note `ebProvenance`), and otherwise the old wind rule. The Action, the gauge chip, the globe board's gauge and the audit all go through it. A day without `eb` runs exactly the old arithmetic, and the `action-lepanto` control frame came out pixel-identical.
+- **Lepanto day 9** now has `eb` 120, and its enemy point moved 2.8 km out from the League's position on that bearing. The day's facing (120°) now carries a source note too. Both notes say the bearing is my reading of the narrative (Uluç Ali turning back through the gap from seaward); no source gives a compass bearing.
+- **Two new audit rules.** `A-ENEMYAFT` flags a fleet in action whose enemy stands behind its beam. `A-EBPOINT` flags an `eb` with no source note, or one that is more than 45° off the board's enemy point. I tested them on deliberately broken data: both fired on every broken day. On the real data the audit shows only the two problems every Action-view run reports.
+- **New baseline `action-lepanto-south`.** Before, the default camera on day 9 showed only the League; the crescent was behind it. Now the crescent stands across the League's front 600 m ahead.
+
+**Not done:**
+- **The full frame ratchet was not run.** I captured only what the change could reach: the new frame, the `action-lepanto` control, and `board-salamis` at 0.008%, under the gate. The tool's own single-frame check timed out at its 150 s wait under load 12, so I captured the new frame with a 300 s wait instead. It matched the earlier capture pixel for pixel.
+- **The Myeongnyang 25 October spacing (next in the queue) is measured but not fixed.** The ship at the south-west end of the Korean line was moved 24.5 m off its station, which leaves it 26 m from its neighbour where the spacing is 66.7 m. I haven't found which rule moved it. The numbers and the next step are in the r433 list in HANDOFF.md.
+
+Also queued for r433: whether Salamis mid-morning and afternoon should get an `eb`. The Persians are still placed by the wind there, 50° off the record's direction in the afternoon.
+2026-12-02 18:30:56  round finished; HEAD is a9d8fffc Round 432: HANDOFF — r433 item 2 measured (Myeongnyang 25 Oct: the south-west end ship moved 24.5 m off its station, 26 m from its neighbour)
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 77241 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-02 18:40:57  round starting
+Round 433 is done and live (stamp 1796268313, checked on the live site at 19:28). August's second list was already finished, so I took item 1 from r432's queue: where the Persian fleet stands at Salamis.
+
+**Mid-morning.** The lines now follow Herodotus 8.85. He puts the Phoenician wing toward Eleusis (west) and the Ionian wing toward the Piraeus (east), so both lines ran west to east along the strait. The Persian line now stands on the Attic side, 130 m north of the Greek line, and the Greek line faces it at 5°. Until this round the Persians came up the channel as a column from the south-south-east, 160° from the Greek line.
+- The day carries a recorded bearing to the other fleet (`eb` 5) with its sources, and the existing "contested" note still gives both readings.
+- At the old position the Greek line's west end ran onto the headland at Ambelaki. I moved the day's position 147 m east, to the middle of its line.
+- The five days before the battle face that position, so they turned 4–9° with it. Day 1 moved 20 m to the middle of its own line.
+- I re-measured fetch and depth for the two moved days; nothing in the other battles changed.
+- The weather-gauge chip now reads "Greek fleet": the wind is from 160° and the Persians now stand downwind.
+- I rewrote the card's last clause, which only gestured at its point. It now says that in the narrows only the front line could fight, so the larger Persian fleet's numbers did not count.
+
+**Afternoon.** The Persians are running out of the strait for Phalerum (Herodotus 8.91). They now stand 350 m ahead of the Greeks and face the way they run, 115°. Until now they stood 50° off the Greek heading, turned toward their pursuers.
+- A battle day can now give the second fleet its own heading (`ehd`), and its ships and rows turn with it. Every day without one draws as before; only the Salamis afternoon has one.
+
+**Audit**
+- I added a rule (`A-EHD`). In one run with three deliberately broken days it caught all three.
+- An existing rule (`A-RANKS-ASTERN`) wrongly flagged 20 Persian ships on the afternoon, because it read the fleet's fixed facing rather than the day's. I fixed the rule. The clean afternoon audit now shows only the two problems every Action-view run shows.
+- Mid-morning was audited only in the run with the broken days, which touched days 6–8. It turned up nothing beyond those and the usual two.
+
+**Checking the frames**
+- I captured before/after views of both days and looked at them. Mid-morning reads correctly from above: two Greek rows off the Salamis shore, three Persian rows north of them.
+- In the afternoon you can see the Persian rows ahead of the Greek line, but at the default camera distance you can't tell from the picture which way the ships point. The ranks rule, which checks that, passes.
+- `action-salamis` moved 30.6% from this change; I looked at it and accepted the new baseline with a written reason.
+- `board-salamis` moved 0.008%, under the gate and the same figure as the last two rounds, so I did not accept it.
+- I did not run the full ratchet or capture a control frame from another battle. The change can only reach Salamis, and at load 16–24 each frame took 3–4 minutes.
+
+The next round's queue in HANDOFF.md:
+1. The Myeongnyang end ship that sits 26 m from its neighbour.
+2. Whether Salamis' evening and the days after need a bearing toward Phalerum.
+3. Lepanto's leftover items.
+2026-12-02 19:28:25  round finished; HEAD is 697990c7 Round 433: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 82732 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-02 19:38:25  round starting
+Round 434 took r433's item 1, the Myeongnyang end ship on 25 October. The fix is live, and nothing is still running.
+
+**What moved her.** Her station isn't on land. Under her centre the water is 4.4 m deep, but a flat 8 cm under the surface reaches the line at her station, and part of her hull lay over it. The rule for a ship that isn't fully afloat walked her back toward the fleet's centre in 25 m steps. That put her 26 m from her neighbour on a 50.7 m station.
+
+**The change, in `battle.js`.** Before that walk, a ship that isn't afloat now searches around her station, out to one ship's length, for the nearest place where all of her is. She now stands 8 m astern of the line and 50.6 m from her neighbour. A station with no water within a ship's length (a wing on a headland) still walks back as before.
+
+**Measured on all 42 days of the four battles, every ship before and after.**
+- 42 ship-days moved, on 8 days in three battles.
+- On every one of those days the moved ships stand closer to their stations in total. Lepanto on 7 October went from 50 to 8 m; Myeongnyang on 26 October from 297 to 134 m.
+- Two ships got worse, by 3 m and 16 m. Both were already 129–167 m off their stations, pushed there by the older rule that moves a ship whose berth another hull has taken. Their neighbours' berths changed; neither move comes from the new rule.
+
+**Audit.** New rule A-SHORESTEP: a ship the shore moved must stand within 3 m of the nearest water the audit finds itself.
+- It caught my first version, which tried only 8 directions around each ring and missed nearer water on 26 October. The search now tries points 2 m apart.
+- I planted the old berth back for the end ship and the rule convicted it. My first plant passed silently, because the audit places the ships again before its rules run. I recorded the fix for that in memory.
+- The clean runs report only the two problems every Action-view run reports.
+
+**Frames.** I captured the five ratchet frames on the affected days. Four are under the gate. action-ebb moved 0.054%, over the 0.05% gate: seven Japanese ships near the shore stand a few metres from where they stood. I looked at it and accepted it with the reason logged. The full ratchet was not run. The before/after pictures show the end ship going from nearly touching her neighbour to evenly spaced.
+
+**One problem I found and did not fix.** The flat she now stands clear of isn't drawn: it renders the same blue as 8 m water, so a viewer can't see why the ship stands where she does. That fails the legibility part of Rule 0, so it is r435's item 1. Also queued: the older berth-taken rule still searches coarse rings, the same flaw I just fixed in the shore search.
+
+The live stamp is 1796271596, confirmed at 20:27, and the live files carry the new code and audit rule.
+2026-12-02 20:27:23  round finished; HEAD is 7beb3290 Round 434: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 90580 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-02 20:37:23  round starting
+Round 435 is done and live. The site stamp **1796275336** was confirmed at 21:24, and the live audit and the Myeongnyang terrain file match this round's.
+
+**r434's "shoal flat" was not a shoal.** The Action's terrain files hold no water depths: every water cell is set to −8 m. But 83,336 cells in the four fine files, and 14,435 in the wide ones, read −0.076 m. The file format stores heights in steps of 0.305 m, so ground the source elevation data put between 0 and 0.076 m was saved as water 8 cm deep. The step that sets water to −8 m tested the height before saving and missed these cells.
+
+Mapped, they are straight lines and rectangles. One line crosses the neck of Uldolmok exactly where OpenStreetMap places the Jindo Bridge (1984). The rest I could not identify: either structures built at sea level, or flaws in the elevation data itself. Many of them run along the grid's axes, which points to the second. None of them is a real depth.
+
+**What it did to the ships.** The ship placement treated these cells as ground a hull cannot float over. On 26 October a cluster of them 400 m north of the bridge held 8–11 Japanese ships a day 6–89 m off their stations. They also slid whole lines along their axis: the Korean line 18 m on day 0, and the Japanese column 64 m at dawn on the 26th.
+
+**The fix.** Every such cell now gets −8 m, in all eight files. The tool that made the files had the same bug and now tests the saved value. A new script does the same to the wide files. A new audit check, A-FLOOR, fails any water between −7.5 m and 0 that no tidal-flat record accounts for.
+
+**Results:**
+- **Ships:** I measured all 42 battle days before and after. 86 ship-days moved, and every one now stands on its station: 1,007 m off station in total before, 0 m after.
+- **Audit:** clean on the new files. Run against the old files, A-FLOOR fails seven of the eight.
+- **Witness shots:** the Japanese column's files on 26 October now run evenly where they were ragged, both at mid-morning and on the ebb.
+- **Frames:** I captured the 11 Action frames, since nothing else reads these files. Three Myeongnyang frames moved over the threshold (0.066–0.098%); I looked at each and accepted them. The rest stayed under it. I did not run the full ratchet.
+
+**Not done:** r434 asked for shallow water to be coloured by depth. That can't be done honestly: there is no depth to colour, and the shoal it was meant to show doesn't exist. It is now item 1 for r436: find depth data for each battle area. The Missolonghi lagoon (under 1 m deep, a lagoon in 1571 too) and Myeongnyang's tidal flats are both drawn as 8 m water.
+
+**Two things to know:**
+- **The first commit message is wrong.** `c0317481` names the Missolonghi causeway, fish farms and pond walls as the cause, which I hadn't checked. It is pushed. The code, the asset notes, the audit text and HANDOFF.md now say only what was checked.
+- **A galley at Lepanto lies over a sand spit.** It already did before this round. It is in the r436 queue as item 6, along with r434's coarse spacing search for ships whose berth is taken.
+2026-12-02 21:24:47  round finished; HEAD is c1614f14 Round 435: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 99320 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-02 21:34:47  round starting
+Round 436 is committed and pushed, but the live site is not updated yet. The first Pages deploy hung for 18 minutes and was cancelled by my second push. The second deploy was still running at 22:50, with the round's kill four minutes off, and the live page still served r435's stamp (1796275336, where this build is 1796279200). HANDOFF says so, and the next round checks `gh run list` and the live stamp first.
+
+**What the round did.** August's queue is still empty, so I took r435's item 2, the claim that the hull-separation search's coarse ring was pushing ships 73–219 m off their stations. That claim was wrong:
+
+- **The separation search was not the cause.** Across all 42 battle days it moves 26 ship-days by 288 m in total. Only two of those moves, both at Lepanto, were longer than the nearest clear berth plus 3 m. I made its search fine-grained (rings 2 m apart, candidates 2 m apart around each ring), and now none is.
+- **The cause was the shore rule.** A ship whose station lay more than a ship's length onto land or shoal walked back toward her fleet's starting point in 25 m steps, however close the water was. Measured:
+
+| Day | Ships | Walk | Nearest water |
+|---|---|---|---|
+| Myeongnyang, 25 October | 18–20 | 73–170 m | 42–54 m |
+| Gravelines, 8 August (stations on the sandbanks) | six | 74–219 m | 54–138 m |
+| Lepanto, 7 October | galley 52 | 148 m | 74 m |
+
+- **The fix.** Such a ship now takes the nearest berth where all of her is afloat, but only if open water runs straight from that berth to her fleet's starting point. That stops her landing in the next bay behind a headland.
+- **Result.** Ships stand 1,020 m off their stations in total across all days, down from 1,724 m. Three single ships stand farther off than before. Each was bumped because the ship placed before her now takes a nearer berth.
+- **Audit.** There is a new rule, A-SEPSTEP, for the separation search, and A-SHORESTEP now checks these deep stations too. Both pass on this round's code. Both catch the old behaviour when I switch it back on: 3, 6 and 1 ships convicted by A-SHORESTEP, and 2 and 1 by A-SEPSTEP.
+
+**What the frames showed.** I captured the 11 Action frames, the only ones this code reaches. Two moved past the threshold, both from this change, and I accepted them with reasons in FRAME-LOG:
+- **action-gravelines:** the Spanish ships that stood on the sandbanks now close up behind their own rows.
+- **action-lepanto:** this answers r435's item 6. The galley that appears to lie on the sand spit is galley 52. She moved from the spit's east end to its west half, but from this low camera she still looks beached, even though the "afloat" check has her whole hull at least 0.5 m under water. That mismatch is the next round's first item.
+
+**Rule 0** (`wit/my1-after.png`): it reads as a rendered coast with a fleet on it, but the land is a soft olive field with no relief visible from 420 m. Three things a viewer can read off it:
+1. About thirty Japanese warships stand in ranks, sails furled, bows to the north-west, each with her shadow on the water.
+2. A point of land runs under the fleet's rear rows, and the rearmost ships lie along its east shore.
+3. Small whitecaps break the water away from the land.
+
+**Left for r437:**
+1. Find out why galley 52 looks beached when the check says she is afloat: the drawn spit and the elevation data may disagree, or the check's 15 sample points or her oars may miss it.
+2. Ships at the nearest berth lie with their sides against the beach. Find what the record or seamanship gives for the water a ship keeps between herself and a shore before picking any margin.
+3. Water depth is still not drawn. The Gravelines sandbanks render as open sea, so viewers cannot see why those ships moved.
+2026-12-02 22:51:02  round finished; HEAD is d3e9acde Round 436: HANDOFF — the deploy was still running at the round's close; live stamp not verified
+/Users/augustgweon/Ships/build/loop-round.sh: line 85:  5970 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-02 23:01:02  round starting
+Round 437 is committed, pushed and live: stamp **1796284868**, read at 00:03.
+
+**The fault.** At Lepanto, galley 52 on 7 October looked as if she stood on the spit, though the rule said she was afloat. The rule was right about her hull, which had 0.53 m of water under its highest corner. But it read only the hull, length by beam: 8 m of her 26.8 m width with oars out, and none of the bow or stern that stands past her recorded length. Her starboard oar blades lay over ground 0.8 m above the water, and her bow stood over the beach. A probe of every ship on all 42 battle days found the same fault on nine more ship-days at Myeongnyang (25 October, ships 17–20 and 28; 26 October, ship 20). The drawn coast was not misplaced: it is the same elevation data the rule reads.
+
+**The fix.**
+- **Recorded on each ship design:** the hull model now records where along the hull the oars reach the water and where the hull's stem and stern are drawn. No geometry changed.
+- **The afloat test:** it now also requires half a metre of water under the oar blades and under the drawn stem and stern. The same test governs ships moving while the clock runs, and the check that fits a whole line to the shore.
+- **Measured before and after on the same page:** oar blades over ground went from 10 ship-days to 0. Ten ship-days move 2–12 m. Myeongnyang's ships stand 16 m farther off their stations in sum (188 → 204 m). The whole Greek line at Salamis on day 2 slides 10 m along its axis, because the line fit now checks the largest trireme's oars at the line's end.
+- **New audit rule, A-FOOT:** it reads every metre along each oar bank and the drawn ends. It passes on this round's placement and catches every case when the old test is put back.
+
+**Seen in the renders.** Before, galley 52's oars lay across the sand; now they lie in the water at its edge. From the low `action-lepanto` camera she still reads as tucked against the islet: her stem is about 2 m off the drawn beach. How much water a ship should keep off a shore is r436's open "sea room" question, and it heads the next round's queue. It depends on real depth data, which these shore patches don't have.
+
+**Checks.**
+- The Shipwright audit reports 0 problems.
+- All 11 Action frames are under the gate (largest move 0.012%), so no baseline was accepted. I captured only those 11, because no other frame can reach this code.
+- The site stays within its first-paint size budget, with 3,308 bytes to spare.
+- r436's stuck deploy was cleared by this round's push. That push deployed in about 2 minutes.
+2026-12-03 00:04:00  round finished; HEAD is 9414a83b Round 437: web/index.html stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 17219 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-03 00:14:01  round starting
+Round 438 is done, pushed, and live: the stamp **1796289386** was showing at augustg97.github.io/ships at 01:18.
+
+**What it took.** August's second list is still fully worked, so the round took r437's item 1, sea room.
+- **What the record says.** At Lepanto the galleys fought against the shore on purpose. Barbarigo kept the League's left close to the coast so the Ottoman right could not get round him, and Mehmed Siroco, who knew the depths, still put galleys between his line and the coast. A fixed distance from shore would contradict that, so the round added none.
+- **The real fault.** The test for whether a ship floats ignored her draught. Every ship needed 2 m of water at her centre and half a metre under the rest of her, whether she drew 1.3 m or 4.9 m.
+
+**The fix.**
+- **Hull.** While the hull is built, it now records how deep the bottom goes at every metre of its length (keel, planking, stem, rudders). No vertex moves: the geometry hashes match old against new on all 33 hulls, sails set and furled.
+- **Rule.** A ship now counts as afloat only where the water under her keel is deeper than her hull draws there, metre by metre.
+- **What moved.** On 8 August off Gravelines, eight Spanish ships had their keels 0.5–3.1 m into the banks. They now stand 4–33 m farther off. At Myeongnyang on 26 October, one Korean ship's rudder was 0.67 m into the ground; she moves 1.9 m. Nothing moves at Lepanto or Salamis.
+- **Speed.** The new test made changing to 8 August twice as slow (135 → 262 ms). Checking the centre first cut it to 18 ms. The ship placements on all 42 days are identical with and without that shortcut.
+
+**Checks.**
+- **New audit rule.** A-KEEL convicts every grounded ship under the old rule (8 of 40 on 8 August, plus the Korean ship) and passes the new one.
+- **Audit fix.** An older rule checked the movement code's text for a function name my edit changed, so it flagged a correct helm four times. I updated it.
+- **Audit results.** The Action-view audits show only the two problems they always report; the Shipwright audit shows none.
+- **Frames.** I captured only the 11 Action frames, because nothing else can move. Only `action-gravelines` moved past the gate, at 0.197%: the Spanish group closing up. I looked at it and accepted it with a written reason. The other ten match r437's numbers.
+
+**What's still wrong.**
+- The Gravelines banks are drawn the same blue as open sea. A viewer sees ships shift on open water with nothing to show why.
+- The water near every coast has no real depth data; past the coastline it is set to 8 m deep. Now that keels are tested against the ground, that matters more.
+
+Both are in the queue for r439. Item 1 there is the swing room an anchored ship needs: her anchor cable's length plus her own.
+2026-12-03 01:18:52  round finished; HEAD is 4c31682b Round 438: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 25768 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-03 01:28:52  round starting
+Round 439 is shipped. The live stamp changed to 1796293087 at 02:20, and the queue is still worked in full, so this round took r438's item 1: room for a ship at anchor to swing.
+
+**What changed.** A ship at anchor in the Action now has an anchor ahead of her bow, and her berth is only accepted if she stays afloat all the way round it. When the tide turns she swings to the far side of the anchor, so she is tested every 15°.
+- The cable length is five times the water depth at her bow. I found no figure for 1588 or 1597. Mainwaring (c. 1623) and Lever (1808) only say deeper water and strong tides need more cable. Five is the top of later manuals' three-to-five range. A full cable of 120 fathoms (219 m) is the upper limit. This and its sources are recorded in `battles.json` under `anchoring`, along with what is contested.
+- A ship the ground moves off her station must also swing clear of the other anchored ships and keep off their cables.
+
+**Effect.** Across all 42 battle days, only Myeongnyang on 26 October (days 2–4) moves, 10 ship-days in total. The three ships at the south-west end of the Korean line had berths where the swing would have put their keels 1.2–9.3 m into the point. At mid-morning and toward noon the two end ships now ride 72–90 m off their stations, and the next two 10–24 m off theirs. The Armada, Lepanto and Salamis don't move. The total distance ships stand off their stations at Myeongnyang rises from 206 m to 643 m; all of the increase is those ten ship-days.
+
+**Checks.**
+- **Audit:** the new rule, A-SWING, passes on Myeongnyang days 3–4 and Calais 7 August. With the old placement it catches the exact ships and depths the measurement found. Three older rules were judging berths without the swing; I fixed them to match the placement.
+- **Ratchet:** I captured six Action frames, not the full ratchet. The comparison over all 42 days shows nothing else can move. action-myeongnyang moved 0.219%: the line's left end now rides off the point's beach. I looked at it and accepted it. The other five are under the gate at their previous numbers.
+- **Rule 0:** the frame reads as a rendered strait, not a chart. You can read off it:
+  - the Korean line of thirteen ships, with open water between its end and the point;
+  - the Japanese rows coming out of the neck between green hills;
+  - the sun's glare path down the water.
+
+**Still open (listed first in the next round's queue in HANDOFF.md):**
+1. **Calais fouling is not tested.** Ships that both keep their formation stations aren't checked against each other. At Calais, 19–21 pairs would swing into each other. But the record has the Armada in close order and riding to two anchors on 7 August, so the next round should decide from the record whether to model two anchors before spreading the formation.
+2. **One audit failure is new and not run down.** A-SEPSTEP fails on Myeongnyang day 4: ship 2 moved 8 m where the audit finds a clear berth 1 m away.
+3. **Day changes at Myeongnyang are slow.** Switching to mid-morning went from 4 ms to 295 ms, roughly a 0.3 s stall.
+4. **One older audit failure.** A-FOOT fails on days 3–4 for Japanese ship 20, whose port oar blades sit 0.13 m over ground. It wasn't caused by this round (she isn't anchored and didn't move). No earlier round ran the audit on those days.
+5. **Page budget is nearly full.** The first-load data is 658 bytes under its 8.6 MB limit.
+2026-12-03 02:20:44  round finished; HEAD is 4f74926d Round 439: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 34024 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-03 02:30:44  round starting
+Round 440 is done and live. The site serves stamp 1796295820, checked at 03:06.
+
+**What I took:** the first item in the r439 queue, whether to model the Armada riding to two anchors at Calais. August's second list was already finished.
+
+**What the record says.** The Calendar of State Papers, Spain, vol. 4, says that on 7 August "each of our ships put out two anchors". When the fireships came, the fleet cut its cables, "leaving nearly 300 anchors behind them". That is about two anchors for each of roughly 130 ships, so the two statements agree. Falconer (1769) says that in tidal water it was usual to lay one anchor toward the flood and one toward the ebb. The model now does that on 7 August, so each Spanish ship swings round the point where her two cables meet.
+
+**Two anchors were not the problem.** With the second anchor in, 16 Armada pairs still collide when they swing, against 17 on one anchor. The cause was the spacing. The crescent was drawn for a fleet under sail, with neighbours 25–35 m apart and ships 19–47 m long. Two ships lying side by side closer than a ship's length end up end to end a quarter of the way through the swing and overlap, whether they ride to one anchor or two. r439's code comment said ships of one length keep their distance through the swing. It now says what actually happens.
+
+**The fix.** A fleet at anchor now spreads its positions out from its middle by the smallest factor at which no two of its ships collide in the swing:
+- **The Armada:** 2.53 times on 6 August and 2.16 times on 7 August. Neighbours now stand 53–72 m apart.
+- **The English:** 2.8–3.1 times.
+- **Lepanto and Salamis:** nothing moves.
+- **Myeongnyang:** the line opens 3% toward noon on 26 October, moving 13 ships by up to 21 m. No baseline frame shows that hour.
+
+The time to change day at Calais is 12–98 ms.
+
+**Other changes:**
+- **Audit:** the swing rule now handles two anchors and checks every pair of anchored ships, including ships still on their drawn stations. It passes at Calais on 6, 7 and 8 August. With the old spacing put back on purpose, it flags 20 and 22 of 40 ships.
+- **Page budget:** the change put the first page load 580 bytes over its limit. The build now moves each battle's shore test points, which only the audit reads, into the file that loads on demand. That saves 1,447 bytes, and the build checks that the split data rebuilds exactly to the source. It is 749 bytes under now.
+- **The 7 August card** now says that each Spanish ship put out a second anchor during the day, and that the fleet left nearly 300 anchors on the bottom.
+
+**Frames:** I accepted `action-night`, which moved 6.43%. About 1.1% is the crescent opening, so each ship has water round her where before the hulls touched. The rest is the card, which is now two lines longer. `action-fireships` moved 0.028% and `action` 0.000%, both under the limit. I did not run the full ratchet, because only the battle view's ship positions on the anchored days can change.
+
+**Still open at Myeongnyang toward noon:** two audit problems carried over from r439. Ship 2 stands 8 m off a taken position where the audit finds a clear one 2 m away. Ship 20's port oar blades lie over ground 0.13 m above the water.
+
+**Next round:** the queue starts with that ship-2 problem and the roughly 290 ms day change at Myeongnyang. It also asks why two English positions are drawn only 18.8 m apart, which is what drives their 3× spread. Last, it asks whether the fireships' line is placed correctly, now that the crescent's right end lies nearer to it.
+2026-12-03 03:06:54  round finished; HEAD is 6b4486d3 Round 440: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 41456 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-03 03:16:54  round starting
