@@ -34929,7 +34929,7 @@ A viewer cannot read the depth of the water off it, because the app holds no dep
 - **action-night** 6.43%: over the gate. The crescent opens (1.10% with the old card, `after1/action-night.png`), and the 7 August card runs two lines longer. Accepted.
 - Under the gate: action-fireships 0.028% (the English open out of shot), action 0.000%.
 - Build: first paint 8.60 of 8.6 MB, 749 bytes under.
-- Live stamp **1796295820**.
+- Live stamp **1796295820**, read at 03:06 on 3 December at https://augustg97.github.io/ships/index.html.
 
 **FOR r441:**
 1. A-SEPSTEP, Myeongnyang toward noon: ship 2 moved 8 m off a taken berth where the audit finds a clear one 2 m from it (r439's item 2).
