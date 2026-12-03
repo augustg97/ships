@@ -15510,7 +15510,8 @@
               /* r436 A-SEPSTEP: a ship whose berth another hull already holds takes the nearest clear one. For every ship btPlace moved off
                  another (s.sep), the audit finds the nearest berth from where the shore left her at which she is afloat and fouls no ship
                  placed before her, in rings 1 m apart, 1 m apart around each ring, each tried on the heading she would lie on there. The
-                 move must be no longer than that plus 3 m (btPlace tries rings 2 m apart). Until r436 btPlace tried rings 4 m apart with
+                 move must be no longer than that plus 3 m (btPlace tries rings 2 m apart). Since r441 the berth must be clear 1 m round, and the
+                 move no longer than it plus 1 m. Until r436 btPlace tried rings 4 m apart with
                  0.8 r bearings on each, about 8 m apart around the ring. Ships placed before r436 carry no s.lh and are not read. */
               if (B.spec && B.spec.id === b.id && B.ships && B.ships.length && SHIPS_BT.btFoul) {
                 const X = SHIPS_BT, h = B.fleetHd * Math.PI / 180, bad = []; let read = 0;
@@ -15528,10 +15529,19 @@
                       && (X.btSwingFoul(s, L, A, q, q.lh, q.anchor) > 0 || X.btOverCable(s, L, A, q, q.lh) > 0 || X.btOverCable(q, q.lh, q.anchor, s, L) > 0)));
                     s.tx = tx; s.tz = tz; return !f; };
                   const got = Math.hypot(tx - x0, tz - z0);
+                  /* r441: a berth counts when the water 1 m round it is clear too, read at 8 points. On Myeongnyang toward noon the
+                     audit found ship 2 a berth 2 m from her taken one, on 2 of 64 bearings: a sliver 0.4 m wide between ship 1's cable
+                     and the ground, clear of the ground in her swing by 4 cm, with nothing clear again until 7 m out. A ship at anchor
+                     ranges more than that about her berth, and btPlace, whose candidates stand 2 m apart round rings 2 m apart, cannot
+                     be required to find it. A berth clear 1 m round is half a step of that spacing; the rings fall on even metres, so
+                     the move may run 1 m past it. Measured on every day where the rule reads a ship (r441 radii.out), clean moves run
+                     0-1 m past such a berth, and r398's search (BT.sepOld) runs 2-3 m past it on all three battles that have one. */
+                  const roomy = (x, z) => { if (!ok(x, z)) return false;
+                    for (let j = 0; j < 8; j++) if (!ok(x + Math.sin(j * Math.PI / 4), z + Math.cos(j * Math.PI / 4))) return false; return true; };
                   let dmin = null;
-                  for (let r = 1; r < got - 3 && dmin === null; r += 1) { const n = Math.max(64, Math.ceil(2 * Math.PI * r));
-                    for (let k = 0; k < n; k++) { const a = k * 2 * Math.PI / n; if (ok(x0 + Math.sin(a) * r, z0 + Math.cos(a) * r)) { dmin = r; break; } } }
-                  if (dmin !== null) bad.push(`ship ${i} moved ${got.toFixed(1)} m off a taken berth where a clear one lies ${dmin} m from it`);
+                  for (let r = 1; r < got - 1.01 && dmin === null; r += 1) { const n = Math.max(64, Math.ceil(2 * Math.PI * r));
+                    for (let k = 0; k < n; k++) { const a = k * 2 * Math.PI / n; if (roomy(x0 + Math.sin(a) * r, z0 + Math.cos(a) * r)) { dmin = r; break; } } }
+                  if (dmin !== null && got > dmin + 1.01) bad.push(`ship ${i} moved ${got.toFixed(1)} m off a taken berth where a clear one, with 1 m clear round it, lies ${dmin} m from it`);
                 });
                 const day = b.campaign[B.day];
                 if (bad.length) say(bid, 'A-SEPSTEP a ship taken farther from a taken berth than the other hulls need', `${day.d}: ${bad.length} of ${read}; ${bad.slice(0, 4).join('; ')}`);

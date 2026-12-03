@@ -34941,3 +34941,54 @@ A viewer cannot read the depth of the water off it, because the app holds no dep
 7. r435's item 5: the btFleetFits comment's "3.8 m water" patch at Myeongnyang.
 8. r436's item 6: Myeongnyang 25 October ships 18–20 and Gravelines 8 August ship 39 stand off stations that lie on the point and on the banks.
 9. First paint is 749 bytes under after this round.
+
+## Round 441 — 2026-12-03 — Changing day at Myeongnyang on 26 October now takes 116 ms where it took 280 ms, and every ship on all 42 battle days stands exactly where she stood before. The audit's A-SEPSTEP rule no longer convicts the app at Myeongnyang toward noon. It had found ship 2 a berth 2 m from her taken one, but that berth was a sliver 0.4 m wide. The rule now counts a berth only where the water 1 m round it is clear. It convicts r398's coarse search on six planted days in three battles, where it convicted it on three.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r440's items 1 (A-SEPSTEP) and 2 (speed). It opened at 03:16 with 7.1 GB free and a load of 6.
+
+**ITEM 1: WHICH OF THE TWO DISAGREED.** The audit was wrong. Probe `sep.js`/`sep.out` on Myeongnyang day 4, ship 2 (at anchor, moved 8.0 m by the separation):
+- At 1 m resolution the audit's own test finds clear berths on 2 of 64 bearings at 2 m, none at 3, 4, 5 or 6 m, 4 at 7 m, 12 at 8 m and 15 at 9 m. The berth at 2 m lies between ship 1's cable and the ground. Its swing clears the ground by 0.04 m.
+- btPlace's 8 candidates at 2 m all fail, 6 of them over ship 1's cable and 2 in the swing. It finds her berth on the 8 m ring.
+- A ship at anchor ranges more than 0.4 m about her berth, so btPlace is right to pass over the sliver.
+
+**THE RULE** (`Research/audit-hulls.js`, A-SEPSTEP). A berth counts when it is clear and the water at 8 points 1 m round it is clear too. The move may run at most 1 m past the nearest such berth; until r441 it could run 3 m past the nearest clear point. The 1 m is the parity step: btPlace's rings fall on even metres. The radius and the allowance were chosen from a table, not tuned by eye (`radii.py`, `radii.out`). For every ship the rule reads on the days where it reads one (Armada 2 Aug, 7 Aug, 8 Aug; Myeongnyang 25 Oct, mid-morning, toward noon; Lepanto 7 Oct noon, early afternoon, late afternoon), clean and with `BT.sepOld`/`walkOld` planted, it lists her move and the nearest berth at clearance radii 0, 0.5, 0.75, 1 and 1.5 m:
+- Clean moves run 0–1 m past the nearest berth clear 1 m round, except the day-4 sliver. Planted moves run 2–3 m past it on at least one ship in each of the three battles that have planted moves.
+- The 1.5 m radius, which gives an exact guarantee that btPlace's candidates hit the disc, left the rule blind to the planted search. The planted moves are only 2–4 m longer than the clean ones, the same scale as that guarantee (`rule.out`, `ab.out`).
+- A float tolerance of 1 cm: ship 55's 44.0 m against 43 convicted on 1e-14.
+- Rule replica over all 42 days (`rule.py`, `rule3.out`): clean, no conviction on any day. Planted, convictions on Armada 2 Aug (2 of 9) and 8 Aug (1 of 1), Myeongnyang 25 Oct (2 of 2) and toward noon (1 of 3), and Lepanto 7 Oct noon (1 of 2) and early afternoon (1 of 1). The old rule convicted planted on three days: Myeongnyang toward noon and Lepanto noon and early afternoon.
+
+**ITEM 2: SPEED** (`web/js/battle.js`, `btSwingClear`). Measured first, with a CDP profile (`prof.py`) and counters (`cnt2.js`).
+- On 26 October a day change runs btSwing about 19,400 times, and 47% of the sampled time is the raster read (btShoreElev).
+- 16,550 berths fail somewhere on the swing with the keel's middle point on the ground. 2,850 pass that and fail the full test, and every one of those fails on her keel (`k…K…` keys in the count). Sixty pass.
+- `btSwingClear` reads the keel point nearest her centre on all 23 headings, then btKeelTop on all 23, and only then the full btSwing. Both reads are terms of btAground, so the answer is btSwing's to the sign. btPlace's `berth` uses it. `BT.clearOld` restores btSwing. The audit keeps btSwing.
+
+btGoDay on Metal, the mean of three (`allpos.py`, `pos-before.json`, `pos-after2.json`):
+
+| day | before | after |
+|---|---|---|
+| Myeongnyang mid-morning | 281 ms | 117 ms |
+| Myeongnyang toward noon | 245 ms | 113 ms |
+| Calais 7 Aug | 101 ms | 59 ms |
+
+`same.py`: all 42 days, every ship's tx, tz and heading equal to the bit before and after.
+
+**AUDIT** (headed Metal; `aud.sh`, `a2.out`).
+- Clean: Myeongnyang days 3 and 4 and Calais 7 August pass A-SEPSTEP. The only problems are r439's open A-FOOT (ship 20, port blades over ground 0.13 m up, days 3 and 4) and the two every Action-view run reports. Shipwright: 0 problems.
+- Planted `sepOld`: Myeongnyang 25 October convicts on A-SEPSTEP (ships 19 and 25) and A-SHORESTEP. Lepanto early afternoon convicts on A-SEPSTEP (ship 24) and A-SHORESTEP.
+
+**RATCHET RECEIPT (r441).** No placement changed, so no frame can move. Two frames were captured as witnesses (`cap.py`, `score.py`): action-myeongnyang 0.000% and action-neck 0.004%, the same figure r439 measured. The full ratchet was not run.
+
+**RULE 0** (`after/action-myeongnyang.png`). The frame reads as a rendered strait, not a chart. Three facts a viewer can read off it:
+1. Thirteen Korean ships lie in one line across the basin, with open water between its left end and the point.
+2. The Japanese fleet comes out of the neck in close rows between green hills.
+3. The sun stands ahead of the camera and lays a glare path down the water.
+
+**Build:** first paint 8.60 of 8.6 MB, 143 bytes under. btSwingClear cost about 600 bytes.
+
+**FOR r442:**
+1. First paint is 143 bytes under. The next addition has to make room first.
+2. Speed, what remains: 117 ms on 26 October. The shore ring for the ships near the point tries about 19,000 berths out to the swing radius. The next step is structural: a mask of the swing-clear water per ship, or a coarse pass before the 2 m rings.
+3. A-FOOT, Myeongnyang days 3 and 4: Japanese ship 20's port blades stand over ground 0.13 m above the water, 2 m abaft her centre (open since r439).
+4. r440's items 3–9 stand: the English formation's own spacing at Calais, the fire line on 7 August, the patches' bathymetry, Salamis `eb`, the "3.8 m water" comment, Myeongnyang 25 Oct ships 18–20 and Gravelines ship 39, and first paint.
+
+Live stamp: __STAMP__

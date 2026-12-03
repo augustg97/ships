@@ -1,0 +1,39 @@
+== v=action&bt=myeongnyang&day=4 | clean | 3 problems
+    A-FOOT a ship's oars or drawn ends over land | Toward noon: 1 of 44; ship 20: blade -2 m fwd, port over ground 0.13 m above the water
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "Toward noon", "read": 13, "bad": 0}, {"day": "Toward noon", "read": 44, "bad": 0}, {"day": "Toward noon", "read": 44, "oared": 44, "bad": 1}]
+== v=action&bt=myeongnyang&day=3 | clean | 3 problems
+    A-FOOT a ship's oars or drawn ends over land | Mid-morning: 1 of 44; ship 20: blade -2 m fwd, port over ground 0.13 m above the water
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "Mid-morning", "read": 13, "bad": 0}, {"day": "Mid-morning", "read": 44, "bad": 0}, {"day": "Mid-morning", "read": 44, "oared": 44, "bad": 1}]
+== v=action&bt=armada&day=8 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "7 Aug", "read": 40, "bad": 0}, {"day": "7 Aug", "read": 40, "bad": 0}, {"day": "7 Aug", "read": 40, "oared": 1, "bad": 0}]
+   planted: sepOld placement
+== v=action&bt=myeongnyang&day=1 | () => { const X = SHIPS_BT, B = X.BT; B.sepOld = B.walkOld = | 3 problems
+    A-SHORESTEP a ship taken farther off her station than the shore needs | 25 October: 3 of 5; ship 18 moved 73.2 m off a dry station where she is afloat 44 m from it; ship 19 moved 142.9 m off a dry station where she is afloat 55 m from it; ship 20 moved 193.7 m off a dry station where she is afloat 55 m from it
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "25 October", "read": 0, "bad": 0}, {"day": "25 October", "read": 44, "bad": 0}, {"day": "25 October", "read": 44, "oared": 44, "bad": 0}]
+   planted: sepOld placement
+== v=action&bt=armada&day=10 | () => { const X = SHIPS_BT, B = X.BT; B.sepOld = B.walkOld = | 3 problems
+    A-SHORESTEP a ship taken farther off her station than the shore needs | 8 Aug: 6 of 8; ship 21 moved 73.8 m off a dry station where she is afloat 68 m from it; ship 33 moved 124.6 m off a dry station where she is afloat 81 m from it; ship 36 moved 198.8 m off a dry station where she is afloat 96 m from it; ship 37 moved 193.0 m off a dry station where she is afloat 109 
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "8 Aug", "read": 0, "bad": 0}, {"day": "8 Aug", "read": 40, "bad": 0}, {"day": "8 Aug", "read": 40, "oared": 1, "bad": 0}]
+   planted: sepOld placement
+== v=action&bt=lepanto&day=6 | () => { const X = SHIPS_BT, B = X.BT; B.sepOld = B.walkOld = | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "7 October, noon", "read": 0, "bad": 0}, {"day": "7 October, noon", "read": 58, "bad": 0}, {"day": "7 October, noon", "read": 58, "oared": 58, "bad": 0}]
+   planted: sepOld placement
+== v=action&bt=lepanto&day=7 | () => { const X = SHIPS_BT, B = X.BT; B.sepOld = B.walkOld = | 3 problems
+    A-SHORESTEP a ship taken farther off her station than the shore needs | 7 October, early afternoon — the north: 1 of 1; ship 52 moved 148.3 m off a dry station where she is afloat 74 m from it
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "7 October, early afternoon \u2014 the north", "read": 0, "bad": 0}, {"day": "7 October, early afternoon \u2014 the north", "read": 58, "bad": 0}, {"day": "7 October, early afternoon \u2014 the north", "read": 58, "oared": 58, "bad": 0}]
+== v=ship | clean | 0 problems
+   RANKS [null, null, null]

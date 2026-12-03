@@ -658,7 +658,7 @@ function btPlace(snap) {
        ship under way lies on the fleet's heading wherever she stands. */
     const anc = btAnchored(s), liesAt = (x, z) => anc ? btRides(btStreamHere(x, z)) : btLies(s, h + s.face);
     let lies = liesAt(s.tx, s.tz);
-    const berth = (x, z, L) => btAfloat(s, x, z, L) && (!anc || BT.swingOld || btSwing(s, x, z, L) <= 0);   // r439: and room to swing
+    const berth = (x, z, L) => btAfloat(s, x, z, L) && (!anc || BT.swingOld || (BT.clearOld ? btSwing(s, x, z, L) <= 0 : btSwingClear(s, x, z, L)));   // r439: and room to swing
     s.shore = null;                                   // r434: the move the shore made, read by the audit (A-SHORESTEP)
     s.st = [s.tx, s.tz];                              // r434: her station, before the shore and the other hulls move her
     if (BT.shoreGrid && !berth(s.tx, s.tz, lies)) {
@@ -933,6 +933,25 @@ function btSwing(s, x, z, d) {
   const [ax, az, r] = btAnchorOf(s, x, z, d); let t = -1e9;
   for (let k = 1; k < 24 && t <= 0; k++) { const h = d + k * Math.PI / 12; t = Math.max(t, btAground(s, ax + Math.sin(h) * r, az - Math.cos(h) * r, h)); }
   return t;
+}
+/* ── r441: A BERTH IS REFUSED ON ITS CHEAPEST READ FIRST ─────────────────────────────────────────────────────────────────────
+   btPlace asks of a berth only whether her swing is clear, and most berths it tries near a point fail somewhere in it. btSwing reads
+   about forty points of keel, hull and oars on each heading before it turns to the next, so a berth that fails at 105 degrees cost
+   seven headings in full: at Myeongnyang on 26 October a day change took 280 ms. btSwingClear reads first, on every heading, the one
+   keel point btKeelTop reads nearest her centre, then her whole keel on every heading; the ground above either puts her on the ground
+   in btAground too, so the answer is btSwing's to the sign, and the full test runs only for a berth that passes both. Measured on
+   26 October, 16,550 berths fail on the first read, and every one of the 2,850 that passed it and failed the full test failed on
+   her keel. The audit keeps btSwing. */
+function btSwingClear(s, x, z, d) {
+  if (s.sole && !BT.soleOld) {
+    if (s.soleK === undefined) { let b = s.sole.length - 1;
+      for (let i = 0; i < s.sole.length; i += 2) if (Math.abs(s.sole[i][0]) < Math.abs(s.sole[b][0])) b = i; s.soleK = b; }
+    const [u, hh] = s.sole[s.soleK], [ax, az, r] = btAnchorOf(s, x, z, d);
+    for (let k = 1; k < 24; k++) { const h = d + k * Math.PI / 12, cx = ax + Math.sin(h) * r, cz = az - Math.cos(h) * r;
+      if (btElevLocal(cx - Math.sin(h) * u, cz + Math.cos(h) * u) + hh > 0) return false; }
+    for (let k = 1; k < 24; k++) { const h = d + k * Math.PI / 12; if (btKeelTop(s, ax + Math.sin(h) * r, az - Math.cos(h) * r, h) > 0) return false; }
+  }
+  return btSwing(s, x, z, d) <= 0;
 }
 /* r439: two ships at anchor in one stream swing together, each round her own anchor, and the depth they must clear is how far their hulls
    overlap at the worst heading of the swing (btFoul's measure), or 0. Two ships of one length on one scope keep the distance between
@@ -1665,4 +1684,4 @@ function btStepSmoke(dt, windTo) {
 }
 
 addEventListener('resize', btResize);
-window.SHIPS_BT = { btAfloat, btSwing, btMoored, btSwingFoul, btOverCable, btAnchorOf, btScope, btHullTop, btOarTop, btKeelTop, btAground, btFoul, btLies, btAnchored, btDayHd, btEnemyBrg, btFaceOf, lonLatUpwind, btKnHere, btGaugeWay, btStreamRecordAt, btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };
+window.SHIPS_BT = { btAfloat, btSwing, btSwingClear, btMoored, btSwingFoul, btOverCable, btAnchorOf, btScope, btHullTop, btOarTop, btKeelTop, btAground, btFoul, btLies, btAnchored, btDayHd, btEnemyBrg, btFaceOf, lonLatUpwind, btKnHere, btGaugeWay, btStreamRecordAt, btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };

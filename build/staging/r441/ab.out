@@ -1,0 +1,6 @@
+v=action&bt=lepanto&day=6 /r441-audit-before.js {"day": "7 October, noon", "read": 2, "bad": 2} ['7 October, noon: 2 of 2; ship 55 moved 44.0 m off a taken berth where a clear one lies 40 m from it; ship 56 moved 8.0 m off a taken berth where a clear one lies 5 m from it']
+v=action&bt=lepanto&day=6 /audit-hulls.js {"day": "7 October, noon", "read": 2, "bad": 0} []
+v=action&bt=lepanto&day=7 /r441-audit-before.js {"day": "7 October, early afternoon \u2014 the north", "read": 1, "bad": 1} ['7 October, early afternoon — the north: 1 of 1; ship 24 moved 8.0 m off a taken berth where a clear one lies 4 m from it']
+v=action&bt=lepanto&day=7 /audit-hulls.js {"day": "7 October, early afternoon \u2014 the north", "read": 1, "bad": 0} []
+v=action&bt=myeongnyang&day=4 /r441-audit-before.js {"day": "Toward noon", "read": 3, "bad": 1} ['Toward noon: 1 of 3; ship 2 moved 44.0 m off a taken berth where a clear one lies 40 m from it']
+v=action&bt=myeongnyang&day=4 /audit-hulls.js {"day": "Toward noon", "read": 3, "bad": 0} []
