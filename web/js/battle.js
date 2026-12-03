@@ -337,6 +337,9 @@ function btOpen(battle) {
       const st = formStation(F.form, t, i);
       BT.ships.push({
         obj: holder, K, set: o, furl: null, fleetFurled: !!F.furled, id: K.id, side, P, loa: ves.hull.loa, beam: ves.hull.beam, room: Math.max(ves.hull.beam, proto.userData.oarSpan), draught: ves.hull.draught,
+        /* r437: the oar bank's reach along her length, metres forward of her centre (hull x runs aft) */
+        ends: proto.userData.bodyX ? [-proto.userData.bodyX[1], -proto.userData.bodyX[0]] : null,   // r437: her drawn stern and stem, m forward of her centre
+        oarU: proto.userData.oarX && proto.userData.oarSpan > ves.hull.beam + 0.5 ? [-proto.userData.oarX[1], -proto.userData.oarX[0]] : null,
         t, x: 0, z: 0, hd: 0, spd: 0, phase: i * 1.7,
         /* `face` turns the fleet on its snap heading: 1588's fleets ran the same course
            in line ahead, but at Salamis the column met the line BOW TO BOW, and a line
@@ -814,12 +817,29 @@ function btLies(s, want) {
 /* r412: A HULL IS AFLOAT WHEN ALL OF HER IS. The station and the step tested the ship's centre alone, so a 40 m galley could lie with her
    bow on an islet (action-lepanto, 7 October; 9 days in three battles). Her waterplane is read at fifteen points, ends and beam ends
    among them: the highest ground under her, and afloat = the centre in her draught and all of her half a metre under the water. */
+/* r437: and her ends as drawn. hull.loa leaves out what stands past the stem and the sternpost: a galley's spur, 4.7 m on the galleass,
+   a galleon's head, the rudder. Galley 52 lay with the waterplane's forward corners 0.53 m under the water and her spur over the islet's
+   beach. The drawn stem and stern are read on her centreline, under the same half metre. BT.footOld restores the old test, oars and ends both. */
 function btHullTop(s, x, z, d) {
   const a = -Math.sin(d), c = Math.cos(d); let t = -1e9;
   for (const u of [-.5, -.25, 0, .25, .5]) for (const v of [-.5, 0, .5]) t = Math.max(t, btElevLocal(x + (a * u * s.loa + c * v * s.beam), z + (c * u * s.loa - a * v * s.beam)));
+  if (s.ends && !BT.footOld) for (const u of s.ends) t = Math.max(t, btElevLocal(x + a * u, z + c * u));
   return t;
 }
-function btAfloat(s, x, z, d) { return btElevLocal(x, z) <= -2 && btHullTop(s, x, z, d) <= -.5; }
+/* r437: A GALLEY'S OARS ARE IN THE WATER TOO. Her waterplane is her beam, but her oars reach `room` across, 23-27 m on the Lepanto galleys and
+   galleasses, and the rule never read under them. Galley 52 on 7 October lay with her hull 0.53 m clear of the islet off the Echinades and the
+   blades of her inboard bank over ground 0.8 m above the water; five Japanese ships at Myeongnyang on 25 October lay with their blades on the
+   point. The blades are read where the bank runs (oarU, measured off the built oars) at room/2 each side, five stations along it, and must lie
+   under the same half metre of water as her hull. BT.footOld restores the hull-only test for the A/B probe and the audit's planted run. */
+function btOarTop(s, x, z, d) {
+  if (!s.oarU || BT.footOld) return -1e9;
+  const a = -Math.sin(d), c = Math.cos(d); let t = -1e9;
+  for (let k = 0; k <= 4; k++) { const u = s.oarU[0] + (s.oarU[1] - s.oarU[0]) * k / 4;
+    for (const v of [-.5, .5]) t = Math.max(t, btElevLocal(x + (a * u + c * v * s.room), z + (c * u - a * v * s.room))); }
+  return t;
+}
+function btTop(s, x, z, d) { return Math.max(btHullTop(s, x, z, d), btOarTop(s, x, z, d)); }
+function btAfloat(s, x, z, d) { return btElevLocal(x, z) <= -2 && btHullTop(s, x, z, d) <= -.5 && btOarTop(s, x, z, d) <= -.5; }
 
 /* elevation under a LOCAL point, from the battle's own shore raster; -30 where there is no
    data, which is open sea for every purpose this serves */
@@ -1324,7 +1344,7 @@ function btFrame(now, dt) {
       const nz = s.z + (Math.cos(s.hd) * s.spd + sZ - BT.wayZ) * dt;
       /* a hull does not sail up a hillside: a step that would ground is refused, and she lies
          at the water's edge with her way coming off — the shore is a fact the helm obeys */
-      if (!BT.shoreGrid || (btElevLocal(nx, nz) <= -2 && btHullTop(s, nx, nz, s.hd) <= Math.max(-.5, btHullTop(s, s.x, s.z, s.hd)))) { s.x = nx; s.z = nz; }
+      if (!BT.shoreGrid || (btElevLocal(nx, nz) <= -2 && btTop(s, nx, nz, s.hd) <= Math.max(-.5, btTop(s, s.x, s.z, s.hd)))) { s.x = nx; s.z = nz; }
       else s.spd *= 0.85;
     }
 
@@ -1530,4 +1550,4 @@ function btStepSmoke(dt, windTo) {
 }
 
 addEventListener('resize', btResize);
-window.SHIPS_BT = { btAfloat, btFoul, btLies, btAnchored, btDayHd, btEnemyBrg, btFaceOf, lonLatUpwind, btKnHere, btGaugeWay, btStreamRecordAt, btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };
+window.SHIPS_BT = { btAfloat, btHullTop, btOarTop, btFoul, btLies, btAnchored, btDayHd, btEnemyBrg, btFaceOf, lonLatUpwind, btKnHere, btGaugeWay, btStreamRecordAt, btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };

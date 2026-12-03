@@ -22270,7 +22270,8 @@ function buildShip(S, opts) {
  * nearest fifth, metal or not. userData.welded keeps each part's triangle count. */
 function weldShip(group) {
   group.updateMatrixWorld(true);
-  const inv = group.matrixWorld.clone().invert(), bins = new Map(), gone = [], count = {}, v = new THREE.Vector3(); let oars = 0;
+  const inv = group.matrixWorld.clone().invert(), bins = new Map(), gone = [], count = {}, v = new THREE.Vector3(); let oars = 0, oarX0 = 1e9, oarX1 = -1e9, bodyX0 = 1e9, bodyX1 = -1e9;
+  const BODY = new Set(['keel', 'stempost', 'planking', 'wale', 'rail', 'deck', 'waterway', 'castles', 'head', 'spur', 'rudder', 'quarterRudder', 'bowtransom', 'sterntransom', 'fortress', 'gundeck', 'apostis']);
   const plain = m => m.type === 'MeshStandardMaterial' && !m.map && !m.transparent && !m.vertexColors && !m.emissive.getHex() && m.colorWrite;
   const like = m => plain(m) ? [Math.round(m.roughness * 5), m.metalness > 0.3, m.side, m.flatShading].join() : m.uuid;
   const seen = o => { for (let p = o; p && p !== group; p = p.parent) if (!p.visible) return false; return true; };
@@ -22295,7 +22296,8 @@ function weldShip(group) {
     for (let i = 0; i + 2 < m; i += 3) B.idx.push(at(i), at(flip ? i + 2 : i + 1), at(flip ? i + 1 : i + 2));
     B.base += n;
     let p = o; while (p && !(p.userData && p.userData.part)) p = p.parent;
-    const part = p ? p.userData.part.key : '-'; if (part === 'oar') { const b = new THREE.Box3().setFromBufferAttribute(g.attributes.position).applyMatrix4(M); oars = Math.max(oars, b.max.z, -b.min.z); } count[part] = (count[part] || 0) + m / 3;
+    const part = p ? p.userData.part.key : '-'; if (part === 'oar') { const b = new THREE.Box3().setFromBufferAttribute(g.attributes.position).applyMatrix4(M); oars = Math.max(oars, b.max.z, -b.min.z); oarX0 = Math.min(oarX0, b.min.x); oarX1 = Math.max(oarX1, b.max.x); }
+    else if (BODY.has(part)) { const b = new THREE.Box3().setFromBufferAttribute(g.attributes.position).applyMatrix4(M); bodyX0 = Math.min(bodyX0, b.min.x); bodyX1 = Math.max(bodyX1, b.max.x); } count[part] = (count[part] || 0) + m / 3;
   });
   gone.forEach(o => o.parent.remove(o));
   bins.forEach(B => {
@@ -22309,6 +22311,10 @@ function weldShip(group) {
   });
   for (let i = group.children.length - 1; i >= 0; i--) { const c = group.children[i]; let any = false; c.traverse(o => { any = any || o.isMesh || o.isLine || o.isPoints; }); if (!any) group.remove(c); }
   group.userData.welded = count; group.userData.oarSpan = oars * 2;
+  /* r437: where along her length the oars reach the water, hull x (the stem is at -x): the battle reads the ground under the blades */
+  if (oars > 0) group.userData.oarX = [oarX0, oarX1];
+  /* r437: the hull as drawn, stem to stern, spur, head and rudder with it: hull.loa is the record's length and leaves them out */
+  if (bodyX1 > bodyX0) group.userData.bodyX = [bodyX0, bodyX1];
 }
 
 window.SHIPS_HULL = { ShipMaterial, setLight, SHIP_LIGHT, castShadows, fitSun, spritOf, sheerTableFn, cheekLines, hawseCentres, sideBands, tierPortRows, tierPortStations, steelPerpendiculars, waleFinish, PARTS, readWaleV, buildKeelGeometry, buildFramesGeometry, buildShip, buildHullGeometry, hullSurface, exponentForCm,
