@@ -3,8 +3,9 @@
 
 The bake (bake-shore.py) floors every water cell to -8 m, because Terrain Tiles have no nearshore bathymetry. Until r435 it
 tested the DEM's own height, E <= 0, and the 16-bit encoding steps 0.305 m: ground between 0 and 0.0763 m rounds to -0.076 m
-and shipped as water 8 cm deep. Mapped, those cells are lines and rectangles of modern work: the Jindo Bridge across the neck
-of Uldolmok, the Missolonghi causeway and lagoon dikes, fish-farm frames off Jindo and Haenam, pond walls behind Gravelines.
+and shipped as water 8 cm deep. Mapped, those cells are straight lines and rectangles, many along the grid's axes: one crosses
+the neck of Uldolmok where OSM maps the Jindo Bridge, and the rest are unidentified (built work at sea level, or edges of the
+DEM's void-fill). None is a measured depth.
 bake-shore.py now tests the encoded value, and osm-coast-cut.py floors the fine patches; this does the same to a raster
 already baked (the wide patches, which recut.sh does not touch). Cells the B channel marks intertidal (r413) are left alone.
 

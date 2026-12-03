@@ -34601,3 +34601,59 @@ A viewer cannot read off it that the end ship lies on the edge of a shoal, becau
 2. Salamis, the evening and the days after (r433's item 2): the Persian fleet is at Phalerum, 6–9.5 km off, and is still placed by the wind's rule (`rng` 6000 and 9500 along 170°, toward the open sea). Phalerum is about 100° from the Greek position. Decide whether those days get `eb` toward Phalerum; the board's enemy positions already stand there.
 3. The hull-separation search (r398) still takes 0.8·r bearings on a ring of radius r, about 8 m apart around the ring, so a ship whose berth is taken can be put farther than the nearest clear water. It is the same coarse ring this round fixed in the shore search. Myeongnyang ship 19 on 25 October stands 145 m off her station. Measure how far the nearest clear berth is for each ship it moves, and whether the audit should convict it as A-SHORESTEP does.
 4. r429's items 2 and 3: Lepanto's faced crescent, foam lines and the fireships' smoke, and which readers take depth from the shore patches.
+
+## Round 435 — 2026-12-02 — The "shoal flat" r434 found off Usuyeong is not a shoal. The Action's shore patches carry no depth for their water, and the bake sets all of it to −8 m. But 83,336 cells of the fine patches, and 14,435 of the wide ones, read −0.076 m, which is 8 cm under the surface. Mapped, they are straight lines and rectangles, many of them along the grid's axes. One line crosses the neck of Uldolmok where OpenStreetMap maps the Jindo Bridge (1984). The rest are unidentified: built work the DEM recorded at sea level, or edges of the DEM's own void-fill. None of them is a measured depth. The ship placement treated them as ground a hull cannot float over. On 26 October a cluster of them 400 m north of the bridge held 8 to 11 Japanese ships a day off their stations, by 6 to 89 m. These cells now take the −8 m floor. On every battle day, every ship the change moves now stands on her station: 86 ship-days, 1,007 m off station in sum before and 0 m after.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r434's item 1. It opened at 20:37 with 7.3 GB free and a load of 2.6.
+
+**WHY THE FLOOR MISSED THEM** (`build/staging/r435/hist.py`, `hist2.py`, `map.py`). The fine patches' water is −8.01 m in 97–99.6% of their cells at Salamis, Lepanto and Myeongnyang. The bake (`Research/bake-shore.py`) floors every cell with E ≤ 0 to −8 m, because Terrain Tiles carry no nearshore bathymetry. The encoding steps 0.305 m (20,000 m over 65,535), and 0 m falls between −0.076 and +0.229. Ground the DEM put between 0 and 0.0763 m passed the floor's test as land and was encoded as water at −0.076 m. The only other water values between −8 m and 0 are Gravelines' r413 intertidal slope, which the B channel marks. Before the r410 cut the same cells were already there (`build/staging/r410/head/`: 13,699 at Gravelines, 16,200 at Lepanto, 53,642 at Myeongnyang, none at Salamis). The maps are `map-*.png` and `crop-*.png` in build/staging/r435; red is −1 to 0 m. OSM (Overpass, `ovp.json`) maps the Jindo Bridge and the 2nd Jindo Bridge at 126.3050 E, 34.5717 N, where a line of these cells crosses the narrows. It maps nothing at the cluster north of it.
+
+**THE STRUCTURE.**
+- `Research/osm-coast-cut.py` floors every cell between −7.5 and 0 m to −8 m before it cuts, and writes those cells. `recut.sh` from r410's inputs then differs from the shipped patches in exactly those cells: 13,494 at Gravelines, 16,200 at Lepanto, 53,642 at Myeongnyang and none at Salamis (`diff.py`). Every changed cell was −0.076 m and is now −8.01 m. No B channel changed. At Gravelines, 205 of the 13,699 cells lie under OSM's flats, and r413's slope already redraws them.
+- `Research/floor-sea-level.py` (new) does the same to a raster that is already baked, and leaves B-marked cells alone. It ran on the four wide patches: 2,191 cells at Gravelines, 2,582 at Salamis, 3,164 at Lepanto and 6,498 at Myeongnyang.
+- `Research/bake-shore.py` now decides water by the encoded value, so a new bake cannot make these cells.
+- ASSETS.json states the treatment on each fine patch's entry, with the wide patch's count. The wide patches have no entries of their own.
+- Fetch and depth do not move. A-SEASHORE counts the grids' cells at or below 0 m, and that count is unchanged. Depth is GEBCO's (r429). The stream field reads wet or dry only.
+
+**MEASURED** (`all.py` on all 42 days of the four battles, HEAD on :8150 → this round on :8149; `before.json`, `after.json`, `cmpall.py`).
+- 86 ship-days moved position, and 7 more turned by 0.1° or less. Every ship that moved now stands on her station: 1,007 m off station in sum before, 0 m after. Ship-days on which the shore rule moved a ship: 62 before, 18 after.
+- Myeongnyang 26 October, mid-morning to the ebb (days 3–6): 8–11 Japanese ships a day stood 6–89 m off their stations. They stood in the column north of the neck, on and around a cluster of these cells 400 m north of the bridge (`neck-day4-map.png`; yellow is the old berth and green the station). Ship 13 stood 89 m off and ship 32 stood 40–60 m off. All stand on their stations now.
+- Myeongnyang 25 October (day 1): the south-west end Korean ship, r434's case, stands on her station. r434 had moved her 8 m astern.
+- Myeongnyang 23 October (day 0) and the dawn of the 26th (day 2): an end of the line stood on one of these cells. The line fit (btFleetFits) had slid the whole Korean line 18 m along its axis on day 0, and the Japanese column 64 m on day 2. Neither slide is made now.
+- Lepanto 7 October, early afternoon (day 7): galley 53 stood 8 m off her station. She now stands on it.
+- No Armada or Salamis ship moved.
+- The 18 shore moves that remain: Armada day 10 (8 ships), Lepanto day 7 (ship 52, 148 m), Myeongnyang day 1 (5 Japanese ships) and days 3–6 (ship 20, 4 m). No cell of the kind this round floors is left, so these moves come from the real coast or from the separation search (r434's item 3). This round does not reach them.
+
+**AUDIT** (headed Metal; `a1.out`, `a2.out`). The audit loads every battle's shore, whichever day is open.
+- **A-FLOOR** (new). A fine or wide grid, as the page holds it after closeBasins, may have no cell between −7.5 and 0 m unless B marks the cell as intertidal. Each count goes to `window.__FLOOR`.
+- **This round** (:8149), Myeongnyang day 4 and Lepanto day 7: 0 cells in all eight grids. Each run reports only the two problems every Action-view run reports.
+- **Planted**: HEAD's rasters (:8150), with this round's audit. A-FLOOR convicted seven of the eight grids. Fine grids: Armada 905, Lepanto 15,840, Myeongnyang 50,035. Wide grids: Armada 409, Salamis 2,572, Lepanto 3,036, Myeongnyang 5,019. Salamis' fine grid had none. The counts are below the files' because closeBasins first raises inland basins to land. At Gravelines that is most of the 13,494 cells, the pond walls among the polders. Only 905 of them stood in the sea.
+- A-SEASHORE passes. The sea-cell counts are those recorded in r429.
+
+**WITNESSED** (headed Metal, `shot.py`; HEAD's rasters on :8150 before, this round's on :8149 after; `wit/*-ba.jpg`, before on top).
+- `cl4-ba.jpg`, 26 October mid-morning, from 450 m over the cluster north of the neck. Before, the column's middle file is ragged. One ship stands well out to one side of it, and the next is pulled up toward the row ahead. After, the middle file runs in an even line of three, and the left file's rear pair close up to their stations. The water is the same in both frames: the cells were never drawn, so only the ships show the change.
+- `cl6-ba.jpg`, the ebb at 14:40, from the same camera, with the sun's road across the water. Before, two ships of the middle file lie hull to hull. After, that file is four ships evenly spaced.
+- `m1b-ba.jpg`, 25 October, r434's camera on the south-west end of the Korean line. The end ship stands on her station, 8 m forward of where r434 put her.
+- `neck4-ba.jpg`, `neck4c-ba.jpg`: aimed at a wrong estimate of the bridge's position, 500 m from it. They show open water, and are kept only as the record of that miss.
+
+**RULE 0** (`wit/cl4-after.png`, the full frame). It reads as a rendered world, not a chart. Three facts a viewer can read off it:
+1. Thirteen Japanese warships stand in three files down the strait, evenly spaced, sails furled, each with its shadow on the water.
+2. Low brown and green hills on both sides of the strait close in at the top of the frame. That is the narrowing toward Usuyeong's shore.
+3. The sun's glitter lies on the water at the lower left, broken into points by small waves.
+A viewer cannot read the depth of the water off it, because the app holds no depth for it (FOR r436, item 1).
+
+**RATCHET RECEIPT (r435).** Captured with `cap.py` (300 s ready-wait, the tool's SwiftShader capture) and scored with the tool's own `compare` (`score.py`). Load was 3–11, and one frame took about 3 minutes. The full ratchet was not run. The rasters are read only by the Action, so all 11 Action and board frames were captured. No Shipwright, globe or Sea frame reads them.
+- **action-myeongnyang** 0.066%, **action-neck** 0.098%, **action-ebb** 0.082%: over the gate, all from this change. In each, the Japanese column's files close up onto their stations. Looked at (`action-*-ba.jpg`) and accepted.
+- action-gravelines 0.046%: two hulls moved. The all-days probe moves no Armada ship this round, and r434 measured this frame at 0.044%, so this is r434's drift, not accepted then. Not accepted now.
+- action-lepanto 0.033%: galley 53 now stands on her station, 8 m from where she stood (`lep-crop.jpg`). Under the gate; not accepted. In the same crop, the galley at the left lies over the end of a sand spit. She stood there before this round as well (FOR r436, item 6).
+- action 0.000%, action-salamis 0.005%, board-salamis 0.015%, action-night 0.001%, action-fireships 0.001%, action-lepanto-south 0.002%: under the gate.
+- Build: first paint 8.59 of 8.6 MB.
+- Live stamp __STAMP__.
+
+**FOR r436:**
+1. The patches have no bathymetry, and some water the app draws at 8 m is a few decimetres deep. The Missolonghi–Aitoliko lagoon, behind the barrier islands north of the Lepanto line, is under 1 m deep for most of its area, and it was a lagoon in 1571 as well. Myeongnyang's tidal flats are not drawn at all: OSM maps one area (r413), and the DEM's flats were despeckled to −8 m (165,265 cells, ASSETS). r434's item 1 asked for water coloured by depth. That cannot be done honestly until there is a depth to colour. Find a source for each patch: KHOA's charts or the Korean national tidal-flat survey for Myeongnyang, and EMODnet bathymetry for Lepanto and Gravelines, which covers the lagoon at about 115 m. Then draw the shallows as SEA_FRAG's body over a bottom at that depth.
+2. r434's item 3: the hull-separation search's coarse ring. Myeongnyang day 1 ships 18–20 stand 73–173 m off their stations, Armada day 10 ships 33–39 stand 123–219 m off, and Lepanto day 7 ship 52 stands 148 m off.
+3. Salamis, the evening and the days after (r433's item 2): `eb` toward Phalerum.
+4. r429's items 2 and 3: Lepanto's faced crescent, foam lines and the fireships' smoke, and which readers take depth from the shore patches.
+5. The comment in btFleetFits (battle.js, about line 556) names "one 20 m patch, 60 m from the anchor, under a ship's length of 3.8 m water" at Myeongnyang. 3.8 m is not one of these cells. Check whether the patch is still there.
+6. Lepanto, `action-lepanto`: the galley at the left of the frame (r435 `lep-crop.jpg`) lies over the end of a sand spit off the Echinades. Probe which ship she is. Lepanto day 7 ship 52 stands 148 m off her station, and is likely the one. Then read the ground under her waterplane.
