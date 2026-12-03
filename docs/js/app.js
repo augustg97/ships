@@ -234,7 +234,7 @@ showCard({plate:v.id,eyebrow:'Vessel',title:v.name,sub:v.sub||'',rows,prose:v.te
 `<div style="font-size:11.5px;color:var(--ink-dim);line-height:1.6;margin-bottom:9px">
 <b style="color:var(--verdigris)">${v.polar.rig}.</b> ${v.polar.rigNote}</div>`+
 (H?'<button id="toYard" class="mini" style="width:100%">See the hull</button>':'');host.appendChild(box);if(H)document.getElementById('toYard').onclick=()=>window.SHIPS_YARD.yardOpen(v);}
-async function openPort(p){await APP.loadPortCards();showCard({eyebrow:p.eyebrow||'Port',title:p.name,sub:p.modern||'',rows:p.rows||[],prose:p.text||'',span:p.span||'',cite:p.cite||'',tags:p.tags,});}
+async function openPort(p){await APP.loadPortCards();showCard({eyebrow:p.eyebrow||'Port',title:p.name,sub:p.modern||'',rows:p.rows||[],prose:p.text||(p.kind==='modern'&&APP.ports&&APP.ports.wpiNote)||'',span:p.span||'',cite:p.cite||'',tags:p.tags,});}
 let eraFleet=null,eraTracks=[];let followWanted=null;let seaRouteMisses=0;let paceClamped=[];const trackCache=new Map();const hullProtoCache=new Map();function hullProto(ves){let p=hullProtoCache.get(ves.id);if(!p){p=window.SHIPS_HULL.buildShip(ves.hull);hullProtoCache.set(ves.id,p);}
 return p;}
 function shipKn(ves){const curve=ves&&ves.polar&&ves.polar.curve;if(curve){const vals=Object.keys(curve).map(k=>curve[k]).filter(v=>isFinite(v));if(vals.length)return Math.max.apply(null,vals);}

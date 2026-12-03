@@ -79,6 +79,19 @@
       say('(record)', 'a port card row that prints a code',
           `${coded.length} of ${PP.length} ports: ` + coded.slice(0, 4).map(p => p.name + ' (' + p.rows.filter(q => typeof q[1] === 'string'
             && (/^[A-Z]{1,2}$/.test(q[1].trim()) || /\b[a-z]+[A-Z][A-Za-z]*\b/.test(q[1]))).map(q => q[0] + ': ' + q[1]).join('; ') + ')').join(', '));
+    /* r447 A-PORT-BAND: the WPI records a depth as a 5-foot band (Pub. 150 §11) and its metric field holds the band's lower
+       bound in whole metres, one of sixteen values. Until r447 the card printed that bound as the depth ("channel 9 m" for
+       9.4–11.0 m, "0 m" for under 1.8 m), and a tide of 0 as "0 m". A depth printed as a bare band bound, a tide of "0 m",
+       or a tide over 16 m printed as metres is convicted. window.__portBandPlant (planted) writes one port's depth back. */
+    const BOUNDS = new Set([0, 2, 3, 5, 6, 8, 9, 11, 13, 14, 16, 17, 19, 20, 22, 23]);
+    if (window.__portBandPlant && PP.length) { const r = (PP[7].rows || []).find(q => q[0] === 'Depth'); if (r) r[1] = 'channel 9 m'; }
+    const bandBad = p => (p.rows || []).filter(q => typeof q[1] === 'string' && (
+      (q[0] === 'Depth' && q[1].split(', ').some(e => { const m = /^(channel|anchorage|cargo pier) (\d+) m$/.exec(e); return m && BOUNDS.has(+m[2]); }))
+      || (/^Tide/.test(q[0]) && (/^0 m$/.test(q[1]) || (/^\d+ m$/.test(q[1]) && parseFloat(q[1]) > 16)))));
+    const banded = PP.filter(p => bandBad(p).length);
+    if (banded.length)
+      say('(record)', 'a port depth or tide printed as the bare figure of the index',
+          `${banded.length} of ${PP.length} ports: ` + banded.slice(0, 4).map(p => p.name + ' (' + bandBad(p).map(q => q[0] + ': ' + q[1]).join('; ') + ')').join(', '));
   }
 
   /* ── ONE WORD FOR A SIDE (round 269, 0y⁵³) ─────────────────────────────────────────────

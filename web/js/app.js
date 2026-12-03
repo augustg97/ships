@@ -2546,7 +2546,8 @@ async function openPort(p) {
   await APP.loadPortCards();
   showCard({
     eyebrow: p.eyebrow || 'Port', title: p.name, sub: p.modern || '',
-    rows: p.rows || [], prose: p.text || '', span: p.span || '', cite: p.cite || '',
+    /* r447: an index port has no prose of its own; it shows the one note (ports.json wpiNote) on reading its depth bands and tide */
+    rows: p.rows || [], prose: p.text || (p.kind === 'modern' && APP.ports && APP.ports.wpiNote) || '', span: p.span || '', cite: p.cite || '',
     tags: p.tags,
   });
   /* ── ⚠ "SAIL FROM HERE" IS GONE, DELIBERATELY ───────────────────────────────────────

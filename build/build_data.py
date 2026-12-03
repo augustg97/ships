@@ -1793,17 +1793,63 @@ def wpi_m(v):
     return f"{v:g} m"
 
 
+# r447: Pub. 150 (24th ed., 2015, "Explanation of Data Columns" §11) generalises every depth into 5-foot units, Q (0 to 5 ft)
+# up to A (76 ft and over): "The letter 'K' means a least depth of 31 feet (9.5 meters) or greater, but not as great as 36 feet
+# (11.0 meters)." The index's metric field carries each band as its lower bound rounded to whole metres: of 2,951 ports' channel
+# depths, 2,568 of 2,595 answers hold one of these sixteen values (r447 histogram). Until r447 the card printed the bound as the
+# depth ("channel 9 m" for 9.4–11.0 m), and Q's 0 as "0 m", where it means under 1.8 m.
+WPI_BAND_FT = [0, 6, 11, 16, 21, 26, 31, 36, 41, 46, 51, 56, 61, 66, 71, 76]          # Q P O N M L K J H G F E D C B A
+WPI_BAND_M = {0: 0, 2: 6, 3: 11, 5: 16, 6: 21, 8: 26, 9: 31, 11: 36, 13: 41, 14: 46, 16: 51, 17: 56, 19: 61, 20: 66, 22: 71,
+              23: 76}                                                               # the index's metres -> the band's lower foot
+
+
+def wpi_depth(v):
+    """a depth as the band the index records it in, in metres; a figure that is no band's bound prints as the index gives it"""
+    ft = WPI_BAND_M.get(v) if v == int(v) else None
+    if ft is None:
+        return wpi_m(v)
+    nxt = WPI_BAND_FT[WPI_BAND_FT.index(ft) + 1] if ft < 76 else None       # a band runs up to, not to, the next one's bound
+    lo, hi = ft * 0.3048, (nxt or 0) * 0.3048
+    if ft == 0:
+        return f"under {hi:.1f} m"
+    if ft == 76:
+        return f"{lo:.1f} m or more"
+    return f"{lo:.1f}–{hi:.1f} m"
+
+
+# r447: §12, "The mean range in meters is normally given ... but the mean rise is substituted if range data is not available."
+# The index holds it in whole metres, so 0 is a range under 1 m. No tide's mean range reaches 16 m; Hankow's 38 and Newport's
+# 29 are no tide in metres, and the card says the index gives that figure.
+def wpi_tide(t):
+    if t is None:
+        return "Not reported"
+    if t == 0:
+        return "under 1 m"
+    if t > 16:
+        return f"the index gives {t:g}, which is more than any tide's range in metres"
+    return wpi_m(t)
+
+
+# r447: how to read the depth and tide rows. One copy, at the top of ports.json, shown on every modern port's card: written
+# into each port's text it doubled ports.json (199 KB to 428 KB) with 417 copies of one paragraph.
+WPI_NOTE = ("Depths are measured at chart datum. The index records each depth in a 5-foot band, and the card gives that band "
+            "in metres; a depth the index gives outside the bands prints as the index gives it. The channel depth is the controlling depth of the main channel, the anchorage depth is the least depth "
+            "in the principal anchorage, and the cargo pier depth is the greatest depth alongside the deepest cargo pier. The "
+            "tide is the mean range in whole metres, or the mean rise where the index has no figure for the range. (Pub. 150, "
+            "Explanation of Data Columns, sections 11 and 12, 24th edition, 2015.)")
+
+
 def wpi_harbour_rows(p):
     """r446: the index's answers about the water a ship comes into. Each field reads the index's own code; a blank or
     'U' (not reported) reads 'Not reported', never as no. Depths are the index's, in metres: channel, anchorage and
-    cargo pier, each where the index gives it. Tide is the index's mean range, in whole metres."""
+    cargo pier, each where the index gives it, as the 5-foot band it records (r447). Tide is the index's mean range or
+    mean rise, in whole metres."""
     out = [["Harbour type", WPI_HARBOR_TYPE.get(str(p.get("harborType") or "").upper(), "Not reported")],
            ["Shelter", WPI_SHELTER.get(str(p.get("shelter") or "").upper(), "Not reported")]]
     deps = [(lab, wpi_num(p.get(k))) for k, lab in (("chDepth", "channel"), ("anDepth", "anchorage"), ("cpDepth", "cargo pier"))]
-    deps = [f"{lab} {wpi_m(v)}" for lab, v in deps if v is not None]   # 0 is an answer: a channel that dries
+    deps = [f"{lab} {wpi_depth(v)}" for lab, v in deps if v is not None]   # r447: the band; 0 is band Q, under 1.8 m
     out.append(["Depth", ", ".join(deps) if deps else "Not reported"])
-    t = wpi_num(p.get("tide"))
-    out.append(["Tide range", wpi_m(t) if t is not None else "Not reported"])
+    out.append(["Tide", wpi_tide(wpi_num(p.get("tide")))])
     L, D = wpi_num(p.get("maxVesselLength")), wpi_num(p.get("maxVesselDraft"))
     big = ([f"{wpi_m(L)} long"] if L else []) + ([f"{wpi_m(D)} draught"] if D else [])
     out.append(["Largest vessel", ", ".join(big) if big else "Not reported"])
@@ -1935,7 +1981,8 @@ def main():
         ports.append(h)
     write("ports.json", {"ports": ports,
                          "note": "Modern set from the NGA World Port Index (US Government work); "
-                                 "historical ports authored with citations."})
+                                 "historical ports authored with citations.",
+                         "wpiNote": WPI_NOTE})      # r447: once for the 417; openPort shows it on every index port's card
 
     vessels = []
     for v in V:
