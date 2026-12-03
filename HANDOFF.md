@@ -35121,4 +35121,4 @@ Live stamp **1796305747**, read at 05:54 on 3 December at https://augustg97.gith
 2. Gravelines (day 10): English ships 32 and 37 stand 15.1 m apart, and Spanish ship 39 stands off a station on the banks. Both are r436's item 8.
 3. r440's items 4–7 stand: the fire line on 7 August, the patches' bathymetry, Salamis `eb`, and the "3.8 m water" comment in btFleetFits.
 
-Live stamp **__STAMP__**, read at __TIME__ on 3 December at https://augustg97.github.io/ships/index.html.
+Live stamp **1796308717**, read at 06:41 on 3 December at https://augustg97.github.io/ships/index.html.

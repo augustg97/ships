@@ -76243,3 +76243,34 @@ HANDOFF.md lists three items for r443: bring the day change back to r441's speed
 /Users/augustgweon/Ships/build/loop-round.sh: line 85: 55667 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
 ───────────────────────────────────────────────────────────────────────────
 2026-12-03 05:18:45  round starting
+I finished round 443 and it is live: stamp 1796305747, read at 05:54. Changing day in the Action is now about three times faster, and every ship on all 42 battle days stands exactly where she stood before.
+
+**What changed.** I took HANDOFF's queue items 1 and 2. August's second list had already been worked in full. Profiling showed three-quarters of a day change going on `btAfloat`. It read 40–80 points under ships lying far from any ground, and for ships at anchor it read them again on 23 headings round the anchor.
+- **One ceiling per ship.** The ground inside a raster cell can't rise above that cell's highest corner. A pyramid of block maxima, built once per shore patch, now gives in a few reads the highest point under a ship's whole footprint, or her whole swing circle. When that ceiling is deeper than her test, she is cleared without the point reads. The tide and the blended wide grid near the patch edge are taken into account.
+- **Cheapest test first.** For ships at anchor, berth-testing now checks her centre, then the swing ceiling, then the one-point keel check on every heading, and only then the full afloat test. Before, berths near the point paid for the full afloat test and were then rejected on the swing's first read.
+
+Measured on one page, old code against new:
+
+| day | before | after |
+|---|---|---|
+| Myeongnyang, mid-morning | 195 ms | 58 ms |
+| Myeongnyang, toward noon | 182 ms | 62 ms |
+| Calais, 7 Aug | 83 ms | 28 ms |
+| Lepanto, noon | 16 ms | 4.3 ms |
+
+Mid-morning at Myeongnyang is now below round 441's 114 ms, which is what the queue asked for. Every ship's position and heading matched round 442 exactly on all 42 days, in both the dev copy and the minified published copy.
+
+**Audit**
+- **New rule, A-CEILING.** It reads the ground every 2 m inside each ship's box and fails any ceiling that sits below that ground. It also tests 24 berths round each ship with the shortcut on and off, and fails any berth where the two answers differ. It passes on every battle I ran it on. With a deliberately broken ceiling (1 m too low), it flags 37 of 44 ships.
+- **Item 2.** I moved one sailing ship at Calais by hand so that one side alone sits over a sandbank. A-FOOT now catches her: "ship 26: hull −5 m fwd, port over ground 0.24 m".
+- **Shipwright:** 0 problems.
+
+My first broken-ceiling test failed to fault anything. The audit reloads the shore, which throws away anything planted beforehand. I added a `BT.ceilLow` flag that the code reads at query time; it is 0 in the app. I saved that lesson to memory.
+
+**Not run:** the full frame ratchet. No ship moved, so no frame can change. I captured two Myeongnyang frames as witnesses; they differ from the baselines by the same tiny amounts round 442 recorded, under the gate. The Myeongnyang frame reads as a rendered strait.
+
+**For the next round:** first paint is now only 1,874 bytes under its 8.6 MB budget (it was 5,403), so the next addition has to free room first. The remaining queue is in HANDOFF.md.
+2026-12-03 05:54:23  round finished; HEAD is e15cc40e Round 443: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 63294 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-03 06:04:23  round starting
