@@ -34461,7 +34461,7 @@ On today's record rule 2 reaches only Salamis mid-morning. Every other engaged d
 1. Two Greek rows and three Persian rows stand parallel in the strait, 130 m apart, bows toward each other.
 2. The strait runs between a long low island and the mainland hills behind, and the fleets fill its width.
 3. The sea breeze from the south-south-east is force 4. The water carries small whitecaps and the sun's glitter.
-- Live stamp __STAMP__.
+- Live stamp **1796262272**, read at 17:46 at https://augustg97.github.io/ships/index.html (Pages deploy 47014105727). The live battles.json carries the new Salamis headings, and the live battle.js carries btDayHd.
 
 **FOR r432:**
 1. Lepanto day 9 (late afternoon) carries `hd` 120 while the Ottoman fleet is placed at 270°, 150° off the League's facing. Read its hdProvenance and decide whether the placement or the facing is wrong. Lepanto day 7 is 45° off for a recorded reason (the north flank wheeling).
