@@ -34711,3 +34711,55 @@ A viewer cannot read the depth of the water off it, because the app holds no dep
 4. r435's item 3: Salamis, the evening and the days after, `eb` toward Phalerum.
 5. r435's item 5: the btFleetFits comment's "3.8 m water" patch at Myeongnyang.
 6. Myeongnyang 25 October ships 18–20 still stand 42–56 m off their stations, and Gravelines 8 August ship 39 stands 140 m off hers. These are the distances to the nearest water, so the stations themselves lie on the point and on the banks. Whether the formation the record gives for those days should be laid elsewhere is a question for the record, not the placement.
+
+## Round 437 — 2026-12-02 — A ship in the Action now counts as afloat only when her oars and the drawn ends of her hull lie over water, as well as her hull. At Lepanto on 7 October, early afternoon, galley 52 lay against the islet off the Echinades with the blades of her starboard oars over ground 0.8 m above the water. Her hull was 0.53 m under the water at the bow, and her bow stood over the islet's beach. At Myeongnyang on 25 October five Japanese ships lay with their starboard blades on the point. The rule read only the hull's waterline, length by beam. A galley's oars reach 23–27 m across, three to five times her beam, and the spur and rudder stand past the recorded length. The rule now reads the oar blades along the oar bank as the model builds it, and the stem and stern as drawn. Ten ship-days move 2–12 m. On every one of the 42 battle days no oar blade or hull end stands over land.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r436's item 1. It opened at 23:01 with 7.3 GB free and a load of 2.5.
+
+**THE DEPLOY r436 LEFT RUNNING.** Pages run 47050122798 (r436's main push) was cancelled at 19 minutes, and its follow-up 47052591226 (d3e9acde, the HANDOFF) sat for 15 minutes in `actions/checkout`. At 23:01 the live index.html still served r435's 1796275336. This round's push replaces that run (the workflow cancels a run in progress).
+
+**WHAT ITEM 1 ASKED, AND WHAT WAS FOUND** (`build/staging/r437/foot.py`, `foot.json`). Item 1 said `action-lepanto` shows galley 52 standing on the sand spit while btAfloat has all 15 of her waterplane points at least 0.5 m under water. The probe read the ground at 1 m under every ship on every battle day, over her hull (loa by beam) and over her oars (loa by `room`).
+- Under 52's hull the highest ground is −0.53 m, at the forward starboard corner. The raster and btAfloat agree: her hull is afloat by the rule.
+- Under her oars the highest ground is +0.8 m, 18.5 m forward of her centre, at the starboard blade line. Her oars reach 26.8 m across (`room`), and the rule read 8 m (`beam`).
+- The drawn ship runs past `hull.loa`. The galleass is 47 m on the record; the built model, rig included, reaches 4.7 m forward of the recorded stem and 1.8 m abaft the recorded stern (`oarbox.py`). The rule read ±23.5 m. The body-only extent the rule now reads (`bodyX`) was not printed this round; the A/B moved 52 a further 2 m when it was added (6 m with the oars alone, 8 m with both).
+- The drawn coast and the raster are the same number. SEA_FRAG discards water where the raster is above 0 (`seaElevAt`), and BT_LAND_FRAG's per-pixel march reads the same texture, decoded linearly, as btShoreElev bilinearly. So nothing about the spit is drawn in the wrong place. The galley was drawn where she stood, with her oars and spur over it.
+- The same reading on every ship-day: Myeongnyang 25 October ships 17–20 and 28 had blades over the point, 0.03–1.15 m up; ship 20 on 26 October (days 3–6) at +0.15 m. No Armada ship carries oars except the galleasses, and none of them was over land. No Salamis ship was.
+
+**THE STRUCTURE.**
+- `web/js/hull.js`, the weld pass that already measured `oarSpan` off the built oars, now also records where along the hull the oars reach the water (`userData.oarX`, hull x) and how far the hull's body parts run (`userData.bodyX`: keel, stempost, planking, wale, rail, deck, waterway, castles, head, spur, rudder, quarterRudder, bow and stern transoms, fortress, gundeck, apostis). No geometry changes.
+- `web/js/battle.js`: each ship carries `oarU` (the bank's reach, metres forward of her centre) and `ends` (her drawn stern and stem). `btOarTop` reads the ground at the blades, at `room/2` each side, at five stations along the bank. `btHullTop` also reads the drawn stem and stern on her centreline. `btAfloat` requires both under the same half metre of water as the hull. The step a ship takes while the clock runs (btFrame) uses the same test (`btTop`). `BT.footOld` restores the old test for the A/B probe and the audit's planted run; nothing in the app sets it.
+- btFleetFits tests the largest ship of a line at points along the line's axis with btAfloat, so the line fit now asks whether her oars are in water too. At Salamis on day 2 (the dusk of Sicinnus) the whole Greek line slides 10 m along its axis, away from the shore at its south-west end. No ship there stands off her (fitted) station.
+
+**MEASURED** (`all.py`, old and new tests in the same page on all 42 days; `ab.json`, `cmp.py`).
+- Blades over ground (> −0.5 m at the five stations): Myeongnyang 9 ship-days → 0, Lepanto 1 → 0, Armada 0, Salamis 0.
+- Ships moved: Lepanto day 7 ship 52, 8 m (74 m off her station before and after; her hull's highest ground −0.53 → −0.50 m, now at the drawn stem; her blades +0.18 → −0.73 m). Myeongnyang day 1 ships 17–20, 26, 28, 2–12 m; days 3–6 ship 20, 1.9 m. Salamis day 2, all 26 ships, 10 m (the line fit).
+- Sum off station: Myeongnyang 188 → 204 m (the ships along the point need more water than their hulls alone did); Lepanto 136 → 136 m; Armada 696 → 696 m; Salamis 0 → 0 m.
+
+**AUDIT** (headed Metal; `a1.out`–`a4.out`).
+- **A-FOOT** (new). Every ship with oars or measured ends: the ground at every 1 m along each blade line and at the drawn stem and stern must not stand above the water. btAfloat holds them under half a metre at five stations, so A-FOOT convicts only a berth that the five stations miss. The message names the side through `sideOf`. My first draft spelled it from a sign, which A-SIDE-WORD caught, and it had the sign backwards: v > 0 is port, because +x is west.
+- This round: Lepanto day 7 (58 ships read), Myeongnyang day 1 (44), Salamis day 2 (56): A-FOOT passes, and each run reports only the two problems every Action-view run reports. The Shipwright run (`v=ship`) reports 0 problems.
+- Planted (`BT.footOld = true`, the day re-placed): A-FOOT convicts Lepanto day 7 (ship 52, starboard blade 14 m forward, +0.14 m), Myeongnyang day 1 (5 of 44: ships 17–20 and 28) and Myeongnyang day 4 (ship 20, +0.14 m).
+
+**WITNESSED** (headed Metal, `shot.py`; old and new tests on the same page and camera; `wit/*-ba.jpg`, before on top).
+- `le7lo-ba-crop.jpg`, Lepanto 7 October, 260 m off galley 52 at 9 m height. Before, her starboard oars lie across the islet's sand. After, they lie in the water along its edge.
+- `le7-ba-crop.jpg`, the same ship from 420 m up. The ship moves 8 m off the islet. Her stem still comes within about 2 m of the drawn beach. That is the −0.5 m line on a raster that falls from 0 to −8 m across one 30 m cell, and at 420 m it reads as touching (FOR r438, item 1).
+- `my1-ba.jpg`, Myeongnyang 25 October, over the point. The two rearmost ships along the point's east shore move off the beach line, where before their bows and oars lay on it.
+- `sa2-ba.jpg`, Salamis day 2 at dusk. The Greek line slides about 10 m up the strait, away from the shore at the lower left.
+
+**RULE 0** (`wit/le7lo-after.png`, the full frame). It reads as a rendered coast with a ship on it, not a chart. Three facts a viewer can read off it:
+1. A galleass lies with her oars out beside a low islet, her bow toward its beach and her lateen yards up.
+2. The islet is low, brown and bare, with a pale beach at its rim; a higher ridge of hills runs across the water behind it.
+3. The water is broken by small waves all the way to the islet's edge.
+
+**RATCHET RECEIPT (r437).** Captured with `cap.py` (300 s ready-wait, the tool's SwiftShader capture) and scored with the tool's `compare` (`score.py`). Load was 3.5–10.5, about 2.5 minutes a frame. The full ratchet was not run. btAfloat is read only by the Action's placement, and the hull.js change adds two userData fields and no geometry, so no Shipwright, globe or Sea frame can move. All 11 Action and board frames were captured.
+- Every frame is under the gate, and none was accepted: action 0.000%, action-salamis 0.005%, board-salamis 0.015%, action-gravelines 0.000%, action-night 0.001%, action-fireships 0.001%, action-lepanto 0.012%, action-lepanto-south 0.002%, action-myeongnyang 0.002%, action-neck 0.004%, action-ebb 0.006%.
+- action-lepanto moved 0.012%: galley 52's 8 m (`wit/action-lepanto-ba.jpg`). From 1,200 m at 9 m height she now stands at the islet's near edge, where before she stood inside its band. She still reads as close against it (FOR r438, item 1). action-salamis and board-salamis match r436's numbers; day 2 is in neither frame. The Myeongnyang frames are days 3 and 6, where ship 20 moved 1.9 m.
+- Build: first paint 8.60 of 8.6 MB, 3,308 bytes under.
+- Live stamp: see the commit after this one.
+
+**FOR r438:**
+1. r436's item 2, sea room: a ship at the nearest berth afloat still lies with her stem about 2 m off the drawn beach (`wit/le7-ba-crop.jpg`). Find what the record or seamanship gives for the water a galley under oars, or a ship at anchor, keeps between herself and a shore before choosing any margin. The depth the margin would be read against is the next item's question.
+2. r435's item 1: the patches have no bathymetry. The fall from 0 to −8 m across one raster cell decides where the −0.5 m line lies. EMODnet covers Gravelines and Lepanto; KHOA or the Korean tidal-flat survey covers Myeongnyang.
+3. r435's item 3: Salamis, the evening and the days after, `eb` toward Phalerum.
+4. r435's item 5: the btFleetFits comment's "3.8 m water" patch at Myeongnyang.
+5. r436's item 6: Myeongnyang 25 October ships 18–20 stand 44–56 m off their stations, and Gravelines 8 August ship 39 stands 140 m off hers, because their stations fall on the point and on the banks.
