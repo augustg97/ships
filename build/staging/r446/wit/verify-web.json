@@ -1,0 +1,263 @@
+{
+ "Aberdeen": {
+  "title": "Aberdeen",
+  "rows": [
+   "CountryUnited Kingdom",
+   "Harbour sizeMedium",
+   "Harbour typeRiver, basin",
+   "ShelterGood",
+   "Depthchannel 5 m, anchorage 9 m, cargo pier 9 m",
+   "Tide range4 m",
+   "Largest vesselNot reported",
+   "PilotageCompulsory",
+   "Dry dockSmall",
+   "Terminals forNot reported"
+  ],
+  "cite": "NGA World Port Index (Pub. 150)."
+ },
+ "Rotterdam": {
+  "title": "Rotterdam",
+  "rows": [
+   "CountryNetherlands",
+   "Harbour sizeLarge",
+   "Harbour typeRiver, basin",
+   "ShelterFair",
+   "Depthchannel 11 m, anchorage 11 m, cargo pier 6 m",
+   "Tide range1 m",
+   "Largest vesselNot reported",
+   "PilotageCompulsory",
+   "Dry dockMedium",
+   "Terminals forNot reported"
+  ],
+  "cite": "NGA World Port Index (Pub. 150)."
+ },
+ "armada": [
+  {
+   "i": 20,
+   "side": 0,
+   "shore": true,
+   "sep": false,
+   "off": 16
+  },
+  {
+   "i": 21,
+   "side": 0,
+   "shore": true,
+   "sep": true,
+   "off": 68.5
+  },
+  {
+   "i": 33,
+   "side": 1,
+   "shore": true,
+   "sep": false,
+   "off": 70
+  },
+  {
+   "i": 35,
+   "side": 1,
+   "shore": true,
+   "sep": false,
+   "off": 26
+  },
+  {
+   "i": 36,
+   "side": 1,
+   "shore": true,
+   "sep": true,
+   "off": 88.6
+  },
+  {
+   "i": 37,
+   "side": 1,
+   "shore": true,
+   "sep": true,
+   "off": 129.3
+  },
+  {
+   "i": 38,
+   "side": 1,
+   "shore": true,
+   "sep": false,
+   "off": 64
+  },
+  {
+   "i": 39,
+   "side": 1,
+   "shore": true,
+   "sep": true,
+   "off": 135.6
+  }
+ ],
+ "rangeTitle": "Armada: The crescent is drawn 520 m from horn to horn and 230 m deep, to fit the frame. No source read gives its width. Its shape and its order are Sir William Wynter's, who charged it off Gravelines on 8 August: \u201cThey went into a proportion of a half moon. Their admiral and vice-admiral, they went in the midst, and the greatest number of them; and there went on each side, in the wings, their galleasses, armados of Portugal, and other good ships, in the whole to the number of sixteen in a wing\u201d (Wynter to Walsyngham, 1 August Old Style; Laughton, State Papers relating to the Defeat of the Spanish Armada, vol. 2, p. 10). Laughton reads Adams' charts, engraved by Pine, as a deep crescent with its middle forward and its horns toward the English (vol. 2, p. 356, note), and the model draws it so. Its ships sailed close enough to foul one another: when Wynter charged the starboard wing, \u201cby making of haste to run into the body of their fleet, four of them did entangle themselves one aboard the other\u201d (vol. 2, p. 10). In the model, neighbours in the crescent stand 25 to 44 m apart, centre to centre, with 6 to 10 m of water between their sides. A ship that the banks or another hull move keeps 4 to 6 m.\n\nEnglish fleet: Four rows, 420 m across the front and 70 m apart, drawn to fit the frame. Howard's Relation gives the fleet four squadrons from 24 July Old Style (3 August): \u201cThis day the Lord Admiral divided his fleet into four squadrons, whereof he appointed the first to attend himself; the second his Lordship committed to the charge of Sir Francis Drake; the third to Sir John Hawkyns, and the fourth to Sir Martin Frobiser\u201d (Laughton, vol. 1, p. 13). No source read gives the squadrons' order or spacing at sea, and the four rows are not the four squadrons. Ships in a row stand at least 49 m apart, centre to centre. On 8 August off Gravelines the banks move five English ships, and two pairs of them stand 3 to 4 m apart, side to side.",
+ "myeongnyang": [
+  {
+   "d": 0,
+   "fl": "0",
+   "side": 0,
+   "lo": -408,
+   "hi": 392,
+   "big": 32,
+   "draught": 1.8,
+   "fit": null,
+   "dry": []
+  },
+  {
+   "d": 0,
+   "fl": "1",
+   "side": 1,
+   "lo": -134,
+   "hi": 126,
+   "big": 25,
+   "draught": 1.2,
+   "fit": null,
+   "dry": []
+  },
+  {
+   "d": 1,
+   "fl": "0",
+   "side": 0,
+   "lo": -408,
+   "hi": 392,
+   "big": 32,
+   "draught": 1.8,
+   "fit": null,
+   "dry": []
+  },
+  {
+   "d": 1,
+   "fl": "1",
+   "side": 1,
+   "lo": -134,
+   "hi": 126,
+   "big": 25,
+   "draught": 1.2,
+   "fit": null,
+   "dry": []
+  },
+  {
+   "d": 2,
+   "fl": "0",
+   "side": 0,
+   "lo": -408,
+   "hi": 392,
+   "big": 32,
+   "draught": 1.8,
+   "fit": null,
+   "dry": [
+    [
+     -320,
+     -6.8
+    ]
+   ]
+  },
+  {
+   "d": 2,
+   "fl": "1",
+   "side": 1,
+   "lo": -134,
+   "hi": 126,
+   "big": 25,
+   "draught": 1.2,
+   "fit": null,
+   "dry": []
+  },
+  {
+   "d": 3,
+   "fl": "0",
+   "side": 0,
+   "lo": -408,
+   "hi": 392,
+   "big": 32,
+   "draught": 1.8,
+   "fit": null,
+   "dry": [
+    [
+     -320,
+     -6.8
+    ]
+   ]
+  },
+  {
+   "d": 4,
+   "fl": "0",
+   "side": 0,
+   "lo": -420.8,
+   "hi": 404.3,
+   "big": 32,
+   "draught": 1.8,
+   "fit": {
+    "a": -410,
+    "b": 480
+   },
+   "dry": [
+    [
+     -430,
+     -3.1
+    ],
+    [
+     -420,
+     -5.43
+    ],
+    [
+     -320,
+     -6.8
+    ]
+   ]
+  },
+  {
+   "d": 5,
+   "fl": "0",
+   "side": 0,
+   "lo": -408,
+   "hi": 392,
+   "big": 32,
+   "draught": 1.8,
+   "fit": null,
+   "dry": [
+    [
+     -320,
+     -6.8
+    ]
+   ]
+  },
+  {
+   "d": 6,
+   "fl": "0",
+   "side": 0,
+   "lo": -408,
+   "hi": 392,
+   "big": 32,
+   "draught": 1.8,
+   "fit": null,
+   "dry": [
+    [
+     -320,
+     -6.8
+    ]
+   ]
+  },
+  {
+   "d": 7,
+   "fl": "0",
+   "side": 0,
+   "lo": -408,
+   "hi": 392,
+   "big": 32,
+   "draught": 1.8,
+   "fit": null,
+   "dry": []
+  },
+  {
+   "d": 7,
+   "fl": "1",
+   "side": 1,
+   "lo": -134,
+   "hi": 126,
+   "big": 25,
+   "draught": 1.2,
+   "fit": null,
+   "dry": []
+  }
+ ]
+}

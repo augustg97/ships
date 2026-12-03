@@ -1,0 +1,7 @@
+== 8149 v=ship | clean | 0 problems
+   planted: __portCodePlant
+== 8149 v=ship | (() => { window.__portCodePlant = true; return "__portCodePl | 1 problems
+    a port card row that prints a code | 1 of 423 ports: Alexandroupoli (Shelter: G)
+== 8149 v=action&bt=armada&day=10 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
