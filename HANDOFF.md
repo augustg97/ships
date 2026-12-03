@@ -35085,4 +35085,4 @@ Myeongnyang mid-morning is now under r441's 114 ms, which item 1 asked for. Prof
 2. Speed, what remains at Myeongnyang mid-morning (58 ms): berths near the point that pass the swing's first read. btLineBound could read the pyramid instead of its own box loops.
 3. r440's items 3–9 stand: the English formation's own spacing at Calais, the fire line on 7 August, the patches' bathymetry, Salamis `eb`, the "3.8 m water" comment, Myeongnyang 25 October ships 18–20 and Gravelines ship 39.
 
-Live stamp **__STAMP__**, read at __TIME__ on 3 December at https://augustg97.github.io/ships/index.html.
+Live stamp **1796305747**, read at 05:54 on 3 December at https://augustg97.github.io/ships/index.html.

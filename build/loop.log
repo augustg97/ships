@@ -76193,3 +76193,53 @@ The time to change day at Calais is 12–98 ms.
 /Users/augustgweon/Ships/build/loop-round.sh: line 85: 41456 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
 ───────────────────────────────────────────────────────────────────────────
 2026-12-03 03:16:54  round starting
+Round 441 is committed and pushed. The live site serves the new build (stamp 1796298960), which I read at 04:13. August's second list is still worked in full, so I took items 1 and 2 from the queue round 440 left.
+
+**Item 1: the audit was wrong.** At Myeongnyang toward noon, the audit's A-SEPSTEP rule convicted ship 2 for moving 8 m when it had found a clear berth 2 m away. That berth was a sliver 0.4 m wide between ship 1's anchor cable and the ground. Her swing round her anchor cleared the ground there by 4 cm, and nothing was clear again until 7 m out. btPlace tries berths 2 m apart, and a ship at anchor ranges more than 0.4 m, so btPlace was right to pass it over.
+- **The new rule:** a berth now counts only where the water 1 m round it is also clear, and a ship may move at most 1 m past the nearest such berth.
+- **How I set it:** my first version used a 1.5 m radius with a 2 m allowance, and it stopped catching the deliberately coarse old search entirely. So I measured every day the rule reads, clean and with the old search planted. Clean moves run 0–1 m past the nearest such berth; the old search runs 2–3 m past it. The new rule catches it on six days in three battles; the old rule caught it on three.
+
+**Item 2: changing day is faster.** On 26 October at Myeongnyang a day change takes 117 ms, where it took 281 ms; Calais on 7 August takes 59 ms, where it took 101 ms. Most berths the placement tries near the point fail because the keel would ground somewhere in the swing. Each berth now checks the middle of the keel, then the whole keel, at every heading of the swing before running the full test. Every ship on all 42 battle days stands exactly where she stood before.
+
+**Checks:**
+- **Audit:** passes on the Myeongnyang and Calais days I ran. The one remaining problem is ship 20's oars over ground at Myeongnyang, open since round 439. The Shipwright reports 0 problems.
+- **Frames:** I ran only the two Myeongnyang frames, not the full ratchet, since no ship moved. They are unchanged (0.000% and 0.004%, the same as round 439 measured).
+- **Rule 0:** the Myeongnyang frame reads as a rendered strait, not a chart.
+
+**Left for round 442:**
+- **First paint:** now only 143 bytes under its 8.6 MB budget, so the next addition has to make room first.
+- **Remaining speed:** about 19,000 berths tried per day change near the point. The next fix is structural, such as a precomputed map of the water each ship can swing in.
+- **Ship 20:** her oars over ground, still open.
+- **Round 440's other items:** still open, listed in HANDOFF.md.
+2026-12-03 04:13:42  round finished; HEAD is bc285a6a Round 441: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 47512 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-03 04:23:42  round starting
+Round 442 is done and live: stamp **1796302256**, read on https://augustg97.github.io/ships/index.html at 05:08. Nothing is left running.
+
+**The task.** August's second list is still fully worked (since r57), so I took r441's open audit failure. At Myeongnyang on 26 October, the oar blades on Japanese ship 20's port side stood 0.13 m above the water, over a narrow tongue of the point.
+
+**Why.** The ground in the Action is a grid of 20–30 m cells, smoothed between their corners, and it can peak where a line crosses a cell edge. The placement checked each line of a ship (her two sides, her centreline, each bank of oar blades) at only five points, 6–12 m apart. Ship 20's port blades were 0.66 m under water at all five points and 0.13 m above it between two of them.
+
+**What changed:**
+- **The fix.** Each line is now checked at least once a metre.
+- **Effect.**
+  - Ship 20 moves 2.1 m clear of the point on mid-morning, toward noon and the next two campaign days at Myeongnyang. The audit had only caught the first two.
+  - No other ship moves on any of the 42 battle days.
+  - The audit's oars-over-land rule (A-FOOT) now passes.
+- **Speed.** Checking every metre on every ship made changing day 3–4× slower. To avoid most of that, the code now first works out how high the ground could possibly be along each line. It only does the metre-by-metre check where that ceiling comes within half a metre of the waterline.
+  - Ship positions are identical to the full metre-by-metre check on all 42 days.
+  - Changing day at Myeongnyang now takes about 1.3× as long as in r441: 155 → 202 ms and 146 → 189 ms, measured old against new on the same page. Bringing that back down is the next round's first item.
+- **Audit.** A-FOOT now also checks every ship's sides and centreline every metre. With the old five-point check switched back on, it convicts ship 20 at the same 0.13 m. The new side check has no failure case to test against yet, because no ship's side was over ground on any day.
+- **Page-size budget.** r441 left only 143 bytes of room. The site build now moves plate readings (the measurements taken off plates, which only the audit uses) into the file loaded on demand. That leaves 5,403 bytes of room. I served the built site on a spare port and checked that all 459 entries load back with none missed.
+
+**Verification:**
+- The three frames showing those days all stayed under the gate: action-myeongnyang 0.0022%, action-neck 0.0045%, action-ebb 0.0083%. The full frame ratchet was not run, because only those days changed.
+- The close before/after shots show ship 20 clear of the point's tip.
+- Rule 0 holds on action-myeongnyang: it reads as a rendered strait, not a chart. Three facts readable off it: the Korean line of thirteen ships across the basin, the Japanese rows coming out of the neck between hills, and the sun's glare path down the strait.
+
+HANDOFF.md lists three items for r443: bring the day change back to r441's speed, set up a failure case for the side check, and r440's remaining items.
+2026-12-03 05:08:44  round finished; HEAD is c7b423b6 Round 442: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 55667 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-03 05:18:45  round starting
