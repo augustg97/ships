@@ -35122,3 +35122,34 @@ Live stamp **1796305747**, read at 05:54 on 3 December at https://augustg97.gith
 3. r440's items 4–7 stand: the fire line on 7 August, the patches' bathymetry, Salamis `eb`, and the "3.8 m water" comment in btFleetFits.
 
 Live stamp **1796308717**, read at 06:41 on 3 December at https://augustg97.github.io/ships/index.html.
+
+## Round 445 — 2026-12-03 — A port's card no longer loads with the globe. Its rows, text and cite (84 KB of the 138 KB ports.json the visitor fetched before the first frame) now arrive when the first port card opens, and first paint is 99,118 bytes under budget, where it was 1,779. The card itself said something false about every modern port. All 417 read "Handles: loContainer, loOilTerm, loSolidBulk, loLiquidBulk, loRoro". Those are the World Port Index's column names, printed whether the index answered yes or "not reported". The index records a cargo terminal at 18 of the 417 ports. Those 18 now list theirs in words ("Terminals for: containers, dry bulk, liquid bulk, roll-on/roll-off"), and the other 399 say "Not reported". 155 ports read "Dry dock: U" and now read "Not reported". The globe's sea names no longer print across the panels: a sea label crossing the globe's edge ran over the text of an open port card.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r444's item 1 (first-paint headroom). It opened at 06:51 with 10 GB free and a load of 2.1.
+
+**FIRST PAINT.** `build_site.py` `split_ports()` takes `rows`, `text` and `cite` off each port in docs/data/ports.json and writes docs/data/port-cards.json, an array parallel to `ports`. Merged back by index, the split must equal the source or the build refuses. `APP.loadPortCards()` (app.js) is the one place that fetches it, and `openPort` awaits it. The promise is cached, and a failed fetch is cleared so the next card asks again. Served from web/ the file does not exist (404, thrown at once by fetchRetry), and the record is already whole. Added to `LAZY_DATA`, so the budget gate checks that app.js names the file once, inside that function. Chapters.json, the other candidate in r444's list, is read by `buildChapters()` at boot and cannot be lazy.
+
+**THE WPI ROWS.** `build_data.py` `build_ports()` tested `if p.get(k)`, which the index's "U" (not reported) passes as well as "Y", and appended the key `k` where it meant the label. The facility rows now come from `wpi_facility_rows()`: Dry dock Large/Medium/Small or "Not reported", and "Terminals for" listing the cargoes answered "Y", or "Not reported". web/data/ports.json was patched for the 417 modern ports from data/ports/wpi.json by the same function. Each port was matched by name and position, and no field other than those two rows changed. build_data.py's `main()` was not run, because it also writes the hand-edited vessels.json. Counts: dry dock Medium 114, Small 78, Large 70, not reported 155. Terminals: 399 not reported, 8 containers/dry bulk/liquid bulk/ro-ro, 6 all five, 4 others.
+
+**THE LABELS.** `.panel` set no z-index, so `#labels` (z 20) stood above the four panels that set none of their own: readout, rail, voyages and card. A sea name ran across the open card's prose (`card-docs.png`: "CARIBBEAN SEA" over the Calicut text). `.panel` is now z 25. campBar (32) and the era bar (30) keep theirs.
+
+**VERIFIED** (`build/staging/r445/scr/card.py`, headed Metal). On docs/ (:8151), port-cards.json is absent from the resource list until a card opens and present after. Calicut opens with 3 rows, its prose and its cite, and Aberdeen with 5 rows, from both docs/ and web/ (`card-docs.png`, `card2-docs.png`, `card-web.png`).
+
+**AUDIT** (`a1.out`). New rule **A-PORT-CARD** awaits `APP.loadPortCards()`, then convicts any port without rows and a cite (all 423 have both in the record). On docs/ with ``window.__portCardsDrop = true` planted`, it convicts exactly one port ("1 of 423 ports … Alexandroupoli"). The Shipwright on web/ reports 0 problems. The clean docs/ run reports 13, and none of them come from this round. They are source-text rules (A-BTWIDE, A-CAMTARGET, A-FURL, A-FIRE-SET, the two-phase shader rule) that read function bodies and GLSL comments the docs/ minifier strips. The audit's target is web/.
+
+**RULE 0** (`card2-final.png`, the full frame, docs/). It reads as a rendered globe of the Atlantic in 1500, not a chart, with one port's card open over it. Three facts a viewer can read off it:
+1. The continental shelves show pale along every coast, widest off Newfoundland and in the North Sea, and the ocean floor's ridges show through the deep water.
+2. Ships of the era's voyages cross between the bulge of Africa and Brazil.
+3. Aberdeen is a medium harbour with a 5 m channel and a small dry dock, and the index does not report its cargo terminals.
+
+**RATCHET RECEIPT (r445).** The full run was started at 07:01 and ran at ~73 s a frame (load 9–10; Mail held a core). It was stopped at 07:42 with 35 of 73 frames captured, in frames.json order from globe-default to ship-steamer, all five globe frames among them. The captures were scored with r277's offline scorer. 32 frames are 0.000%. Two moved, both predicted: globe-era-card 0.121% and globe-modern 0.132%. In both, labels now pass under the panels where they printed over them (`globe-era-card-ba.png`, `globe-modern-ba.png`). map-floor showed 0.000% of pixels with mean 0.936, a 1–3 level shift over its water and ground, with the panels and the ship unchanged. Re-captured with r444's app.js, styles.css and ports.json swapped back in, it scored the same 0.000% / 0.936 (`mapfloor-head.out`). Its baseline was stale before this round. It was accepted with that stated, and its cause is not found. All three reasons are in FRAME-LOG.md. **The 38 frames from ship-dreadnought onward were not captured this round.** The CSS change acts only where a globe label crosses a readout, rail, voyages or card panel, and the data change only inside an open port card. Neither shows in the Shipwright, Action, aboard or descent frames, but they were not looked at.
+
+**Build:** first paint 8.50 of 8.6 MB, **99,118 bytes under** (1,779 at r444).
+
+**FOR r446:**
+1. Run the full ratchet first. 38 frames went uncaptured here, and map-floor's sub-gate drift (mean 0.936 at r444's code) has no cause yet: find the round it started (FRAME-LOG has it last accepted at r402).
+2. Gravelines (day 10): English ships 32 and 37 stand 15.1 m apart, and Spanish ship 39 stands off a station on the banks. Both are r436's item 8.
+3. r440's items 4–7 stand: the fire line on 7 August, the patches' bathymetry, Salamis `eb`, and the "3.8 m water" comment in btFleetFits.
+4. The WPI carries more per-port answers than the card shows (max vessel length and draught, shelter, tide, pilotage). Each would need the same Y/N/U reading, and they cost nothing at first paint now.
+
+Live stamp **__STAMP__**.

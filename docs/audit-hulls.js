@@ -1,7 +1,13 @@
 (async function auditHulls(){const list=(typeof APP!=='undefined'&&(APP.vessels.vessels||APP.vessels))||[];const problems=[];const rows=[];const say=(id,rule,detail)=>problems.push({id,rule,detail});const PROV=(typeof APP!=='undefined'&&APP.loadProvenance)
 ?await APP.loadProvenance():{split:false,merged:0,missed:[]};if(PROV.split&&PROV.merged===0)
 say('(record)','a split provenance file that merged nothing','data/provenance.json was served and no string of it found a record');for(const m of PROV.missed)
-say(m.split(':')[0],'a provenance string with no home',`${m} — the path finds no object in the record to hold it`);const SIDE_WORD=['starboard','centreline','port'];const sideOf=z=>SIDE_WORD[Math.sign(+z)+1];const sweptForeX=(H,y)=>{const wl=18+4/12,h=y>=0?wl+y/.3048:wl*(1+y/ H.draught),d=Math.max(0,23.75-h);return H.stem.fpX+.3048*(24-Math.sqrt(Math.pow(25+2/12,2)-d*d));};const loftDeckX=(H,u)=>{if(H.stem&&H.stem.form==='swept'&&u<H.forefoot){const k=(H.forefoot-u)/ H.forefoot;return(u-.5)*H.lwl+(sweptForeX(H,5)+17*.0254+H.lwl/2)*k*k;}
+say(m.split(':')[0],'a provenance string with no home',`${m} — the path finds no object in the record to hold it`);{const PC=(typeof APP!=='undefined'&&APP.loadPortCards)
+?await APP.loadPortCards():{split:false,merged:0};const PP=(typeof APP!=='undefined'&&APP.ports&&APP.ports.ports)||[];if(window.__portCardsDrop&&PP.length){delete PP[7].rows;delete PP[7].cite;}
+const bare=PP.filter(p=>!(Array.isArray(p.rows)&&p.rows.length&&p.cite));if(PP.length&&bare.length)
+say('(record)','a port card with no body',`${bare.length} of ${PP.length} ports have no rows or no cite after the card bodies were `
++`${PC.split ? 'merged (' + PC.merged + ')' : 'looked for (none split)'}: `
++bare.slice(0,4).map(p=>p.name).join(', '));}
+const SIDE_WORD=['starboard','centreline','port'];const sideOf=z=>SIDE_WORD[Math.sign(+z)+1];const sweptForeX=(H,y)=>{const wl=18+4/12,h=y>=0?wl+y/.3048:wl*(1+y/ H.draught),d=Math.max(0,23.75-h);return H.stem.fpX+.3048*(24-Math.sqrt(Math.pow(25+2/12,2)-d*d));};const loftDeckX=(H,u)=>{if(H.stem&&H.stem.form==='swept'&&u<H.forefoot){const k=(H.forefoot-u)/ H.forefoot;return(u-.5)*H.lwl+(sweptForeX(H,5)+17*.0254+H.lwl/2)*k*k;}
 const rs=Math.min(1,Math.max(0,H.loa-H.lwl)/(((H.stemRake||0)+(H.sternRake||0))*H.loa||1));let r=0;if(u<H.forefoot){const k=(H.forefoot-u)/ H.forefoot;r=-(H.stemRake||0)*rs*k*k*H.loa;}
 else if(u>1-H.run){const k=(u-(1-H.run))/ H.run;r=(H.sternRake||0)*rs*k*k*H.loa;}
 return(u-.5)*H.lwl+r;};const islandsBuilt=new WeakMap();const islandDeckAtX=(H,xq,grp)=>{if(!(H&&H.islands&&Array.isArray(H.islands.list)))return null;if(!islandsBuilt.has(grp)){let f=false;grp.traverse(o=>{const p=o.userData&&o.userData.part;if(p&&p.key==='forecast')f=true;});islandsBuilt.set(grp,f);}

@@ -96,7 +96,8 @@ APP.loadProvenance=function(){if(APP._provenance)return APP._provenance;const DV
 if(!P)return out;out.split=true;const byId=new Map([...((APP.vessels&&APP.vessels.vessels)||[]), ...((APP.battles&&APP.battles.battles)||[])].map(v=>[v.id,v]));for(const id in P){const v=byId.get(id);for(const path in P[id]){const toks=path.match(/[^.\[\]]+/g)||[];let o=v;for(let i=0;o&&typeof o==='object'&&i<toks.length-1;i++)o=o[toks[i]];if(!o||typeof o!=='object'||!toks.length){out.missed.push(id+': '+path);continue;}
 o[toks[toks.length-1]]=P[id][path];out.merged++;}
 }
-return out;})();return APP._provenance;};const SEAS=[
+return out;})();return APP._provenance;};APP.loadPortCards=function(){if(APP._portCards)return APP._portCards;const DV=(document.querySelector('meta[name="data-version"]')||{}).content||'0';APP._portCards=(async()=>{let C=null;try{C=await fetchRetry('data/port-cards.json?v='+DV,'json');}catch(e){C=null;}
+const P=(APP.ports&&APP.ports.ports)||[];if(C===null)APP._portCards=null;if(!Array.isArray(C)||C.length!==P.length)return{split:false,merged:0};C.forEach((c,i)=>Object.assign(P[i],c));return{split:true,merged:C.length};})();return APP._portCards;};const SEAS=[
 ['North Atlantic Ocean',-40,35],['South Atlantic Ocean',-20,-25],['North Pacific Ocean',-160,30],['South Pacific Ocean',-130,-25],['Indian Ocean',78,-20],['Southern Ocean',40,-58],['Arctic Ocean',0,84],['Mediterranean Sea',17,36],['Caribbean Sea',-75,15],['Bay of Bengal',88,15],['Arabian Sea',63,15],['South China Sea',114,14],['Coral Sea',155,-17],['Tasman Sea',162,-38],['Gulf of Guinea',2,2],['Bering Sea',-178,58],['North Sea',3,56],['Sea of Japan',135,40],['Drake Passage',-63,-58],['Baltic Sea',19,58],];let labelHost;function buildMarkers(){labelHost=document.getElementById('labels');APP.markers=[];const push=(kind,item,cls)=>{const el=document.createElement('div');el.className='lbl '+cls;el.innerHTML=(kind==='sea')
 ?item.name
 :`${item.name}<i class="tick"></i>`;if(kind!=='sea')el.onclick=()=>(kind==='port'?openPort(item):openBattle(item));labelHost.appendChild(el);APP.markers.push({kind,item,el,v:lonLatToVec(item.lon,item.lat,R*1.002),major:!!item.kind&&item.kind==='historic'});};SEAS.forEach(([name,lon,lat])=>push('sea',{name,lon,lat},'sea'));(APP.ports.ports||[]).forEach(p=>
@@ -233,7 +234,7 @@ showCard({plate:v.id,eyebrow:'Vessel',title:v.name,sub:v.sub||'',rows,prose:v.te
 `<div style="font-size:11.5px;color:var(--ink-dim);line-height:1.6;margin-bottom:9px">
 <b style="color:var(--verdigris)">${v.polar.rig}.</b> ${v.polar.rigNote}</div>`+
 (H?'<button id="toYard" class="mini" style="width:100%">See the hull</button>':'');host.appendChild(box);if(H)document.getElementById('toYard').onclick=()=>window.SHIPS_YARD.yardOpen(v);}
-function openPort(p){showCard({eyebrow:p.eyebrow||'Port',title:p.name,sub:p.modern||'',rows:p.rows||[],prose:p.text||'',span:p.span||'',cite:p.cite||'',tags:p.tags,});}
+async function openPort(p){await APP.loadPortCards();showCard({eyebrow:p.eyebrow||'Port',title:p.name,sub:p.modern||'',rows:p.rows||[],prose:p.text||'',span:p.span||'',cite:p.cite||'',tags:p.tags,});}
 let eraFleet=null,eraTracks=[];let followWanted=null;let seaRouteMisses=0;let paceClamped=[];const trackCache=new Map();const hullProtoCache=new Map();function hullProto(ves){let p=hullProtoCache.get(ves.id);if(!p){p=window.SHIPS_HULL.buildShip(ves.hull);hullProtoCache.set(ves.id,p);}
 return p;}
 function shipKn(ves){const curve=ves&&ves.polar&&ves.polar.curve;if(curve){const vals=Object.keys(curve).map(k=>curve[k]).filter(v=>isFinite(v));if(vals.length)return Math.max.apply(null,vals);}
