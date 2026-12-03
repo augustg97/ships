@@ -35202,4 +35202,4 @@ The card was looked at on web/ only. On the published site its rows come from po
 3. The WPI's depths print as the index gives them ("23 m"). Read NGA Pub. 150's definition of chDepth, anDepth, cpDepth and tide: whether each is a band's bound, and what a tide of 0 means. Then say so on the card.
 4. r440's items 4–6 stand: the fire line on 7 August, the patches' bathymetry, Salamis `eb`.
 
-Live stamp __STAMP__
+Live stamp **1796317180**, read at 09:02 on 3 December at https://augustg97.github.io/ships/index.html; port-cards.json served live with "Harbour type" on all 417 modern ports, and provenance.json with both fleets' formProvenance.
