@@ -34420,7 +34420,7 @@ Results:
 1. The Greek fleet stands in two rows across the strait at dawn, from off the islet of Agios Georgios to the Attic shore.
 2. The rows end at the Attic point. The line fills the width of the water between the islet and the point.
 3. The sea is calm, flecked with a few whitecaps at force 3, under a grey dawn light.
-- Live stamp __STAMP__.
+- Live stamp **1796258809**, read at 16:49 at https://augustg97.github.io/ships/index.html (Pages deploy 47006177560, success). The live battles.json carries the Salamis headings.
 
 **FOR r431:**
 1. Salamis days 5–8: decide each day's facing from the record (Herodotus 8.83–8.91, Aeschylus) before touching the points. Mid-morning is the `action-salamis` frame.

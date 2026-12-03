@@ -75679,3 +75679,224 @@ Not done: `ct` cannot target a ship by name, and r412's items 2–4 are still op
 /Users/augustgweon/Ships/build/loop-round.sh: line 85: 77810 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
 ───────────────────────────────────────────────────────────────────────────
 2026-12-02 08:29:14  round starting
+At Myeongnyang the tidal stream now runs faster through the neck than in the basin, and the race is drawn where it is fastest. The round is deployed: live stamp 1796232283, read on the site and loaded on Metal with no page errors.
+
+**What changed**
+- **The stream varies across the water.** It is computed as the flow of a uniform-depth ideal fluid through the shore raster's water, with no flow through land. It is scaled so the fleets' anchorage runs at the day's recorded rate. At mid-morning that gives 2.8 kn in the basin and 8.9 kn (4.6 m/s) at the neck. The KHOA hindcast for the neck is 4.0 m/s, so the model runs about 15% fast. The likely causes are the 50 m grid across a 335 m neck and the ideal fluid running too fast at the corners. Only Myeongnyang uses it, through a new `streamSections` flag; the stream off Calais is unchanged.
+- **The race is drawn wherever the stream runs above about 1 m/s.** It shows as standing waves across the flow, sized from the stream's speed (about 10 m long at 4 m/s), smooth boils drifting with it, foam streaks along it, and rougher water. How much foam and how many boils is a choice I made, not a measurement, and the source note says so. From 2 km up the strait the neck's glitter is now broken by boils and the basin's is not.
+- **New audit rule, A-STREAMFIELD.** Water must be conserved: the flow through five sections from the anchorage to the neck must agree within a ratio of 1.35. The real field passes at 1.21. A deliberately uniform field fails at 1.74. That planted test aims at the field's own fastest point rather than at the neck, so it is weaker than it should be.
+- **The published site was 2,461 bytes over its first-paint budget**, so the minifier now drops line breaks after `;`, `{` and `,`. All 14 published scripts parse to identical syntax trees before and after the change. First paint is now 14,311 bytes under.
+
+**Mistakes caught before shipping**
+- My first stream model peaked at 11.2 kn at the edge of the grid and jumped from 3.3 to 1.1 kn along the channel. I replaced it with the flow model above.
+- The first drawing turned the race into a contour map of concentric bands. I fixed the way the patterns are laid out along the stream.
+- My first audit tolerance was 15%, picked before measuring, and it failed the real field. I replaced it with 1.35, the most the 50 m grid can be off at the neck's two banks. That is not the measured spread.
+
+**Frames**
+- `action-myeongnyang` and `action-neck` moved; I looked at both and accepted them with reasons in FRAME-LOG.
+- `action-night` and `shipwright` are pixel-identical.
+- The other 62 frames were not re-run, because nothing they show can reach this change.
+- I edited `battle.js` once while the capture was running, to add a helper only the audit calls.
+
+**Still open, queued for r423**
+1. Ships still drift with the single basin-wide stream; making them ride the new field is item 1.
+2. Seen from 450 m, the foam streaks are too straight and even and look like rain.
+3. On the ebb at 14:20 the race barely shows, because the neck lies in the sun's glitter.
+4. The fireships' smoke close up, and the older open items, are still waiting.
+2026-12-02 09:28:30  round finished; HEAD is 9e04985e Round 422: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 82668 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-02 09:38:30  round starting
+Round 423 is live (stamp 1796234273, read at 10:06; the Pages deploy succeeded). August's second list has been finished since r57, so I took r422's queue item 1: ships at Myeongnyang now drift with the water they're actually in.
+
+**What changed** (`web/js/battle.js`)
+- Until now every hull at Myeongnyang rode one stream: the basin's speed, in one fixed direction. That was true even though r422 already draws a stream that changes speed and direction across the strait.
+- Each ship now reads the stream at her own position. That sets her drift, what her helm allows for, which way she lies at anchor, her wake at anchor, and the fireships' drift.
+- A battle without a stream field runs exactly the old calculation. The Armada frames and the Shipwright frame came out identical.
+
+**What it looks like:** at mid-morning on 26 October, the five Korean ships anchored by the western bank now lie parallel to the shore, heading 207–228°. The flood there runs along the bank at 1.4–2.3 knots. Before, they lay at 140°, across the bank, into a direction the water there doesn't flow. I checked the bank direction around each ship to confirm the stream runs along it.
+
+**Checks**
+- **Audit:** a new rule, A-STREAMRIDE, steps the battle half a second and fails any ship whose drift doesn't match the stream under her (to 1 cm/s), or any anchored ship whose wake doesn't match.
+  - Passes on the ebb day (44 ships) and on the mid-morning day (31 under way, 13 at anchor).
+  - With the old single stream put back deliberately, it fails all 44.
+  - The only other problems are the two every Action-view audit run reports.
+- **Frames:**
+  - `action-myeongnyang` moved 0.34%, all of it in the Korean line. I looked at it and accepted it with a reason in `FRAME-LOG.md`.
+  - `action-night`, `action-neck` and `shipwright` are identical.
+  - `action-fireships` moved 0.016% in the flames, under the gate; the Armada has no stream field, so this change can't reach it.
+  - The other 61 frames weren't captured, since the change only acts on the Myeongnyang Action.
+
+**What it still doesn't do:** the record says the Japanese vanguard drifted back through its own fleet on the ebb. That still can't happen, because their ships are placed in the basin, where the stream runs 1.3–2.7 knots and their oars hold them. None is in the neck, where the ebb runs 6 knots. Fixing their placement is r424's item 1.
+
+I also found that the stream's direction at the fleet's anchorage is 21° off the direction the battle record gives, on both flood and ebb. The header still shows the record's direction. That is r424's item 2; the next round has to decide which one is right.
+2026-12-02 10:06:57  round finished; HEAD is 4c0cc40a Round 423: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 13061 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-02 10:16:57  round starting
+I did r423's item 1 this round: at Myeongnyang the Japanese vanguard now stands in and near the neck, as the record has it. Fixing it turned up a second fault, which I fixed as a class: fleets turned to face their enemy had their rows laid on the enemy's side.
+
+**What was wrong.** A fleet turned with `face: 180` turned each ship, but its rows were still laid out behind the day's shared heading. For a fleet facing the other way, "behind" is in front of its own bows. So at Myeongnyang the vanguard's seven rear rows stood between the two fleets, reaching 80 m past the Korean anchor, and none of its ships were in the neck. At Salamis the Persian rows stood up to 280 m into the Greek line, and the two fleets showed as one crowd.
+
+**What changed** (`web/js/battle.js`, `web/data/battles.json`):
+- A fleet drawn in rows now lays them behind its own bows. Lepanto's Ottoman crescent is left alone, because the record has to say whether its horns led or trailed.
+- A day can now string a fleet out along a channel to a named place (`file`). The route is the cheapest path through the stream grid's water cells, weighted to keep to mid-channel. Myeongnyang's battle days 3–6 run the vanguard from 350–400 m off the Korean line back to the neck, about 1.1 km.
+
+**Measured on the ebb, over 300 simulated seconds:**
+- The four ships in the neck sit in 4.5–5.3 kn of water and can row at most 2.6 kn. They are carried 166–199 m back down the strait.
+- The ships just short of the neck, in 3.0–3.6 kn, are carried 80–96 m.
+- The rows in the basin hold their places.
+
+That is the day's text ("oared ships in and near the neck cannot hold their place") worked out from the stream, not drawn by hand. The rest of the Japanese fleet is still not drawn, so they drift back toward empty water.
+
+**Checks:**
+- **Audit:** two new rules. The first fails any ship stationed more than 100 m ahead of her own fleet's bows. The second checks that a fleet strung out along a channel stays on it and ends at the named place. All 33 hulls pass, apart from the two problems every Action-view run reports. Run against the previous code, the new rules fail 27 of the 31 vanguard ships and report that no channel route exists.
+- **Frames:** `action-salamis` moved 1.02%, `action-myeongnyang` 0.41% and `action-neck` 0.44%. I looked at each and accepted it with a written reason. `action-ebb` is a new baseline showing the column from the basin into the neck. `shipwright` and `action-night` are pixel-identical.
+- **Not captured:** the other 59 frames. This change cannot reach them, because only Salamis and Myeongnyang have a turned fleet drawn in rows or a channel day.
+
+**Deploy:** the first Pages deploy sat in its build step for 18 minutes and was cancelled when the next push replaced it. That push's deploy succeeded. The live site serves stamp 1796238004 (read at 11:31) and its `battle.js` has the new code.
+
+Next round, in HANDOFF.md:
+1. The stream's direction at the Korean anchor is 21° off the record's set (carried over from r423).
+2. Decide from the record whether Lepanto's crescent should turn with its facing.
+3. When a ship's station is taken, the search for clear water still starts behind the day's heading. For a turned fleet that is ahead of its bows.
+2026-12-02 11:31:49  round finished; HEAD is 788d5a67 Round 424: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 19602 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-02 11:41:49  round starting
+Round 425 is done and live: stamp 1796242133, Pages deploy succeeded at 12:12, and the live battle.js has the change. August's second list was already finished (since r57), so I took r424's first carried item.
+
+**The problem.** At Myeongnyang the header gave the stream's direction as the strait's axis, NW on the flood and SE on the ebb. That axis is where the Korean hydrographic agency (KHOA) measured, in the neck of Uldolmok. At the Korean anchor, where the header's speed applies, the drawn stream runs 21° further north on both tides.
+
+**What I measured first.** I turned the direction the model's current is pushed in at the edge of its patch through 80° (280° to 360°). The direction at the anchor moved less than half a degree, from 340.9° to 341.3°. So the 21° turn comes from the shape of the basin, and no edge setting could make the anchor run along 320°. In the neck the drawn stream runs 314° and 134°, which fall inside the record's NW and SE. The record holds where it was taken.
+
+**The fix**
+- `btStreamField` still pushes the current along the record's direction at the patch edge. The day's direction is now read from the model's current at the anchor.
+- The header now reads "flood 2.8 kn NNW" and "ebb 1.9 kn SSE".
+- The Myeongnyang battle data now records where the record was measured (`streamAt`, the neck). The header's tooltip gives the direction and speed there beside the record's 320°.
+
+**Verification**
+- **New audit rule, A-STREAMSET:** it checks that the day's direction matches the drawn current at the anchor, that the header's compass word matches, and that the measuring place is water with the drawn current there within 22.5° of the record. It passes on the flood and the ebb. HEAD's code fails it on both counts.
+- **Frame check:** I re-captured 6 of the 72 frames; the change can only reach the Myeongnyang frames. action-myeongnyang, action-neck and action-ebb moved in the header text only, and I looked at each and accepted them with reasons in FRAME-LOG.md. shipwright and action-night are pixel-identical. action-fireships differs by 0.016% in the flames, the same spot as the last two rounds and under the threshold. The other 66 frames were not captured.
+
+**Next, in HANDOFF:**
+- **Speeds:** the same fault affects the speeds. The model's current is scaled to the basin's speed at the anchor, so the neck comes out at 8.35–8.9 kn against the hindcast's 7.8 kn peak. Scaling it to the measured speed in the neck instead should lower the basin speeds by about 8%. That will move the ships in the Myeongnyang frames.
+- **Recompute gap:** when the terrain loads after the day is set, the model's current is recomputed but two values that depend on it (which fleet the tide favours, and the fleet's speed allowance) are not. That changes nothing at Myeongnyang today.
+2026-12-02 12:12:26  round finished; HEAD is df9eba17 Round 425: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 29436 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-02 12:22:26  round starting
+Round 426 is done and deployed. At Myeongnyang the stream in the neck of Uldolmok now runs at the hindcast's rate for each hour, and the rate in the basin is read off the drawn stream instead of being set by hand.
+
+**The fault.** The Korea Hydrographic and Oceanographic Agency's hindcast gives the stream's rate at the neck. r420 turned that into a basin rate using the ratio of the two channel widths (335 m / 920 m). r422's stream field was then scaled so the Korean anchor ran at that basin rate. But the field itself runs 2.98 times faster in the neck than at the anchor, where the widths give 2.75. So the neck ran 8.35 kn at 09:30 against the hindcast's 7.7 kn.
+
+**The change:**
+- **Data.** `Research/myeongnyang-stream.py` now also writes each day's rate at the neck (`cn`) into `battles.json`.
+- **The field.** `btStreamField` scales the field so it runs at that rate at the neck point (`streamAt`). The anchor's rate, which the header shows, is read off the field.
+- **Results.** At 09:30 the neck runs 7.69 kn. The header reads "flood 2.6 kn" where it read 2.8, and on the ebb "1.8 kn" where it read 1.9.
+- **Gauge and way.** The previous round's second item is done too. The gauge line and the fleet's speed now live in one function, `btGaugeWay`, which runs again once the field is solved. Nothing on screen changes from this part at Myeongnyang.
+- **Text.** The stream's provenance note had a step that still described the old width-ratio method; it now describes the flow model the code actually uses. The ebb day's text says 1.8 knots.
+
+**Audit.** A new rule, A-STREAMRATE, checks that the field runs at the hindcast's rate in the neck, that the stored basin rate is consistent with it, and that the header shows the anchor's rate. It passes on mid-morning and on the ebb. Run against last round's `battle.js` with this round's data, it fails at 8.35 kn against 7.69. The only other problems are the two that every Action-view run reports.
+
+**Frames.** Six frames captured, and I looked at the full mid-morning frame for Rule 0: it reads as a rendered world.
+- action-myeongnyang moved 0.62%. With the slower stream, the wind turns the five anchored Korean ships at the western point by 0.4–4.5°. The pass that keeps hulls from overlapping then lays that crowd out differently, and one ship moves 50 m west.
+- action-neck moved 0.43%: the header and the boils in the race.
+- action-ebb moved 0.015%, under the gate. I accepted it anyway so the baseline carries the new header.
+- shipwright and action-night are pixel-identical. action-fireships is unchanged from the last three rounds (0.016%, in the flames).
+
+**New fault for next round.** The anchored ships at the point take their heading from their assigned station, before the overlap pass moves them into slower water near the bank. Ship 0 ends up 25° off the heading the stream and wind give at her final position. It's item 1 in HANDOFF.md, with a rule to add for it.
+
+Live stamp 1796243409 verified at 12:50, and the live `battle.js` has the change. Everything is committed and pushed (e5a82c84); the only uncommitted file is the loop driver's own `build/loop.log`.
+2026-12-02 12:51:04  round finished; HEAD is e5a82c84 Round 426: web/index.html carries the build's data-version stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 34323 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-02 13:01:04  round starting
+Round 427 is committed, pushed and live. The live stamp is 1796248182 (Pages deploy succeeded), and the live `battle.js` carries the change. August's second list is still worked in full, so I took r426's items 1 and 2.
+
+**1. Ships at anchor now point the right way.** A ship at anchor lies head to the pull of the stream and wind, but her heading was read at her drawn position. Then she was moved off land or away from a neighbour into different water, and kept the old heading. Each berth tried is now tried on the heading she'd lie on there, and she keeps the heading of the berth she gets. At Myeongnyang all 13 Korean ships now lie exactly to the pull at their own berths. Before, ship 0 was 25° off and ships 1–4 were 1–10° off.
+
+**2. The Korean line now lies across the water.** The record says the thirteen anchored "in a single line across the basin north of the neck". The 800 m line was centred on an anchor only 200 m from the western point's shore, so five stations fell on land. Each was pulled back toward the anchor on its own, which piled five hulls within 70 m. Now each fleet's line is fitted to the water along its own length through the anchor:
+- **If the water is long enough,** the line slides along itself with its spacing kept.
+- **If it is too short,** the spacing closes evenly to fill it.
+- **Shoals narrower than one ship's spacing are ignored.** A 20 m shoal 60 m from the anchor would otherwise have cut the line short.
+
+At Myeongnyang the line slides 228 m and keeps its 67 m spacing. At Gravelines the Spanish crescent moves 190 m and the English lines 60 m off the Flemish shore. The crescent's left horn had been piled on the beach and now reads as an arc.
+
+**Audit:** 33 hulls. Two new checks catch these faults:
+- **A-ANCHORLIE:** every anchored ship must point within 3° of the pull at her own berth.
+- **A-LINEFIT:** neighbouring ships in an anchored line must stand at least half their intended spacing apart.
+
+Both pass with the new code and both catch the old code when I swapped it back in. My first A-LINEFIT also flagged the deliberately scattered Armada of 8 August and fleets under way, so it now reads only anchored, unscattered fleets.
+
+**Frames:**
+- **Accepted, each looked at:** action-myeongnyang (0.58%), action-ebb (0.17%) and action-gravelines (2.1%), all with written reasons. Part of Gravelines' change is the day slider: its baseline dates from round 415, before a 14th Armada day was added.
+- **Unchanged checks:** action-neck and action-salamis are pixel-identical, and action-fireships moved 0.016% in the flames, as in the last four rounds.
+- **Not captured:** the other 61 frames. The Action-only code can't reach them, or the audit confirmed no line moved there.
+
+**Two audit problems I didn't cause, queued first for r428:**
+- **Gravelines:** a shore check at Cap Blanc-Nez finds land where it expects sea.
+- **Lepanto:** the six galleasses are flagged for standing 950 m ahead of their fleet.
+
+Neither had been run in the rounds just before this, so I don't know which round introduced them. Also queued: whether Myeongnyang's day anchor should move to the line's new middle, since the line now runs 620 m south-west of it.
+
+I checked the Dawn card's "bows held to the stream, toward the enemy" against the new headings. Ships 2–12 lie at 121–168°, toward the neck, so the card stands.
+2026-12-02 13:53:38  round finished; HEAD is 1dfdc6a5 Round 427: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 39082 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-02 14:03:38  round starting
+Round 428 is deployed: the live stamp reads 1796252215 (Pages run 46990916259 succeeded), and the tree is committed. August's second list is still worked in full, so I took items 1 and 2 from r427's queue.
+
+**Item 1: the two audit problems were both faults in the audit, not the app.**
+- **Cap Blanc-Nez (Gravelines).** The shore checks read the raster with whatever day's tide the Action had open. On 8 August at 09:00 the water is 1.07 m below mean level, so the sea below the cliff is drying foreshore, which r413 models on purpose. Those checks now read at mean level, and each day's position is read at that day's own tide.
+- **Lepanto's galleasses.** The rule treated a fleet block's number as both its side and its ships' tag. The galleasses are block 2 on side 0, stationed 950 m ahead of the line by the record, so they were convicted as League ships ahead of their own bows. The rule now matches each ship to the block that built it.
+- Both rules pass clean, and planted faults on each still convict.
+
+**Item 2: the day's point is now the middle of its first fleet.** The old Myeongnyang point was picked in r158 as clear water, and since r427 the Korean line has stood 228 m south-west of it. The header was reporting water no Korean ship was in: 2.6 kn NNW on the flood, where the line's middle rides 2.2 kn toward the north-west.
+- **The stream field.** Moving the point first moved the box the stream field is solved on. That alone turned the stream at one ship's berth 17° and slowed another's by 0.58 kn, with the ships, coast and neck's rate unchanged. The box is now pinned to a fixed place in the battle record (`streamBox`). With it pinned, the stream at every Korean berth is within 0.04 kn and 2° of before.
+- **Days moved:** Myeongnyang days 0 and 2–7 except 25 October, and the Armada at Gravelines on 8 August (190 m). The header now reads flood 2.2 kn NW and ebb 1.5 kn SE. The ebb card and the stream's source note were corrected to match.
+- **Days not moved:** Salamis days 1, 2 and 4, and Myeongnyang 25 October. Their heading is the bearing to the next day's point, a few hundred metres away, so moving them turned Salamis's fleets 10–27°. The new A-DAYPOINT rule will convict these four days when the audit has one of them open. They are queued for r429.
+- **Two new audit rules:** A-DAYPOINT (a day's point stands within 25 m of its first fleet's middle) and A-STREAMBOX (the field's box sits where the record says). HEAD's code fails both.
+
+**What r429 inherits.** The fetch and depth figures behind the waves no longer match their own shore rasters on 28 of 42 days: the coastlines were re-cut after r397 measured them. I wrote new figures only at the moved Myeongnyang point (5.91 km where 3.52 stood). Re-measuring every day changes the waves in all nine Action frames, so it is r429's first item, followed by those four days' headings.
+
+**Ratchet.** I captured the seven Action frames this round could change. action-salamis and action-night came back pixel-identical. Five moved and were each looked at and accepted with a written reason:
+- **action-myeongnyang (19.3%):** the whole line of thirteen is now in frame, and the Japanese vanguard faces its middle.
+- **action-neck (10.1%):** the vanguard's column reaches further down the strait toward the line.
+- **action-gravelines (7.9%):** the frame is now centred on the crescent's middle.
+- **action-ebb (5.0%):** the vanguard has moved south-west and the header and card give 1.5 knots. I re-captured it after the card text changed.
+- **action-fireships (0.16%):** a 0.6° heading turn on the fireship night.
+
+The other 63 frames were not captured, because battle.js runs only in the Action and none of those days or headings changed.
+
+Rule 0 for action-myeongnyang: it reads as a rendered world, not a chart. You can read three things off it:
+- one evenly spaced line of thirteen ships across the basin;
+- the vanguard's column coming down from the neck;
+- the sun 31° up in the south-east, with its glitter running up the strait.
+2026-12-02 15:05:06  round finished; HEAD is 46f1bd1c Round 428: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 47116 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-02 15:15:06  round starting
+Round 429 is done and live. Stamp **1796254950** was read on the site at 15:57, and the live battles.json carries the new fields.
+
+**What I did:** August's second list is still fully worked, so I took the previous round's item 1. Each battle day's waves are set by its wind and its fetch (how far open water runs upwind of the fleet). The fetch figures dated from r397. The coastline images they were measured on were redrawn in r402–r413, and r428 moved ten days' positions. I re-measured every day on the coastline the app actually draws.
+
+- **31 of 42 days changed.** The big ones:
+  - Off Cephalonia on 4 Oct 1571: fetch 0.65 → 2.05 km, waves 0.13 → 0.21 m.
+  - Myeongnyang on 25 Oct 1597: fetch 3.6 → 6.2 km, waves 24% higher.
+  - Off Calais on the night of the fireships (7–8 Aug 1588): fetch 103 → 123 km, waves 1.85 → 1.97 m.
+  - Every other day's waves changed by 7% or less.
+- **Depth still comes from the GEBCO depth chart.** The coastline images set all water to 8 m deep, so they can't give depth.
+- **One figure rests on a single sightline.** Lepanto's afternoon fetch jumps from 69 to 111 km because one of the fifteen upwind lines slips past Cape Mounda's tip: the app draws water there and GEBCO draws 300 m of land. At force 2 for 12 hours the waves come out the same either way. That caveat is written into Lepanto's source notes.
+- **New audit check (A-SEASHORE).** Each battle now records which coastline and which day positions its fetch was measured on, and the audit flags it when either changes. I tested it by planting three faults and all three were caught. With the real data it reports only the two warnings every Action-view run gives. The re-measure is two scripts, `Research/sea-fetch-grids.py` and `Research/sea-fetch.py`.
+
+**Frames:** I captured all nine Action frames and looked at each before/after pair. Eight moved by 0.2%–19% and only the water moved; ships, coast, fire and card text stayed put. A small change in fetch changes every wave's length, so the wave pattern shifts across the whole frame. I accepted all eight with written reasons. `action` (30 July, whose figures didn't change) is pixel-identical. The 61 Sea and Shipwright frames weren't captured because this data is only used in the Action view.
+
+**Next round (in HANDOFF.md):**
+1. Move the four days whose positions sit off their own fleet's line (Salamis days 1, 2 and 4, Myeongnyang day 1), after deciding each day's heading.
+2. Carry on with r424's remaining items.
+3. Check what in the Action view reads the flat 8 m depth from those coastline images.
+2026-12-02 15:58:11  round finished; HEAD is 3780ed07 Round 429: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 55609 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-02 16:08:11  round starting
