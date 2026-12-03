@@ -1,6 +1,8 @@
 #!/bin/sh
 # r412: the four Action shore patches, cut by OpenStreetMap's coastline from the pre-cut rasters (r410's inputs).
 #   sh Research/osm-coast/recut.sh <dir holding gravelines.png salamis.png lepanto.png myeongnyang.png before the cut> <out dir>
+# r435: osm-coast-cut.py floors every water cell between -7.5 and 0 m first (the DEM's sea-level structures: the Jindo Bridge, the
+# Missolonghi causeway, fish-farm frames); the wide patches are floored by Research/floor-sea-level.py.
 # r413: --flats/--tide only at Gravelines: SHOM's MHWS and MLWS about mean level (RAM 2019) at Calais, Gravelines and
 # Dunkerque. Salamis and Lepanto have under 0.4 m of tide; Myeongnyang's flats are almost unmapped in OSM (one area).
 # --dug only at Gravelines, whose harbours were dug out of land; at Salamis OSM's harbours are natural bays (r411 HANDOFF).

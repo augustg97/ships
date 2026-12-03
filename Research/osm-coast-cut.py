@@ -66,6 +66,15 @@ def main():
     px = np.asarray(Image.open(a.inp).convert('RGB')).astype(np.int64)
     H, W = px.shape[:2]
     e = (px[..., 0] * 256 + px[..., 1]) / 65535 * 20000 - 11000
+    # r435: WATER AT SEA LEVEL IS A STRUCTURE THE DEM SAW, NOT A SHOAL. The bake floors every water cell to -8 m, so no cell of
+    # its output can lie between -8 m and 0 m, but the encoding steps 0.305 m, and ground the DEM put between 0 and 0.076 m
+    # rounds to -0.076 m: water by sign, missed by the floor. Mapped, those cells are lines and rectangles: the Jindo Bridge
+    # across the neck of Uldolmok (1984), the Missolonghi causeway and lagoon dikes, fish-farm frames off Jindo and Haenam,
+    # pond walls behind Gravelines. None stood in the period, and r434 stood a Korean ship off one as if it were a mud flat.
+    # They take the floor here, on every patch; --flats then draws the real intertidal ground where OSM maps it.
+    sl = (e > -7.5) & (e <= 0)
+    e[sl] = -8.0
+    print(f'{a.inp}: water above the bake floor (between -7.5 and 0 m), floored to -8 m: {int(sl.sum())} cells')
     kx = W / (a.lon1 - a.lon0); ky = H / (a.lat1 - a.lat0)
     def P(lon, lat): return ((lon - a.lon0) * kx, (a.lat1 - lat) * ky)
 
@@ -215,7 +224,7 @@ def main():
             graded &= ~near
         out[graded] = 0.3 + (out[graded] - 0.3) * d[graded] / a.grade
         print(f'  land within {a.grade:.0f} m of a cut graded to the shore: {int(graded.sum())} cells')
-    ch = cut | graded
+    ch = cut | graded | sl
     if a.flats:
         # r413: OSM's coastline is mean high water springs and the drawn sea stands at mean sea level, so the strip of beach
         # between them was drawn as sea: at Gravelines the cut put the shore at the dune foot, 3 m above the sea it meets

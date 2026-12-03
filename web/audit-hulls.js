@@ -15181,6 +15181,19 @@
           }
           /* r396: what is left under 0 is joined to the open sea */
           if (B.shoreGrid && B.shoreFor === b.id && SHIPS_BT.closeBasins) { const n = SHIPS_BT.closeBasins(Float32Array.from(B.shoreGrid), B.shoreW, B.shoreH, b, b.shore, new Uint8Array(B.shoreGrid.length * 4)); if (n) say(b.id, 'a polder drawn as sea', n + ' cells at or under 0 that the sea does not reach'); }
+          /* r435 A-FLOOR: THE PATCHES HAVE NO BATHYMETRY, so no water may stand between the bake's -8 m floor and the surface unless a
+             record puts it there (r413's intertidal ground, marked in B). Until r435 83,336 fine cells and 14,435 wide ones read -0.076 m:
+             ground the DEM put between 0 and 0.076 m, which the 16-bit encoding rounds under the sea. They were the Jindo Bridge across
+             the neck of Uldolmok, the Missolonghi causeway, fish-farm frames and pond walls, and r434 stood a Korean ship 8 m off one as
+             off a mud flat. The placement reads every water cell (btAfloat), so a structure of today moved a ship of 1597. */
+          if (B.shoreGrid && B.shoreFor === b.id) {
+            const shallow = (G, T) => { let n = 0; for (let i = 0; i < G.length; i++) if (G[i] > -7.5 && G[i] <= 0 && !(T && T[i] > 0)) n++; return n; };
+            const fl = { fine: shallow(B.shoreGrid, B.tideGrid), wide: B.wideGrid ? shallow(B.wideGrid, null) : 0 };
+            (window.__FLOOR = window.__FLOOR || {})[b.id] = fl;
+            for (const k of ['fine', 'wide']) if (fl[k])
+              say(bid, 'A-FLOOR water above the floor that no record puts there',
+                  `${fl[k]} cells of the ${k} patch read between -7.5 and 0 m and are not marked intertidal; the patch has no bathymetry, so these are ground the DEM saw at sea level (a bridge, a causeway, a fish farm). Floor them (Research/osm-coast-cut.py, Research/floor-sea-level.py)`);
+          }
           /* r429 A-SEASHORE: each day's fetch and depth (which set the drawn sea, windSea) were measured on a shore and at a position,
              and the record says which (seaShore: the sea cells of the fine and wide grids as the page holds them, and a checksum of the
              days' points). r397 measured on the fine PNG alone; r402-r413 re-cut the rasters and r428 moved ten days' points, and 31 of

@@ -110,7 +110,10 @@ def main():
          + elev_m[yi + 1][:, xi] * (1 - fx) * fy
          + elev_m[yi + 1][:, xi + 1] * fx * fy)
 
-    wet = E <= 0.0
+    # r435: water is what the ENCODING puts at or below 0, not what the DEM does. The 16-bit step is 0.305 m and ground between
+    # 0 and 0.0763 m rounds to -0.076 m, so by a test on E it stayed off the floor and shipped as water 8 cm deep: the Jindo
+    # Bridge, fish-farm frames, causeways (osm-coast-cut.py floors the shipped patches' cells).
+    wet = np.round((E + 11000.0) / 20000.0 * 65535.0) / 65535.0 * 20000.0 - 11000.0 <= 0.0
     E[wet] = np.minimum(E[wet], -8.0)
 
     # despeckle: land is kept only where its connected component contains ground above
