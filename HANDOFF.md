@@ -34648,7 +34648,7 @@ A viewer cannot read the depth of the water off it, because the app holds no dep
 - action-lepanto 0.033%: galley 53 now stands on her station, 8 m from where she stood (`lep-crop.jpg`). Under the gate; not accepted. In the same crop, the galley at the left lies over the end of a sand spit. She stood there before this round as well (FOR r436, item 6).
 - action 0.000%, action-salamis 0.005%, board-salamis 0.015%, action-night 0.001%, action-fireships 0.001%, action-lepanto-south 0.002%: under the gate.
 - Build: first paint 8.59 of 8.6 MB.
-- Live stamp __STAMP__.
+- Live stamp **1796275336**, read at 21:24 at https://augustg97.github.io/ships/index.html. The live audit carries A-FLOOR, and the live myeongnyang.png is this round's byte for byte.
 
 **FOR r436:**
 1. The patches have no bathymetry, and some water the app draws at 8 m is a few decimetres deep. The Missolonghi–Aitoliko lagoon, behind the barrier islands north of the Lepanto line, is under 1 m deep for most of its area, and it was a lagoon in 1571 as well. Myeongnyang's tidal flats are not drawn at all: OSM maps one area (r413), and the DEM's flats were despeckled to −8 m (165,265 cells, ASSETS). r434's item 1 asked for water coloured by depth. That cannot be done honestly until there is a depth to colour. Find a source for each patch: KHOA's charts or the Korean national tidal-flat survey for Myeongnyang, and EMODnet bathymetry for Lepanto and Gravelines, which covers the lagoon at about 115 m. Then draw the shallows as SEA_FRAG's body over a bottom at that depth.
