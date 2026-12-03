@@ -173,7 +173,7 @@ function btInit() {
   cv.addEventListener('pointerup', () => { drag = null; });
   cv.addEventListener('wheel', e => {
     e.preventDefault();
-    BT.dist = Math.max(90, Math.min(6000, BT.dist * (1 + Math.sign(e.deltaY) * 0.11)));
+    BT.dist = Math.max(90, Math.min(btDistMax(), BT.dist * (1 + Math.sign(e.deltaY) * 0.11)));
   }, { passive: false });
 
   document.getElementById('btPlay').onclick = () => btSetPlaying(!BT.playing);
@@ -249,6 +249,26 @@ function formStation(form, t, i, n) {
   if (j && n > 1 && form.rows % 3 && !BT.jxOld) j = Math.min(j, form.rows * form.front / (n - 1) / 4);
   return { x: t * form.front / 2 + ((i % 3) - 1) * j,
            z: -(form.back || 0) - (i % form.rows) * form.gap };
+}
+
+/* ── r448: A DAY CAN DRAW ITS OWN FORMATION ────────────────────────────────────────────────────────────────────────────────
+   A fleet's `form` held for every day of a battle. Where a source gives a formation's size on one day, that day carries it:
+   `forms`, one entry a fleet in the order of `fleets`, null where the fleet keeps its own. On 30 July 1588 Camden gives the
+   Armada's crescent "about the length of seven Miles" from wing to wing, and the day draws it 11.3 km across. The Action draws
+   the day's form at true scale; the globe's campaign board draws each fleet's own form at token scale (100 times), at which an
+   11 km crescent would be 1,100 km across and wider than the Channel, so the board keeps the fleet's form. BT.formOld keeps
+   the fleet's form on every day. */
+function btFormOf(fl, d) {
+  const f = !BT.formOld && d && d.forms && d.forms[fl];
+  return f || BT.spec.fleets[fl].form;
+}
+
+/* r448: how far out the camera may stand: 6 km, or twice the distance from the orbit's centre to the farthest ship placed. Camden's
+   crescent on 30 July reaches 7.4 km from its middle, and at 6 km the view could not take in both of its horns. Every other day of
+   every battle stands within 3 km of its centre and keeps the 6 km limit. */
+function btDistMax() {
+  const [cx, cz] = btTarget();
+  return Math.max(6000, 2 * BT.ships.reduce((m, s) => Math.max(m, Math.hypot(s.tx - cx, s.tz - cz)), 0));
 }
 
 /* r399: a fleet's model: a vessel, or one of the battle's own (`hulls`: a vessel with the dimensions a source gives changed) */
@@ -358,7 +378,7 @@ function btOpen(battle) {
         face0: (F.face || 0) * Math.PI / 180,        // r433: the fleet's own turn; a day's `ehd` (btFaceOf) overrides it for that day
         /* bare spars barely heel: most of the heeling moment IS the canvas */
         heelK: F.furled ? 0.2 : 1,
-        sx: st.x, sz: st.z, fl: fi,
+        sx: st.x, sz: st.z, fl: fi, fi: i, fn: F.n, form: F.form,   // r448: her index in the fleet, and the form her station was drawn from
         /* r424: her row in a `ranks` fleet, which the day can string out along a fairway (btFile) */
         ranks: F.form.shape === 'ranks', row: F.form.shape === 'ranks' ? i % F.form.rows : 0, rows: F.form.rows || 1, back: F.form.back || 0,
       });
@@ -392,6 +412,17 @@ function btSetDay() {
   /* Beaufort to m/s once per day — v = 0.836·B^1.5, the scale's defining relation — so the
      frame loop hands polarSpeed a true wind speed, not a force number. */
   BT.tws = 0.836 * Math.pow(d.f, 1.5);
+  /* r448: each ship's station from the day's form (btFormOf). A ship whose form changes with the day is put on her new station:
+     the Armada's horns stand 5.6 km out on 30 July and 260 m out on 31 July, and sailing that at her pace would take her most of an
+     hour of the view's clock. */
+  let reform = false;
+  BT.ships.forEach(s => {
+    const f = btFormOf(s.fl, d);
+    if (f === s.form) return;
+    const st = formStation(f, s.t, s.fi, s.fn);
+    s.sx = st.x; s.sz = st.z; s.form = f; reform = true;
+    s.ranks = f.shape === 'ranks'; s.row = s.ranks ? s.fi % f.rows : 0; s.rows = f.rows || 1; s.back = f.back || 0;
+  });
   /* ── THE STREAM IS A FACT OF THE DAY (round 158, Myeongnyang) ──────────────────────
      A campaign day may carry the tidal stream as data — `cs` the set (degrees toward),
      `ck` the rate in knots — and btFrame advects every hull that is not lying to an
@@ -496,7 +527,7 @@ function btSetDay() {
   BT.faced = BT.spec.fleets.some(F => F.face);
   document.getElementById('btRange').textContent =
     d.rng >= 1000 ? (d.rng / 1000).toFixed(1) + ' km apart' : d.rng + ' m apart';
-  btPlace(false);
+  btPlace(reform);
 }
 
 /* r426: the weather gauge (or the stream's, where the record makes the stream the contest) and the fleet's way, from the day's stream.
@@ -1832,4 +1863,4 @@ function btStepSmoke(dt, windTo) {
 }
 
 addEventListener('resize', btResize);
-window.SHIPS_BT = { btAfloat, btSwing, btSwingClear, btAreaTop, btReach, btPyr, btSwingArea, btMoored, btSwingFoul, btOverCable, btAnchorOf, btScope, btHullTop, btOarTop, btKeelTop, btAground, btFoul, btLies, btAnchored, btDayHd, btEnemyBrg, btFaceOf, lonLatUpwind, btKnHere, btGaugeWay, btStreamRecordAt, btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };
+window.SHIPS_BT = { btDistMax, btAfloat, btSwing, btSwingClear, btAreaTop, btReach, btPyr, btSwingArea, btMoored, btSwingFoul, btOverCable, btAnchorOf, btScope, btHullTop, btOarTop, btKeelTop, btAground, btFoul, btLies, btAnchored, btDayHd, btEnemyBrg, btFaceOf, lonLatUpwind, btKnHere, btGaugeWay, btStreamRecordAt, btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };

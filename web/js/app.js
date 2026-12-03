@@ -628,7 +628,7 @@ function applyHashView() {
           BTs.tgt = !ct ? null : ct[1] === 'fire' ? { fire: true }
             : { lon: parseFloat(ct[1].split(',')[0]), lat: parseFloat(ct[1].split(',')[1]) };
           if (cb) BTs.lon = parseFloat(cb[1]) * Math.PI / 180;
-          if (cd) BTs.dist = Math.max(90, Math.min(6000, parseFloat(cd[1])));
+          if (cd) BTs.dist = Math.max(90, Math.min(window.SHIPS_BT.btDistMax(), parseFloat(cd[1])));   // r448: the day's own reach
           if (ch) BTs.lat = Math.max(0.012, Math.min(0.85, parseFloat(ch[1]) * Math.PI / 180));
           shipSelectPending = false; return;
         }
@@ -3799,6 +3799,8 @@ function startCampaign(b) {
        board. So: full formation when the stage holds it, a single piece when it cannot
        — the spatial story then belongs entirely to the Action, which draws the same
        record at true scale. */
+    /* r448: the fleet's own form, at token scale, on every day. A day's `forms` (battle.js btFormOf) is a true-scale size for
+       the Action: Camden's 11 km crescent on 30 July would stand 1,100 km across here. */
     const camAlt = b.cam[2] / 63.71;
     const frontU = F.form.front * camAlt * 0.0105 / ves.hull.loa;
     const nDraw = frontU <= 0.5 * stageU ? F.n : 1;

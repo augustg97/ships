@@ -16311,6 +16311,7 @@
    m=Math.min(m,r(a)+r(b)-Math.abs(dx*u[0]+dz*u[1])); } return Math.max(0,m); };
 
     for (const b of APP.battles.battles.filter(q => q.campaign && q.fleets)) {
+      B.formOld = !!window.__dayFormPlant;         // r448: the planted fault draws every day at the fleet's own form
       SHIPS_BT.btOpen(b); for (let i = 0; i < 400 && b.shore && !(B.shoreReady && B.shoreGrid && B.shoreFor); i++) await new Promise(r => setTimeout(r, 25));
       await new Promise(r => setTimeout(r, 1500));
       if (!B.sun.castShadow || !B.sea.receiveShadow || !B.ships.every(s => { let c = false; s.obj.traverse(o => { if (o.isMesh && o.castShadow) c = true; }); return c; })) say(b.id, 'a fleet with no shadows', 'castShadow');
@@ -16318,6 +16319,15 @@
         B.ships.forEach((s, i) => { if (SHIPS_BT.btElevLocal(s.x, s.z) > -1.9) dry++; for (let j = 0; j < i; j++) { const q = hit(s, B.ships[j]); if (q > 0.3) { n++; w = Math.max(w, q); } } });
         if (n) say(b.id, 'two hulls in one water', `${b.campaign[d].d}: ${n} pairs, the worst ${w.toFixed(1)} m`);
         if (dry) say(b.id, 'a ship on land', `${b.campaign[d].d}: ${dry}`);
+        /* r448 A-DAYFORM: a crescent stands as wide as the day's form says. A day's `forms` gives a fleet the size a source records for that
+           day (Camden's seven miles on 30 July 1588), and the fleet's own form holds on every other day. The horn-to-horn distance between
+           the stations the placement read (s.st, before the shore and the other hulls move a ship) is the form's front, within 2 per cent,
+           on every day whose fleet is not fitted to its water, opened to swing, scattered or strung along a fairway. */
+        { const dd = b.campaign[d];
+          if (!dd.scat && !B.file) b.fleets.forEach((F, fi) => { const f = (dd.forms && dd.forms[fi]) || F.form, S = B.ships.filter(s => s.fl === fi);
+            if (f.shape !== 'crescent' || S.length < 2 || (B.fits && B.fits[fi]) || (B.room && B.room[S[0].side])) return;
+            let span = 0; for (const p of S) for (const q of S) span = Math.max(span, Math.hypot(p.st[0] - q.st[0], p.st[1] - q.st[1]));
+            if (Math.abs(span - f.front) > 0.02 * f.front) say(b.id, 'A-DAYFORM a crescent drawn at another width than its day gives', `${dd.d}: ${F.name} ${span.toFixed(0)} m horn to horn, the day's form ${f.front} m`); }); }
         /* r412: the test above reads one point, the ship's centre, so a 40 m galley could lie with her bow on an islet and pass (r410 saw one
            in action-lepanto that looked so). The hull's waterplane is read at fifteen points, its ends and beam ends among them; any of them
            on drawn land above the water is a hull across the shore. */
@@ -16578,6 +16588,7 @@
       for (const F of b.fleets) for (const [id, n] of F.ships || [[F.id, F.n]]) { const got = B.ships.filter(s => s.id === id).length; if (got < n) say(b.id, 'a fleet whose numbers are not accounted for', `${id}: ${got} of ${n} drawn`); }
       for (const s of B.ships) { let ok = false; s.obj.traverse(o => { if (o.isMesh && o.geometry.attributes.color) ok = true; }); if (!ok) { say(b.id, 'a ship in a fleet that is not whole', `${s.id}: the Action draws another build`); break; } }
     }
+    B.formOld = false;
     SHIPS_BT.btClose();
   }
   /* ── A-FETCH (round 397): A BATTLE'S SEA IS ITS OWN WIND'S, ON ITS OWN WATER, AND ITS SHIPS RIDE IT. Every campaign day says what fetch and

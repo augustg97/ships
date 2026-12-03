@@ -40,7 +40,7 @@ window.SHIPS_SW.swSetFurled(fu[1]==='furled');else if(++ft<600)requestAnimationF
 const btm=/[#&]bt=([a-z0-9-]+)/i.exec(location.hash);const dm=/[#&]day=(\d+)/.exec(location.hash);if((btm||dm)&&vm&&vm[1]==='action'){shipSelectPending=true;let bTries=0;const wantB=btm&&btm[1].toLowerCase();const tryBattle=()=>{const BTs=window.SHIPS_BT&&window.SHIPS_BT.BT;const list=(APP.battles&&APP.battles.battles)||[];const b=wantB
 ?list.find(x=>String(x.id).toLowerCase()===wantB&&x.campaign)
 :(BTs&&BTs.spec);if(b&&BTs){if(wantB&&BTs.spec!==b)window.SHIPS_BT.btOpen(b);if(BTs.spec&&(!wantB||BTs.spec.id===b.id)&&(!BTs.spec.shore||BTs.shoreReady)){if(dm)window.SHIPS_BT.btGoDay(+dm[1]);const cb=/[#&]cb=(-?[\d.]+)/.exec(location.hash);const cd=/[#&]cd=([\d.]+)/.exec(location.hash);const ch=/[#&]ch=([\d.]+)/.exec(location.hash);const ct=/[#&]ct=(fire|-?[\d.]+,-?[\d.]+)/.exec(location.hash);BTs.tgt=!ct?null:ct[1]==='fire'?{fire:true}
-:{lon:parseFloat(ct[1].split(',')[0]),lat:parseFloat(ct[1].split(',')[1])};if(cb)BTs.lon=parseFloat(cb[1])*Math.PI/180;if(cd)BTs.dist=Math.max(90,Math.min(6000,parseFloat(cd[1])));if(ch)BTs.lat=Math.max(.012,Math.min(.85,parseFloat(ch[1])*Math.PI/180));shipSelectPending=false;return;}
+:{lon:parseFloat(ct[1].split(',')[0]),lat:parseFloat(ct[1].split(',')[1])};if(cb)BTs.lon=parseFloat(cb[1])*Math.PI/180;if(cd)BTs.dist=Math.max(90,Math.min(window.SHIPS_BT.btDistMax(),parseFloat(cd[1])));if(ch)BTs.lat=Math.max(.012,Math.min(.85,parseFloat(ch[1])*Math.PI/180));shipSelectPending=false;return;}
 }
 if(++bTries>600){shipSelectPending=false;console.warn('action hash unresolved:',wantB);return;}
 requestAnimationFrame(tryBattle);};tryBattle();}
