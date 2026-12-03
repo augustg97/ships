@@ -34813,3 +34813,70 @@ A viewer cannot read the depth of the water off it, because the app holds no dep
 3. r435's item 3: Salamis, the evening and the days after, `eb` toward Phalerum.
 4. r435's item 5: the btFleetFits comment's "3.8 m water" patch at Myeongnyang.
 5. r436's item 6: Myeongnyang 25 October ships 18–20 and Gravelines 8 August ship 39 (now 150 m) stand off stations that lie on the point and on the banks.
+
+## Round 439 — 2026-12-03 — A ship at anchor in the Action now needs room to swing round her anchor, and gets it. When the tide turns she swings to lie on the far side of her anchor, and the model now tests her keel at every 15 degrees of that swing. At Myeongnyang on 26 October the three ships at the south-west end of the Korean line lay where the turn of the stream would have put their keels 1.2–9.3 m into the point. In mid-morning and toward noon the two end ships now ride 72–90 m off their stations, clear of it, and the next two 10–24 m off theirs. The Armada at Calais does not move: no ship there would ground in her swing.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r438's item 1 (swing room). It opened at 01:28 with 7.2 GB free and a load of 2.4.
+
+**WHAT ITEM 1 ASKED, AND WHAT WAS FOUND.** Item 1 asked what the record or the period's seamanship gives for the scope of an anchor cable, and to test the swing circle against the ground and against the other ships.
+- No ratio of cable to depth was found for 1588 or 1597. Mainwaring's Seaman's Dictionary (c. 1623, `r319/dl/henrymainwaring02manwuoft.txt` line 9805) says only that "the deeper the water is, the worser it is to ride, and requires much more cable in proportion than shoaler water", and that a ship rides easiest on a shot of two cables spliced together. Lever's Young Sea Officer's Sheet Anchor (1808, `r371/dl/youngseaofficers00leve_djvu.txt` line 8199) says a ship riding with wind and tide together "will require a greater scope of cable than in any other" case, and gives no figure. The ratio comes from later manuals: three to five times the depth (Curryer, Anchors: an Illustrated History, 1999), and at least four or five times for a moored ship (Young's Nautical Dictionary, 1863). The model takes five, the top of that range, since the Armada lay on a lee shore in a strong tide with the wind freshening. A whole cable was 120 fathoms, 219 m (Falconer 1769, `r172/falconer.txt` line 4030; Lever line 14792), which bounds the scope above.
+- Falconer (1769) defines a ship's berth as "the extent of the space in which she ranges at the length of her cables", at "a proper distance from the shore and other vessels" (`falconer.txt` line 2753). That is the test the model now makes.
+- The depth the scope is read against is the Action's shore raster at the ship's stem. At Myeongnyang the patch carries no soundings, and the water is the raster's 8 m floor everywhere, so every Korean ship veers 40 m. Off Calais the raster reads 8–20 m. GEBCO at the Spanish anchorage (1.87° E, 51.0° N, `geb.py`) reads 5 m, with 19–26 m a kilometre north and 2–6 m to the south. GEBCO's cells are about 460 m across, so neither number is a sounding of the anchorage.
+- Against the other ships, the record cuts the other way. On 7 August "each of our ships put out two anchors", the Armada was "in close order", and as it cut its cables the galleass San Lorenzo, Moncada's flagship, "fouled with her rudder the anchor of the galleass Patrona" (Calendar of State Papers, Spain, vol. 4, `r405/dl/csp4.txt` lines 30390 and 29944). A ship riding to two anchors swings less than one riding to one, and the model swings every ship round one. So the model does not yet spread a formation the record gives as close. See FOR r440, item 1.
+
+**THE STRUCTURE** (`web/js/battle.js`).
+- `btAnchorOf(s, x, z, d)`: her anchor, ahead of her stem by the cable's run along the bottom: `scope` times the raster's depth at her stem, less that depth by Pythagoras. It returns the anchor, her centre's distance from it, and the cable.
+- `btSwing(s, x, z, d)`: `btAground` (keel, waterplane, oars and drawn ends) at every 15 degrees round that anchor. Above 0 she would take the ground somewhere in her swing.
+- `btPlace`: for a ship at anchor, a berth (`berth`) is afloat where she lies AND afloat through her swing. Every test the station search makes (the first ring, the walk's distance, the second ring, the walk, the separation's `clear`) now asks `berth`. The first ring for an anchored ship runs out to her swing, her centre's distance from her anchor plus half her length, where it ran to one ship's length.
+- `btSwingFoul` and `btOverCable`: two ships at anchor in one stream swing together, each round her own anchor. `btSwingFoul` is btFoul's overlap at the worst of 24 headings of that swing; `btOverCable` is how far one hull lies over the line from the other's stem to her anchor. The separation applies both only where one of the pair is a ship the ground moved off her station. Two ships that both keep their stations in the record's formation are not tested against each other (FOR r440, item 1).
+- `s.anchor` keeps each anchored ship's anchor for the audit. `BT.swingOld` restores the old test for the A/B probe and the planted audit run; nothing in the app sets it.
+- `battles.json`: `anchoring` on the Armada and Myeongnyang, with `scope` 5, `scopeProvenance` and `contested`. Both strings go to provenance.json at build.
+
+**MEASURED** (`swing.py`, the anchored days, old and new placement on the same page; `sw5-old.json`, `sw5-new.json`).
+
+| day | anchored | swing aground, before → after | swinging into each other, before → after | over a cable, before → after |
+|---|---|---|---|---|
+| Armada 6 Aug (day 7) | 40 | 0 → 0 | 19 → 19 | 3 → 3 |
+| Armada 7 Aug (day 8) | 40 | 0 → 0 | 21 → 21 | 0 → 0 |
+| Armada 8 Aug (day 9, the English) | 18 | 0 → 0 | 4 → 4 | 0 → 0 |
+| Myeongnyang dawn 26 Oct (day 2) | 13 | 2 → 0 | 0 → 0 | 0 → 0 |
+| Myeongnyang mid-morning (day 3) | 13 | 3 → 0 | 0 → 0 | 0 → 0 |
+| Myeongnyang toward noon (day 4) | 13 | 3 → 0 | 1 → 0 | 0 → 0 |
+
+- Before, the worst: day 3 ship 0, keel 9.31 m into the point swung 105 degrees; ship 1 4.51 m at 90; ship 2 2.96 m at 60.
+- Placement over all 42 days of the four battles (`all.py`, `ab.json`, `cmp.py`): only Myeongnyang days 2–4 move, 10 ship-days. Day 3 ships 1 and 0 move 89.9 and 87.9 m, day 4 ships 1 and 0 83.9 and 71.9 m, day 2 ship 1 36.0 m and ship 0 4.9 m, and ships 2 and 3 on days 3 and 4 10–24 m. The Armada, Lepanto and Salamis do not move a ship.
+- Sum off station at Myeongnyang: 206 → 643 m. Every metre of it is those ten ship-days. Their stations lie within one swing of the point, and they now ride where the swing is clear.
+- A first version applied only the ground test. It left day 3 with ships 2 and 3 fouling 8.1 m in the swing and day 4 with ship 2 lying 0.9 m over ship 1's cable, because the ships the ground moved took the nearest berth that cleared the hulls alone. The separation test for moved ships removed both.
+
+**AUDIT** (headed Metal; `aud.sh`, `a1.out`, `a2.out`).
+- **A-SWING** (new). For every ship at anchor the audit lays her anchor itself: the battle's `anchoring.scope` times the raster's water at her stem, its run along the bottom ahead of her stem. At every 15 degrees round it her keel (`s.sole`) must clear the ground by A-KEEL's 0.1 m. Where the ground moved either ship of a pair, the two must swing clear of each other's hulls and lie off each other's cables.
+- The first run (`a1.out`) found three older rules testing berths without the swing. A-SHORESTEP said ships 0 and 1 had been moved 88-90 m "where she is afloat 1 m from it", and A-SEPSTEP and A-LINEFIT made the same mistake. All three now read the berth the way btPlace does for a ship at anchor. A-LINEFIT no longer reads a pair at anchor where the shore moved one of them, because the swing closes the line where it meets the shore.
+- The planted runs did not plant at first: the mutation set `BT.swingOld`, re-placed the day and cleared the flag, and the audit re-places the day with the flag cleared. Left set, the planted runs convict: Myeongnyang mid-morning 3 of 13 (ship 0 keel 9.31 m into the ground swung 105 degrees, ship 1 4.51 m, ship 2 2.96 m) and toward noon 3 of 13 (7.56, 4.53, 2.94 m).
+- Clean (`a2.out`): A-SWING passes on Myeongnyang days 3 and 4 and Calais 7 August. The Shipwright run reports 0 problems. Two problems remain open on Myeongnyang. **A-FOOT**, days 3 and 4: Japanese ship 20's port blades stand over ground 0.13 m above the water, 2 m abaft her centre. She is not at anchor and did not move this round; r437's audit ran days 1, 2 and 7, never these. **A-SEPSTEP**, day 4: ship 2 moved 8 m off a taken berth where the audit finds a clear one 1 m from it. That is new with this round's placement and was not run down (FOR r440, item 2).
+
+**SPEED** (`tm.py`, btGoDay, headed Metal, the mean of three). Myeongnyang mid-morning 4.2 → 294.9 ms, Calais 6 August 6.2 → 20.8 ms, Calais 7 August 3.7 → 14.8 ms. The cost is the swing test on every berth the ring searches try near the point: up to 23 headings of `btAground`, which reads about forty points each. A day change at Myeongnyang now stalls for about 0.3 s (FOR r440, item 3).
+
+**WITNESSED** (headed Metal, `shot.py`, old and new placement on the same page and camera; `wit/*-ba.jpg`, before on top).
+- `my3-ba.jpg`, Myeongnyang mid-morning from 650 m up. Before, the line's last two ships lie against the point. After, the end ship rides about 90 m out from the point, and the next stands between it and ship 2.
+- `wit/action-myeongnyang-ba-crop.jpg`, the ratchet frame. Before, the two left-hand hulls of the Korean line lie on the point's beach. After, they ride in open water off it, the end ship a little nearer the camera.
+
+**RULE 0** (`after/action-myeongnyang.png`, the full frame). It reads as a rendered strait with two fleets in it, not a chart. Three facts a viewer can read off it:
+1. Thirteen Korean ships lie in a single line across the basin, with open water between the line's left end and the point.
+2. The Japanese fleet comes out of the neck behind them in close rows, between green hills with pale beaches.
+3. The sun stands ahead of the camera, 31 degrees up in the south-east as the card gives it, and lights a glare path down the middle of the water.
+
+**RATCHET RECEIPT (r439).** Captured with `cap.py` (300 s ready-wait, the tool's SwiftShader capture) and scored with the tool's `compare` (`score.py`), at about 3.3 minutes a frame under a load of 2-7. The full ratchet was not run. Only the Action's placement reads the new test, and the A/B over all 42 days moves ships only on Myeongnyang days 2-4. Six frames were captured: the three Myeongnyang frames and the three Armada frames on anchored days.
+- **action-myeongnyang** 0.219%: over the gate. The left end of the Korean line comes off the point. Accepted.
+- Under the gate, each the number r437 and r438 measured: action 0.000%, action-night 0.001%, action-fireships 0.001%, action-neck 0.004%, action-ebb 0.006%. action-neck is day 3 too, but its camera does not reach the line's south-west end.
+- Build: first paint 8.60 of 8.6 MB, 658 bytes under.
+- Live stamp __STAMP__.
+
+**FOR r440:**
+1. Two ships at anchor that both keep their formation stations are not tested against each other's swing. At Calais 19 pairs on 6 August and 21 on 7 August would swing into each other by 1.6–19.8 m, and 3 hulls on 6 August lie over a neighbour's cable. Against it: the record has the Armada in close order and riding to two anchors on 7 August, and the one fouling it records happened as the fleet cut its cables. For it: no account records ships fouling at anchor before the fireships, through a turn of the tide at 20:46 on 6 August. Decide from the record whether to model two anchors (a ship moored on two anchors swings in a much smaller circle) before spreading the formation.
+2. A-SEPSTEP, Myeongnyang toward noon: ship 2 moved 8 m off a taken berth where the audit finds a clear one 1 m from it. Find which of the two disagrees: btPlace's 2 m rings, ordered from right astern, or the audit's own swing and cable reading.
+3. Speed: Myeongnyang mid-morning btGoDay 4 → 295 ms. Read the swing's cheapest test first (the keel at the centre on each heading) and prove the placements identical on all 42 days, as r438 did for its early exit.
+4. r435's item 1: the patches have no bathymetry. The scope is now read off the raster's depth, so the 8 m floor sets every Korean ship's swing, and Calais reads 8–20 m where GEBCO has 5 m at the anchorage.
+5. r435's item 3: Salamis, the evening and the days after, `eb` toward Phalerum.
+6. r435's item 5: the btFleetFits comment's "3.8 m water" patch at Myeongnyang.
+7. r436's item 6: Myeongnyang 25 October ships 18–20 and Gravelines 8 August ship 39 stand off stations that lie on the point and on the banks.
+8. First paint is 658 bytes under its 8.6 MB budget after this round. The next addition to the code or the first-paint data has to make room first.
