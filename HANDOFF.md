@@ -34426,3 +34426,45 @@ Results:
 1. Salamis days 5–8: decide each day's facing from the record (Herodotus 8.83–8.91, Aeschylus) before touching the points. Mid-morning is the `action-salamis` frame.
 2. Myeongnyang 25 October: the two ships at the north end of the line stand half a station apart. Probe btPlace's shore and clearance moves for those two ships.
 3. r429's items 2 and 3: Lepanto's faced crescent, the clear-water search for a faced fleet, foam lines and the fireships' smoke. Then which readers take depth from the shore patches, which floor the water at −8 m.
+
+## Round 431 — 2026-12-02 — At Salamis the Greek line at mid-morning now faces the Persian line it is fighting, 130 m away. Until this round it faced 36° off it, because the heading was the bearing to the afternoon's position. In the afternoon, the evening and the days after, the Greek fleet now faces east toward Phalerum, where the record puts the Persian fleet. In the afternoon the Persians are running for Phalerum (Herodotus 8.91). In the evening and the days after the Greeks wait for another battle (8.96). Until this round the evening and the days after faced 292°, up the strait and away from the enemy. The days before the battle now face the mid-morning position from their own positions. r430 took that bearing before it moved three of those positions, so the dawn line faced 173° where the bearing is 160°.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r430's item 1 (Salamis days 5–8). It opened at 17:00 with 14 GB free and a load of 3.9.
+
+**THE HEADING IS ONE FUNCTION NOW** (`btDayHd(spec, i)`, battle.js, exported on SHIPS_BT for the audit):
+1. A recorded `hd`.
+2. On an engaged day (`a`) of a battle in which a fleet is drawn facing the other (`face`: Salamis, Lepanto, Myeongnyang), the bearing to the other fleet. btSetDay places that fleet at the day's range along the wind (`sep`). A sailing battle (the Armada, no `face`) keeps its course, because the English attacked it from astern.
+3. Otherwise the bearing to the next day's position, as before.
+On today's record rule 2 reaches only Salamis mid-morning. Every other engaged day of a faced battle carries `hd`.
+
+**THE RECORD** (`web/data/battles.json`, Salamis):
+- **Mid-morning (day 5).** No `hd`. Rule 2 gives 160°, where the track gave 124°. The point moved 30 m to the middle of its fitted line (23.55512, 37.95359), and its fetch went from 0.866 to 0.881 km. It carries `hdProvenance`, and a `contested` field on the lines' compass bearing. Herodotus 8.85 puts the Phoenicians on the wing toward Eleusis and the Ionians on the wing toward the Piraeus, which makes two lines lying along the strait and facing across it. The app draws a Persian column coming up the channel from the south-south-east, with the Greek line across the channel facing it.
+- **Afternoon (day 6).** `hd` 115, `hdTo: "e"`: the bearing to the day's enemy position toward Phalerum, from Herodotus 8.91. The track gave 81°. **Rule 2 was tried first and rejected.** At 165° the Persian rows, laid astern of their own bows, ran back into the shore 350 m to the south-south-east and piled against it (`s6-ba.jpg`, top half).
+- **Evening and the days after (days 7, 8).** `hd` 102 and 103, `hdTo: "e"`, from Herodotus 8.96 and 8.108. Both faced 292°.
+- **Days 0–4.** `hd` 131, 132, 137, 143, 160 (they were 132, 132, 132, 133, 173), with `hdTo: 5`. Day 1 moved 20 m to its line (23.54635, 37.95974), and its fetch went from 0.852 to 0.869 km. Every Salamis day now fits at 0 m (`sweep5.out`). seaShore's checksum was updated by Research/sea-fetch.py.
+
+**AUDIT** (headed Metal on :8149, `a3.out`, `a4.out`). The only problems are the two that every Action-view run reports. Two new rules:
+- **A-DAYFACE.** On an engaged day of a faced battle with no `hd`, the heading (read through SHIPS_BT.btDayHd) must lie within 20° of the bearing to the other fleet. Planted by deleting btDayHd, which falls back to the track bearing: it convicts mid-morning (−34°) and the afternoon (−84°).
+- **A-HDTO.** A day with `hdTo` must have `hd` within 1° of the bearing from its own position to that day's position, or to the enemy position. Planted with the dawn at 173 and the evening at 292: it convicts both (12.9°, −170°).
+
+**WITNESSED** (HEAD on :8150 before, this round on :8149 after; `s5-ba.jpg`, `s6-ba.jpg`, `s7-ba.jpg`, after on top):
+- s5 (mid-morning). The Persian three rows stand directly ahead of the Greek two rows and parallel to them. Before this round the Persian block was offset along the line.
+- s7 (evening). The Greek line is reversed to face east.
+- s6 (afternoon, on `hd` 115; `s6b-ba.jpg`). The Greek two rows and the Persian three rows stand apart and parallel, with the Persian rows clear of the shore. Before this round the two fleets stood interleaved in one diagonal lattice.
+
+**RATCHET RECEIPT (r431).** Captured with `cap.py` and scored by `ba.py`, at load 4–13.
+- action-salamis (day 5): **22.6%**, accepted. The ships turned, and the water moved with the 1.7% change in fetch. The HEAD capture was pixel-identical to the baseline.
+- board-salamis: 0.008%, under the gate, not accepted.
+- **Not captured:** the other Action frames. Their days carry `hd`, or belong to the Armada, which has no `face`. The 0.000% HEAD control on action-salamis shows the capture reproduces.
+
+**RULE 0** (`after/action-salamis.png`, the full frame). It reads as a rendered world, not a chart. Three facts a viewer can read off it:
+1. Two Greek rows and three Persian rows stand parallel in the strait, 130 m apart, bows toward each other.
+2. The strait runs between a long low island and the mainland hills behind, and the fleets fill its width.
+3. The sea breeze from the south-south-east is force 4. The water carries small whitecaps and the sun's glitter.
+- Live stamp __STAMP__.
+
+**FOR r432:**
+1. Lepanto day 9 (late afternoon) carries `hd` 120 while the Ottoman fleet is placed at 270°, 150° off the League's facing. Read its hdProvenance and decide whether the placement or the facing is wrong. Lepanto day 7 is 45° off for a recorded reason (the north flank wheeling).
+2. The enemy's placement is the wind's (`sep` along the wind, at the day's range). At Salamis that contradicts Herodotus 8.85's wings, and in the afternoon it puts the Persian fleet against a shore. A day could carry the record's bearing to the enemy, with provenance, to override the wind. This is a structural decision: the weather-gauge chip is computed from the same geometry.
+3. r430's item 2: at Myeongnyang on 25 October, the two ships at the line's north end stand half a station apart.
+4. r429's items 2 and 3: Lepanto's faced crescent, foam lines and the fireships' smoke, and which readers take depth from the shore patches.
