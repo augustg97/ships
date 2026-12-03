@@ -35390,4 +35390,6 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 2. The Fleet lagoon behind Chesil Beach is drawn as land: the cut refuses to open water that reaches none of the raster's own (4,772 cells). It is in the provenance. A fix would let a cut join raster water through OSM's sea within a given distance.
 3. r451's items 2 and 3 stand (the fetch grids read only the battle's own patch; r449's items 2–5).
 
-**Build:** first paint 8.51 of 8.6 MB, 91,861 bytes under. Live stamp **1796335018**, read at 14:00 on 3 December at https://augustg97.github.io/ships/index.html; the live battles.json carries `data/terrain/portland.png`.
+**Build (second cycle):** first paint 8.51 of 8.6 MB, 90,631 bytes under. Live stamp **1796335739**, read at 14:11 on 3 December; the live battles.json carries `data/terrain/wight.png`.
+
+**Build (first cycle):** first paint 8.51 of 8.6 MB, 91,861 bytes under. Live stamp **1796335018**, read at 14:00 on 3 December at https://augustg97.github.io/ships/index.html; the live battles.json carries `data/terrain/portland.png`.
