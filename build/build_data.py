@@ -1775,6 +1775,42 @@ WPI_CARGO = [("loContainer", "containers"), ("loOilTerm", "oil"), ("loSolidBulk"
              ("loLiquidBulk", "liquid bulk"), ("loRoro", "roll-on/roll-off")]
 
 
+WPI_HARBOR_TYPE = {"CN": "Coastal, natural", "CB": "Coastal, breakwater", "CT": "Coastal, tide gates",
+                   "RN": "River, natural", "RB": "River, basin", "RT": "River, tide gates", "LC": "Lake or canal",
+                   "OR": "Open roadstead", "TH": "Typhoon harbour"}
+WPI_SHELTER = {"E": "Excellent", "G": "Good", "F": "Fair", "P": "Poor", "N": "None"}
+
+
+def wpi_num(v):
+    """a WPI number, or None where the index leaves it blank"""
+    try:
+        return None if v in (None, "") else float(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def wpi_m(v):
+    return f"{v:g} m"
+
+
+def wpi_harbour_rows(p):
+    """r446: the index's answers about the water a ship comes into. Each field reads the index's own code; a blank or
+    'U' (not reported) reads 'Not reported', never as no. Depths are the index's, in metres: channel, anchorage and
+    cargo pier, each where the index gives it. Tide is the index's mean range, in whole metres."""
+    out = [["Harbour type", WPI_HARBOR_TYPE.get(str(p.get("harborType") or "").upper(), "Not reported")],
+           ["Shelter", WPI_SHELTER.get(str(p.get("shelter") or "").upper(), "Not reported")]]
+    deps = [(lab, wpi_num(p.get(k))) for k, lab in (("chDepth", "channel"), ("anDepth", "anchorage"), ("cpDepth", "cargo pier"))]
+    deps = [f"{lab} {wpi_m(v)}" for lab, v in deps if v is not None]   # 0 is an answer: a channel that dries
+    out.append(["Depth", ", ".join(deps) if deps else "Not reported"])
+    t = wpi_num(p.get("tide"))
+    out.append(["Tide range", wpi_m(t) if t is not None else "Not reported"])
+    L, D = wpi_num(p.get("maxVesselLength")), wpi_num(p.get("maxVesselDraft"))
+    big = ([f"{wpi_m(L)} long"] if L else []) + ([f"{wpi_m(D)} draught"] if D else [])
+    out.append(["Largest vessel", ", ".join(big) if big else "Not reported"])
+    out.append(["Pilotage", {"Y": "Compulsory", "N": "Not compulsory"}.get(str(p.get("ptCompulsory") or "").upper(), "Not reported")])
+    return out
+
+
 def wpi_facility_rows(p):
     out = []
     dd = str(p.get("drydock") or "").upper()
@@ -1808,11 +1844,9 @@ def build_ports():
             size = (p.get("harborSize") or "").upper()
             if size not in ("L", "M"):      # a globe cannot carry 2,951 dots legibly
                 continue
-            depth = p.get("chDepth")
             rows_ = [["Country", p.get("countryName") or "—"],
                      ["Harbour size", {"L": "Large", "M": "Medium"}.get(size, size)]]
-            if depth not in (None, "", 0):
-                rows_.append(["Channel depth", f"{depth} m"])
+            rows_ += wpi_harbour_rows(p)      # r446: type, shelter, depths, tide, largest vessel, pilotage
             rows_ += wpi_facility_rows(p)
             out.append(dict(name=(p.get("portName") or "").title(), lon=lon, lat=lat,
                             eyebrow="Port", kind="modern", rows=rows_,

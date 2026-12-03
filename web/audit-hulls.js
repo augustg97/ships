@@ -69,6 +69,16 @@
           `${bare.length} of ${PP.length} ports have no rows or no cite after the card bodies were `
           + `${PC.split ? 'merged (' + PC.merged + ')' : 'looked for (none split)'}: `
           + bare.slice(0, 4).map(p => p.name).join(', '));
+    /* r446 A-PORT-CODE: a row prints the index's code or its column name where it means a word. Until r445 every modern
+       port read "Handles: loContainer, loOilTerm, …" (the WPI's column names) and 155 read "Dry dock: U". A value that is one or
+       two capital letters (the index's Y/N/U and its type and shelter codes) or holds a camelCase word (a column name) is
+       convicted. window.__portCodePlant (planted) writes one port's shelter back as the index's letter. */
+    if (window.__portCodePlant && PP.length) { const r = (PP[7].rows || []).find(q => q[0] === 'Shelter'); if (r) r[1] = 'G'; }
+    const coded = PP.filter(p => (p.rows || []).some(q => typeof q[1] === 'string' && (/^[A-Z]{1,2}$/.test(q[1].trim()) || /\b[a-z]+[A-Z][A-Za-z]*\b/.test(q[1]))));
+    if (coded.length)
+      say('(record)', 'a port card row that prints a code',
+          `${coded.length} of ${PP.length} ports: ` + coded.slice(0, 4).map(p => p.name + ' (' + p.rows.filter(q => typeof q[1] === 'string'
+            && (/^[A-Z]{1,2}$/.test(q[1].trim()) || /\b[a-z]+[A-Z][A-Za-z]*\b/.test(q[1]))).map(q => q[0] + ': ' + q[1]).join('; ') + ')').join(', '));
   }
 
   /* ── ONE WORD FOR A SIDE (round 269, 0y⁵³) ─────────────────────────────────────────────

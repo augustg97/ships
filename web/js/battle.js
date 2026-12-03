@@ -449,7 +449,12 @@ function btSetDay() {
       + '\n\n' + (BT.spec.streamProvenance || '') : '';
   }; BT.curDay = d; chip();
   /* ⚠ APP is a script-scope const in app.js, not a window property (the FROZEN trap): window.APP is undefined */
-  if (typeof APP !== 'undefined' && APP.loadProvenance) APP.loadProvenance().then(() => { if (BT.curDay === d) chip(); });
+  /* r446: the range chip says how each fleet's formation was drawn (formProvenance, in provenance.json on the published site):
+     the fronts and depths are drawn to fit the frame, and the record gives the shape and the order, not the width. */
+  const formTip = () => { document.getElementById('btRange').title = BT.spec.fleets.filter(F => F.formProvenance)
+    .map(F => F.name + ': ' + F.formProvenance).join('\n\n'); };
+  formTip();
+  if (typeof APP !== 'undefined' && APP.loadProvenance) APP.loadProvenance().then(() => { if (BT.curDay === d) { chip(); formTip(); } });
 
   /* ── WHERE THE OTHER FLEET IS ──────────────────────────────────────────────────────
      Distance comes from the record — `rng`, the day's engagement range in metres. DIRECTION
@@ -598,8 +603,10 @@ function btFleetFits() {
     let lo = Infinity, hi = -Infinity;
     S.forEach(s => { const x = s.sx * (BT.room[s.side] || 1); lo = Math.min(lo, x); hi = Math.max(hi, x); });   // r440: at the room the swing needs
     const reach = hi - lo + Math.max(-lo, hi), sp = Math.max(20, (hi - lo) / Math.max(1, S.length - 1));
-    /* the stretch ends at the shore: a shoal narrower than one station's spacing lies inside it (at Myeongnyang one 20 m patch,
-       60 m from the anchor, under a ship's length of 3.8 m water); a ship whose station falls on it is moved off it below */
+    /* the stretch ends at the shore: a shoal narrower than one station's spacing lies inside it; a ship whose station falls on it
+       is moved off it below. r446: at Myeongnyang on five of the eight days that is one 10 m step of the Korean line, 320 m from
+       the anchor, where the longest hull is not afloat over 6.8 m of water at her centre. The "20 m patch 60 m from the anchor,
+       under 3.8 m water" this comment named until r446 is not in the patches r435 re-floored. */
     const next = (u, dir) => { for (let k = 10; k <= sp; k += 10) if (wet(u + dir * k)) return u + dir * k; return null; };
     let a = 0, b = 0, n;
     while (a > -reach && (n = next(a, -1)) !== null) a = n;
