@@ -638,6 +638,28 @@ function btPlace(snap) {
           const qx = fx - Math.sin(a) * r, qz = fz + Math.cos(a) * r, L = liesAt(qx, qz);
           if (btAfloat(s, qx, qz, L)) { s.tx = qx; s.tz = qz; lies = L; break; } }
       }
+      /* ── r436: A STATION DEEP ON LAND TAKES THE NEAREST WATER ON HER FLEET'S SIDE OF THE SHORE ──────────────────────────────
+         A station with no water within a ship's length walked back toward her fleet's origin (or her row's place on a fairway)
+         25 m a step, and stood at the first step afloat. The walk is a direction, not a distance: at Myeongnyang on 25 October the
+         three rear rows of the Japanese fleet stood on the point at Eoranpo and walked 73-170 m where water lay 42-54 m from their
+         stations; at Gravelines on 8 August five ships on the banks walked 123-219 m where water deep enough lay 54-138 m off.
+         She now takes the nearest berth afloat, in rings 2 m apart, 2 m apart around each ring, out to the walk's own distance,
+         among the berths from which the water runs unbroken to her fleet's origin (sampled every 5 m), so the nearest water is
+         never the far side of a headland. A station where no ring finds such a berth walks back as before. */
+      if (s.tx === fx && s.tz === fz) {
+        const vx = px - fx, vz = pz - fz, len = Math.hypot(vx, vz);
+        const open = (qx, qz) => { const d = Math.hypot(px - qx, pz - qz), m = Math.ceil(d / 5);
+          for (let j = 1; j < m; j++) if (btElevLocal(qx + (px - qx) * j / m, qz + (pz - qz) * j / m) > 0) return false; return true; };
+        let wlen = len;                                   // the walk's distance, which bounds the rings
+        { const n = Math.max(1, Math.ceil(len / 25));
+          for (let k = 1; k <= n; k++) { const qx = fx + vx * k / n, qz = fz + vz * k / n; if (btAfloat(s, qx, qz, liesAt(qx, qz))) { wlen = len * k / n; break; } } }
+        if (!BT.walkOld) for (let r = 2 * Math.ceil(s.loa / 2); r <= wlen && s.tx === fx && s.tz === fz; r += 2) {
+          const n = Math.max(8, Math.ceil(Math.PI * r));
+          for (let k = 0; k < n; k++) { const a = hb + Math.PI * (1 + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 2 / n);
+            const qx = fx - Math.sin(a) * r, qz = fz + Math.cos(a) * r, L = liesAt(qx, qz);
+            if (btAfloat(s, qx, qz, L) && open(qx, qz)) { s.tx = qx; s.tz = qz; lies = L; break; } }
+        }
+      }
       if (s.tx === fx && s.tz === fz) {
         const vx = px - s.tx, vz = pz - s.tz;            // r424: toward her row's place on the fairway, where she has one
         const len = Math.hypot(vx, vz), n = Math.max(1, Math.ceil(len / 25));
@@ -646,20 +668,23 @@ function btPlace(snap) {
           if (btAfloat(s, px, pz, L)) { s.tx = px; s.tz = pz; lies = L; break; }
         }
       }
-      s.shore = { from: [fx, fz], to: [s.tx, s.tz] };
+      s.shore = { from: [fx, fz], to: [s.tx, s.tz], via: [px, pz] };
     }
     /* r398: TWO SHIPS DO NOT LIE IN THE SAME WATER. A line pressed back off a shore put up to a score of hulls on one point (98 pairs of
        one hull inside another at Myeongnyang); a ship whose berth is taken has the nearest one that is afloat and clear. */
     const x0 = s.tx, z0 = s.tz;
     const clear = () => { if (anc) lies = liesAt(s.tx, s.tz);
       return !set.some(q => btFoul(s, lies, q.s, q.h) > 0) && (!BT.shoreGrid || btAfloat(s, s.tx, s.tz, lies)); };
-    for (let r = 4; r <= 900 && !clear(); r += 4) {
-      const n = Math.max(8, Math.round(r * 0.8));
+    const RS = BT.sepOld ? 4 : 2;                     // r436: BT.sepOld restores r398's ring for the A/B probe
+    for (let r = RS; r <= 900 && !clear(); r += RS) {
+      const n = BT.sepOld ? Math.max(8, Math.round(r * 0.8)) : Math.max(8, Math.ceil(Math.PI * r));
       for (let k = 0; k < n; k++) { const a = h + Math.PI * (1 + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 2 / n);      // from right astern outward, either side
         s.tx = x0 - Math.sin(a) * r; s.tz = z0 + Math.cos(a) * r; if (clear()) break; }
       if (!clear()) { s.tx = x0; s.tz = z0; }
     }
     if (anc) lies = liesAt(s.tx, s.tz);
+    s.sep = s.tx !== x0 || s.tz !== z0 ? { from: [x0, z0], to: [s.tx, s.tz] } : null;   // r436: the move the other hulls made (A-SEPSTEP)
+    s.lh = lies;
     set.push({ s, h: lies });
     /* r417: she starts at the speed through the water that keeps her on station: the fleet's way less the stream, along her head */
     if (snap) {
@@ -1505,4 +1530,4 @@ function btStepSmoke(dt, windTo) {
 }
 
 addEventListener('resize', btResize);
-window.SHIPS_BT = { btAfloat, btLies, btAnchored, btDayHd, btEnemyBrg, btFaceOf, lonLatUpwind, btKnHere, btGaugeWay, btStreamRecordAt, btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };
+window.SHIPS_BT = { btAfloat, btFoul, btLies, btAnchored, btDayHd, btEnemyBrg, btFaceOf, lonLatUpwind, btKnHere, btGaugeWay, btStreamRecordAt, btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };

@@ -15482,13 +15482,48 @@
                   for (let r = 1; r <= s.loa && dmin === null; r += 1)
                     for (let k = 0; k < 64; k++) { const a = k * Math.PI / 32, x = fx + Math.sin(a) * r, z = fz + Math.cos(a) * r;
                       if (X.btAfloat(s, x, z, lie(x, z))) { dmin = r; break; } }
-                  if (dmin === null) return; read++;
                   const got = Math.hypot(s.shore.to[0] - fx, s.shore.to[1] - fz);
+                  /* r436: a station with no water within a ship's length is read too, against the nearest berth afloat from which the
+                     water runs unbroken to her fleet's origin (s.shore.via), out to the move btPlace made. Until r436 such a station
+                     walked back toward the origin 25 m a step: 73-219 m at Myeongnyang, Gravelines and Lepanto where water lay 42-138 m off. */
+                  if (dmin === null && s.shore.via) {
+                    const [vx, vz] = s.shore.via;
+                    const open = (x, z) => { const m = Math.ceil(Math.hypot(vx - x, vz - z) / 4);
+                      for (let j = 1; j < m; j++) if (X.btElevLocal(x + (vx - x) * j / m, z + (vz - z) * j / m) > 0) return false; return true; };
+                    for (let r = Math.ceil(s.loa); r < got - 3 && dmin === null; r += 1) { const n = Math.max(64, Math.ceil(2 * Math.PI * r));
+                      for (let k = 0; k < n; k++) { const a = k * 2 * Math.PI / n, x = fx + Math.sin(a) * r, z = fz + Math.cos(a) * r;
+                        if (X.btAfloat(s, x, z, lie(x, z)) && open(x, z)) { dmin = r; break; } } }
+                    if (dmin === null) { read++; return; }
+                  }
+                  if (dmin === null) return; read++;
                   if (got > dmin + 3) bad.push(`ship ${i} moved ${got.toFixed(1)} m off a dry station where she is afloat ${dmin} m from it`);
                 });
                 const day = b.campaign[B.day];
                 if (bad.length) say(bid, 'A-SHORESTEP a ship taken farther off her station than the shore needs', `${day.d}: ${bad.length} of ${read}; ${bad.slice(0, 4).join('; ')}`);
                 window.__SHORESTEP = { day: day.d, dry, read, bad: bad.length };
+              }
+              /* r436 A-SEPSTEP: a ship whose berth another hull already holds takes the nearest clear one. For every ship btPlace moved off
+                 another (s.sep), the audit finds the nearest berth from where the shore left her at which she is afloat and fouls no ship
+                 placed before her, in rings 1 m apart, 1 m apart around each ring, each tried on the heading she would lie on there. The
+                 move must be no longer than that plus 3 m (btPlace tries rings 2 m apart). Until r436 btPlace tried rings 4 m apart with
+                 0.8 r bearings on each, about 8 m apart around the ring. Ships placed before r436 carry no s.lh and are not read. */
+              if (B.spec && B.spec.id === b.id && B.ships && B.ships.length && SHIPS_BT.btFoul) {
+                const X = SHIPS_BT, h = B.fleetHd * Math.PI / 180, bad = []; let read = 0;
+                B.ships.forEach((s, i) => {
+                  if (!s.sep || s.lh === undefined) return; read++;
+                  const [x0, z0] = s.sep.from, anc = X.btAnchored(s), prev = B.ships.slice(0, i), tx = s.tx, tz = s.tz;
+                  const lie = (x, z) => anc ? X.btRides(X.btStreamHere(x, z)) : X.btLies(s, h + (s.face || 0));
+                  const ok = (x, z) => { const L = lie(x, z); if (B.shoreGrid && !X.btAfloat(s, x, z, L)) return false;
+                    s.tx = x; s.tz = z; const f = prev.some(q => X.btFoul(s, L, q, q.lh) > 0); s.tx = tx; s.tz = tz; return !f; };
+                  const got = Math.hypot(tx - x0, tz - z0);
+                  let dmin = null;
+                  for (let r = 1; r < got - 3 && dmin === null; r += 1) { const n = Math.max(64, Math.ceil(2 * Math.PI * r));
+                    for (let k = 0; k < n; k++) { const a = k * 2 * Math.PI / n; if (ok(x0 + Math.sin(a) * r, z0 + Math.cos(a) * r)) { dmin = r; break; } } }
+                  if (dmin !== null) bad.push(`ship ${i} moved ${got.toFixed(1)} m off a taken berth where a clear one lies ${dmin} m from it`);
+                });
+                const day = b.campaign[B.day];
+                if (bad.length) say(bid, 'A-SEPSTEP a ship taken farther from a taken berth than the other hulls need', `${day.d}: ${bad.length} of ${read}; ${bad.slice(0, 4).join('; ')}`);
+                window.__SEPSTEP = { day: day.d, read, bad: bad.length };
               }
               /* r428 A-DAYPOINT: a day's point (lon, lat) is the middle of its first fleet. It is the origin the other fleet is laid from
                  (BT.sep), the point the camera orbits, the water the header's stream and the sea's fetch are read at. Where btFleetFits
