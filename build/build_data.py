@@ -1767,6 +1767,26 @@ VOY = [
 
 # ═══════════════════════════════════════════════════════════ PORTS ════════
 
+# r445: the WPI codes its facility fields Y (yes), N (no) or U (not reported). Until r445 the
+# builder tested each field for truth, which "U" passes, and printed the field's KEY, so all 417
+# ports read "Handles: loContainer, loOilTerm, loSolidBulk, loLiquidBulk, loRoro", where the index
+# records a yes for 8 to 17 of them per cargo; and 155 ports read "Dry dock: U".
+WPI_CARGO = [("loContainer", "containers"), ("loOilTerm", "oil"), ("loSolidBulk", "dry bulk"),
+             ("loLiquidBulk", "liquid bulk"), ("loRoro", "roll-on/roll-off")]
+
+
+def wpi_facility_rows(p):
+    out = []
+    dd = str(p.get("drydock") or "").upper()
+    out.append(["Dry dock", {"L": "Large", "M": "Medium", "S": "Small"}.get(dd, "Not reported")])
+    yes = [lab for k, lab in WPI_CARGO if str(p.get(k) or "").upper() == "Y"]
+    if yes:
+        out.append(["Terminals for", ", ".join(yes)])
+    else:
+        out.append(["Terminals for", "Not reported"])
+    return out
+
+
 def build_ports():
     """The modern World Port Index, thinned to what a globe can carry, plus authored
     historical ports with era prose.
@@ -1793,14 +1813,7 @@ def build_ports():
                      ["Harbour size", {"L": "Large", "M": "Medium"}.get(size, size)]]
             if depth not in (None, "", 0):
                 rows_.append(["Channel depth", f"{depth} m"])
-            if p.get("drydock"):
-                rows_.append(["Dry dock", {"L": "Large", "M": "Medium", "S": "Small"}
-                              .get(str(p["drydock"]).upper(), str(p["drydock"]))])
-            flags = [k for k, lab in [("loContainer", "container"), ("loOilTerm", "oil"),
-                                      ("loSolidBulk", "dry bulk"), ("loLiquidBulk", "liquid bulk"),
-                                      ("loRoro", "ro-ro")] if p.get(k)]
-            if flags:
-                rows_.append(["Handles", ", ".join(flags)])
+            rows_ += wpi_facility_rows(p)
             out.append(dict(name=(p.get("portName") or "").title(), lon=lon, lat=lat,
                             eyebrow="Port", kind="modern", rows=rows_,
                             text="", cite="NGA World Port Index (Pub. 150)."))

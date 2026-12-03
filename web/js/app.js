@@ -1205,6 +1205,27 @@ APP.loadProvenance = function () {
   return APP._provenance;
 };
 
+/* ── A PORT'S CARD BODY IS NOT PAID AT FIRST PAINT (round 445) ─────────────────────────
+   The globe letters a port from its name, place, kind and dates. Its card body (the rows, the
+   text and the cite) was 88 KB of the 138 KB the visitor fetched before the first frame, and it
+   is read only when that port's card opens. The build publishes the bodies as an array parallel
+   to ports.json and this is the one place that fetches it. Served from web/ the record is whole
+   and the file does not exist, so nothing is merged. */
+APP.loadPortCards = function () {
+  if (APP._portCards) return APP._portCards;
+  const DV = (document.querySelector('meta[name="data-version"]') || {}).content || '0';
+  APP._portCards = (async () => {
+    let C = null;
+    try { C = await fetchRetry('data/port-cards.json?v=' + DV, 'json'); } catch (e) { C = null; }
+    const P = (APP.ports && APP.ports.ports) || [];
+    if (C === null) APP._portCards = null;   /* a failed fetch is asked again at the next card */
+    if (!Array.isArray(C) || C.length !== P.length) return { split: false, merged: 0 };
+    C.forEach((c, i) => Object.assign(P[i], c));
+    return { split: true, merged: C.length };
+  })();
+  return APP._portCards;
+};
+
 /* ── CHART LETTERING, not dots ────────────────────────────────────────────
  * On an Admiralty chart the label IS the mark: a place is named, not stippled. So there are no
  * point symbols on this globe. Ports are set in letterspaced roman capitals with a short tick
@@ -2521,7 +2542,8 @@ function openVessel(v) {
   if (H) document.getElementById('toYard').onclick = () => window.SHIPS_YARD.yardOpen(v);
 }
 
-function openPort(p) {
+async function openPort(p) {
+  await APP.loadPortCards();
   showCard({
     eyebrow: p.eyebrow || 'Port', title: p.name, sub: p.modern || '',
     rows: p.rows || [], prose: p.text || '', span: p.span || '', cite: p.cite || '',

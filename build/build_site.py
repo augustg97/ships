@@ -58,7 +58,11 @@ BUDGET_TOTAL_MB = 460.0
 #   web/data/vessels.json keeps them inline — the source stays one file, so the round scripts
 #   and the audit run against web/ see the record whole.
 #   about.json — the About text (r402), fetched by openAbout() when it is asked for.
-LAZY_DATA = {"provenance.json": "APP.loadProvenance", "about.json": "async function openAbout"}
+#   port-cards.json — each port's card body, its rows, text and cite (r445: 88 KB of the 138 KB
+#   ports.json). The globe needs only a port's name, place, kind and dates to letter it; the
+#   body is read when a card opens. split_ports() writes it, APP.loadPortCards() fetches it.
+LAZY_DATA = {"provenance.json": "APP.loadProvenance", "about.json": "async function openAbout",
+             "port-cards.json": "APP.loadPortCards"}
 
 
 def log(*a):
@@ -350,6 +354,32 @@ def split_provenance(data_dir):
     return {"n": n, "bytes": nbytes}
 
 
+PORT_CARD_FIELDS = ("rows", "text", "cite")
+
+
+def split_ports(data_dir):
+    """docs/data/ports.json -> the ports without their card bodies, plus docs/data/port-cards.json,
+    an array parallel to ports: entry i holds port i's rows, text and cite (only those it has).
+    Round-tripped: merged back by index, the split file equals the source."""
+    fp = os.path.join(data_dir, "ports.json")
+    src = json.load(open(fp, encoding="utf-8"))
+    rec = json.loads(json.dumps(src))
+    cards, nbytes = [], 0
+    for p in rec["ports"]:
+        c = {k: p.pop(k) for k in PORT_CARD_FIELDS if k in p}
+        nbytes += len(json.dumps(c, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+        cards.append(c)
+    back = json.loads(json.dumps(rec))
+    for p, c in zip(back["ports"], cards):
+        p.update(c)
+    if json.dumps(back, sort_keys=True) != json.dumps(src, sort_keys=True):
+        fail("port-card split does not round-trip to the source ports.json")
+    json.dump(rec, open(fp, "w", encoding="utf-8"), ensure_ascii=False)
+    json.dump(cards, open(os.path.join(data_dir, "port-cards.json"), "w", encoding="utf-8"),
+              separators=(",", ":"), ensure_ascii=False)
+    return {"n": len(cards), "bytes": nbytes}
+
+
 def split_one(vp, key, into):
     src = json.load(open(vp, encoding="utf-8"))
     rec = json.loads(json.dumps(src))              # a deep copy to strip
@@ -553,6 +583,10 @@ def stamp_and_copy():
     moved = split_provenance(os.path.join(DOCS, "data"))
     log(f"   provenance split: {moved['n']} strings, {moved['bytes']/1e6:.2f} MB, "
         f"out of vessels.json into provenance.json; merged back, equal to the source")
+    # r445: the ports' card bodies go the same way (see LAZY_DATA)
+    pm = split_ports(os.path.join(DOCS, "data"))
+    log(f"   port-card split: {pm['n']} ports, {pm['bytes']/1e6:.3f} MB of rows, text and cite "
+        f"out of ports.json into port-cards.json; merged back, equal to the source")
     # ── COMPACT THE PUBLISHED DATA ────────────────────────────────────────────────────
     # r208: the first-paint budget refused at 8.60 against 8.6 with one card row added, and
     # the fat was indentation — web/data/*.json is written pretty-printed so diffs read, and

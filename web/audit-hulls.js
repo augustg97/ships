@@ -54,6 +54,22 @@
   for (const m of PROV.missed)
     say(m.split(':')[0], 'a provenance string with no home',
         `${m} — the path finds no object in the record to hold it`);
+  /* ── A-PORT-CARD (round 445): the published ports.json carries no card bodies; they are in
+     data/port-cards.json, fetched by APP.loadPortCards() when a card opens. Merged before the
+     ports are swept, and every port of the record has rows and a cite, so a port without them
+     here is a body the split or the merge lost. window.__portCardsDrop (planted) drops one port's. */
+  {
+    const PC = (typeof APP !== 'undefined' && APP.loadPortCards)
+      ? await APP.loadPortCards() : { split: false, merged: 0 };
+    const PP = (typeof APP !== 'undefined' && APP.ports && APP.ports.ports) || [];
+    if (window.__portCardsDrop && PP.length) { delete PP[7].rows; delete PP[7].cite; }
+    const bare = PP.filter(p => !(Array.isArray(p.rows) && p.rows.length && p.cite));
+    if (PP.length && bare.length)
+      say('(record)', 'a port card with no body',
+          `${bare.length} of ${PP.length} ports have no rows or no cite after the card bodies were `
+          + `${PC.split ? 'merged (' + PC.merged + ')' : 'looked for (none split)'}: `
+          + bare.slice(0, 4).map(p => p.name).join(', '));
+  }
 
   /* ── ONE WORD FOR A SIDE (round 269, 0y⁵³) ─────────────────────────────────────────────
      The hull frame is right-handed with +x aft and +y up, so +z is PORT: the beam b=90 looks

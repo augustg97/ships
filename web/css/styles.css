@@ -83,7 +83,9 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--abyss)
 .lbl.battle:hover{color:#f0836a}
 .lbl .tick{display:block;width:1px;height:7px;background:currentColor;opacity:.55;margin:2px auto 0}
 
-.panel{position:fixed;background:var(--panel);border:1px solid var(--edge);
+/* r445: above #labels (z 20). With no z-index of its own a panel sat UNDER the chart
+   lettering, and a sea name crossing the globe's edge printed across a port card's text. */
+.panel{position:fixed;z-index:25;background:var(--panel);border:1px solid var(--edge);
   backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);
   box-shadow:0 10px 34px rgba(26,39,48,.16)}
 .hidden{display:none!important}
