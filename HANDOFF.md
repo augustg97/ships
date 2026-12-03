@@ -34755,7 +34755,7 @@ A viewer cannot read the depth of the water off it, because the app holds no dep
 - Every frame is under the gate, and none was accepted: action 0.000%, action-salamis 0.005%, board-salamis 0.015%, action-gravelines 0.000%, action-night 0.001%, action-fireships 0.001%, action-lepanto 0.012%, action-lepanto-south 0.002%, action-myeongnyang 0.002%, action-neck 0.004%, action-ebb 0.006%.
 - action-lepanto moved 0.012%: galley 52's 8 m (`wit/action-lepanto-ba.jpg`). From 1,200 m at 9 m height she now stands at the islet's near edge, where before she stood inside its band. She still reads as close against it (FOR r438, item 1). action-salamis and board-salamis match r436's numbers; day 2 is in neither frame. The Myeongnyang frames are days 3 and 6, where ship 20 moved 1.9 m.
 - Build: first paint 8.60 of 8.6 MB, 3,308 bytes under.
-- Live stamp: see the commit after this one.
+- Live stamp **1796284868**, read at 00:03 on 3 December at https://augustg97.github.io/ships/index.html. Pages run for 86c8acc7 completed in about 2 minutes, so the hung r436 runs were transient.
 
 **FOR r438:**
 1. r436's item 2, sea room: a ship at the nearest berth afloat still lies with her stem about 2 m off the drawn beach (`wit/le7-ba-crop.jpg`). Find what the record or seamanship gives for the water a galley under oars, or a ship at anchor, keeps between herself and a shore before choosing any margin. The depth the margin would be read against is the next item's question.
