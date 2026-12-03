@@ -34657,3 +34657,57 @@ A viewer cannot read the depth of the water off it, because the app holds no dep
 4. r429's items 2 and 3: Lepanto's faced crescent, foam lines and the fireships' smoke, and which readers take depth from the shore patches.
 5. The comment in btFleetFits (battle.js, about line 556) names "one 20 m patch, 60 m from the anchor, under a ship's length of 3.8 m water" at Myeongnyang. 3.8 m is not one of these cells. Check whether the patch is still there.
 6. Lepanto, `action-lepanto`: the galley at the left of the frame (r435 `lep-crop.jpg`) lies over the end of a sand spit off the Echinades. Probe which ship she is. Lepanto day 7 ship 52 stands 148 m off her station, and is likely the one. Then read the ground under her waterplane.
+
+## Round 436 — 2026-12-02 — At Myeongnyang on 25 October the three rear rows of the Japanese fleet now stand in the water beside their own stations, 42–56 m from them. Until this round they stood 73–173 m off, piled into the corner of the bay behind the point. Their stations fall on the point, and a station that far onto land walked back toward the fleet's origin 25 m a step and took the first step afloat. Such a station now takes the nearest berth where all of the ship is afloat and where the water runs unbroken from that berth to her fleet's origin. The same change puts six Armada ships at Gravelines on 8 August, whose stations lie on the banks, 54–140 m from those stations, where they stood 74–219 m off, and the Lepanto galley 52 on 7 October to 74 m from her station where she stood 148 m off. A ship whose berth another hull already holds now takes the nearest clear berth to within 2 m. Across all 42 battle days the ships stand 1,020 m off their stations in sum, where they stood 1,724 m.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r435's item 2 and found its premise wrong. It opened at 21:34 with 7.2 GB free and a load of 2.2.
+
+**WHAT r435's ITEM 2 ASKED, AND WHAT WAS FOUND** (`build/staging/r436/sep.py`, `sep.json`). Item 2 said the hull-separation search (r398) tries a coarse ring, and that this put Myeongnyang ships 18–20 on 25 October 73–173 m off their stations, Armada ships 33–39 on 8 August 123–219 m off, and Lepanto ship 52 on 7 October 148 m off. The probe ran every day of the four battles with the old ring and a 2 m ring, and searched for each moved ship the nearest clear berth at 1 m resolution.
+- The separation moves are short. With the old ring, 26 ship-days were moved off a taken berth, by 288 m in sum. Two of those moves were longer than the nearest clear berth plus 3 m: Lepanto 7 October noon ship 55 (44 m where 40 m was clear) and Lepanto early afternoon ship 24 (8 m where 4 m was clear). With rings 2 m apart and candidates 2 m apart around each ring, 25 ship-days are moved by 248 m, and none is longer than the nearest clear berth plus 3 m. btPlace for a whole day takes at most 7 ms either way.
+- None of the large offsets item 2 listed comes from the separation. They come from the shore rule (`shore.py`, `shore.json`): each of those stations lies more than a ship's length onto land or shoal, where r434's nearest-berth search does not reach. Such a station walked back toward her fleet's origin, or her row's place on a fairway, in 25 m steps. The walk's direction is fixed, so its length has nothing to do with how far the water is:
+
+| day | ship | ground at station | walk | nearest berth afloat |
+|---|---|---|---|---|
+| Myeongnyang 25 Oct | 18, 19, 20 (Japanese rows 5–7) | +5.4, +6.7, +11.3 m | 73, 143, 170 m | 42, 54, 52 m |
+| Gravelines 8 Aug | 21, 33, 36, 37, 38, 39 | −0.7 to −1.4 m (the banks) | 74–219 m | 54–138 m |
+| Lepanto 7 Oct, early afternoon | 52 | +4.3 m (an islet of the Echinades) | 148 m | 74 m |
+
+**THE STRUCTURE** (`web/js/battle.js`, btPlace).
+- A station with no water within a ship's length now takes the nearest berth where all of her is afloat. The search uses rings 2 m apart, with candidates 2 m apart around each ring, out to the distance the old walk would have gone. A berth counts only if the water runs unbroken from it to her fleet's origin, or to her row's place on a fairway, sampled every 5 m. This keeps the rule from putting a ship in the next bay behind a headland, which is what the walk toward the origin was for. Each berth is tried on the heading she would lie on there, as r434 does. A station where no ring finds such a berth walks back as before.
+- The separation search uses rings 2 m apart with candidates 2 m apart around each ring, the same as the shore search. Until this round it used rings 4 m apart with 0.8·r candidates, about 8 m apart.
+- btPlace records the separation's move (`s.sep`), the heading each ship lies on (`s.lh`), and the point the shore search measures water toward (`s.shore.via`). `BT.sepOld` and `BT.walkOld` restore the old searches. They exist for the A/B probes and the audit's planted run, and nothing in the app sets them.
+
+**MEASURED** (`all.py` on all 42 days, old and new searches in the same page; `ab.json`).
+- Sum off station over every ship-day: Armada 1,069 → 696 m, Lepanto 216 → 136 m, Myeongnyang 439 → 188 m, Salamis 0 → 0 m. 33 ship-days moved. No heading changed.
+- Three ship-days stand farther off their stations than before. Each is moved by the ship placed before her taking a nearer berth: Armada 2 August (day 3) ship 7, 0 → 14 m, while ship 8 goes 12 → 0 m and that day's sum falls from 84 to 70 m; Myeongnyang 25 October ship 26, 0 → 5.9 m, after ship 25 goes 16 → 0 m; Lepanto 7 October afternoon (day 8) ship 26, 7.92 → 7.99 m.
+
+**AUDIT** (headed Metal; `a1.out`, `a2.out`).
+- **A-SEPSTEP** (new). For every ship btPlace moved off a taken berth, the nearest berth where she is afloat and fouls no ship placed before her is searched in rings 1 m apart, 1 m apart around each ring. The move must be no longer than that plus 3 m.
+- **A-SHORESTEP** now also reads stations with no water within a ship's length, against the nearest berth afloat with unbroken water to `s.shore.via`.
+- This round, Myeongnyang day 1, Armada day 10, Lepanto days 6 and 7: neither rule convicts. Each run reports only the two problems every Action-view run reports.
+- Planted (`BT.sepOld = BT.walkOld = true`, the day re-placed, this round's audit): A-SHORESTEP convicts 3 of 5 at Myeongnyang (ships 18–20), 6 of 8 at Gravelines and 1 of 1 at Lepanto day 7 (ship 52). A-SEPSTEP convicts 2 of 2 at Lepanto day 6 and 1 of 1 at Lepanto day 7.
+
+**WITNESSED** (headed Metal, `shot.py`; old and new searches on the same page and camera; `wit/*-ba.jpg`, before on top).
+- `my1-ba.jpg`, Myeongnyang 25 October, from 420 m over the point. Before, five hulls lie in a pile in the corner of the bay, west of the point. After, the rear rows lie along the point's east shore beside their stations, in file with the rows ahead.
+- `ar10-ba.jpg`, Gravelines 8 August. After, the Spanish ships that stood on the banks lie close behind their own rows; before, they stood in a block farther back. The banks are not drawn (r435's item 1), so the frame shows ships moving on open water, with no shoal visible to say why they move.
+- `le7-ba.jpg`, Lepanto 7 October. Galley 52 now lies against the west shore of the islet her station falls on, 74 m from it, where she stood 148 m out in open water to the south-west. Her bow comes up to the drawn beach. Every one of the 15 waterplane points btAfloat reads lies at least 0.5 m under water, so by the rule she is afloat. The rule keeps no sea room, and that is the next question (FOR r437, item 3).
+
+**RULE 0** (`wit/my1-after.png`, the full frame). It reads as a rendered coast with a fleet on it, not a chart, but the land is a soft olive field with no relief legible at 420 m. Three facts a viewer can read off it:
+1. About thirty Japanese warships stand in ranks with sails furled, bows to the north-west, each with her shadow on the water beside her.
+2. A point of land runs into the water under the fleet's rear rows, and the rearmost ships lie close along its east shore.
+3. Small whitecaps break the water at the upper right, away from the land.
+
+**RATCHET RECEIPT (r436).** Captured with `cap.py` (300 s ready-wait, the tool's SwiftShader capture) and scored with the tool's `compare` (`score.py`). Load was 3–10, about 2.5 minutes a frame. The full ratchet was not run: the change is in btPlace, which only the Action reads, so all 11 Action and board frames were captured. No Shipwright, globe or Sea frame calls it.
+- **action-gravelines** 0.202%: over the gate. The Spanish group at the right of the frame closes up behind its rows (`wit/action-gravelines-ba.jpg`). r435 measured 0.046% on this frame from r434's drift, not accepted then; that drift is inside this number too. Accepted.
+- **action-lepanto** 0.068%: over the gate. Galley 52 moves along the sand spit off the Echinades (`wit/action-lepanto-ba.jpg`). This is r435's item 6: the galley at the left that lies over the spit's end is ship 52. She stood over its east end, and now stands over its west half, 74 m from her station where she stood 148 m. From this low camera she still reads as a ship on the sand. Accepted as this change; the defect stays (FOR r437, item 1).
+- action 0.000%, action-salamis 0.005%, board-salamis 0.015%, action-night 0.001%, action-fireships 0.001%, action-lepanto-south 0.002%, action-myeongnyang 0.000%, action-neck 0.000%, action-ebb 0.000%: under the gate. Myeongnyang's frames are days 3–6, where nothing moved.
+- Build: first paint 8.60 of 8.6 MB, 4,556 bytes under.
+- Live stamp __STAMP__.
+
+**FOR r437:**
+1. Lepanto galley 52 on 7 October, early afternoon, reads in `action-lepanto` as standing on the sand spit, while btAfloat has all 15 of her waterplane points at least 0.5 m under water. The drawn spit and the raster btAfloat reads disagree, or the rule's 15 points miss the spit's tip between them, or her oars (`room`, wider than `beam`) lie over it. Read the raster under her at 1 m resolution and against the frame, then fix the class: every ship's berth, not only hers.
+2. The rule keeps no sea room. A ship at the nearest berth afloat lies with her side against the drawn beach (`wit/le7-ba.jpg`, `wit/my1-ba.jpg`). Find what the record or seamanship gives for the water a ship at anchor or under oars keeps between herself and a lee shore, before choosing any margin.
+3. r435's item 1: the patches have no bathymetry. At Gravelines the banks six Spanish ships stand off on 8 August are −0.7 to −1.4 m in the raster and are drawn as the same blue as the open sea, so the frame shows ships moving on open water for no reason a viewer can see. EMODnet covers Gravelines and Lepanto; KHOA or the Korean tidal-flat survey covers Myeongnyang.
+4. r435's item 3: Salamis, the evening and the days after, `eb` toward Phalerum.
+5. r435's item 5: the btFleetFits comment's "3.8 m water" patch at Myeongnyang.
+6. Myeongnyang 25 October ships 18–20 still stand 42–56 m off their stations, and Gravelines 8 August ship 39 stands 140 m off hers. These are the distances to the nearest water, so the stations themselves lie on the point and on the banks. Whether the formation the record gives for those days should be laid elsewhere is a question for the record, not the placement.

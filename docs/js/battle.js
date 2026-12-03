@@ -44,14 +44,18 @@ const fits=btFleetFits();BT.ships.forEach(s=>{const h=BT.fleetHd*Math.PI/180;con
 const sc=BT.curDay&&BT.curDay.scat,k=BT.ships.indexOf(s);if(sc&&s.side===0){s.tx+=sc*(2*btHash(k*2.1)-1);s.tz+=sc*(2*btHash(k*7.3+1)-1);}
 const anc=btAnchored(s),liesAt=(x,z)=>anc?btRides(btStreamHere(x,z)):btLies(s,h+s.face);let lies=liesAt(s.tx,s.tz);s.shore=null;s.st=[s.tx,s.tz];if(BT.shoreGrid&&!btAfloat(s,s.tx,s.tz,lies)){const fx=s.tx,fz=s.tz;const hb=h+(s.face||0);for(let r=2;r<=s.loa&&s.tx===fx&&s.tz===fz;r+=2){const n=Math.max(8,Math.ceil(Math.PI*r));for(let k=0;k<n;k++){const a=hb+Math.PI*(1+(k%2?-1:1)*Math.ceil(k/2)*2/ n);const qx=fx-Math.sin(a)*r,qz=fz+Math.cos(a)*r,L=liesAt(qx,qz);if(btAfloat(s,qx,qz,L)){s.tx=qx;s.tz=qz;lies=L;break;}}
 }
+if(s.tx===fx&&s.tz===fz){const vx=px-fx,vz=pz-fz,len=Math.hypot(vx,vz);const open=(qx,qz)=>{const d=Math.hypot(px-qx,pz-qz),m=Math.ceil(d/5);for(let j=1;j<m;j++)if(btElevLocal(qx+(px-qx)*j/ m,qz+(pz-qz)*j/ m)>0)return false;return true;};let wlen=len;{const n=Math.max(1,Math.ceil(len/25));for(let k=1;k<=n;k++){const qx=fx+vx*k/ n,qz=fz+vz*k/ n;if(btAfloat(s,qx,qz,liesAt(qx,qz))){wlen=len*k/ n;break;}}}
+if(!BT.walkOld)for(let r=2*Math.ceil(s.loa/2);r<=wlen&&s.tx===fx&&s.tz===fz;r+=2){const n=Math.max(8,Math.ceil(Math.PI*r));for(let k=0;k<n;k++){const a=hb+Math.PI*(1+(k%2?-1:1)*Math.ceil(k/2)*2/ n);const qx=fx-Math.sin(a)*r,qz=fz+Math.cos(a)*r,L=liesAt(qx,qz);if(btAfloat(s,qx,qz,L)&&open(qx,qz)){s.tx=qx;s.tz=qz;lies=L;break;}}
+}
+}
 if(s.tx===fx&&s.tz===fz){const vx=px-s.tx,vz=pz-s.tz;const len=Math.hypot(vx,vz),n=Math.max(1,Math.ceil(len/25));for(let k=1;k<=n;k++){const px=s.tx+vx*k/ n,pz=s.tz+vz*k/ n,L=liesAt(px,pz);if(btAfloat(s,px,pz,L)){s.tx=px;s.tz=pz;lies=L;break;}
 }
 }
-s.shore={from:[fx,fz],to:[s.tx,s.tz]};}
-const x0=s.tx,z0=s.tz;const clear=()=>{if(anc)lies=liesAt(s.tx,s.tz);return!set.some(q=>btFoul(s,lies,q.s,q.h)>0)&&(!BT.shoreGrid||btAfloat(s,s.tx,s.tz,lies));};for(let r=4;r<=900&&!clear();r+=4){const n=Math.max(8,Math.round(r*.8));for(let k=0;k<n;k++){const a=h+Math.PI*(1+(k%2?-1:1)*Math.ceil(k/2)*2/ n);s.tx=x0-Math.sin(a)*r;s.tz=z0+Math.cos(a)*r;if(clear())break;}
+s.shore={from:[fx,fz],to:[s.tx,s.tz],via:[px,pz]};}
+const x0=s.tx,z0=s.tz;const clear=()=>{if(anc)lies=liesAt(s.tx,s.tz);return!set.some(q=>btFoul(s,lies,q.s,q.h)>0)&&(!BT.shoreGrid||btAfloat(s,s.tx,s.tz,lies));};const RS=BT.sepOld?4:2;for(let r=RS;r<=900&&!clear();r+=RS){const n=BT.sepOld?Math.max(8,Math.round(r*.8)):Math.max(8,Math.ceil(Math.PI*r));for(let k=0;k<n;k++){const a=h+Math.PI*(1+(k%2?-1:1)*Math.ceil(k/2)*2/ n);s.tx=x0-Math.sin(a)*r;s.tz=z0+Math.cos(a)*r;if(clear())break;}
 if(!clear()){s.tx=x0;s.tz=z0;}
 }
-if(anc)lies=liesAt(s.tx,s.tz);set.push({s,h:lies});if(snap){const sv=btStreamHere(s.tx,s.tz),sX=sv?sv[0]:-Math.sin(BT.curTo)*BT.curMs,sZ=sv?sv[1]:Math.cos(BT.curTo)*BT.curMs;s.x=s.tx;s.z=s.tz;s.hd=lies;s.spd=s.thru=Math.max(0,-Math.sin(s.hd)*(BT.wayX-sX)+Math.cos(s.hd)*(BT.wayZ-sZ));}
+if(anc)lies=liesAt(s.tx,s.tz);s.sep=s.tx!==x0||s.tz!==z0?{from:[x0,z0],to:[s.tx,s.tz]}:null;s.lh=lies;set.push({s,h:lies});if(snap){const sv=btStreamHere(s.tx,s.tz),sX=sv?sv[0]:-Math.sin(BT.curTo)*BT.curMs,sZ=sv?sv[1]:Math.cos(BT.curTo)*BT.curMs;s.x=s.tx;s.z=s.tz;s.hd=lies;s.spd=s.thru=Math.max(0,-Math.sin(s.hd)*(BT.wayX-sX)+Math.cos(s.hd)*(BT.wayZ-sZ));}
 });}
 function btFile(d){const f=d&&d.file;if(!f||!BT.sep)return null;const R=6371000.0,la=f.lat*Math.PI/180;const tx=-(f.lon*Math.PI/180-BT.dayLonR)*R*Math.cos(la),tz=(la-BT.dayLatR)*R;const ox=f.side?BT.sep.x:0,oz=f.side?BT.sep.z:0;let pts=[[ox,oz],[tx,tz]];const S=BT.strm;if(S){const N=S.N,C=S.cell,W=S.wet,clr=new Float32Array(N*N).fill(1e9),q=[];for(let k=0;k<N*N;k++)if(!W[k]){clr[k]=0;q.push(k);}
 for(let h=0;h<q.length;h++){const k=q[h],i=k%N,j=(k/ N)|0;for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){const ii=i+di,jj=j+dj,n=jj*N+ii;if(ii>=0&&jj>=0&&ii<N&&jj<N&&clr[n]>clr[k]+1){clr[n]=clr[k]+1;q.push(n);}}}
@@ -150,4 +154,4 @@ function btPuff(x,z,hd,loa){const s=BT.sp.find(p=>p.life<0);if(!s)return;const s
 function btStepSmoke(dt,windTo){const g=BT.smoke.geometry;const p=g.attributes.position,sz=g.attributes.size,al=g.attributes.alpha;const w=1.2+BT.force*.9;BT.sp.forEach((s,i)=>{if(s.life<0){al.setX(i,0);return;}
 s.life+=dt;if(s.life>s.max){s.life=-1;al.setX(i,0);return;}
 const f=s.life/ s.max;s.vx*=.94;s.vz*=.94;s.x+=(s.vx-Math.sin(windTo)*w)*dt;s.z+=(s.vz+Math.cos(windTo)*w)*dt;s.y+=1.5*dt;p.setXYZ(i,s.x,s.y,s.z);sz.setX(i,11+f*58);al.setX(i,Math.sin(Math.min(1,f*3.2)*Math.PI*.5)*(1-f));});p.needsUpdate=true;sz.needsUpdate=true;al.needsUpdate=true;}
-addEventListener('resize',btResize);window.SHIPS_BT={btAfloat,btLies,btAnchored,btDayHd,btEnemyBrg,btFaceOf,lonLatUpwind,btKnHere,btGaugeWay,btStreamRecordAt,btFile,btFileAt,btTarget,btStreamOf,btStreamField,btStreamAt,btStreamVel,btStreamHere,btStreamPeak,btRides,btCanvas,btFire,btStepFire,btSetDay,btSunOf,sunDecl,closeBasins,btOpen,btClose,btFrame,btGoDay,btYear,formStation,fleetShip,btShoreElev,btElevLocal,btShoreLoad,SHORE_PALS,BT};
+addEventListener('resize',btResize);window.SHIPS_BT={btAfloat,btFoul,btLies,btAnchored,btDayHd,btEnemyBrg,btFaceOf,lonLatUpwind,btKnHere,btGaugeWay,btStreamRecordAt,btFile,btFileAt,btTarget,btStreamOf,btStreamField,btStreamAt,btStreamVel,btStreamHere,btStreamPeak,btRides,btCanvas,btFire,btStepFire,btSetDay,btSunOf,sunDecl,closeBasins,btOpen,btClose,btFrame,btGoDay,btYear,formStation,fleetShip,btShoreElev,btElevLocal,btShoreLoad,SHORE_PALS,BT};
