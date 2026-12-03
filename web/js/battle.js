@@ -536,7 +536,8 @@ function btFoul(a, ah, b, bh) {
    on the line's heading, at 10 m steps). If the stretch is as long as the front, the line keeps its spacing and slides along
    its axis by the least distance that brings both ends afloat; if it is shorter, the spacing closes evenly to fill it. A line
    whose ends are both afloat is not touched. A fleet strung along a fairway (btFile) stands across that fairway instead.
-   Ships still on land after this (a rear row behind a headland) take the old way back toward the anchor. */
+   Ships still on land after this stand off it by the least distance when there is water within a ship's length of the station
+   (r434), and otherwise (a rear row behind a headland) take the old way back toward the anchor. */
 function btFleetFits() {
   const out = {};
   if (!BT.shoreGrid) return out;
@@ -619,13 +620,33 @@ function btPlace(snap) {
        ship under way lies on the fleet's heading wherever she stands. */
     const anc = btAnchored(s), liesAt = (x, z) => anc ? btRides(btStreamHere(x, z)) : btLies(s, h + s.face);
     let lies = liesAt(s.tx, s.tz);
+    s.shore = null;                                   // r434: the move the shore made, read by the audit (A-SHORESTEP)
+    s.st = [s.tx, s.tz];                              // r434: her station, before the shore and the other hulls move her
     if (BT.shoreGrid && !btAfloat(s, s.tx, s.tz, lies)) {
-      const vx = px - s.tx, vz = pz - s.tz;            // r424: toward her row's place on the fairway, where she has one
-      const len = Math.hypot(vx, vz), n = Math.max(1, Math.ceil(len / 25));
-      for (let k = 1; k <= n; k++) {
-        const px = s.tx + vx * k / n, pz = s.tz + vz * k / n, L = liesAt(px, pz);
-        if (btAfloat(s, px, pz, L)) { s.tx = px; s.tz = pz; lies = L; break; }
+      const fx = s.tx, fz = s.tz;
+      /* ── r434: A STATION NEAR THE WATER STANDS OFF THE SHORE BY THE LEAST DISTANCE ──────────────────────────────────────────
+         The walk below takes a station on land back toward her fleet's origin, 25 m a step. That is right for a wing on a
+         headland, and wrong for a station at the water's edge: at Myeongnyang on 25 October a point of land reaches to 10 m
+         ahead of the Korean line at the south-west end ship's station. She was afloat 8 m astern of it, and the walk put her
+         24.5 m along the line toward her neighbour, 26 m from him on a 50.7 m station. A station with water within one ship's
+         length now takes the nearest berth where all of her is afloat, tried in rings 2 m apart, 2 m apart around each ring, from right astern of her own bows
+         outward on either side, each on the heading she would lie on there. A station deeper on land walks back as before. */
+      const hb = h + (s.face || 0);
+      for (let r = 2; r <= s.loa && s.tx === fx && s.tz === fz; r += 2) {
+        const n = Math.max(8, Math.ceil(Math.PI * r));        // candidates 2 m apart around the ring
+        for (let k = 0; k < n; k++) { const a = hb + Math.PI * (1 + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 2 / n);
+          const qx = fx - Math.sin(a) * r, qz = fz + Math.cos(a) * r, L = liesAt(qx, qz);
+          if (btAfloat(s, qx, qz, L)) { s.tx = qx; s.tz = qz; lies = L; break; } }
       }
+      if (s.tx === fx && s.tz === fz) {
+        const vx = px - s.tx, vz = pz - s.tz;            // r424: toward her row's place on the fairway, where she has one
+        const len = Math.hypot(vx, vz), n = Math.max(1, Math.ceil(len / 25));
+        for (let k = 1; k <= n; k++) {
+          const px = s.tx + vx * k / n, pz = s.tz + vz * k / n, L = liesAt(px, pz);
+          if (btAfloat(s, px, pz, L)) { s.tx = px; s.tz = pz; lies = L; break; }
+        }
+      }
+      s.shore = { from: [fx, fz], to: [s.tx, s.tz] };
     }
     /* r398: TWO SHIPS DO NOT LIE IN THE SAME WATER. A line pressed back off a shore put up to a score of hulls on one point (98 pairs of
        one hull inside another at Myeongnyang); a ship whose berth is taken has the nearest one that is afloat and clear. */
@@ -1484,4 +1505,4 @@ function btStepSmoke(dt, windTo) {
 }
 
 addEventListener('resize', btResize);
-window.SHIPS_BT = { btDayHd, btEnemyBrg, btFaceOf, lonLatUpwind, btKnHere, btGaugeWay, btStreamRecordAt, btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };
+window.SHIPS_BT = { btAfloat, btLies, btAnchored, btDayHd, btEnemyBrg, btFaceOf, lonLatUpwind, btKnHere, btGaugeWay, btStreamRecordAt, btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };
