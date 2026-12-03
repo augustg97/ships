@@ -35033,4 +35033,4 @@ Live stamp **1796298960**, read at 04:13 on 3 December at https://augustg97.gith
 2. Plant a hull side over ground (move one ship across a narrow spit by hand) to give A-FOOT's side reading a planted conviction.
 3. r440's items 3–9 stand: the English formation's own spacing at Calais, the fire line on 7 August, the patches' bathymetry, Salamis `eb`, the "3.8 m water" comment, Myeongnyang 25 October ships 18–20 and Gravelines ship 39.
 
-Live stamp __STAMP__.
+Live stamp **1796302256**, read at 05:08 on 3 December at https://augustg97.github.io/ships/index.html.
