@@ -34507,8 +34507,9 @@ On today's record rule 2 reaches only Salamis mid-morning. Every other engaged d
 - board-salamis: 0.008%, under the gate, the same figure as r431's; not accepted.
 - **action-lepanto-south**, new, accepted. The harness's own `check --frame` timed out at its 150 s ready-wait under load 12; cap.py captured it into `_current`, pixel-identical to the witness `after/l9b.png`.
 
+- Live stamp **1796264448**, read at 18:29 at https://augustg97.github.io/ships/index.html (Pages deploy 47019853051). The live battles.json carries Lepanto day 9's `eb` 120, and the live battle.js carries btEnemyBrg.
+
 **FOR r433:**
 1. r431's item 2, now that the structure exists: at Salamis the Persian fleet is still placed by the wind (160° at mid-morning, 165° in the afternoon). Herodotus 8.85 puts the Phoenicians on the wing toward Eleusis and the Ionians toward the Piraeus, two lines along the strait. Decide from the text whether mid-morning and the afternoon get an `eb`; in the afternoon the Persians are running for Phalerum, which is 115° (the day's `hd`), 50° off where they are drawn.
 2. r430's item 2: at Myeongnyang on 25 October, the two ships at the line's north end stand half a station apart.
 3. r429's items 2 and 3: Lepanto's faced crescent, foam lines and the fireships' smoke, and which readers take depth from the shore patches.
-- Live stamp __STAMP__.
