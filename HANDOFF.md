@@ -34549,7 +34549,7 @@ On today's record rule 2 reaches only Salamis mid-morning. Every other engaged d
 - board-salamis: 0.008%, under the gate, the same figure as r431 and r432; not accepted.
 - No control frame from another battle was captured this round.
 
-- Live stamp __STAMP__.
+- Live stamp **1796268313**, read at 19:28 at https://augustg97.github.io/ships/index.html (Pages deploy 47027540997). The live battles.json carries Salamis' `eb` 5 and `ehd` 115, and the live battle.js carries btFaceOf.
 
 **FOR r434:**
 1. r430's item 2 (moved down from r432's item 2): at Myeongnyang on 25 October the south-west end ship stands 26 m from its neighbour on a 66.7 m station, moved 24.5 m inward by the rule that takes a station on land back toward its row. r432 measured it (`build/staging/r432/probe-myd1.py`). Read which test moved it (btAfloat at its station), and decide whether the line should be fitted or the station moved along the front.
