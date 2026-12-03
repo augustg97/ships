@@ -34513,3 +34513,45 @@ On today's record rule 2 reaches only Salamis mid-morning. Every other engaged d
 1. r431's item 2, now that the structure exists: at Salamis the Persian fleet is still placed by the wind (160° at mid-morning, 165° in the afternoon). Herodotus 8.85 puts the Phoenicians on the wing toward Eleusis and the Ionians toward the Piraeus, two lines along the strait. Decide from the text whether mid-morning and the afternoon get an `eb`; in the afternoon the Persians are running for Phalerum, which is 115° (the day's `hd`), 50° off where they are drawn.
 2. r430's item 2: at Myeongnyang on 25 October, two ships at one end of the Korean line stand close together. Measured in r432 (`build/staging/r432/probe-myd1.py`, `probe.out`, reading SHIPS_BT.BT.ships on day 1): the 13 stations along the front are -408, -333, -259, -208, -133, -59, -8, 67, 141, 192, 267, 341 and 392 m. The spacing runs 74.7, 74.7, 50.7 m because the formation's `jx` (8 m) offsets every third ship; that is by design. `BT.fits` is empty, so the front is not fitted to its water. The last ship (station 392 m, the south-west end: +Z is north, heading 140) stands at 367.5 m, moved 24.5 m inward by the rule that takes a station on land or on a narrow shoal back toward its row, so it lies 26 m from its neighbour on a 66.7 m station. Next: read which test moved it (btAfloat at its station), and decide whether the line should be fitted (btFleetFits tests only the largest ship at sz 0) or the station moved along the front by a whole station's spacing.
 3. r429's items 2 and 3: Lepanto's faced crescent, foam lines and the fireships' smoke, and which readers take depth from the shore patches.
+
+## Round 433 — 2026-12-02 — At Salamis at mid-morning the Persian line now stands on the Attic side of the strait, 130 m north of the Greek line, and both lines run west to east along the strait. This is Herodotus' reading (8.85): the Phoenicians held the Persian wing toward Eleusis, in the west, and the Ionians the wing toward the Piraeus, in the east. Until this round the Persian fleet stood 160° from the Greek line, south-south-east, as a column coming up the channel, and the Greek line lay across the channel facing it. In the afternoon the Persian fleet now stands 350 m ahead of the Greeks and faces the way it is running, toward the strait's mouth and Phalerum (Herodotus 8.91). Until this round it stood 50° off the Greeks' heading and faced them.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r432's item 1. It opened at 18:41 with 10 GB free and a load of 13.7.
+
+**THE RECORD** (`web/data/battles.json`, Salamis):
+- **Mid-morning (day 5)** carries `eb` 5 with an `ebProvenance` that gives the reasoning. Eleusis lies west of the battle and the Piraeus east of it, so a line with one wing toward each runs west to east. On the app's shore raster the Attic shore at Perama runs at 92° and the north shore of the Kynosoura peninsula at 97°, so a line along the strait faces 5° or 185°. No source gives a compass bearing. The day has no `hd`, so the Greek line faces `eb` (btDayHd rule 2).
+- The day's `contested` note is rewritten. It still gives both readings, and now says the app draws Herodotus' and drew the column until r433. It adds one argument: Plutarch's swell, running along the strait, strikes a ship on the beam when her bow points across the strait, as it does in Herodotus' reading.
+- Mid-morning's position moved 147 m east, to 23.5568 E. At the old point the Greek line's west end ran onto the headland at Ambelaki (probe `fit.py`: two stations dry). Its enemy position moved to 23.5573 E, 37.9581 N, 500 m north on the board.
+- Days 0–4 take their facing as the bearing to mid-morning's position (`hdTo` 5), so they turned with it: 126, 128, 131, 134 and 152 degrees (they faced 131, 132, 137, 143 and 160). Day 1 then sat 20 m off its line's middle and moved 20 m to it (23.54649, 37.95988). Every Salamis day fits at 0 m (`sweep.py`).
+- Fetch and depth re-measured (Research/sea-fetch.py on r429's grids): day 1 fetch 0.869 → 0.899 km; day 5 fetch 0.881 → 0.933 km, depth 15 → 17 m. seaShore's checksum updated; no other battle changed.
+- **Afternoon (day 6)** carries `eb` 115, the Greek fleet's own heading (`hd` 115, `hdTo` "e"), and `ehd` 115, the Persian fleet's own heading. Both have provenance. The Persians are running out of the strait ahead of their pursuers.
+- Mid-morning's card text: the last clause, "the narrows have stripped their numbers exactly as Themistocles said they would", now says what it means: in the narrows only the front line could fight, so the Persians' greater number of ships did not count, as Themistocles had argued at the council.
+
+**THE STRUCTURE** (battle.js): **`btFaceOf(s, d)`**, exported on SHIPS_BT. A fleet's `face` turned it for the whole battle. A day can now give the second side's own heading (`ehd`); btPlace sets each ship's `face` from btFaceOf before the fits, so the ships and their ranks turn with it. Every day without `ehd` gets the fleet's `face` as before (`face0`).
+
+**AUDIT** (headed Metal on :8149, `a1.out`, `a2.out`):
+- **A-EHD** (new). A day with `ehd` must have `ehdProvenance`; `ehd` must not repeat what the fleet's `face` already gives; and a fleet running from the first (ehd within 90° of the bearing to it) must stand within 45° of the first fleet's heading.
+- **Planted** (one run): day 6's ehdProvenance removed, day 7 given `ehd` equal to its face, day 8 given `eb` and `ehd` 200. A-EHD convicted all three, and A-EBPOINT convicted day 8.
+- **A-RANKS-ASTERN was wrong, and is fixed.** On the afternoon it convicted 20 Persian ships "170–280 m ahead of their bows". The rule read the fleet's fixed `face` (180), not the day's facing; the ranks stand astern of the bows the ships actually have. It now reads btFaceOf.
+- **Clean run** of the afternoon (`a2.out`, after the A-RANKS-ASTERN fix): only the two problems every Action-view run reports. Mid-morning was audited only in the planted run's page; the plants touch days 6–8, and that run's scene rules on day 5 convicted nothing beyond the plants and the two standing problems.
+
+**WITNESSED** (HEAD on :8150 before, this round on :8149 after; `s5a-ba.jpg`, `s5b-ba.jpg`, `s6a-ba.jpg`, `s6b-ba.jpg` in build/staging/r433, before on top):
+- s5a, mid-morning from 1.8 km over the strait looking north. Before, the two fleets lay in diagonal rows across the channel, the Persian rows south-east of the Greek. After, two Greek rows lie west to east off the Kynosoura shore and three Persian rows lie west to east north of them, between them and Perama. The chip reads "Greek fleet holds the weather gauge" (it read Persian): the wind is from 160 and the Persian line now stands downwind.
+- s6a and s6b, the afternoon. The Greek rows are unchanged. The Persian rows stand ahead of the Greek line along its heading, where before they stood off its starboard bow toward the peninsula. At the default camera's distance the ships' facing cannot be read off the frame; the audit's A-RANKS-ASTERN, which reads it, passes.
+
+**RULE 0** (`after/action-salamis.png`, the full frame). It reads as a rendered world, not a chart. Three facts a viewer can read off it:
+1. The Greek triremes stand in two rows, oars out and masts bare, on bright water with the sun's glitter to the south-east.
+2. Three rows of Persian ships stand in front of them, across the same water, nearer the Attic side.
+3. The long low Kynosoura peninsula runs out to the east on the right, and Psyttaleia and the Attic hills lie beyond it.
+
+**RATCHET RECEIPT (r433).** Captured with `cap.py` (300 s ready-wait) and scored by `ba.py`, at load 16–24 (Mail and CleanMyMac busy; 3–4 min a frame). The full ratchet was not run: the record change is Salamis only, and btFaceOf returns the fleet's own `face` on every day without `ehd`, which only Salamis' afternoon carries.
+- **action-salamis** (mid-morning): 30.6% moved, all from this change; looked at and accepted.
+- board-salamis: 0.008%, under the gate, the same figure as r431 and r432; not accepted.
+- No control frame from another battle was captured this round.
+
+- Live stamp __STAMP__.
+
+**FOR r434:**
+1. r430's item 2 (moved down from r432's item 2): at Myeongnyang on 25 October the south-west end ship stands 26 m from its neighbour on a 66.7 m station, moved 24.5 m inward by the rule that takes a station on land back toward its row. r432 measured it (`build/staging/r432/probe-myd1.py`). Read which test moved it (btAfloat at its station), and decide whether the line should be fitted or the station moved along the front.
+2. Salamis, the evening and the days after: the Persian fleet is at Phalerum, 6–9.5 km off, and is still placed by the wind's rule (`rng` 6000 and 9500 along 170°, toward the open sea). Phalerum is about 100° from the Greek position. Decide whether those days get `eb` toward Phalerum; the board's enemy positions already stand there.
+3. r429's items 2 and 3: Lepanto's faced crescent, foam lines and the fireships' smoke, and which readers take depth from the shore patches.
