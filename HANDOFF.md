@@ -34805,7 +34805,7 @@ A viewer cannot read the depth of the water off it, because the app holds no dep
 - **action-gravelines** 0.197%: over the gate. The Spanish group at the right of the frame closes up as the eight ships come off the banks (`wit/action-gravelines-ba.jpg`). Accepted.
 - Under the gate, and each the same number r437 measured: action 0.000%, action-salamis 0.005%, board-salamis 0.015%, action-night 0.001%, action-fireships 0.001%, action-lepanto 0.012%, action-lepanto-south 0.002%, action-myeongnyang 0.002%, action-neck 0.004%, action-ebb 0.006%. The Myeongnyang frames are days 3 and 6; day 2, where ship 0 moved, is in none of them.
 - Build: first paint 8.60 of 8.6 MB, 2,428 bytes under.
-- Live stamp __STAMP__.
+- Live stamp **1796289386**, read at 01:18 on 3 December at https://augustg97.github.io/ships/index.html.
 
 **FOR r439:**
 1. A ship at anchor needs room to swing: her cable's scope and her own length, around the anchor. btAnchored ships (the Armada at Calais on 7 August, the fireship night) are placed as if under way. Find what the record or the seamanship of the period gives for the scope of an anchor cable in the depth those ships lay in, then test the swing circle against the ground and against the other ships.
