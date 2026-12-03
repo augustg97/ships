@@ -15180,7 +15180,8 @@
         if (!sh.src || ![sh.lon0, sh.lat0, sh.lon1, sh.lat1].every(isFinite)
             || !(sh.lon1 > sh.lon0) || !(sh.lat1 > sh.lat0))
           say(bid, 'a shore without bounds', 'shore needs src and lon0<lon1, lat0<lat1');
-        const pr = sh.probes || [];
+        /* planted (window.__shoresPlant): the patch's first witness is read with its answer turned over, which must convict */
+        const pr = (sh.probes || []).map((p, k) => window.__shoresPlant && k === 0 ? Object.assign({}, p, { land: !p.land }) : p);
         if (!pr.some(p => p.land === true) || !pr.some(p => p.land === false))
           say(bid, 'a shore without witnesses',
               'probes must name at least one point that is land and one that is water — ' +
@@ -15213,7 +15214,7 @@
            and the witnesses speak in every audit, on every battle that carries a shore. */
         else {
           const B = SHIPS_BT.BT;
-          if (!B.shoreGrid || B.shoreFor !== b.id) {
+          if (!B.shoreGrid || B.shoreFor !== b.id || (SHIPS_BT.btShoreOf && B.shoreSpec !== b.shore)) {   // r450: the battle's own patch, not a day's
             try { SHIPS_BT.btShoreLoad(b); } catch (e) { /* judged by the grid below */ }
             for (let w = 0; w < 200 && !B.shoreReady; w++)
               await new Promise(r => setTimeout(r, 50));
@@ -15914,6 +15915,66 @@
             && !/btElevLocal|btAground/.test(String(SHIPS_BT.btFrame)))   // r438: the step reads btAground, which reads btElevLocal
           say(bid, 'a helm that ignores the shore',
               'btFrame no longer refuses a grounding step — ships will sail up the hillsides');
+      }
+      /* r450 A-SHORES: A BATTLE'S OTHER PATCHES TESTIFY AS ITS OWN DOES. A day is drawn on the patch btShoreOf picks (`shores`, the
+         first whose fine patch holds its anchor); until r450 a battle had one patch, and a day away from it was tested against nothing
+         (r449's Research/day-land.py found 59 ships on undrawn land on four days). Each patch in `shores` must have bounds, a palette,
+         witnesses on both sides of the water, and load; no polder may be drawn as sea and no water stand above the floor; every day
+         drawn on it must anchor in water joined to the patch's edge; and its wide patch must hold the 42 km land disc round each of
+         those days, with no step at the fine patch's edge. */
+      if (typeof SHIPS_BT !== 'undefined' && SHIPS_BT.btShoreOf) for (const sh of (b.shores || [])) {
+        const B = SHIPS_BT.BT, nm = sh.src || '(no src)';
+        if (!sh.src || ![sh.lon0, sh.lat0, sh.lon1, sh.lat1].every(isFinite) || !(sh.lon1 > sh.lon0) || !(sh.lat1 > sh.lat0)) { say(bid, 'A-SHORES a patch without bounds', nm); continue; }
+        const days = (b.campaign || []).map((d, i) => [d, i]).filter(([d]) => SHIPS_BT.btShoreOf(b, d) === sh);
+        if (!days.length) say(bid, 'A-SHORES a patch no day is drawn on', nm);
+        if (!SHIPS_BT.SHORE_PALS[sh.veg]) say(bid, "A-SHORES a patch in another climate's clothes", `${nm}: veg "${sh.veg}" names no palette`);
+        /* the planted fault (window.__shoresPlant) inverts the first witness: exactly one conviction proves the witnesses are read */
+        const pr = (sh.probes || []).map((p, k) => window.__shoresPlant && k === 0 ? Object.assign({}, p, { land: !p.land }) : p);
+        if (!pr.some(p => p.land === true) || !pr.some(p => p.land === false)) say(bid, 'A-SHORES a patch without witnesses', `${nm}: probes must name land and water`);
+        try { SHIPS_BT.btShoreLoad(b, sh); } catch (e) { /* judged below */ }
+        for (let w = 0; w < 400 && !B.shoreReady; w++) await new Promise(r => setTimeout(r, 50));
+        if (!B.shoreGrid || B.shoreFor !== b.id || B.shoreSpec !== sh) { say(bid, 'A-SHORES a patch that did not load', nm); continue; }
+        const elevAt = (lon, lat, h) => { const t0 = B.tide; B.tide = h || 0; try { return SHIPS_BT.btShoreElev(lon, lat); } finally { B.tide = t0; } };
+        for (const p of pr) {
+          if (!(p.lon > sh.lon0 && p.lon < sh.lon1 && p.lat > sh.lat0 && p.lat < sh.lat1)) { say(bid, 'A-SHORES a probe off its own patch', `${nm}: "${p.n}"`); continue; }
+          const el = elevAt(p.lon, p.lat, 0);
+          if (p.land !== (el > 0)) say(bid, 'A-SHORES a patch that contradicts its witnesses', `${nm}: "${p.n}" (${p.lon}, ${p.lat}) reads ${el.toFixed(1)} m but must be ${p.land ? 'land' : 'water'}`);
+        }
+        const nb = SHIPS_BT.closeBasins(Float32Array.from(B.shoreGrid), B.shoreW, B.shoreH, b, sh, new Uint8Array(B.shoreGrid.length * 4));
+        if (nb) say(bid, 'A-SHORES a polder drawn as sea', `${nm}: ${nb} cells at or under 0 that the sea does not reach`);
+        const shallow = (G, T) => { let n = 0; for (let i = 0; i < G.length; i++) if (G[i] > -7.5 && G[i] <= 0 && !(T && T[i] > 0)) n++; return n; };
+        for (const [k, n] of [['fine', shallow(B.shoreGrid, B.tideGrid)], ['wide', B.wideGrid ? shallow(B.wideGrid, null) : 0]])
+          if (n) say(bid, 'A-SHORES water above the floor that no record puts there', `${nm}: ${n} cells of the ${k} patch read between -7.5 and 0 m (Research/floor-sea-level.py)`);
+        const G = B.shoreGrid, W = B.shoreW, H = B.shoreH, seen = new Uint8Array(G.length), q = [];
+        const put = i => { if (!seen[i] && G[i] <= 0) { seen[i] = 1; q.push(i); } };
+        for (let x = 0; x < W; x++) { put(x); put((H - 1) * W + x); }
+        for (let y = 0; y < H; y++) { put(y * W); put(y * W + W - 1); }
+        while (q.length) { const i = q.pop(), x = i % W;
+          if (x > 0) put(i - 1); if (x < W - 1) put(i + 1); if (i >= W) put(i - W); if (i < G.length - W) put(i + W); }
+        const WD = sh.wide, DISC = 42000;
+        if (!WD || !WD.src || !WD.provenance) say(bid, 'A-SHORES a patch with no wide patch', `${nm}: wide with src and provenance is required`);
+        else if (!(WD.lon0 <= sh.lon0 && WD.lat0 <= sh.lat0 && WD.lon1 >= sh.lon1 && WD.lat1 >= sh.lat1)) say(bid, 'A-SHORES a wide patch that does not contain the fine one', nm);
+        else if (!B.wideGrid || !B.wideB || B.wideB.lon0 !== WD.lon0 || B.wideB.lat1 !== WD.lat1) say(bid, 'A-SHORES a wide patch that did not load', WD.src);
+        for (const [d, i] of days) {
+          const el = elevAt(d.lon, d.lat, d.tide && isFinite(d.tide.h) ? d.tide.h : 0);
+          if (el > -2.0) say(bid, 'A-SHORES a day anchored on dry land', `${nm}: day ${i} ("${d.d}") at (${d.lon}, ${d.lat}) reads ${el.toFixed(1)} m`);
+          for (const [lo, la, who] of [[d.lon, d.lat, 'station'], [d.elon, d.elat, 'enemy station']]) {
+            const x = Math.floor((lo - sh.lon0) / (sh.lon1 - sh.lon0) * W), y = Math.floor((sh.lat1 - la) / (sh.lat1 - sh.lat0) * H);
+            if (x >= 0 && x < W && y >= 0 && y < H && G[y * W + x] <= 0 && !seen[y * W + x])
+              say(bid, 'A-SHORES a station in water the sea does not reach', `${nm}: day ${i} ("${d.d}") ${who} at (${lo}, ${la})`);
+          }
+          if (WD) { const dla = DISC / 111132, dlo = DISC / (111320 * Math.cos(d.lat * Math.PI / 180));
+            if (!(d.lon - dlo >= WD.lon0 && d.lon + dlo <= WD.lon1 && d.lat - dla >= WD.lat0 && d.lat + dla <= WD.lat1))
+              say(bid, 'A-SHORES a land disc past the wide patch', `${nm}: day ${i} ("${d.d}")`); }
+        }
+        if (B.wideGrid) {
+          const mid = [(sh.lon0 + sh.lon1) / 2, (sh.lat0 + sh.lat1) / 2], eps = 0.000005;
+          for (const [lo, la, dx, dy] of [[sh.lon0, mid[1], 1, 0], [sh.lon1, mid[1], -1, 0], [mid[0], sh.lat0, 0, 1], [mid[0], sh.lat1, 0, -1]]) {
+            const ein = SHIPS_BT.btShoreElev(lo + dx * eps, la + dy * eps), eout = SHIPS_BT.btShoreElev(lo - dx * eps, la - dy * eps);
+            if (Math.abs(ein - eout) > 1.5) say(bid, "A-SHORES a step at the fine patch's edge", `${nm} (${lo}, ${la}): ${ein.toFixed(1)} m inside, ${eout.toFixed(1)} m outside`);
+          }
+        }
+        (window.__SHORES = window.__SHORES || {})[nm] = { days: days.map(([d]) => d.d), probes: pr.map(p => [p.n, +elevAt(p.lon, p.lat, 0).toFixed(1)]) };
       }
     }
 

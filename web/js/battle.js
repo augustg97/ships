@@ -385,7 +385,7 @@ function btOpen(battle) {
     }
   });
 
-  btShoreLoad(battle);
+  btShoreLoad(battle, btShoreOf(battle, battle.campaign[0]));   // r450: the first day's patch
   BT.day = 0; BT.t = 0; btSetPlaying(true);
   const sl = document.getElementById('btDay');
   sl.max = battle.campaign.length - 1; sl.value = 0;
@@ -401,6 +401,10 @@ function btOpen(battle) {
 /* ── a day: the wind, and where the two fleets stand relative to each other ────────── */
 function btSetDay() {
   const C = BT.spec.campaign, d = C[BT.day];
+  /* r450: the day's own shore (btShoreOf). Decoded with the battle, so the switch is immediate; before the decode is in, the load
+     itself applies the patch the latest day asked for */
+  { const sh = btShoreOf(BT.spec, d);
+    if (BT.shoreFor === BT.spec.id && BT.shoreSpec !== sh && !btShoreUse(BT.spec, sh)) btShoreLoad(BT.spec, sh); }
   BT.wind = d.w; BT.force = d.f;
   /* r413: THE TIDE'S HEIGHT AT THE DAY'S HOUR. A day on a shore whose intertidal ground is drawn carries `tide` (metres about
      mean sea level, from the port's establishment and its spring and neap levels at the day's hour: Research/tide-establishment.py,
@@ -1385,6 +1389,12 @@ const SHORE_PALS = {
   mudflat:  { vegLo: [0.242, 0.286, 0.178], vegHi: [0.372, 0.352, 0.226],
               rock: [0.560, 0.545, 0.500], shoreC: [0.470, 0.430, 0.360],
               rockS: [0.14, 0.42], bare: [1e5, 2e5, 0.0], shoreHi: 5.0 },
+  /* r450: the south Cornish coast at the end of July: small hedged fields and rough grazing to the cliff tops, dark slate and
+     killas where the ground steepens (the cliffs from the Dodman to Rame Head are grey-brown, not chalk), and a narrow waterline
+     of shingle and coves. The ground tops 360 m at Hensbarrow, moorland grazed to the summit, so no bare band. */
+  cornish:  { vegLo: [0.226, 0.300, 0.172], vegHi: [0.310, 0.350, 0.205],
+              rock: [0.430, 0.410, 0.370], shoreC: [0.560, 0.520, 0.440],
+              rockS: [0.16, 0.44], bare: [1e5, 2e5, 0.0], shoreHi: 3.0 },
 };
 
 /* r396: GROUND BELOW SEA LEVEL IS NOT SEA UNLESS THE SEA REACHES IT. The elevation says nothing of water: the polders behind
@@ -1414,17 +1424,22 @@ function closeBasins(G, W, H, battle, sh, px) {
    One decode feeds both consumers: the canvas becomes the GPU texture the shader displaces,
    and the same pixels become the CPU grid the grounding rule and the audit sample — the two
    cannot disagree about where the coast is. */
-function btShoreLoad(battle) {
-  const sh = battle.shore;
-  BT.shoreReady = false; BT.shoreGrid = null; BT.shoreFor = battle.id;
-  if (BT.land) BT.land.visible = false;
-  if (BT.sea) BT.sea.material.uniforms.uHasDepth.value = 0;
-  if (!sh) { BT.shoreReady = true; return; }
-  BT.wideGrid = null;
-  const dec = b => createImageBitmap(b, { colorSpaceConversion: 'none' });
-  Promise.all([window.fetchRetry(sh.src, 'blob').then(dec), sh.wide ? window.fetchRetry(sh.wide.src, 'blob').then(dec) : null])
+/* r450: A BATTLE MAY CARRY MORE THAN ONE SHORE. `shore` is the battle's own patch and `shores` lists others of the same shape; a day
+   is drawn on the first of them whose fine patch holds its anchor, else on `shore`. Until r450 a battle had one patch, so a day away
+   from it was drawn on open sea: the Armada off Fowey on 30 July stood 5.3 km off Cornwall, 290 km west of the Gravelines patch,
+   and the Action drew no land. */
+function btShoreOf(battle, d) {
+  const L = [battle.shore].concat(battle.shores || []).filter(Boolean);
+  return (d && isFinite(d.lon) && L.find(s => d.lon > s.lon0 && d.lon < s.lon1 && d.lat > s.lat0 && d.lat < s.lat1)) || battle.shore || null;
+}
+/* fetch and decode one patch (fine and wide) once per battle; btShoreUse applies a decoded patch at once, so a day change that
+   moves to another patch places its ships on that patch's ground in the same call (the audit's day loop places synchronously) */
+function btShoreDecode(battle, sh) {
+  if (BT.shoreCacheFor !== battle.id) { BT.shoreCacheFor = battle.id; BT.shoreCache = new Map(); }
+  if (BT.shoreCache.has(sh)) return BT.shoreCache.get(sh).p;
+  const E = {}, dec = b => createImageBitmap(b, { colorSpaceConversion: 'none' });
+  E.p = Promise.all([window.fetchRetry(sh.src, 'blob').then(dec), sh.wide ? window.fetchRetry(sh.wide.src, 'blob').then(dec) : null])
     .then(([img, imgW]) => {
-      if (BT.shoreFor !== battle.id) return;         // a different battle opened meanwhile
       /* r407: the wide patch, decoded and basin-closed as the fine one is below */
       let cvW = null;
       if (imgW) {
@@ -1433,8 +1448,7 @@ function btShoreLoad(battle) {
         const iw = cw.getImageData(0, 0, cvW.width, cvW.height), pw = iw.data, GW = new Float32Array(cvW.width * cvW.height);
         for (let i = 0; i < GW.length; i++) GW[i] = (pw[i * 4] * 256 + pw[i * 4 + 1]) / 65535 * 20000 - 11000;
         if (closeBasins(GW, cvW.width, cvW.height, battle, sh.wide, pw)) cw.putImageData(iw, 0, 0);
-        BT.wideGrid = GW; BT.wideW = cvW.width; BT.wideH = cvW.height;
-        BT.wideB = { lon0: sh.wide.lon0, lat0: sh.wide.lat0, lon1: sh.wide.lon1, lat1: sh.wide.lat1 };
+        E.GW = GW; E.WW = cvW.width; E.WH = cvW.height;
       }
       const cv = document.createElement('canvas');
       cv.width = img.width; cv.height = img.height;
@@ -1453,65 +1467,96 @@ function btShoreLoad(battle) {
       const TG = new Float32Array(G.length);
       for (let i = 0; i < G.length; i++) TG[i] = px[i * 4 + 2] / 255;
       if (closeBasins(G, cv.width, cv.height, battle, sh, px)) cx.putImageData(im, 0, 0);
-      BT.shoreGrid = G; BT.tideGrid = TG; BT.shoreW = cv.width; BT.shoreH = cv.height;
-      BT.shoreB = { lon0: sh.lon0, lat0: sh.lat0, lon1: sh.lon1, lat1: sh.lat1 };
-      /* the GPU half needs the Action's scene; the audit drives this loader headless
-         (ship view, no scene) to make the shore witnesses testify on every run, and it
-         only needs the grid above. btOpen loads again with the scene up. */
+      E.G = G; E.TG = TG; E.W = cv.width; E.H = cv.height; E.cv = cv; E.cvW = cvW; E.ok = true;
+      return E;
+    });
+  BT.shoreCache.set(sh, E);
+  return E.p;
+}
+function btShoreUse(battle, sh) {
+  const E = BT.shoreCache && BT.shoreCacheFor === battle.id && BT.shoreCache.get(sh);
+  if (!E || !E.ok) return false;
+  const { G, TG, cv, cvW } = E;
+  BT.shoreSpec = sh;
+  BT.shoreGrid = G; BT.tideGrid = TG; BT.shoreW = E.W; BT.shoreH = E.H;
+  BT.shoreB = { lon0: sh.lon0, lat0: sh.lat0, lon1: sh.lon1, lat1: sh.lat1 };
+  BT.wideGrid = E.GW || null; BT.wideW = E.WW || 0; BT.wideH = E.WH || 0;
+  BT.wideB = sh.wide && E.GW ? { lon0: sh.wide.lon0, lat0: sh.wide.lat0, lon1: sh.wide.lon1, lat1: sh.wide.lat1 } : null;
+  BT.strm = null;                                    // a stream field solved on another patch's water
+  /* the GPU half needs the Action's scene; the audit drives this loader headless
+     (ship view, no scene) to make the shore witnesses testify on every run, and it
+     only needs the grid above. btOpen loads again with the scene up. One texture a
+     patch, made the first time the patch is drawn. */
+  if (!BT.scene) return;
+  if (!BT.land) {
+    BT.land = new THREE.Mesh(radialDisc(6, 42000, 240, 288, 6371000.0),
+      new THREE.ShaderMaterial({
+        vertexShader: SHADERS['BT_LAND_VERT.vert'], fragmentShader: SHADERS['BT_LAND_FRAG.frag'], defines: { BT_TIDE: 1 },
+        uniforms: {
+          uTide: { value: BT.tide || 0 },
+          uShore: { value: null }, uB: { value: new THREE.Vector4() },
+          uDay: { value: new THREE.Vector2() },
+          uSun: { value: BT.sunDir },
+          uCam: { value: new THREE.Vector3() },
+          
+          uVegLo: { value: new THREE.Vector3() }, uVegHi: { value: new THREE.Vector3() },
+          uRock: { value: new THREE.Vector3() }, uShoreC: { value: new THREE.Vector3() },
+          uRockS: { value: new THREE.Vector2() }, uBare: { value: new THREE.Vector3() },
+          uShoreHi: { value: 4.0 },
+          uShoreW: { value: null }, uBW: { value: new THREE.Vector4() },   // r407: BTSHORE's wide patch
+        },
+      }));
+    BT.land.rotation.x = -Math.PI / 2;
+    BT.land.frustumCulled = false;
+    BT.scene.add(BT.land);
+  }
+  const tex = E.tex || (E.tex = new THREE.CanvasTexture(cv));
+  tex.minFilter = THREE.LinearFilter; tex.magFilter = THREE.LinearFilter;
+  tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.generateMipmaps = false;
+  tex.colorSpace = THREE.NoColorSpace;
+  /* ⚠ CanvasTexture defaults to flipY TRUE, and the shader maps latitude to rows itself.
+     With the default, the DRAWN coast is the north-south mirror of the DATA coast — the
+     grounding rule and the audit's probes read the true world while the render shows its
+     reflection, ships pulled to real water standing on drawn land. The CPU and the GPU
+     must read the same rows. */
+  tex.flipY = false;
+  const U = BT.land.material.uniforms;
+  U.uShore.value = tex;
+  U.uB.value.set(sh.lon0, sh.lat0, sh.lon1, sh.lat1);
+  U.uDay.value.set(BT.dayLonR, BT.dayLatR);
+  const US = BT.sea.material.uniforms;
+  US.uDepth.value = tex; US.uShoreB.value.copy(U.uB.value); US.uAnchor.value.copy(U.uDay.value); US.uHasDepth.value = 2;
+  if (cvW) {
+    const tw = E.texW || (E.texW = new THREE.CanvasTexture(cvW));
+    tw.minFilter = tw.magFilter = THREE.LinearFilter; tw.wrapS = tw.wrapT = THREE.ClampToEdgeWrapping;
+    tw.generateMipmaps = false; tw.colorSpace = THREE.NoColorSpace; tw.flipY = false;   // the same rows as the CPU grid
+    U.uShoreW.value = US.uShoreW.value = tw;
+    U.uBW.value.set(sh.wide.lon0, sh.wide.lat0, sh.wide.lon1, sh.wide.lat1); US.uBW.value.copy(U.uBW.value);
+  } else { U.uBW.value.set(0, 0, 0, 0); US.uBW.value.set(0, 0, 0, 0); }
+  if (!SHORE_PALS[sh.veg])
+    console.warn('shore veg "' + sh.veg + '" names no palette — wearing phrygana as a LABELLED fallback');
+  const pal = SHORE_PALS[sh.veg] || SHORE_PALS.phrygana;
+  U.uVegLo.value.fromArray(pal.vegLo); U.uVegHi.value.fromArray(pal.vegHi);
+  U.uRock.value.fromArray(pal.rock);   U.uShoreC.value.fromArray(pal.shoreC);
+  U.uRockS.value.fromArray(pal.rockS); U.uBare.value.fromArray(pal.bare);
+  U.uShoreHi.value = pal.shoreHi;
+  BT.land.visible = true;
+  return true;
+}
+function btShoreLoad(battle, shp) {
+  const sh = shp === undefined ? battle.shore : shp;
+  BT.shoreReady = false; BT.shoreGrid = null; BT.shoreFor = battle.id; BT.shoreSpec = sh;
+  if (BT.land) BT.land.visible = false;
+  if (BT.sea) BT.sea.material.uniforms.uHasDepth.value = 0;
+  if (!sh) { BT.shoreReady = true; return; }
+  BT.wideGrid = null;
+  const all = [battle.shore].concat(battle.shores || []).filter(Boolean);
+  if (!all.includes(sh)) all.push(sh);
+  Promise.all(all.map(s => btShoreDecode(battle, s)))
+    .then(() => {
+      if (BT.shoreFor !== battle.id || BT.shoreSpec !== sh) return;         // a different battle or day opened meanwhile
+      btShoreUse(battle, sh);
       if (!BT.scene) { BT.shoreReady = true; return; }
-      if (!BT.land) {
-        BT.land = new THREE.Mesh(radialDisc(6, 42000, 240, 288, 6371000.0),
-          new THREE.ShaderMaterial({
-            vertexShader: SHADERS['BT_LAND_VERT.vert'], fragmentShader: SHADERS['BT_LAND_FRAG.frag'], defines: { BT_TIDE: 1 },
-            uniforms: {
-              uTide: { value: BT.tide || 0 },
-              uShore: { value: null }, uB: { value: new THREE.Vector4() },
-              uDay: { value: new THREE.Vector2() },
-              uSun: { value: BT.sunDir },
-              uCam: { value: new THREE.Vector3() },
-              
-              uVegLo: { value: new THREE.Vector3() }, uVegHi: { value: new THREE.Vector3() },
-              uRock: { value: new THREE.Vector3() }, uShoreC: { value: new THREE.Vector3() },
-              uRockS: { value: new THREE.Vector2() }, uBare: { value: new THREE.Vector3() },
-              uShoreHi: { value: 4.0 },
-              uShoreW: { value: null }, uBW: { value: new THREE.Vector4() },   // r407: BTSHORE's wide patch
-            },
-          }));
-        BT.land.rotation.x = -Math.PI / 2;
-        BT.land.frustumCulled = false;
-        BT.scene.add(BT.land);
-      }
-      const tex = new THREE.CanvasTexture(cv);
-      tex.minFilter = THREE.LinearFilter; tex.magFilter = THREE.LinearFilter;
-      tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.generateMipmaps = false;
-      tex.colorSpace = THREE.NoColorSpace;
-      /* ⚠ CanvasTexture defaults to flipY TRUE, and the shader maps latitude to rows itself.
-         With the default, the DRAWN coast is the north-south mirror of the DATA coast — the
-         grounding rule and the audit's probes read the true world while the render shows its
-         reflection, ships pulled to real water standing on drawn land. The CPU and the GPU
-         must read the same rows. */
-      tex.flipY = false;
-      const U = BT.land.material.uniforms;
-      U.uShore.value = tex;
-      U.uB.value.set(sh.lon0, sh.lat0, sh.lon1, sh.lat1);
-      U.uDay.value.set(BT.dayLonR, BT.dayLatR);
-      const US = BT.sea.material.uniforms;
-      US.uDepth.value = tex; US.uShoreB.value.copy(U.uB.value); US.uAnchor.value.copy(U.uDay.value); US.uHasDepth.value = 2;
-      if (cvW) {
-        const tw = new THREE.CanvasTexture(cvW);
-        tw.minFilter = tw.magFilter = THREE.LinearFilter; tw.wrapS = tw.wrapT = THREE.ClampToEdgeWrapping;
-        tw.generateMipmaps = false; tw.colorSpace = THREE.NoColorSpace; tw.flipY = false;   // the same rows as the CPU grid
-        U.uShoreW.value = US.uShoreW.value = tw;
-        U.uBW.value.set(sh.wide.lon0, sh.wide.lat0, sh.wide.lon1, sh.wide.lat1); US.uBW.value.copy(U.uBW.value);
-      } else { U.uBW.value.set(0, 0, 0, 0); US.uBW.value.set(0, 0, 0, 0); }
-      if (!SHORE_PALS[sh.veg])
-        console.warn('shore veg "' + sh.veg + '" names no palette — wearing phrygana as a LABELLED fallback');
-      const pal = SHORE_PALS[sh.veg] || SHORE_PALS.phrygana;
-      U.uVegLo.value.fromArray(pal.vegLo); U.uVegHi.value.fromArray(pal.vegHi);
-      U.uRock.value.fromArray(pal.rock);   U.uShoreC.value.fromArray(pal.shoreC);
-      U.uRockS.value.fromArray(pal.rockS); U.uBare.value.fromArray(pal.bare);
-      U.uShoreHi.value = pal.shoreHi;
-      BT.land.visible = true;
       if (BT.curDay) { btStreamField(BT.curDay); if (BT.chip) BT.chip(); btGaugeWay(BT.curDay); }   // r422: the field needs the raster; r426: and sets the rate the gauge and the way read
       BT.shoreReady = true;
       /* re-place onto grounded-checked stations: a snap under ?frozen so the capture is the
@@ -1863,4 +1908,4 @@ function btStepSmoke(dt, windTo) {
 }
 
 addEventListener('resize', btResize);
-window.SHIPS_BT = { btDistMax, btAfloat, btSwing, btSwingClear, btAreaTop, btReach, btPyr, btSwingArea, btMoored, btSwingFoul, btOverCable, btAnchorOf, btScope, btHullTop, btOarTop, btKeelTop, btAground, btFoul, btLies, btAnchored, btDayHd, btEnemyBrg, btFaceOf, lonLatUpwind, btKnHere, btGaugeWay, btStreamRecordAt, btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, SHORE_PALS, BT };
+window.SHIPS_BT = { btDistMax, btAfloat, btSwing, btSwingClear, btAreaTop, btReach, btPyr, btSwingArea, btMoored, btSwingFoul, btOverCable, btAnchorOf, btScope, btHullTop, btOarTop, btKeelTop, btAground, btFoul, btLies, btAnchored, btDayHd, btEnemyBrg, btFaceOf, lonLatUpwind, btKnHere, btGaugeWay, btStreamRecordAt, btFile, btFileAt, btTarget, btStreamOf, btStreamField, btStreamAt, btStreamVel, btStreamHere, btStreamPeak, btRides, btCanvas, btFire, btStepFire, btSetDay, btSunOf, sunDecl, closeBasins, btOpen, btClose, btFrame, btGoDay, btYear, formStation, fleetShip, btShoreElev, btElevLocal, btShoreLoad, btShoreOf, btShoreUse, SHORE_PALS, BT };

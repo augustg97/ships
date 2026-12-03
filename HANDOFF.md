@@ -35312,3 +35312,45 @@ Live stamp **1796322292**, read at 11:16 on 3 December at https://augustg97.gith
 5. r448's item 2 (Ubaldino, Adams: the crescent's width on another day), r440's items 4–6 and r447's item 4 stand.
 
 Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.github.io/ships/index.html; battles.json served live with 30 July at −4.64, 50.21.
+
+## Round 451 — 2026-12-03 — On 30 and 31 July 1588 the Action now draws the coast of south Cornwall. Until this round a battle had one shore patch, and the Armada's patch is at Gravelines, so its two days off Cornwall were drawn on open sea. On 30 July the Armada stood off Fowey with its northern wing 5.3 km from Gribbin Head, and no land was drawn. A battle now carries a list of patches (`shores`), and each day is drawn on the patch that holds its anchor. The Cornwall patch runs from the Dodman to Rame Head, at 30 m a cell, inside a wide patch at 150 m a cell from the Lizard to Start Point. Every ship on all 42 battle days stands where she stood, to the bit. The audit has a new rule, A-SHORES, which tests each extra patch as the battle's own patch is tested.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r449's item 1 for Cornwall (30 and 31 July). It opened at 12:32 with 27 GB free and a load of 99 to 128, because the machine had restarted 12 minutes earlier and macOS was indexing images (mediaanalysisd at 199% CPU).
+
+**THE ROUND BEFORE THIS ONE DIED.** A round began at 12:02 (r450 in `build/staging/r450/`) and was killed when the machine restarted at about 12:20. It had written all of the code and data below, baked the two Cornwall PNGs, and started an audit that died with the browser ("Target page … has been closed", `r450/aud/a2.err`). Nothing was committed. This round read its edit scripts (`r450/edit1.py`, `edit2.py`), kept its work, and audited, measured, rendered and shipped it. The tree at the start was saved to `build/staging/r451/battle.r450.js` and `audit.r450.js`.
+
+**WHAT CHANGED (web/js/battle.js).**
+- `btShoreOf(battle, day)` returns the first patch in `[shore, ...shores]` whose fine bounds hold the day's anchor, else `shore`.
+- `btShoreLoad(battle, patch)` fetches and decodes every patch of the battle once (`btShoreDecode`, cached per battle), then applies the one asked for (`btShoreUse`). Each patch keeps its own textures.
+- `btSetDay` switches the patch when the day's patch differs. The switch is immediate once the battle's patches are decoded, so the audit's synchronous day loops place ships on the right ground. `btShoreUse` drops the solved stream field (`BT.strm = null`), because it was solved on another patch's water.
+- `btOpen` loads the first day's patch.
+- `SHORE_PALS.cornish`: grass and rough grazing, grey-brown slate where the ground steepens, a narrow shingle waterline, no bare band.
+- `battles.json` armada `shores[0]`: `data/terrain/cornwall.png` (−4.95…−4.10, 50.08…50.42) and `cornwall-wide.png` (−5.25…−3.60, 49.78…50.62), both baked by `Research/bake-shore.py` from the Terrain Tiles at zoom 12. There are eight probes: Gribbin Head, St Austell, Rame Head and Dodman Point are land; St Austell Bay, Whitsand Bay, and the 30 July and 31 July anchors are water. The provenance says three things. The ground is present-day, including the china-clay workings at Hensbarrow and the modern quays. OpenStreetMap's coastline cut was not applied. The patch has no bathymetry.
+- `Research/sea-fetch-grids.py` reads the battle's own patch even when day 0 is drawn on another, so the fetch tools still read the patch they were built on.
+
+**MEASURED.**
+- Placement (`build/staging/r451/probe.py`, the new code on :8149 against HEAD's `battle.js` and `battles.json` on :8150; `new.json`, `old.json`). On all 42 days of the four battles every ship's `tx, tz` is bit-identical. 30 and 31 July report `data/terrain/cornwall.png` with the grid loaded. No ship stands within reach of the coast: the nearest is 5.3 km off (r449's `offing.py`).
+- Audit (`r451/aud/a1.out`, headed Metal): **33 hulls, 0 problems**. A-SHORES read the Cornwall patch: days 30 July and 31 July. The probes read Gribbin Head 58.7 m, St Austell 86, Rame Head 74.7, Dodman Point 109.4, St Austell Bay −16.9, Whitsand Bay −28.1, off Fowey −52.6 and the Eddystone's water −36.7.
+- Planted (`aud/p1.out`, `window.__shoresPlant`, which turns the first probe's answer over): A-SHORES convicts "cornwall.png: Gribbin Head reads 58.7 m but must be water". The same flag also convicts the four battles' own patches under the older witness rule.
+
+**A-SHORES** (Research/audit-hulls.js) checks each patch in `shores` as follows:
+- It has bounds, a palette and witnesses on both sides of the water.
+- It loads, and its witnesses agree with it.
+- It has no polder drawn as sea, and no water between −7.5 and 0 m.
+- Every day drawn on it anchors below −2 m, in water joined to the patch's edge.
+- Its wide patch holds the 42 km land disc round each of those days.
+- There is no step over 1.5 m at the fine patch's edge.
+
+**RULE 0** (`action-lizard`, the full frame, and the two witnesses `cap/w-fowey-n.png` and `cap/w-eddy.png`). It reads as a rendered sea with a coast behind it: whitecapped water under a force 6, and a hazed green-grey coastline with headlands and coves across the top of the frame. Three facts a viewer can read off it:
+1. Land lies along the north of the Armada's line, a few kilometres off its nearest ships. On 30 July, looking north, it is Cornwall from the Dodman toward Rame Head, with headlands standing out into the sea.
+2. The Armada's ships stand hundreds of metres apart in a long arc, and the English fleet is one tight cluster far off to the east.
+3. On 31 July (`w-eddy`) the two fleets stand 900 m apart, the Armada in its crescent, with the coast about 15 km to the north. The card says "Action off Plymouth", and the coast is now there to show it.
+
+**FRAMES.** `action-lizard` moved 4.68% (mean 0.86). The coast now draws across the top of the frame, where there was open sea and haze. It was looked at and accepted for that reason. `action` (30 July, camera facing away from the coast) reads 0.0002%, under the gate. CONTROLS_LINE
+
+**NOT DONE, FOR r452:**
+1. The Armada's other days off the English coast are still drawn on open sea: 1 August (Start Point, −3.2, 50.32), 2 August (Portland, −2.45, 50.48), 3 and 4 August (the Isle of Wight, −1.6 and −1.1) and 5 August (Beachy Head, 0.32, 50.77). Lepanto's 16 September (Messina) and 27 September (Corfu) are too. Each needs a patch: `Research/bake-shore.py` bakes one, and adding a `shores` entry with probes is enough, because the loader, A-SHORES and the placement all read `shores` now. Bake the wide patch to cover the 42 km disc round each day (A-SHORES checks this).
+2. The fetch grids (`sea-fetch*.py`) still read only the battle's own patch. The 30 July fetch (289 km) was measured on GEBCO in r449 and does not depend on the patch. A day on a `shores` patch whose fetch is limited by the patch's own coast would need the grids to read that patch.
+3. r449's items 2–5 stand: 31 July's position in the record, the 30 July range (25–30 km in the record, 7 km drawn), Lepanto 4 October's fetch, and r448's item 2.
+
+STAMP_LINE

@@ -76274,3 +76274,157 @@ My first broken-ceiling test failed to fault anything. The audit reloads the sho
 /Users/augustgweon/Ships/build/loop-round.sh: line 85: 63294 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
 ───────────────────────────────────────────────────────────────────────────
 2026-12-03 06:04:23  round starting
+Round 444 is done and live (stamp 1796308717). In the Action, the English fleet's rows no longer hold ships 18.8 m apart; every pair in a row now stands at least 49.4 m apart.
+
+August's second list has been fully worked since r57, so the round took the oldest open item in the handoff chain: r440's item 3, the English formation's own spacing at Calais.
+
+**The cause.** `formStation` puts ship *i* in row `i % rows` and shifts her sideways by `i % 3`. Those two cycles only line up when the number of rows is a multiple of three. The English fleet has four rows, so four pairs of 28–42 m ships stood 18.8 m apart in rows spaced 98.8 m. Those pairs alone forced r440's swing-room rule to open the whole fleet about three times its drawn size at anchor.
+
+**The fix.** Where the rows aren't a multiple of three, the sideways shift is now capped at a quarter of the row's spacing. I measured every `ranks` fleet in every battle first: the nearest pair in a row sat at 0.76–1.0 of the row's spacing in all of them except the English fleet, at 0.19. The cap therefore changes only the English fleet.
+
+**Results**
+- **Under way:** English stations move at most 15.3 m.
+- **At anchor off Calais:** the English fleet now opens 1.25× on 6 August (was 3.1), not at all on 7 August (was 3.1) and 1.06× on 8 August (was 2.8). On those nights it lies up to 1.4 km nearer its drawn stations.
+- **Everything else:** no Spanish ship moves, and on all 28 days at Myeongnyang, Lepanto and Salamis every ship stands exactly where she stood.
+- **Audit:** a new rule, A-RANKSTEP, checks every row of every `ranks` fleet. The audit is clean on Armada days 3 and 7–10 (only the two false problems every Action-view run reports) and the Shipwright has 0 problems. With the old shift switched back on as a planted fault, it flags exactly the four English pairs and nothing else.
+- **Frames:** of the four Armada frames, only action-gravelines moved past the gate (0.44%, all of it on the English group). I compared before and after: the English ships overlapped in pairs before and stand apart now. I accepted it with a written reason in FRAME-LOG.md. The other three are under the gate. The full ratchet was not run.
+- **First paint:** 1,779 bytes under budget (was 1,874).
+
+**Still open, left for r445 in HANDOFF:**
+- At Gravelines, two English ships still stand 15.1 m apart. The bank re-placement puts them there, not the formation; it is r436's open item.
+- The next addition to first paint has to free room first. Lazy-loading chapters.json (21 KB) or the ports' card rows (61 KB) are the candidates.
+- r440's items 4–7 are untouched: the fire line on 7 August, the shore patches' missing depths, Salamis `eb`, and the "3.8 m water" comment in `btFleetFits`.
+2026-12-03 06:41:53  round finished; HEAD is 5c13bbb7 Round 444: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 69288 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-03 06:51:53  round starting
+Round 445 is committed, pushed and live: stamp 1796312676, read at 07:50. The "still running" match was this session's own prompt text; nothing of mine is still running.
+
+August's second list stands worked in full (since r57), so I took item 1 from r444's handoff queue: make room in the first-paint budget.
+
+**Smaller first load.** Each port's card body (its rows, text and source: 84 KB of the 138 KB `ports.json`) is now fetched the first time a port card opens, not before the globe appears. First paint is now 99,118 bytes under budget; at the end of r444 it was 1,779. The build splits the file and refuses to publish if the pieces don't merge back to the original. I checked both copies in the real app: on the published copy the new file loads only when a card is clicked, and the Calicut and Aberdeen cards open with all their rows, text and source on both copies.
+
+**Two bugs that predate this round, found in the screenshots and fixed for every port:**
+- **Every modern port's card was false.** All 417 read "Handles: loContainer, loOilTerm, loSolidBulk, loLiquidBulk, loRoro". The builder treated the World Port Index's "U" (not reported) as a yes, and printed the field's code name where it meant the label. Now 18 ports list the terminals the index actually records ("Terminals for: containers, dry bulk, …"), and the other 399 say "Not reported". The 155 ports that read "Dry dock: U" now read "Not reported".
+- **Sea names printed across the panels.** The panels had no stacking order of their own, so "CARIBBEAN SEA" ran across an open card's text. Labels now pass under all four globe panels (the readout, the layers panel, the voyage list and the card).
+
+**Checks:**
+- **Audit:** 0 problems on web/. A new rule, A-PORT-CARD, caught exactly the one port I deliberately broke.
+- **Ratchet:**
+  - **Incomplete:** it ran at about 73 s a frame under load, so I stopped it at 35 of 73 frames to finish before the driver's 80-minute kill. The 38 frames from ship-dreadnought onward were not captured this round. Neither change should show in those views, but they weren't looked at.
+  - **Moved and accepted:** two globe frames moved, both because labels now pass under panels.
+  - **Old drift:** map-floor showed a faint shift across its water and ground. Recaptured with r444's code it scored the same, so its baseline was already stale before this round. I accepted it with that written in FRAME-LOG.md, and its cause is still unknown.
+
+r446 is told to run the full ratchet first and trace the map-floor drift, then continue with the Gravelines spacing item.
+2026-12-03 07:50:42  round finished; HEAD is 32a5b841 Round 445: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 74253 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-03 08:00:42  round starting
+Round 446 is pushed and live: the stamp read 1796317180 at 09:02. It took r445's queue items 1, 2, 3d and 4.
+
+**1. map-floor's drift has its cause.** r406's change to the globe's ground light (`groundSunC`) caused it. I reverted that one shader line on a side server, and the current code then drew map-floor identical to its r402 baseline (0.000% / mean 0.000). r406 never captured this frame, and r445 accepted the drift without a cause. Midway through I told you the test had refuted r406. That was wrong: I had compared against the baseline r445 had already replaced. Every bisect step scored 0.000 for the same reason. FRAME-LOG now names the cause, and I saved the lesson to memory.
+
+**1. The ratchet is still incomplete.** Of the 38 frames r445 left, 25 were captured:
+- 24 are under the gate.
+- aboard-wyoming was over on its mean alone (0.159). Captured from r445's files it matched this round's capture to the pixel, so the drift is older. I accepted it with that reason. r403's sun-colour change is the likely source, not proven.
+- 13 frames are carried to r447, ten of them Action frames. The load ran 15–39 (Mail held a core, and my bisect browsers ran beside the captures until 08:44). After 08:31 every frame timed out until the bisect stopped. This round's code reaches the Action only through a tooltip, but those frames were not looked at.
+
+**2. Gravelines.** The "15.1 m apart" figure was centre to centre. The water between the two hulls is 5.4 m, about the Armada crescent's own drawn spacing (6 m between its nearest neighbours). The record gives each fleet's shape but no width:
+- Wynter describes "a proportion of a half moon", sixteen ships to a wing, four of which "did entangle themselves one aboard the other".
+- Howard's Relation gives the English four squadrons and no order at sea.
+
+Both are now a `formProvenance` field on each fleet and appear as the range chip's tooltip. No ship moved.
+
+**3d.** The "3.8 m patch 60 m from the anchor" in a btFleetFits comment no longer exists. Re-measured, the only gap in the Korean line is one 10 m step 320 m out, and the comment now says that.
+
+**4. Port cards.** The 417 modern ports now show harbour type, shelter, depths (channel, anchorage, pier), tide range, largest vessel and pilotage. Each reads "Not reported" where the index doesn't answer. The new rows load only when a card opens, so first paint is still 98,940 bytes under budget. Aberdeen's card was looked at on web/ only; live, port-cards.json carries the new rows for all 417.
+
+**Audit:** a new rule, A-PORT-CODE, convicts a card row that prints a raw index code. On r444's record it convicts 417 of 423 ports; a planted fault gives exactly one. The Shipwright run reports 0 problems.
+
+r447's first job is to capture those 13 frames on a quiet machine.
+2026-12-03 09:03:24  round finished; HEAD is 83979586 Round 446: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 83129 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-03 09:13:24  round starting
+Round 447 is done and live: stamp 1796320387, read at 10:00, with the new depth bands showing in the live port data. August's second list was already finished, so the round worked r446's queue.
+
+**1. The 13 frames r446 couldn't capture: all captured, all under the gate.** Five didn't change at all. The other eight changed 0.002–0.025% of pixels, the largest being action-fireships. Nothing needed accepting. I looked at one of them (Gravelines, the right view); the other twelve were scored but not looked at.
+
+**2. The ports' depth figures were wrong on the card, and are fixed.** The World Port Index records each depth as a 5-foot band, and its metric number is just the bottom of that band. Its own guide (Pub. 150, 2015 edition, sections 11–12) says so, and the data matches: 2,568 of 2,595 channel depths are one of exactly those sixteen band bottoms. So the card was printing the bottom of the band as if it were the depth:
+- Aberdeen's anchorage said "9 m"; it now says "9.4–11.0 m".
+- Cardiff's channel said "0 m"; it now says "under 1.8 m".
+- A tide of 0 now says "under 1 m".
+- Hankow's tide of 38 and Newport's of 29 are too large to be tides in metres, and the card now says the index gives that figure.
+
+One short note on each modern port's card now explains the depths, at chart datum (channel, anchorage, cargo pier) and the tide, which is the mean range or the mean rise where no range is known. The note is stored once rather than 417 times; copying it into every port would have doubled the ports file. It adds 657 bytes to first paint, which is still 98,283 bytes under budget. I checked the cards in the page on both the working copy and the published build. A new audit rule, A-PORT-BAND, catches the old error on 416 of 423 ports. The clean audit has 0 problems, and a planted error is caught on exactly one port.
+
+**3. Camden gives a width for the Armada's crescent, but for a different day.** His *History* (1688 edition, Book III, p. 411) says "the Wings thereof spreading out about the length of seven Miles". That is 30 July, off the Lizard under sail, which is the campaign's first day, not Calais or Gravelines. Seven miles is about 11 km, roughly twenty times the 520 m the crescent is drawn at. The Armada's formation note now quotes him. I did not redraw the crescent: the drawing code takes one shape per fleet for every day, so that change goes to r448 as item 1. Ubaldino's narrative was not read.
+
+After the 13 frames were captured I edited the app, so I captured two globe frames on the edited code as a check; both are unchanged. The other 58 frames were not captured this round. The edits only touch an open port card and a tooltip, which no frame shows.
+2026-12-03 10:01:06  round finished; HEAD is 1198257a Round 447: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 95641 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-03 10:11:07  round starting
+Round 448 is committed, pushed and live (stamp 1796322292, read at 11:16). On 30 July 1588, the first day of the Armada campaign, the Action now draws the Armada's crescent 11.3 km from horn to horn. That is the "seven Miles" Camden gives for the day the English first sighted it off the Lizard. Until this round it was 520 m wide on every day.
+
+**What changed**
+- **A day can have its own formation.** A day in `battles.json` can now set its own formation for a fleet, and only 30 July has one. The crescent is 5.0 km deep: Camden gives no depth, so it keeps the shape of the crescent drawn on the other days. With 22 ships standing for the real 126, neighbours stand 536 m apart across the middle and up to 946 m at the horns.
+- **Nothing else moved.** I placed every Armada day with and without the change: only the 22 Armada ships on 30 July move. On the other 13 days every ship stands where it stood, to the centimetre, and the other battles have no per-day formation.
+- **The globe's campaign board is unchanged on purpose.** It draws ships about 100 times their true size, so an 11 km crescent there would be wider than the Channel.
+- **The camera can now go out further.** It was capped at 6 km, which can't take in both horns. The limit is now 6 km or twice the distance to the farthest ship, whichever is larger: 14.9 km on 30 July, 6 km everywhere else. From 13–14 km the ships are specks in the haze, so the new frame looks from 6 km.
+- **The day's text.** It now gives Camden's seven miles and says one ship is drawn for about six. I rewrote its last clause, "the manoeuvre that decides the next fortnight", to say what the manoeuvre achieved: by the next morning the English held the weather gauge.
+- **Audit.** A new rule, A-DAYFORM, checks that a crescent is as wide as its day's formation says. It reports 0 problems on 33 hulls, and a deliberately planted error is caught exactly once.
+
+**Frames**
+- **`action`** (the Action's opening view) moved 4.6%. It now shows three ships about 500 m apart with the starboard wing receding, where it showed the whole 520 m crescent. I looked at it and accepted it.
+- **`action-lizard`** is new: from 6 km out the crescent shows as an arc of ships across the frame, with the English fleet clustered 7 km to windward.
+- **Other Action frames:** all nine are under the gate, and I looked at the fireships frame.
+- **Not captured:** the other 61 frames. None of them open the Action, and the two globe frames I checked are unchanged.
+- **Capture tool:** the standard single-frame check timed out on the four Action frames with coastlines at this machine's load (about 13), so I captured all nine with the previous round's capture script, which waits longer.
+
+**Open, listed for round 449**
+- **Which mile:** I didn't find Camden's Latin original. If his "miles" are Roman miles, the width is 10.4 km.
+- **Other days:** Ubaldino's narrative and Adams' charts may give the crescent's width on another day. Adding one would now take only a data entry.
+- **No land on 30 July:** the Armada's position that day is about 1 km south of Lizard Point, but no coastline is loaded for the Lizard, so the Action shows open sea.
+- **Carried over:** the items earlier rounds left in the queue are still open.
+2026-12-03 11:17:16  round finished; HEAD is c3e8b881 Round 448: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85:  7887 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-03 11:27:16  round starting
+Round 449 is done and live: stamp 1796327347 was read at 11:51, and the served battles.json has the new 30 July position. Nothing is left running, and only `build/loop.log` is uncommitted.
+
+**Queue:** August's second list was already finished (r57), so I took items 1 and 3 that r448 left.
+
+**Camden's Latin (item 1).** The 1615 Annales, p. 486, read *"lunata fronte, cornibus VII plus minus milliaria extentam"*, a crescent front with its horns spread about seven miles.
+- **Which mile:** English. Elsewhere in the Annales Camden uses the bare word *milliaria* for English distances, and in his *Britannia* he writes *"Italicis milliaribus"* when he means the Roman mile. The model keeps 11.3 km.
+- ***Plus minus*** means "more or less". The 1625 English translation's "at least seven miles" is not what the Latin says. Seven Roman miles (10.4 km) would be within "more or less" anyway. This is now in the Armada's formation record.
+
+**Where the Armada was on 30 July (item 3).** It was drawn at Lizard Point, which is where it lay on the evening of 29 July. One of its 22 ships stood on the Lizard itself.
+- **The record:** Howard's Relation says that at about 3 pm, when the English had got "scarce so far as Eddystone", the Spanish fleet was "seen … to the westwards as far as Fowey". Medina Sidonia's own letter and diary agree.
+- **What changed:** 30 July is now drawn 13 km south of Fowey, and the nearest ship is 5.3 km from land. Because the Lizard peninsula now lies across the wind's line, the open water upwind fell from 651 km to 289 km, so the waves are shorter. The fleet now heads east along the coast.
+- **The day's card** is rewritten to say where each fleet was at that hour.
+
+**The same fault on other days.** The audit only checks ships against a battle's own coastline map, so days outside it were checked against nothing. A new script, `Research/day-land.py`, tests every ship on every day against GEBCO (the global seabed and elevation dataset). It found three more days:
+- 5 August 1588: 13 ships at Eastbourne.
+- 16 September 1571: 33 ships on the shore at Reggio.
+- 27 September 1571: 12 ships in Corfu town.
+
+For those three the record names only a place, not where the fleet lay. `Research/day-float.py` moved each day's position the least distance that puts every ship 500 m from land: 0.9 km, 6.0 km and 1.2 km. Each move is written into the data's notes on where it came from. No ship now stands on land on any of the 42 days. The check can't run as an in-page audit rule because the app's only global land map has cells about 20 km across, so it stays an offline script to run whenever a day moves.
+
+**Checks**
+- **Audit:** all 33 hulls pass.
+- **Frames:** `action` moved 28.5% and `action-lizard` 24.0%. I looked at both and accepted them with written reasons. The Gravelines control frame moved 0.000%. No other frame shows a moved day, so the other 64 were not captured.
+- **First paint:** 97,381 bytes under the 8.6 MB budget.
+
+**Still open (handed to r450 in HANDOFF.md)**
+- **No coast on these days.** The Action still draws no land on 30 July, so Cornwall, 5.3 km from the nearest ship, is missing. The app loads one coastline map per battle; drawing these coasts needs one per day, which is a structural change for its own round.
+- **31 July:** the Armada is drawn at the Eddystone, but the record suggests it was about two leagues west of it.
+- **Distance between the fleets on 30 July:** the record puts them roughly 25–30 km apart; the Action draws 7 km.
+- **Lepanto, 4 October:** the fetch tool now reads 2.13 km where it read 2.05 km, on unchanged inputs. My edits don't touch that day, so I kept the stored value and left the cause for r450.
+2026-12-03 11:52:19  round finished; HEAD is 9574d46f Round 449: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 18354 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-03 12:02:19  round starting
+───────────────────────────────────────────────────────────────────────────
+2026-12-03 12:31:59  round starting
+  starting the :8149 server

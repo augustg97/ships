@@ -9,7 +9,9 @@ with sync_playwright() as pw:
             pg = br.new_page(viewport={"width": 1000, "height": 700}); pg.set_default_timeout(600000)
             pg.goto(f"http://localhost:{port}/?frozen=1#v=action&bt={bid}&day=0", wait_until="load", timeout=150000)
             pg.wait_for_function("window.__FRAME_READY === true", timeout=300000)
-            pg.wait_for_function(f"BT.shoreReady && BT.shoreFor === '{bid}' && BT.shoreGrid", timeout=120000)
+            # r450: day 0 may be drawn on another of the battle's patches (shores, btShoreOf); the fetch reads the battle's own
+            pg.evaluate("() => { if (BT.shoreSpec !== BT.spec.shore) SHIPS_BT.btShoreLoad(BT.spec); }")
+            pg.wait_for_function(f"BT.shoreReady && BT.shoreFor === '{bid}' && BT.shoreGrid && BT.shoreSpec === BT.spec.shore", timeout=120000)
             out = pg.evaluate("""() => { const b64 = G => { const u = new Uint8Array(G.buffer); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
               return { fine: { W: BT.shoreW, H: BT.shoreH, B: BT.shoreB, g: b64(BT.shoreGrid) },
                        wide: BT.wideGrid ? { W: BT.wideW, H: BT.wideH, B: BT.wideB, g: b64(BT.wideGrid) } : null,
