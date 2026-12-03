@@ -1409,6 +1409,29 @@ const SHORE_PALS = {
   dorset:   { vegLo: [0.250, 0.318, 0.180], vegHi: [0.345, 0.372, 0.218],
               rock: [0.720, 0.700, 0.640], shoreC: [0.640, 0.600, 0.505],
               rockS: [0.16, 0.44], bare: [1e5, 2e5, 0.0], shoreHi: 6.0 },
+  /* r453: Sussex from Seaford to Fairlight, 5 August. The cliffs from Seaford Head through the Seven Sisters to Beachy Head are
+     chalk, whiter than Portland's limestone; the South Downs above them are sheep down and, in August, stubble, paler and drier
+     than the Dorset pasture. Pevensey Levels behind the bay are grazing marsh at a metre or two. East of Hastings the cliffs are
+     brown Wealden sandstone, which this palette draws as chalk (stated). Shingle at the waterline, as at Pevensey Bay. The
+     shingle band stops at 1.6 m: Pevensey Levels lie at 2-3 m (the raster), and at shoreHi 4 the r453 witness drew all of that
+     grazing marsh as beach (build/staging/r453/cap2/w-lev.png). */
+  sussex:   { vegLo: [0.300, 0.330, 0.200], vegHi: [0.370, 0.380, 0.235],
+              rock: [0.820, 0.810, 0.760], shoreC: [0.600, 0.565, 0.480],
+              rockS: [0.16, 0.44], bare: [1e5, 2e5, 0.0], shoreHi: 1.6 },
+  /* r453: the Strait of Messina in mid-September, 1571. Both shores are crystalline rock (gneiss, schist, granite of the
+     Peloritani and Aspromonte), greyer than the limestone of the Greek patches. Dry maquis, olive and vine on the lower slopes,
+     chestnut and oak higher; no bare summit band: the fine patch tops at 1,240 m and the ground there was wooded. Grey-buff sand
+     and gravel at the waterline, as on the beaches either side of the strait. */
+  calabria: { vegLo: [0.300, 0.305, 0.200], vegHi: [0.250, 0.290, 0.175],
+              rock: [0.500, 0.470, 0.420], shoreC: [0.580, 0.530, 0.450],
+              rockS: [0.12, 0.40], bare: [1e5, 2e5, 0.0], shoreHi: 3.0 },
+  /* r453: Corfu and the Epirus shore opposite it, late September. Corfu is greener than the Aegean: olive groves and cypress on
+     the lower ground, pale
+     limestone where the ground is steep, and bare grey limestone on Pantokrator above about 450 m and on the Epirus ranges. A
+     narrow pale-rock waterline. */
+  corfu:    { vegLo: [0.255, 0.290, 0.190], vegHi: [0.330, 0.350, 0.230],
+              rock: [0.660, 0.630, 0.560], shoreC: [0.620, 0.580, 0.490],
+              rockS: [0.12, 0.40], bare: [450, 800, 0.45], shoreHi: 3.0 },
 };
 
 /* r396: GROUND BELOW SEA LEVEL IS NOT SEA UNLESS THE SEA REACHES IT. The elevation says nothing of water: the polders behind

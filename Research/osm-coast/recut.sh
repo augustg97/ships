@@ -19,3 +19,7 @@ python3 "$T" "$IN/cornwall.png"    "$OUT/cornwall.png"    "$D/coast-cornwall.jso
 python3 "$T" "$IN/torbay.png"      "$OUT/torbay.png"      "$D/coast-torbay.json.gz"      --lon0 -3.80  --lat0 50.18 --lon1 -2.95  --lat1 50.72 --cliff "$D/cliff-torbay.json.gz"
 python3 "$T" "$IN/portland.png"    "$OUT/portland.png"    "$D/coast-portland.json.gz"    --lon0 -2.95  --lat0 50.30 --lon1 -2.05  --lat1 50.74 --cliff "$D/cliff-portland.json.gz"
 python3 "$T" "$IN/wight.png"       "$OUT/wight.png"       "$D/coast-wight.json.gz"       --lon0 -1.95  --lat0 50.40 --lon1 -0.95  --lat1 50.85 --cliff "$D/cliff-wight.json.gz"
+# r453: 5 August 1588 (Sussex) and Lepanto's 16 and 27 September 1571 (Messina, Corfu). Pre-cut rasters in build/staging/r453/.
+python3 "$T" "$IN/beachy.png"      "$OUT/beachy.png"      "$D/coast-beachy.json.gz"      --lon0 -0.10  --lat0 50.62 --lon1 0.78   --lat1 50.90 --cliff "$D/cliff-beachy.json.gz"
+python3 "$T" "$IN/messina.png"     "$OUT/messina.png"     "$D/coast-messina.json.gz"     --lon0 15.38  --lat0 37.93 --lon1 15.78  --lat1 38.32 --cliff "$D/cliff-messina.json.gz"
+python3 "$T" "$IN/corfu.png"       "$OUT/corfu.png"       "$D/coast-corfu.json.gz"       --lon0 19.72  --lat0 39.42 --lon1 20.18  --lat1 39.82 --cliff "$D/cliff-corfu.json.gz"
