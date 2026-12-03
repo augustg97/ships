@@ -34992,3 +34992,45 @@ btGoDay on Metal, the mean of three (`allpos.py`, `pos-before.json`, `pos-after2
 4. r440's items 3–9 stand: the English formation's own spacing at Calais, the fire line on 7 August, the patches' bathymetry, Salamis `eb`, the "3.8 m water" comment, Myeongnyang 25 Oct ships 18–20 and Gravelines ship 39, and first paint.
 
 Live stamp **1796298960**, read at 04:13 on 3 December at https://augustg97.github.io/ships/index.html.
+
+## Round 442 — 2026-12-03 — The Action now reads each line of a ship, her sides, her centreline and each bank of oar blades, at every metre where it read five stations. At Myeongnyang from mid-morning on 26 October, Japanese ship 20's port blades lay 0.66 m under the water at all five stations and 0.13 m above it 2.3 m abaft her centre, on a narrow tongue of the point that ran between two stations. She now stands 2.1 m clear of it on all four days it touched. No other ship on any of the 42 battle days moves. The audit's A-FOOT rule, open since r439, passes. The plate readings in vessels.json (the rows, datum and scale each record was read off a plate with) now load with the provenance, which frees 5.4 KB of first paint.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r441's item 3 (A-FOOT, ship 20), and item 1 (first paint) because the change needed the room. It opened at 04:23 with 7.2 GB free and a load of 2.6.
+
+**WHAT WAS WRONG.** The ground in the Action is a raster: 20 m cells at Myeongnyang, 30 m at Calais and Lepanto, interpolated bilinearly. That kind of surface can peak wherever a line crosses a cell edge. btHullTop read the hull at five stations a quarter of her length apart along three lines (each side and the centreline), and btOarTop read each blade line at five stations. That spacing is 6.4 m along a sekibune's oar bank and up to 12 m along a carrack's side. A-FOOT, the audit rule for oars and ends over land, reads every metre, and it caught the gap. Probe `p1.js`: ship 20's port blade line rises to +0.13 m at u = −2.3 m, between the stations at −6.9 and −0.5.
+
+**MEASURED FIRST** (`meas.js` over all 42 days, `before.json`). For every ship: the highest ground under her blade lines and her hull lines, read every 0.5 m. Only ship 20 stands within the half-metre margin, on Myeongnyang days 3, 4, 5 and 6 (the audit had run days 3 and 4 only). No hull side on any day comes within the margin. The class was real but held one ship.
+
+**THE STRUCTURE** (`web/js/battle.js`).
+- `btLineTop(x, z, d, u0, u1, vs, n)` reads a line at n + 1 stations. The fine read takes n = 4·ceil(length/4), which spaces the stations under a metre apart and keeps the five old stations among them. btHullTop and btOarTop are now both built on it. `BT.lineOld` restores the five stations, bit for bit.
+- btAfloat and btAground read the five stations first and only run the fine read on a berth that passes them. Aground on the five stations, btAground's figure is theirs.
+- **Speed.** Reading every metre on every test made a day change 3–4 times as slow (Lepanto 6 → 25 ms, Myeongnyang 26 October 114 → 333 ms), and nearly all of the extra time went on ships in open water. `btLineBound` gives a ceiling on the ground along a line, and costs about what the five stations cost. In a bilinear raster no point in a cell can stand higher than the cell's highest corner. So for each stretch between two of the five stations, the highest raster node in that stretch's grid box is a ceiling on the ground along it, with the tide included. Off the patch, and within 1500 m of its edge where btShoreElev blends in the wide grid, the wide grid's nodes are included too, since a blend of two grids is no higher than the higher of them. A line whose ceiling lies under −0.5 m is clear, and the metre read does not run. `btBoxMax` reads the box. Between two metre stations a ridge can stand above both by half the slope; the half-metre margin covers slopes up to 1 in 1.
+- btSwingClear now reads the five stations on all 23 headings before running the metre read on any of them. This changed nothing measurable but follows r441's order of cheapest read first.
+- btTop had no caller and is removed.
+
+**RESULTS** (`after.json` from the plain metre read; `after5.json` from the final code with the ceiling).
+- Placement: identical between the two on every ship on all 42 days. Against r441, ship 20 alone moves 2.1 m, on Myeongnyang days 3–6. No line on any day stands within the margin any longer.
+- Speed, measured on one page as A/B of `BT.lineOld` (`cnt3.js`): Myeongnyang day 3 155 → 202 ms and day 4 146 → 189 ms, about 1.3×. Elsewhere, `allpos` gives 1.2–1.5×: Lepanto 9.5 → 13 ms, Salamis 3.4 → 5 ms. The machine read 114 ms for the old code on day 3 at the round's start and 155 ms later, so compare the A/B figures only with each other. Counts on day 3 (`cnt2.js`): 42,288 line reads, of which 10,720 (25%) fall through the ceiling to the metre read. The ceiling's own cost is the remainder. An early exit from the metre read gave nothing measurable and was taken back out.
+
+**AUDIT** (headed Metal; `a1.out`).
+- **A-FOOT** now also reads her sides and centreline every metre, loa by beam, under the name "a ship's oars, sides or drawn ends over land". It now reads every ship, including ships without oars or measured ends.
+- Clean: Myeongnyang days 3 and 4, Lepanto 7 and Calais 8 report only the two problems every Action-view run reports. The Shipwright reports 0 problems. r439's open A-FOOT is closed.
+- Planted (`BT.lineOld`, the day re-placed): Myeongnyang day 4 convicts ship 20 ("blade −2 m fwd, port over ground 0.13 m above the water"). The hull-side reading has no planted conviction, because the old read left no ship's side over ground on any day.
+
+**FIRST PAINT (item 1).** `build_site.py` now moves a plate reading to provenance.json whole, as r440 moved the shore probes. A plate reading is a key matching `…Read` whose value is not a string and whose name appears nowhere in web/js (checked at build time). It moves topRead, capRead, stationRead, funnelTopRead, funnelRead, truckRead and yardsRead, all read only by the audit. sheerRead, hoistRead, waleRead and the others the app reads stay. battle.js grew 1,723 bytes minified. First paint: 8.59 of 8.6 MB, **5,403 bytes under** (143 at r441). Checked on docs/ served on :8151 (`a3.out`): APP.loadProvenance merges 459 entries with none missed, and the readings are back on their vessels. That run's other problems are the source-text rules reading minified code, the known docs/ artefact.
+
+**WITNESSED** (`wit/s20-*-ba.jpg`, headed Metal, `BT.lineOld` true then false on one page, camera on ship 20). Looking from astern, the point's narrow tongue runs up under her port quarter before the change; after it, she lies a couple of metres off its tip.
+
+**RULE 0** (`after/action-myeongnyang.png`, the full frame). It reads as a rendered strait, not a chart. Three facts a viewer can read off it:
+1. Thirteen Korean ships lie in one line across the basin, from the left shore to near the right one.
+2. The Japanese fleet comes out of the neck in rows between green hills.
+3. The sun stands ahead and lays a glare path down the strait toward the camera.
+
+**RATCHET RECEIPT (r442).** Only Myeongnyang days 3–6 change, by one ship and 2.1 m. The three frames showing those days were captured (`cap.py`, `score.py`): action-myeongnyang 0.0022%, action-neck 0.0045%, action-ebb 0.0083%, all under the gate. No frame was accepted. The full ratchet was not run.
+
+**FOR r443:**
+1. Speed: a day change at Myeongnyang on 26 October is now about 1.3× r441's. The ceiling costs as much as the metre reads it saves on the quarter of lines near land. r441's structural proposal stands: a per-ship mask of the water clear for her swing, or a coarse pass before the 2 m rings. A precomputed max-filtered copy of the raster (each node holding the highest node within 2–3 cells) would turn the ceiling into five reads per line.
+2. Plant a hull side over ground (move one ship across a narrow spit by hand) to give A-FOOT's side reading a planted conviction.
+3. r440's items 3–9 stand: the English formation's own spacing at Calais, the fire line on 7 August, the patches' bathymetry, Salamis `eb`, the "3.8 m water" comment, Myeongnyang 25 October ships 18–20 and Gravelines ship 39.
+
+Live stamp __STAMP__.

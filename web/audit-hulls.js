@@ -15551,22 +15551,24 @@
                  Lepanto 7 October galley 52 lay with her inboard oars' blades over the islet off the Echinades (ground 0.8 m above the water)
                  and her spur on its beach, and five Japanese ships at Myeongnyang on 25 October lay with their blades on the point. The audit
                  reads every 1 m along each oar bank's blade line (s.oarU at room/2 each side, measured off the built oars) and the drawn stem
-                 and stern on her centreline (s.ends, the hull's body parts as built); no point may stand on ground above the water. btAfloat
-                 holds them under half a metre at five stations along the bank, so this convicts only a berth the stations let through. */
+                 and stern on her centreline (s.ends, the hull's body parts as built); no point may stand on ground above the water.
+                 r442: and every 1 m along her sides and centreline, loa by beam. btAfloat read each line at five stations until r442, and on
+                 26 October Japanese ship 20's port blades stood 0.13 m above the water between two of them. */
               if (B.spec && B.spec.id === b.id && B.ships && B.ships.length && B.shoreGrid && SHIPS_BT.btElevLocal) {
                 const X = SHIPS_BT, bad = []; let read = 0, oared = 0;
                 B.ships.forEach((s, i) => {
-                  if (!s.oarU && !s.ends) return; read++;
+                  read++;
                   const d = s.lh !== undefined ? s.lh : s.hd, a = -Math.sin(d), c = Math.cos(d);
                   const at = (u, v) => X.btElevLocal(s.tx + a * u + c * v, s.tz + c * u - a * v);   // v > 0 is to port, as hull z: +x is west
                   let top = -1e9, where = '';
                   if (s.oarU) { oared++;
                     for (let u = s.oarU[0]; u <= s.oarU[1] + 1e-6; u += 1) for (const v of [-s.room / 2, s.room / 2]) { const e = at(u, v); if (e > top) { top = e; where = `blade ${u.toFixed(0)} m fwd, ${sideOf(v)}`; } } }
                   if (s.ends) for (const u of s.ends) { const e = at(u, 0); if (e > top) { top = e; where = u > 0 ? 'drawn stem' : 'drawn stern'; } }
+                  for (let u = -s.loa / 2; u <= s.loa / 2 + 1e-6; u += 1) for (const v of [-s.beam / 2, 0, s.beam / 2]) { const e = at(u, v); if (e > top) { top = e; where = `hull ${u.toFixed(0)} m fwd, ${v ? sideOf(v) : 'centreline'}`; } }
                   if (top > 0) bad.push(`ship ${i}: ${where} over ground ${top.toFixed(2)} m above the water`);
                 });
                 const day = b.campaign[B.day];
-                if (bad.length) say(bid, 'A-FOOT a ship\'s oars or drawn ends over land', `${day.d}: ${bad.length} of ${read}; ${bad.slice(0, 4).join('; ')}`);
+                if (bad.length) say(bid, 'A-FOOT a ship\'s oars, sides or drawn ends over land', `${day.d}: ${bad.length} of ${read}; ${bad.slice(0, 4).join('; ')}`);
                 window.__FOOT = { day: day.d, read, oared, bad: bad.length };
               }
               /* r438 A-KEEL: she floats in her own draught. btAfloat held every ship's centre in 2 m and the rest of her in half a metre, so on

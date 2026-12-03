@@ -1,0 +1,1 @@
+async () => { const P = await APP.loadProvenance(); return { split: P.split, merged: P.merged, missed: P.missed.slice(0, 5), top: APP.vessels.vessels.filter(v => JSON.stringify(v).includes('"topRead"')).length }; }

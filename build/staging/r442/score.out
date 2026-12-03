@@ -1,0 +1,4 @@
+thresholds {'changed_frac': 0.0005, 'mean_abs': 0.15}
+action-myeongnyang       0.0022%  mean 0.002  blank 3907.583
+action-neck              0.0045%  mean 0.004  blank 4356.630
+action-ebb               0.0083%  mean 0.002  blank 2484.454

@@ -78,14 +78,20 @@ function btRides(sv){const a=1.2*3*BT.tws*BT.tws,wTo=(BT.wind+180)*Math.PI/180;l
 else{const w=1025*BT.curMs*BT.curMs;fx=-Math.sin(BT.curTo)*w;fz=Math.cos(BT.curTo)*w;}
 fx-=Math.sin(wTo)*a;fz+=Math.cos(wTo)*a;return Math.atan2(fx,-fz);}
 function btLies(s,want){let rw=(want*180/ Math.PI-BT.wind)%360;if(rw>180)rw-=360;if(rw<-180)rw+=360;return polarSpeed(s.P,BT.tws,rw)>0?want:(BT.wind+(rw<0?-1:1)*polarBeat(s.P,BT.tws))*Math.PI/180;}
-function btHullTop(s,x,z,d){const a=-Math.sin(d),c=Math.cos(d);let t=-1e9;for(const u of[-.5,-.25,0, .25, .5])for(const v of[-.5,0, .5])t=Math.max(t,btElevLocal(x+(a*u*s.loa+c*v*s.beam),z+(c*u*s.loa-a*v*s.beam)));if(s.ends&&!BT.footOld)for(const u of s.ends)t=Math.max(t,btElevLocal(x+a*u,z+c*u));return t;}
-function btOarTop(s,x,z,d){if(!s.oarU||BT.footOld)return-1e9;const a=-Math.sin(d),c=Math.cos(d);let t=-1e9;for(let k=0;k<=4;k++){const u=s.oarU[0]+(s.oarU[1]-s.oarU[0])*k/4;for(const v of[-.5, .5])t=Math.max(t,btElevLocal(x+(a*u+c*v*s.room),z+(c*u-a*v*s.room)));}
+function btBoxMax(G,W,H,T,x0,y0,x1,y1){let t=-1e9;const c=(v,M)=>Math.min(M-1,Math.max(0,v));for(let j=c(Math.floor(Math.min(y0,y1)),H);j<=c(Math.ceil(Math.max(y0,y1)),H);j++)
+for(let i=c(Math.floor(Math.min(x0,x1)),W);i<=c(Math.ceil(Math.max(x0,x1)),W);i++)t=Math.max(t,G[j*W+i]-(T?BT.tide*T[j*W+i]:0));return t;}
+function btLineBound(x,z,d,u0,u1,vs){const S=BT.shoreB,E=BT.wideB,R=6371000,a=-Math.sin(d),c=Math.cos(d),D=180/ Math.PI,T=BT.tide&&BT.tideGrid;let t=-1e9;for(const v of vs){const ll=u=>{const la=BT.dayLatR+(z+c*u-a*v)/ R;return[(BT.dayLonR-(x+a*u+c*v)/(R*Math.max(.05,Math.cos(la))))*D,la*D];},[o0,l0]=ll(u0),[o1,l1]=ll(u1);let pm=0,px=0,py=0,qx=0,qy=0;for(let k=0;k<=4;k++){const lon=o0+(o1-o0)*k/4,lat=l0+(l1-l0)*k/4,m=Math.min(Math.min(lon-S.lon0,S.lon1-lon)*111195*Math.cos(lat/ D),Math.min(lat-S.lat0,S.lat1-lat)*111195),fx=(lon-S.lon0)/(S.lon1-S.lon0)*BT.shoreW- .5,fy=(1-(lat-S.lat0)/(S.lat1-S.lat0))*BT.shoreH- .5,wx=E?(lon-E.lon0)/(E.lon1-E.lon0)*BT.wideW- .5:0,wy=E?(1-(lat-E.lat0)/(E.lat1-E.lat0))*BT.wideH- .5:0;if(!BT.wideGrid||!(wx>-.5&&wy>-.5&&wx<BT.wideW- .5&&wy<BT.wideH- .5))t=Math.max(t,-30);if(k){if(Math.max(pm,m)>-100)t=Math.max(t,btBoxMax(BT.shoreGrid,BT.shoreW,BT.shoreH,T,px,py,fx,fy));if(BT.wideGrid&&Math.min(pm,m)<1500)t=Math.max(t,btBoxMax(BT.wideGrid,BT.wideW,BT.wideH,null,qx,qy,wx,wy));}
+pm=m;px=fx;py=fy;qx=wx;qy=wy;}}
 return t;}
+function btLineTop(x,z,d,u0,u1,vs,n){if(!n){if(BT.lineOld)n=4;else{const b=btLineBound(x,z,d,u0,u1,vs);if(b<=-.5)return b;n=4*Math.ceil((u1-u0)/4);}}
+const a=-Math.sin(d),c=Math.cos(d);let t=-1e9;for(let k=0;k<=n;k++){const u=u0+(u1-u0)*k/ n;for(const v of vs)t=Math.max(t,btElevLocal(x+(a*u+c*v),z+(c*u-a*v)));}
+return t;}
+function btHullTop(s,x,z,d,n){const a=-Math.sin(d),c=Math.cos(d);let t=btLineTop(x,z,d,-s.loa/2,s.loa/2,[-s.beam/2,0,s.beam/2],n);if(s.ends&&!BT.footOld)for(const u of s.ends)t=Math.max(t,btElevLocal(x+a*u,z+c*u));return t;}
+function btOarTop(s,x,z,d,n){return!s.oarU||BT.footOld?-1e9:btLineTop(x,z,d,s.oarU[0],s.oarU[1],[-s.room/2,s.room/2],n);}
 function btKeelTop(s,x,z,d){if(!s.sole||BT.soleOld)return btElevLocal(x,z)+2;const a=-Math.sin(d),c=Math.cos(d);let t=-1e9;for(let i=0;i<s.sole.length;i+=2){const[u,h]=s.sole[i];t=Math.max(t,btElevLocal(x+a*u,z+c*u)+h);}
 const[u,h]=s.sole[s.sole.length-1];return Math.max(t,btElevLocal(x+a*u,z+c*u)+h);}
-function btAground(s,x,z,d){return Math.max(btKeelTop(s,x,z,d),btHullTop(s,x,z,d)+ .5,btOarTop(s,x,z,d)+ .5);}
-function btTop(s,x,z,d){return Math.max(btHullTop(s,x,z,d),btOarTop(s,x,z,d));}
-function btAfloat(s,x,z,d){if(btElevLocal(x,z)+(s.sole&&!BT.soleOld?s.soleMid:2)>0)return false;return btHullTop(s,x,z,d)<=-.5&&btOarTop(s,x,z,d)<=-.5&&btKeelTop(s,x,z,d)<=0;}
+function btAground(s,x,z,d){const t=Math.max(btKeelTop(s,x,z,d),btHullTop(s,x,z,d,4)+ .5,btOarTop(s,x,z,d,4)+ .5);return t>0?t:Math.max(t,btHullTop(s,x,z,d)+ .5,btOarTop(s,x,z,d)+ .5);}
+function btAfloat(s,x,z,d){if(btElevLocal(x,z)+(s.sole&&!BT.soleOld?s.soleMid:2)>0)return false;return btHullTop(s,x,z,d,4)<=-.5&&btOarTop(s,x,z,d,4)<=-.5&&btKeelTop(s,x,z,d)<=0&&btHullTop(s,x,z,d)<=-.5&&btOarTop(s,x,z,d)<=-.5;}
 function btScope(){const A=BT.spec&&BT.spec.anchoring;return A&&isFinite(A.scope)?A.scope:5;}
 function btMoored(s){return!BT.moorOld&&BT.moor.indexOf(s.side)>=0;}
 function btAnchorOf(s,x,z,d){const fx=-Math.sin(d),fz=Math.cos(d),dep=Math.max(.5,-btElevLocal(x+fx*s.loa/2,z+fz*s.loa/2)),L=btScope()*dep;const run=Math.sqrt(L*L-dep*dep),r=btMoored(s)?0:run;return[x+fx*(r+s.loa/2),z+fz*(r+s.loa/2),r+s.loa/2,L,r?0:run];}
@@ -95,6 +101,7 @@ function btSwingClear(s,x,z,d){if(s.sole&&!BT.soleOld){if(s.soleK===undefined){l
 const[u,hh]=s.sole[s.soleK],[ax,az,r]=btAnchorOf(s,x,z,d);for(let k=1;k<24;k++){const h=d+k*Math.PI/12,cx=ax+Math.sin(h)*r,cz=az-Math.cos(h)*r;if(btElevLocal(cx-Math.sin(h)*u,cz+Math.cos(h)*u)+hh>0)return false;}
 for(let k=1;k<24;k++){const h=d+k*Math.PI/12;if(btKeelTop(s,ax+Math.sin(h)*r,az-Math.cos(h)*r,h)>0)return false;}
 }
+if(!BT.lineOld){const[ax,az,r]=btAnchorOf(s,x,z,d);for(let k=1;k<24;k++){const h=d+k*Math.PI/12,cx=ax+Math.sin(h)*r,cz=az-Math.cos(h)*r;if(btHullTop(s,cx,cz,h,4)>-.5||btOarTop(s,cx,cz,h,4)>-.5)return false;}}
 return btSwing(s,x,z,d)<=0;}
 function btSwingFoul(a,ah,A,b,bh,B){if(Math.hypot(A[0]-B[0],A[1]-B[1])>A[2]+B[2]+(a.loa+b.loa)/2)return 0;let w=0;for(let k=0;k<24;k++){const t=ah+k*Math.PI/12;w=Math.max(w,btFoul({tx:A[0]+Math.sin(t)*A[2],tz:A[1]-Math.cos(t)*A[2],loa:a.loa,beam:a.beam,room:a.room},t,{tx:B[0]+Math.sin(t)*B[2],tz:B[1]-Math.cos(t)*B[2],loa:b.loa,beam:b.beam,room:b.room},t));}
 return w;}

@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import os, sys
+import glob
 import re
 import shutil
 import subprocess
@@ -262,6 +263,20 @@ def gate_budget(man, root=None):
 
 
 PROV_KEY = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+# r442: a plate reading (topRead, capRead, stationRead: the rows, datum and scale a record was read off a plate with) is audit-only data
+# where no app script names its key; it moves whole, as r440's shore probes do. A key the app reads (sheerRead, hoistRead) stays.
+READ_KEY = re.compile(r"^[a-z][A-Za-z0-9]*Read$")
+_APP_WORDS = None
+
+
+def _app_reads(k):
+    global _APP_WORDS
+    if _APP_WORDS is None:
+        js = [f for f in glob.glob(os.path.join(HERE, "..", "web", "js", "*.js")) if not f.endswith("shaders.js")]
+        if not js:
+            fail("no app scripts to check plate readings against")
+        _APP_WORDS = set(re.findall(r"[A-Za-z_$][A-Za-z0-9_$]*", "".join(open(f, encoding="utf-8").read() for f in js)))
+    return k in _APP_WORDS
 
 
 def _prov_walk(o, path, out):
@@ -275,6 +290,9 @@ def _prov_walk(o, path, out):
                 out.append((f"{path}.{k}" if path else k, x))
             elif k == "probes" and isinstance(x, list) and path.endswith("shore"):   # r440: a shore's probes whole; the audit is their only reader
                 out.append((f"{path}.{k}", x))
+                continue
+            elif READ_KEY.match(k) and not isinstance(x, str) and not _app_reads(k):   # r442
+                out.append((f"{path}.{k}" if path else k, x))
                 continue
             elif "rovenance" in k:
                 if not isinstance(x, str):

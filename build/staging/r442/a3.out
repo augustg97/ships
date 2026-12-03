@@ -1,0 +1,32 @@
+== v=ship | clean | 13 problems
+    A-BTWIDE the grounding grid without the two-raster rule | btShoreElev must blend the wide patch over 1500 m as BTSHORE does
+    A-FURL an anchored fleet under sail | btSetDay must call btCanvas, which furls the canvas of a ship btAnchored names
+    A-CAMTARGET the camera cannot be aimed | btFrame must orbit btTarget() and fit the sun on BT.tgtXZ
+    A-FIRE-SET fireships under every sail | the battle must name the set sails (fireSet) and btFire pass them to buildShip
+    A-BTWIDE the grounding grid without the two-raster rule | btShoreElev must blend the wide patch over 1500 m as BTSHORE does
+    A-CAMTARGET the camera cannot be aimed | btFrame must orbit btTarget() and fit the sun on BT.tgtXZ
+    A-BTWIDE the grounding grid without the two-raster rule | btShoreElev must blend the wide patch over 1500 m as BTSHORE does
+    A-CAMTARGET the camera cannot be aimed | btFrame must orbit btTarget() and fit the sun on BT.tgtXZ
+    A-BTWIDE the grounding grid without the two-raster rule | btShoreElev must blend the wide patch over 1500 m as BTSHORE does
+    A-FURL an anchored fleet under sail | btSetDay must call btCanvas, which furls the canvas of a ship btAnchored names
+    A-CAMTARGET the camera cannot be aimed | btFrame must orbit btTarget() and fit the sun on BT.tgtXZ
+    a hull and a mesh on two phases | SEA_VERT.vert
+    a hull and a mesh on two phases | SEA_FRAG.frag
+   RANKS [null, null, null]
+== v=action&bt=myeongnyang&day=4 | clean | 15 problems
+    A-BTWIDE the grounding grid without the two-raster rule | btShoreElev must blend the wide patch over 1500 m as BTSHORE does
+    A-FURL an anchored fleet under sail | btSetDay must call btCanvas, which furls the canvas of a ship btAnchored names
+    A-CAMTARGET the camera cannot be aimed | btFrame must orbit btTarget() and fit the sun on BT.tgtXZ
+    A-FIRE-SET fireships under every sail | the battle must name the set sails (fireSet) and btFire pass them to buildShip
+    A-BTWIDE the grounding grid without the two-raster rule | btShoreElev must blend the wide patch over 1500 m as BTSHORE does
+    A-CAMTARGET the camera cannot be aimed | btFrame must orbit btTarget() and fit the sun on BT.tgtXZ
+    A-BTWIDE the grounding grid without the two-raster rule | btShoreElev must blend the wide patch over 1500 m as BTSHORE does
+    A-CAMTARGET the camera cannot be aimed | btFrame must orbit btTarget() and fit the sun on BT.tgtXZ
+    A-BTWIDE the grounding grid without the two-raster rule | btShoreElev must blend the wide patch over 1500 m as BTSHORE does
+    A-FURL an anchored fleet under sail | btSetDay must call btCanvas, which furls the canvas of a ship btAnchored names
+    A-CAMTARGET the camera cannot be aimed | btFrame must orbit btTarget() and fit the sun on BT.tgtXZ
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+    a hull and a mesh on two phases | SEA_VERT.vert
+    a hull and a mesh on two phases | SEA_FRAG.frag
+   RANKS [{"day": "Toward noon", "read": 13, "bad": 0}, {"day": "Toward noon", "read": 44, "bad": 0}, {"day": "Toward noon", "read": 44, "oared": 44, "bad": 0}]

@@ -864,9 +864,51 @@ function btLies(s, want) {
 /* r437: and her ends as drawn. hull.loa leaves out what stands past the stem and the sternpost: a galley's spur, 4.7 m on the galleass,
    a galleon's head, the rudder. Galley 52 lay with the waterplane's forward corners 0.53 m under the water and her spur over the islet's
    beach. The drawn stem and stern are read on her centreline, under the same half metre. BT.footOld restores the old test, oars and ends both. */
-function btHullTop(s, x, z, d) {
+/* r442: A LINE IS READ AT THE METRE. The hull's sides and centreline and each blade line were read at five stations, a quarter of the
+   line apart: 6.4 m along a sekibune's oar bank, 12 m along a carrack's side. The ground under them is bilinear over the patch's 20 m
+   cells and peaks where a line crosses a cell edge, so a ridge could stand between two stations. At Myeongnyang from mid-morning on
+   26 October Japanese ship 20's port blades lay 0.66 m under the water at every station and 0.13 m ABOVE it 2.3 m abaft her centre.
+   btLineTop reads a line at n + 1 stations; the fine read takes n = 4 * ceil(length / 4), under a metre apart, and the five old stations
+   are among them, so a berth the old read refuses the new one refuses too. btAfloat and btAground read the five first and the rest only
+   for a berth that passes them. BT.lineOld restores the five.
+   Read at the metre on every test, a day change took 3-4 times as long (Myeongnyang 26 October 114 -> 333 ms), nearly all of it on
+   ships in open water. btLineBound costs about what the five stations cost: the ground in a cell of the raster is never higher than its
+   highest node, so the highest node in the grid box of each stretch between two stations is a ceiling on the ground along that stretch,
+   tide included. A line whose ceiling lies under the half metre is clear and the metre read is not needed. Off the patch, and within
+   1500 m of its edge where btShoreElev blends the two, the wide grid's nodes bound it too: a blend of two grids is no higher than the
+   higher of them. Between two metre stations a ridge can stand above both by half the slope; the half metre covers a slope of 1 in 1. */
+function btBoxMax(G, W, H, T, x0, y0, x1, y1) {
+  let t = -1e9; const c = (v, M) => Math.min(M - 1, Math.max(0, v));
+  for (let j = c(Math.floor(Math.min(y0, y1)), H); j <= c(Math.ceil(Math.max(y0, y1)), H); j++)
+    for (let i = c(Math.floor(Math.min(x0, x1)), W); i <= c(Math.ceil(Math.max(x0, x1)), W); i++) t = Math.max(t, G[j * W + i] - (T ? BT.tide * T[j * W + i] : 0));
+  return t;
+}
+function btLineBound(x, z, d, u0, u1, vs) {
+  const S = BT.shoreB, E = BT.wideB, R = 6371000, a = -Math.sin(d), c = Math.cos(d), D = 180 / Math.PI, T = BT.tide && BT.tideGrid; let t = -1e9;
+  for (const v of vs) {
+    const ll = u => { const la = BT.dayLatR + (z + c * u - a * v) / R; return [(BT.dayLonR - (x + a * u + c * v) / (R * Math.max(.05, Math.cos(la)))) * D, la * D]; },
+      [o0, l0] = ll(u0), [o1, l1] = ll(u1);   // her stations lie on a straight line in degrees to a millionth of a cell over 50 m
+    let pm = 0, px = 0, py = 0, qx = 0, qy = 0;
+    for (let k = 0; k <= 4; k++) { const lon = o0 + (o1 - o0) * k / 4, lat = l0 + (l1 - l0) * k / 4,
+        m = Math.min(Math.min(lon - S.lon0, S.lon1 - lon) * 111195 * Math.cos(lat / D), Math.min(lat - S.lat0, S.lat1 - lat) * 111195),
+        fx = (lon - S.lon0) / (S.lon1 - S.lon0) * BT.shoreW - .5, fy = (1 - (lat - S.lat0) / (S.lat1 - S.lat0)) * BT.shoreH - .5,
+        wx = E ? (lon - E.lon0) / (E.lon1 - E.lon0) * BT.wideW - .5 : 0, wy = E ? (1 - (lat - E.lat0) / (E.lat1 - E.lat0)) * BT.wideH - .5 : 0;
+      if (!BT.wideGrid || !(wx > -.5 && wy > -.5 && wx < BT.wideW - .5 && wy < BT.wideH - .5)) t = Math.max(t, -30);
+      if (k) { if (Math.max(pm, m) > -100) t = Math.max(t, btBoxMax(BT.shoreGrid, BT.shoreW, BT.shoreH, T, px, py, fx, fy));
+        if (BT.wideGrid && Math.min(pm, m) < 1500) t = Math.max(t, btBoxMax(BT.wideGrid, BT.wideW, BT.wideH, null, qx, qy, wx, wy)); }
+      pm = m; px = fx; py = fy; qx = wx; qy = wy; } }
+  return t;
+}
+/* the line's highest ground; or, where the ceiling clears the half metre, the ceiling */
+function btLineTop(x, z, d, u0, u1, vs, n) {
+  if (!n) { if (BT.lineOld) n = 4; else { const b = btLineBound(x, z, d, u0, u1, vs); if (b <= -.5) return b; n = 4 * Math.ceil((u1 - u0) / 4); } }
   const a = -Math.sin(d), c = Math.cos(d); let t = -1e9;
-  for (const u of [-.5, -.25, 0, .25, .5]) for (const v of [-.5, 0, .5]) t = Math.max(t, btElevLocal(x + (a * u * s.loa + c * v * s.beam), z + (c * u * s.loa - a * v * s.beam)));
+  for (let k = 0; k <= n; k++) { const u = u0 + (u1 - u0) * k / n;
+    for (const v of vs) t = Math.max(t, btElevLocal(x + (a * u + c * v), z + (c * u - a * v))); }
+  return t;
+}
+function btHullTop(s, x, z, d, n) {
+  const a = -Math.sin(d), c = Math.cos(d); let t = btLineTop(x, z, d, -s.loa / 2, s.loa / 2, [-s.beam / 2, 0, s.beam / 2], n);
   if (s.ends && !BT.footOld) for (const u of s.ends) t = Math.max(t, btElevLocal(x + a * u, z + c * u));
   return t;
 }
@@ -875,12 +917,8 @@ function btHullTop(s, x, z, d) {
    blades of her inboard bank over ground 0.8 m above the water; five Japanese ships at Myeongnyang on 25 October lay with their blades on the
    point. The blades are read where the bank runs (oarU, measured off the built oars) at room/2 each side, five stations along it, and must lie
    under the same half metre of water as her hull. BT.footOld restores the hull-only test for the A/B probe and the audit's planted run. */
-function btOarTop(s, x, z, d) {
-  if (!s.oarU || BT.footOld) return -1e9;
-  const a = -Math.sin(d), c = Math.cos(d); let t = -1e9;
-  for (let k = 0; k <= 4; k++) { const u = s.oarU[0] + (s.oarU[1] - s.oarU[0]) * k / 4;
-    for (const v of [-.5, .5]) t = Math.max(t, btElevLocal(x + (a * u + c * v * s.room), z + (c * u - a * v * s.room))); }
-  return t;
+function btOarTop(s, x, z, d, n) {
+  return !s.oarU || BT.footOld ? -1e9 : btLineTop(x, z, d, s.oarU[0], s.oarU[1], [-s.room / 2, s.room / 2], n);
 }
 /* r438: SHE FLOATS IN HER OWN DRAUGHT. The centre was tested in 2 m and the rest of her in half a metre, whatever she drew: a carrack
    built to 4.87 m and a sekibune to 1.29 m stood on the same ground. Her keel line is read at every metre where the built hull goes under the
@@ -894,13 +932,15 @@ function btKeelTop(s, x, z, d) {
   for (let i = 0; i < s.sole.length; i += 2) { const [u, h] = s.sole[i]; t = Math.max(t, btElevLocal(x + a * u, z + c * u) + h); }
   const [u, h] = s.sole[s.sole.length - 1]; return Math.max(t, btElevLocal(x + a * u, z + c * u) + h);
 }
-/* how far she stands from floating: 0 or under is afloat, hull, blades and keel */
-function btAground(s, x, z, d) { return Math.max(btKeelTop(s, x, z, d), btHullTop(s, x, z, d) + .5, btOarTop(s, x, z, d) + .5); }
-function btTop(s, x, z, d) { return Math.max(btHullTop(s, x, z, d), btOarTop(s, x, z, d)); }
+/* how far she stands from floating: 0 or under is afloat, hull, blades and keel. Aground on the five stations, the figure is theirs (r442) */
+function btAground(s, x, z, d) {
+  const t = Math.max(btKeelTop(s, x, z, d), btHullTop(s, x, z, d, 4) + .5, btOarTop(s, x, z, d, 4) + .5);
+  return t > 0 ? t : Math.max(t, btHullTop(s, x, z, d) + .5, btOarTop(s, x, z, d) + .5);
+}
 /* the centre first: most berths a search tries fail there, and it costs one read where the whole test costs forty */
 function btAfloat(s, x, z, d) {
   if (btElevLocal(x, z) + (s.sole && !BT.soleOld ? s.soleMid : 2) > 0) return false;
-  return btHullTop(s, x, z, d) <= -.5 && btOarTop(s, x, z, d) <= -.5 && btKeelTop(s, x, z, d) <= 0;
+  return btHullTop(s, x, z, d, 4) <= -.5 && btOarTop(s, x, z, d, 4) <= -.5 && btKeelTop(s, x, z, d) <= 0 && btHullTop(s, x, z, d) <= -.5 && btOarTop(s, x, z, d) <= -.5;
 }
 
 /* ── r439: A SHIP AT ANCHOR NEEDS ROOM TO SWING ─────────────────────────────────────────────────────────────────────────────
@@ -951,6 +991,9 @@ function btSwingClear(s, x, z, d) {
       if (btElevLocal(cx - Math.sin(h) * u, cz + Math.cos(h) * u) + hh > 0) return false; }
     for (let k = 1; k < 24; k++) { const h = d + k * Math.PI / 12; if (btKeelTop(s, ax + Math.sin(h) * r, az - Math.cos(h) * r, h) > 0) return false; }
   }
+  if (!BT.lineOld) { const [ax, az, r] = btAnchorOf(s, x, z, d);   // r442: and the five stations of each line on every heading, before the metre read on any
+    for (let k = 1; k < 24; k++) { const h = d + k * Math.PI / 12, cx = ax + Math.sin(h) * r, cz = az - Math.cos(h) * r;
+      if (btHullTop(s, cx, cz, h, 4) > -.5 || btOarTop(s, cx, cz, h, 4) > -.5) return false; } }
   return btSwing(s, x, z, d) <= 0;
 }
 /* r439: two ships at anchor in one stream swing together, each round her own anchor, and the depth they must clear is how far their hulls

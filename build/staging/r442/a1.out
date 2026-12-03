@@ -1,0 +1,24 @@
+== v=action&bt=myeongnyang&day=4 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "Toward noon", "read": 13, "bad": 0}, {"day": "Toward noon", "read": 44, "bad": 0}, {"day": "Toward noon", "read": 44, "oared": 44, "bad": 0}]
+== v=action&bt=myeongnyang&day=3 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "Mid-morning", "read": 13, "bad": 0}, {"day": "Mid-morning", "read": 44, "bad": 0}, {"day": "Mid-morning", "read": 44, "oared": 44, "bad": 0}]
+   planted: lineOld placement
+== v=action&bt=myeongnyang&day=4 | () => { const X = SHIPS_BT, B = X.BT; B.lineOld = true; X.bt | 3 problems
+    A-FOOT a ship's oars, sides or drawn ends over land | Toward noon: 1 of 44; ship 20: blade -2 m fwd, port over ground 0.13 m above the water
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "Toward noon", "read": 13, "bad": 0}, {"day": "Toward noon", "read": 44, "bad": 0}, {"day": "Toward noon", "read": 44, "oared": 44, "bad": 1}]
+== v=action&bt=lepanto&day=7 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "7 October, early afternoon \u2014 the north", "read": 0, "bad": 0}, {"day": "7 October, early afternoon \u2014 the north", "read": 58, "bad": 0}, {"day": "7 October, early afternoon \u2014 the north", "read": 58, "oared": 58, "bad": 0}]
+== v=action&bt=armada&day=8 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "7 Aug", "read": 40, "bad": 0}, {"day": "7 Aug", "read": 40, "bad": 0}, {"day": "7 Aug", "read": 40, "oared": 1, "bad": 0}]
+== v=ship | clean | 0 problems
+   RANKS [null, null, null]
