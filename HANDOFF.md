@@ -35419,3 +35419,13 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 - `w-lev.png` (over Pevensey, 35° down): at `shoreHi` 4 m the Levels (2–3 m in the raster) were painted as shingle beach. `sussex.shoreHi` is now 1.6 m; `cap3/w-lev2.png` is the after.
 - `w-bh.png` (Beachy Head from 2.5 km at sea): the 160 m chalk face shows only as a pale smear above the water. The raster rises from −8 to 130 m in two 30 m cells, and at 2.5 km the Action's land disc (`radialDisc(6, 42000, 240, 288)`) puts about one ring across it, so the face is drawn as a steep slope and not as a wall. This is a mesh-density limit and holds for every patch; it is not fixed.
 - Sovereign Harbour (Eastbourne's 1990s marina) is water in the raster before any cut and is drawn as a basin behind the shore at Langney. The cut cannot fill it. The provenance says so.
+
+**FRAMES** (`r453/cap3`, scored against the baselines by r452's `score.py`). `action` 0.0002%, `action-lizard` 0.0000%, `action-portland` 0.0000%, `action-lepanto` 0.0124% (mean 0.005), `action-lepanto-south` 0.0023%, all under the gate. Lepanto now carries a `shores` list, and its own days still draw on `lepanto.png`. `action-corfu` is new and accepted. The other 59 frames were not captured. The change is data read only on the three days the new patches hold, plus three palettes reached only through those patches. Under a load of 8–10 frames took 2.5 minutes each.
+
+**NOT DONE, FOR r454:**
+1. Cliffs do not read as cliffs at 2–3 km (`r453/cap2/w-bh.png`). Beachy Head's 160 m chalk face is drawn as a pale slope. Read the land disc's ring spacing at the cliff's distance first (`radialDisc(6, 42000, 240, 288)` in battle.js), then decide between finer rings near the camera and a rock face drawn from the raster's slope. This holds on every patch, including Portland, the Needles and Gribbin Head.
+2. Sovereign Harbour and other modern dug water that is already in the raster: the cut only turns land into water. A fill would take OSM's harbour/marina polygons (`--dug`'s mask) and turn raster water inside them to land when the basin postdates the period. Gravelines' Port Ouest is the same class.
+3. Run `Research/day-reach.py` every round that moves a day's anchor. It reads battles.json alone and takes about 20 s.
+4. r452's items 2 (the Fleet lagoon) and 3 (r451's items 2 and 3) stand.
+
+**Build:** first paint 8.51 of 8.6 MB, 86,707 bytes under. Live stamp: see the line below.
