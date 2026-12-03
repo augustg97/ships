@@ -35354,3 +35354,38 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 3. r449's items 2–5 stand: 31 July's position in the record, the 30 July range (25–30 km in the record, 7 km drawn), Lepanto 4 October's fetch, and r448's item 2.
 
 **Build:** first paint 8.50 of 8.6 MB, 95,053 bytes under (97,381 at r449). Live stamp **1796330934**, read at 12:51 on 3 December at https://augustg97.github.io/ships/index.html. The live battles.json carries `data/terrain/cornwall.png`.
+
+## Round 452 — 2026-12-03 — On 1 August 1588 the Action now draws the coast of south Devon from Start Point to Sidmouth, and on 2 August the coast of Dorset round Portland: the Isle of Portland, Chesil Beach running north-west from it, Weymouth behind. Until this round both days were drawn on open sea. The Cornwall patch r450 shipped (30 and 31 July) drew ridges of land in the sea, up to 22.8 m high and 600 m to 1 km off the cliffs, and drew Plymouth Sound inside Rame Head as land a metre high. It is now cut by OpenStreetMap's coastline, as the new patches are: 4,174 ha of land in the sea went to water, and Looe Island stands. Every ship on all 42 battle days stands where she stood, to the bit. A new audit rule convicts a patch that does not record how its coast was cut.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r451's item 1 for 1 and 2 August. It opened at 13:27 with 25 GB free and a load of 22.
+
+**WHY THE CUT.** Terrain Tiles take land from SRTM and the sea from ETOPO1. Where they meet under a cliff the raster runs a ramp of positive height out to sea beyond the bake's floored nearshore band, so the bake drew thin islands parallel to the coast with a channel of water behind them: off Branscombe a ridge 18 m high 1 km out, off Talland 22.8 m, more off the Dodman, Polperro and Kimmeridge (`build/staging/r452/*-prev.png` before, `*-cprev.png` after). This is the class `osm-coast-cut.py` was written for at Gravelines in r410. r450 shipped Cornwall without it and said so in the provenance; the frame showed the ridges (`r452/lizard-ab.png`, top old, bottom new).
+
+**WHAT CHANGED.**
+- `web/data/terrain/torbay.png` (−3.80…−2.95, 50.18…50.72, 2008×2000) and `torbay-wide.png` (−4.00…−2.40, 49.85…50.85, 150 m), `portland.png` (−2.95…−2.05, 50.30…50.74, 2123×1630) and `portland-wide.png` (−3.20…−1.70, 50.00…50.95). Baked by `Research/bake-shore.py`; the fine patches cut by `Research/osm-coast-cut.py` with `--cliff`; the wide ones floored by `floor-sea-level.py` and not cut (as Cornwall's wide is not).
+- `web/data/terrain/cornwall.png` re-cut from r450's pre-floor bake (`build/staging/r450/cornwall.png`): 4,174 ha cut, 58 ha of water on OSM's land left as water.
+- OSM inputs (ODbL): `Research/osm-coast/{coast,cliff}-{torbay,portland,cornwall}.json.gz`, fetched by `build/staging/r452/fetch_osm.py` (bbox args; mail.ru 504'd, overpass-api.de and kumi answered). `recut.sh` now cuts the three patches too, and reproduces the shipped rasters byte for byte from their pre-cut bakes (checked).
+- `battles.json` armada `shores`: two new entries (torbay, veg `devon`; portland, veg `dorset`), each with probes on both sides of the water and a `coastCut` record `{by:"osm", cutHa, leftHa, r}`. Cornwall gets `coastCut` and three probes: Looe Island (land), the sea off Talland and Plymouth Sound (both water, both land before the cut). Cornwall's provenance and cite now say it is cut.
+- `SHORE_PALS.devon` (red Permian/Triassic cliffs and soil from Torbay to Sidmouth; Start Point's grey schist is drawn in the same red, stated in the comment) and `SHORE_PALS.dorset` (pale Portland limestone and chalk, Chesil shingle, `shoreHi` 6 m).
+- Audit: **A-SHORES a coast nobody cut** — a `shores` patch must carry `coastCut` with `by:"osm"` and `cutHa`, or a `reason` of its own. Copied to `web/audit-hulls.js`.
+
+**MEASURED.**
+- Placement (`r452/probe.py`, :8149 new against HEAD's battle.js and battles.json on :8150 from `r452/old/`): all 42 days of the four battles, every ship's `tx, tz` bit-identical. 1 Aug now reports `torbay.png`, 2 Aug `portland.png` (both `gravelines.png` before).
+- Audit (`r452/a2.out`): **33 hulls, 0 problems.** Probes: Start Point 61.2 m, Berry Head 34.1, Torquay 35.4, Dartmouth 137.3, Exmouth 24.9, Tor Bay −10.9, Start Bay −11.1, the two fleets' water −55.9 and −34, off Branscombe −8; Portland Bill 40.9, the Verne 92.4, Abbotsbury 40.4, Lulworth 33.8, St Alban's Head 48.5, Portland Roads −8, Weymouth Bay −16.3, the fleets' water −29.4 and −54.1, West Bay −21.7; Cornwall's eight unchanged to 0.1 m, Looe Island 31.5, Talland −8, Plymouth Sound −8.
+- Planted (`r452/p2.out`, Cornwall's `coastCut` deleted in the page): exactly 1 problem, "A-SHORES a coast nobody cut … cornwall.png".
+- ⚠ Two of four audit launches died mid-evaluate with "Target page … has been closed" and no crash event (`a1.err`, `p1.err`); the same command re-run passed. r450's audit died the same way. Cause not found; re-run before believing it is the code.
+
+**RULE 0** (`action-portland`, the new frame, full frame looked at). It reads as a rendered sea at dawn with a coast: the Isle of Portland stands as a dark wedge of land 4–5 km north of the fleets, Chesil Beach runs from it to the north-west as a thin bar, and the Dorset coast closes the horizon in hazed buff light under a 5° sun. Three facts a viewer can read off it:
+1. Portland is an island tied to the mainland by one long beach, and the fight is south of its Bill.
+2. The English fleet's four squadrons lie to the west and the Armada's crescent to the east, close together (the chip says 450 m).
+3. The sun is low in the east-north-east and the light is a dawn's; the card says five in the morning, with the wind north-east.
+`w-start` (1 Aug, `cap/w-start.png`): the Devon coast lies along the horizon 20 km to the north-west behind both fleets, hazed; legible as land, too far for headlands. `w-eddy` (31 July): the coast north of the fleets is one clean shoreline.
+
+**FRAMES.** `action-lizard` moved 0.162% (mean 0.026), confined to rows 342–498, the coast band: the ridges are gone and Plymouth Sound is water. Accepted. `action` 0.0002%. `action-portland` is new and accepted. The other 61 frames were not captured: the change is data read only on the four Armada days in the west (battle.js's two palettes are reached only through those patches) and one audit rule.
+
+**NOT DONE, FOR r453:**
+1. 3 and 4 August (the Isle of Wight, −1.6 and −1.1) and 5 August (Beachy Head, 0.32) are still on open sea, and Lepanto's 16 and 27 September. Same recipe: bake, fetch OSM coast and cliffs with `r452/fetch_osm.py`, cut, add a `shores` entry with probes and `coastCut`. One fine patch about −1.75…−0.95 could serve both Wight days if both anchors fall in it; the wide patch must hold both 42 km discs. The Solent and Portsmouth Harbour: check `--dug` (Portsmouth's docks are dug, the Solent is not).
+2. The Fleet lagoon behind Chesil Beach is drawn as land: the cut refuses to open water that reaches none of the raster's own (4,772 cells). It is in the provenance. A fix would let a cut join raster water through OSM's sea within a given distance.
+3. r451's items 2 and 3 stand (the fetch grids read only the battle's own patch; r449's items 2–5).
+
+**Build:** first paint 8.51 of 8.6 MB, 91,861 bytes under. Live stamp __STAMP__.

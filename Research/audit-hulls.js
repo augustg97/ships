@@ -15928,6 +15928,13 @@
         const days = (b.campaign || []).map((d, i) => [d, i]).filter(([d]) => SHIPS_BT.btShoreOf(b, d) === sh);
         if (!days.length) say(bid, 'A-SHORES a patch no day is drawn on', nm);
         if (!SHIPS_BT.SHORE_PALS[sh.veg]) say(bid, "A-SHORES a patch in another climate's clothes", `${nm}: veg "${sh.veg}" names no palette`);
+        /* r452: the bake draws land in the sea. Terrain Tiles take the land from SRTM and the sea from ETOPO1, and where the two meet
+           under a cliff the raster runs ridges of land up to 23 m high a kilometre out (off Talland, Branscombe and Kimmeridge), and
+           drew Plymouth Sound as land. r450 shipped Cornwall uncut. A patch must say how its coast was cut: by OpenStreetMap's
+           coastline (osm-coast-cut.py), with the hectares cut, or a stated reason it was not. */
+        { const cc = sh.coastCut;
+          if (!cc || !((cc.by === 'osm' && isFinite(cc.cutHa)) || (typeof cc.reason === 'string' && cc.reason.length > 20)))
+            say(bid, 'A-SHORES a coast nobody cut', `${nm}: coastCut must record the OpenStreetMap cut (by "osm", cutHa) or why there is none`); }
         /* the planted fault (window.__shoresPlant) inverts the first witness: exactly one conviction proves the witnesses are read */
         const pr = (sh.probes || []).map((p, k) => window.__shoresPlant && k === 0 ? Object.assign({}, p, { land: !p.land }) : p);
         if (!pr.some(p => p.land === true) || !pr.some(p => p.land === false)) say(bid, 'A-SHORES a patch without witnesses', `${nm}: probes must name land and water`);

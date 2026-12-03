@@ -308,6 +308,11 @@
    "note": "30 July 1588 off Fowey (r448; moved there from Lizard Point in r449, Howard's Relation), from 6 km astern of the Armada's starboard quarter and 14 degrees up: the crescent drawn at Camden's seven miles, 11.3 km from horn to horn, 22 ships standing 536-946 m apart, heading east along the Cornish coast, and the English fleet 7 km off to leeward. Watches the day's own form (d.forms, btFormOf) and the day's position (fetch, heading)."
   },
   {
+   "name": "action-portland",
+   "path": "/?frozen=1#v=action&bt=armada&day=3&cb=180&cd=6000&ch=12",
+   "note": "2 August 1588 off Portland Bill at five in the morning (r452), from 6 km south of the fleets and 12 degrees up: the Isle of Portland, Chesil Beach running north-west from it, and Weymouth behind, drawn on the day's own shore patch (shores, btShoreOf) in the Dorset palette. The English squadrons and the Armada's crescent stand 450 m apart south of the Bill. Watches the battle's other patches and the OpenStreetMap cut of their coast."
+  },
+  {
    "name": "action-gravelines",
    "path": "/?frozen=1#v=action&bt=armada&day=10&cb=15&cd=1500&ch=11",
    "note": "GRAVELINES from the water, day 9 at 110 m — the only close action of the Armada campaign, with the r84 DEM coast wearing the r85 data-keyed polder palette (pasture green, dune-sand waterline, Dunkirk dunes as fogged headlands E). Guards the shore-palette class: a coast wearing another climate's colours moves this frame."

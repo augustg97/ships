@@ -1395,6 +1395,20 @@ const SHORE_PALS = {
   cornish:  { vegLo: [0.226, 0.300, 0.172], vegHi: [0.310, 0.350, 0.205],
               rock: [0.430, 0.410, 0.370], shoreC: [0.560, 0.520, 0.440],
               rockS: [0.16, 0.44], bare: [1e5, 2e5, 0.0], shoreHi: 3.0 },
+  /* r452: south Devon from Start Point to Sidmouth, 1 August. The cliffs from Torbay north to Sidmouth are the red Permian and
+     Triassic sandstones and breccias, and the ploughland on them is red; Start Point and the coast to Dartmouth are grey-green
+     schist and slate, which this one palette also draws red-brown. Hedged pasture and ploughland to the cliff tops, the eastern
+     fringe of Dartmoor (to 460 m) grazed moor with no bare band, and a narrow red-brown beach and shingle waterline. */
+  devon:    { vegLo: [0.236, 0.300, 0.170], vegHi: [0.330, 0.345, 0.205],
+              rock: [0.560, 0.360, 0.290], shoreC: [0.600, 0.450, 0.360],
+              rockS: [0.16, 0.44], bare: [1e5, 2e5, 0.0], shoreHi: 3.0 },
+  /* r452: Dorset round Portland, 2 August. The Isle of Portland and the cliffs east to St Alban's Head are pale Portland and
+     Purbeck limestone, with chalk at White Nothe and Lulworth; downland pasture on the hills, no bare band (the ground tops
+     about 270 m). The waterline is Chesil Beach's pale brown shingle, which stands up to about 13 m at Portland, so the shore
+     colour reaches higher than on the Cornish coves. */
+  dorset:   { vegLo: [0.250, 0.318, 0.180], vegHi: [0.345, 0.372, 0.218],
+              rock: [0.720, 0.700, 0.640], shoreC: [0.640, 0.600, 0.505],
+              rockS: [0.16, 0.44], bare: [1e5, 2e5, 0.0], shoreHi: 6.0 },
 };
 
 /* r396: GROUND BELOW SEA LEVEL IS NOT SEA UNLESS THE SEA REACHES IT. The elevation says nothing of water: the polders behind

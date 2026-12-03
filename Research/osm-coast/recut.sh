@@ -13,3 +13,8 @@ python3 "$T" "$IN/gravelines.png"  "$OUT/gravelines.png"  "$D/coast-gravelines.j
 python3 "$T" "$IN/salamis.png"     "$OUT/salamis.png"     "$D/coast-salamis.json.gz"     --lon0 23.4   --lat0 37.84 --lon1 23.8   --lat1 38.08 --cliff "$D/cliff-salamis.json.gz"
 python3 "$T" "$IN/lepanto.png"     "$OUT/lepanto.png"     "$D/coast-lepanto.json.gz"     --lon0 20.95  --lat0 38.05 --lon1 21.65  --lat1 38.48 --cliff "$D/cliff-lepanto.json.gz"
 python3 "$T" "$IN/myeongnyang.png" "$OUT/myeongnyang.png" "$D/coast-myeongnyang.json.gz" --lon0 126.1  --lat0 34.38 --lon1 126.6  --lat1 34.72 --cliff "$D/cliff-myeongnyang.json.gz"
+# r452: the Armada's patches off the English coast (battles.json shores). Pre-cut rasters: cornwall.png from r450's bake
+# (build/staging/r450/cornwall.png), torbay.png and portland.png from r452's (build/staging/r452/).
+python3 "$T" "$IN/cornwall.png"    "$OUT/cornwall.png"    "$D/coast-cornwall.json.gz"    --lon0 -4.95  --lat0 50.08 --lon1 -4.1   --lat1 50.42 --cliff "$D/cliff-cornwall.json.gz"
+python3 "$T" "$IN/torbay.png"      "$OUT/torbay.png"      "$D/coast-torbay.json.gz"      --lon0 -3.80  --lat0 50.18 --lon1 -2.95  --lat1 50.72 --cliff "$D/cliff-torbay.json.gz"
+python3 "$T" "$IN/portland.png"    "$OUT/portland.png"    "$D/coast-portland.json.gz"    --lon0 -2.95  --lat0 50.30 --lon1 -2.05  --lat1 50.74 --cliff "$D/cliff-portland.json.gz"
