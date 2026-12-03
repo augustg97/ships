@@ -34869,7 +34869,7 @@ A viewer cannot read the depth of the water off it, because the app holds no dep
 - **action-myeongnyang** 0.219%: over the gate. The left end of the Korean line comes off the point. Accepted.
 - Under the gate, each the number r437 and r438 measured: action 0.000%, action-night 0.001%, action-fireships 0.001%, action-neck 0.004%, action-ebb 0.006%. action-neck is day 3 too, but its camera does not reach the line's south-west end.
 - Build: first paint 8.60 of 8.6 MB, 658 bytes under.
-- Live stamp __STAMP__.
+- Live stamp **1796293087**, read at 02:20 on 3 December at https://augustg97.github.io/ships/index.html.
 
 **FOR r440:**
 1. Two ships at anchor that both keep their formation stations are not tested against each other's swing. At Calais 19 pairs on 6 August and 21 on 7 August would swing into each other by 1.6–19.8 m, and 3 hulls on 6 August lie over a neighbour's cable. Against it: the record has the Armada in close order and riding to two anchors on 7 August, and the one fouling it records happened as the fleet cut its cables. For it: no account records ships fouling at anchor before the fireships, through a turn of the tide at 20:46 on 6 August. Decide from the record whether to model two anchors (a ship moored on two anchors swings in a much smaller circle) before spreading the formation.
