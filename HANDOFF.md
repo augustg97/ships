@@ -34880,3 +34880,64 @@ A viewer cannot read the depth of the water off it, because the app holds no dep
 6. r435's item 5: the btFleetFits comment's "3.8 m water" patch at Myeongnyang.
 7. r436's item 6: Myeongnyang 25 October ships 18–20 and Gravelines 8 August ship 39 stand off stations that lie on the point and on the banks.
 8. First paint is 658 bytes under its 8.6 MB budget after this round. The next addition to the code or the first-paint data has to make room first.
+
+## Round 440 — 2026-12-03 — The Armada at anchor off Calais now stands far enough apart for its ships to swing when the tide turns, and on 7 August each Spanish ship rides moored on two anchors. Until this round the crescent was drawn at the spacing of a fleet under way: neighbours 25–35 m apart, with ships 19–47 m long. Any two ships abeam that close collide a quarter of the way through the swing, so on 6 August 15 Armada pairs and 4 English pairs would have run into each other at the turn of the tide, and on 7 August 17 and 4. Each anchored fleet now opens its stations from its middle by the least factor at which no two of its ships foul: the Armada by 2.53 on 6 August and 2.16 on 7 August, the English by 2.8–3.1. Neighbours in the Armada's crescent now stand 53–72 m apart on 7 August. The 7 August card now says that each Spanish ship put out a second anchor through the day, and that the fleet left nearly 300 anchors on the bottom when it cut its cables.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r439's item 1 (two anchors), and its item 8 (first paint) because the change needed it. It opened at 02:30 with 7.1 GB free and a load of 2.4.
+
+**WHAT ITEM 1 ASKED, AND WHAT WAS FOUND.** Item 1 asked whether to model the Armada riding to two anchors before spreading the formation.
+- The record: "On Sunday, the 7th, the wind freshened, the current also running strongly, and each of our ships put out two anchors" (Calendar of State Papers, Spain, vol. 4, `r405/dl/csp4.txt` line 30389). When the fireships came, the Duke "gave orders for the cables to be cut, and the whole of our ships spread their sails, leaving nearly 300 anchors behind them" (line 30395 and 30412). Nearly 300 is about two for each of some 130 ships, so the two counts agree. On 6 August the same narrative has the Duke decide "to drop anchor in the haven of Calais"; the second anchors go out on the 7th.
+- How the second anchor was laid is not recorded. Falconer (1769, MOORING, `r172/falconer.txt` line 11424): "wherever a tide ebbs and flows, it is usual to carry one anchor out towards the flood, and another towards the ebb, particularly where there is little room to range about." The model lays it so. A ship moored that way keeps her hawse between her anchors and swings round it, her own length in radius.
+- **The anchors were not the cause.** With the moor, 16 Armada pairs still foul on 7 August against 17 on one anchor (`pairs.py`, `pairs.json`). Two ships of one length on one scope keep the distance between their centres through the swing, but their hulls turn with it: two abeam at 25 m with ships 36–47 m long lie end to end a quarter of the way round, and overlap by up to 20.6 m. That holds on one anchor or two. The fault was the spacing. r439's comment on btSwingFoul said hulls of one length "keep their distance through the swing"; it now says what actually happens.
+- The record has the Armada "in close order" at the fireships and records no fouling at anchor through two turns of the tide (20:46 on 6 August, about 21:30 on 7 August). The one fouling it records (San Lorenzo's rudder on the Patrona's anchor) came as the fleet cut its cables. So the model takes the least spacing that clears the swing: close order, with room to swing.
+
+**THE STRUCTURE** (`web/js/battle.js`).
+- `btMoored(s)` and `BT.moor` from the day's `moor` (the sides moored on two anchors). `btAnchorOf` returns her hawse as the anchor, at radius half her length, for a moored ship, and the run of each cable as a fifth number. `btOverCable` reads a moored ship's two cables, one up the stream and one down it from her hawse. `BT.moorOld` swings her round one anchor.
+- `btSwingRoom(fit)`: for each side at anchor whose front is not fitted to the shore's water (btFleetFits) and is not strung along a fairway, the least factor between 1 and 4 at which no two of its ships, at their drawn stations scaled from the fleet's origin, foul in the swing (btSwingFoul, each on the heading she would ride to there). Found to 0.05 by halving after steps of 0.5. `BT.room` holds it, and btPlace scales `sx` and `sz` by it before the fits, the shore and the separation. `BT.roomOld` keeps the drawn spacing.
+- `battles.json`: Armada 7 August `moor: [0]`; `anchoring.moorProvenance` (the record, Falconer, and what the model simplifies: the hawse is held at the point between the anchors, where the slack cable lets it range a few metres); `anchoring.contested` rewritten for the Armada (if both anchors were laid ahead, she swung at the length of her cables and the moor understates her swing) and for Myeongnyang (the ratio and the number of anchors are both unrecorded for 1597). The 7 August card text, as above.
+
+**MEASURED** (`all.py`, old and new placement on the same page over all 42 days of the four battles; `all2.json`).
+
+| day | room factor (Armada / English) | Armada pairs foul in the swing, before → after | English pairs | nearest Armada neighbour, before → after |
+|---|---|---|---|---|
+| 6 Aug | 2.53 / 3.13 | 15 → 0 (and 3 hulls over a cable → 0) | 4 → 0 | 28.5 → 62.7 m (median 33 → 84) |
+| 7 Aug | 2.16 / 3.06 | 17 → 0 | 4 → 0 | 24.8 → 53.4 m (median 33 → 72) |
+| 8 Aug 00:30 | — / 2.78 | not at anchor | 4 → 0 | unchanged |
+
+- No ship's swing takes the ground on any of these days, before or after. Myeongnyang toward noon (day 4) opens its line by 1.03: at the drawn stations one pair fouled, and the 13 ships move up to 21 m. No frame shows day 4. Myeongnyang days 2 and 3, Lepanto and Salamis do not move a ship.
+- Sum off station on 7 August: 0 → 219 m. Spread 2.16 times, some of the crescent's stations fall in water the shore then moves them out of.
+- Speed (btGoDay on Metal): 6 August 25 ms, 7 August 98 ms, 8 August 12 ms, Myeongnyang day 4 257 ms (r439's swing cost, item 3 below). A first version stepped the factor by 0.05 from 1 and took 950 ms on 7 August.
+
+**AUDIT** (headed Metal; `aud.sh`, `a1.out`).
+- **A-SWING** now lays a moored side's anchor at her hawse with cables both ways along the stream, and tests every pair of anchored ships of one side, kept stations included. Until this round it tested only pairs where the ground had moved one of them.
+- Clean: Calais 6, 7 and 8 August pass, with only the two problems every Action-view run reports. The Shipwright run reports 0 problems. Myeongnyang toward noon reports r439's two open problems unchanged (A-SEPSTEP ship 2, 8 m; A-FOOT ship 20, port blades over ground 0.13 m up).
+- Planted (`BT.roomOld = true`, the day re-placed): 7 August 20 of 40 convicted (ships 4 and 5 13.2 m into each other in the swing, 6 and 7 12.4 m), 6 August 22 of 40 (ships 4 and 5 14.1 m).
+
+**FIRST PAINT (item 8).** The change put first paint 580 bytes over. Each battle's shore probes (the named land and water points) have no reader but the audit; `build_site.py` now moves each `shore.probes` list whole into provenance.json, where r409 moved only their names. 1,447 bytes off first paint; the split still round-trips to the source. After the card text, 749 bytes under.
+
+**WITNESSED** (headed Metal, `shot.py`, old and new placement on the same page; `wit/*-ba.jpg`, before on top).
+- `c8lo-ba.jpg`, 7 August from the action-night camera: before, the crescent's hulls touch along its whole length; after, every ship has open water round her, and the right horn reaches toward the fireships.
+- `c8hi-ba.jpg`, from 3.2 km: the crescent twice as wide; the English, at the top right before, are out of the frame after.
+- `c9hi-ba.jpg`, 00:30 on 8 August: no visible change; the scattered Armada does not anchor, and the English are out of shot.
+
+**RULE 0** (`after/action-night.png`, the full frame). It reads as a rendered sea at night off a dark coast, not a chart. Three facts a viewer can read off it:
+1. About twenty ships lie at anchor in a crescent, each with water round her, the nearest showing three masts.
+2. Eight fireships burn at the right, with dark smoke blowing off to the left and the firelight in long roads across the water toward the camera.
+3. The Calais shore is a low dark line across the whole frame behind the fleet, with a pale sky over it.
+
+**RATCHET RECEIPT (r440).** Captured with `cap.py` (300 s ready-wait, the tool's SwiftShader capture) and scored with the tool's `compare` (`score.py`). The full ratchet was not run: only the Action's placement on anchored days reads the change (the 42-day A/B moves ships on Armada days 7–9 and Myeongnyang day 4 only), and docs/ is not what the frames read.
+- **action-night** 6.43%: over the gate. The crescent opens (1.10% with the old card, `after1/action-night.png`), and the 7 August card runs two lines longer. Accepted.
+- Under the gate: action-fireships 0.028% (the English open out of shot), action 0.000%.
+- Build: first paint 8.60 of 8.6 MB, 749 bytes under.
+- Live stamp **1796295820**.
+
+**FOR r441:**
+1. A-SEPSTEP, Myeongnyang toward noon: ship 2 moved 8 m off a taken berth where the audit finds a clear one 2 m from it (r439's item 2).
+2. Speed: Myeongnyang mid-morning btGoDay ~290 ms, from r439's swing test (r439's item 3).
+3. The English fleet at Calais opens 2.8–3.1 times. Two of its drawn stations stand 18.8 m apart, which no ship of 28–42 m could hold at anchor; look at the English formation's own spacing (`rows`/`form` in battles.json) before taking the factor as the answer.
+4. 7 August: the crescent's right horn now stands nearer the fireships' line. Check the fire line's placement (btFire) against the record's account of where the fireships were launched and the set of the flood.
+5. r435's item 1: the patches have no bathymetry; the scope, and so every swing, is read off the raster's 8 m floor at Myeongnyang and 8–20 m at Calais.
+6. r435's item 3: Salamis, the evening and the days after, `eb` toward Phalerum.
+7. r435's item 5: the btFleetFits comment's "3.8 m water" patch at Myeongnyang.
+8. r436's item 6: Myeongnyang 25 October ships 18–20 and Gravelines 8 August ship 39 stand off stations that lie on the point and on the banks.
+9. First paint is 749 bytes under after this round.

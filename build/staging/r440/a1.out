@@ -1,0 +1,32 @@
+== v=action&bt=armada&day=7 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "6 Aug", "read": 40, "bad": 0}, {"day": "6 Aug", "read": 40, "bad": 0}, {"day": "6 Aug", "read": 40, "oared": 1, "bad": 0}]
+== v=action&bt=armada&day=8 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "7 Aug", "read": 40, "bad": 0}, {"day": "7 Aug", "read": 40, "bad": 0}, {"day": "7 Aug", "read": 40, "oared": 1, "bad": 0}]
+== v=action&bt=armada&day=9 | clean | 2 problems
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "8 Aug", "read": 18, "bad": 0}, {"day": "8 Aug", "read": 40, "bad": 0}, {"day": "8 Aug", "read": 40, "oared": 1, "bad": 0}]
+== v=action&bt=myeongnyang&day=4 | clean | 4 problems
+    A-SEPSTEP a ship taken farther from a taken berth than the other hulls need | Toward noon: 1 of 2; ship 2 moved 8.0 m off a taken berth where a clear one lies 2 m from it
+    A-FOOT a ship's oars or drawn ends over land | Toward noon: 1 of 44; ship 20: blade -2 m fwd, port over ground 0.13 m above the water
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "Toward noon", "read": 13, "bad": 0}, {"day": "Toward noon", "read": 44, "bad": 0}, {"day": "Toward noon", "read": 44, "oared": 44, "bad": 1}]
+   planted: roomOld placement
+== v=action&bt=armada&day=8 | () => { SHIPS_BT.BT.roomOld = true; SHIPS_BT.btGoDay(SHIPS_B | 3 problems
+    A-SWING a ship at anchor without room to swing | 7 Aug: 20 of 40; ships 0 and 1: hulls 1.9 m into each other in the swing; ships 4 and 5: hulls 13.2 m into each other in the swing; ships 5 and 6: hulls 8.3 m into each other in the swing; ships 6 and 7: hulls 12.4 m into each other in the swing
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "7 Aug", "read": 40, "bad": 20}, {"day": "7 Aug", "read": 40, "bad": 0}, {"day": "7 Aug", "read": 40, "oared": 1, "bad": 0}]
+   planted: roomOld placement
+== v=action&bt=armada&day=7 | () => { SHIPS_BT.BT.roomOld = true; SHIPS_BT.btGoDay(SHIPS_B | 3 problems
+    A-SWING a ship at anchor without room to swing | 6 Aug: 22 of 40; ships 4 and 5: hulls 14.1 m into each other in the swing; ships 5 and 6: hulls 8.0 m into each other in the swing; ships 6 and 7: hulls 12.9 m into each other in the swing; ships 7 and 8: hulls 9.5 m into each other in the swing
+    a ship lit by no scene | SHIPS_HULL.setLight is missing
+    water that takes no shadow | the sea of the Shipwright
+   RANKS [{"day": "6 Aug", "read": 40, "bad": 22}, {"day": "6 Aug", "read": 40, "bad": 0}, {"day": "6 Aug", "read": 40, "oared": 1, "bad": 0}]
+== v=ship | clean | 0 problems
+   RANKS [null, null, null]

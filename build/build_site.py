@@ -273,8 +273,9 @@ def _prov_walk(o, path, out):
                     fail(f"provenance path through an ambiguous key {k!r} at {path}")
             if k == "contested" and isinstance(x, str):      # r390: the audit is its only reader too
                 out.append((f"{path}.{k}" if path else k, x))
-            elif k == "n" and isinstance(x, str) and ".probes[" in path:   # r409: a shore probe's name; the audit is its only reader
+            elif k == "probes" and isinstance(x, list) and path.endswith("shore"):   # r440: a shore's probes whole; the audit is their only reader
                 out.append((f"{path}.{k}", x))
+                continue
             elif "rovenance" in k:
                 if not isinstance(x, str):
                     fail(f"{path}.{k} names a provenance but holds a {type(x).__name__}")
@@ -344,7 +345,7 @@ def split_one(vp, key, into):
         for path, s in found:
             prov[v["id"]][path] = s
             n += 1
-            nbytes += len(s.encode("utf-8"))
+            nbytes += len(s.encode("utf-8") if isinstance(s, str) else json.dumps(s, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
         for path, _ in found:
             toks = re.findall(r"[^.\[\]]+", path)
             o = v

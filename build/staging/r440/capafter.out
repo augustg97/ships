@@ -1,0 +1,6 @@
+1 frames to capture
+    · action-night                 http://localhost:8149/?frozen=1#v=action&bt=armada&day=8&cb=15&cd=1500&ch=11
+
+    browser console errors seen during capture (these do not fail the run, but read them):
+      ! Failed to load resource: the server responded with a status of 404 (File not found)
+captured 1

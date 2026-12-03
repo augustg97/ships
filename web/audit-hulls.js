@@ -15583,29 +15583,34 @@
                  keels 1.2-9.3 m into the point. The audit lays her anchor itself: the battle's scope (anchoring.scope) times the water at
                  her stem, its run along the bottom, ahead of her stem. At every 15 degrees round it her keel (s.sole) must clear the ground
                  by the same 0.1 m as A-KEEL. A berth the ground moved her to, and any ship beside one, must also swing clear of the
-                 other anchored ships' hulls (btFoul's overlap at every heading of the swing) and lie off their cables. */
+                 other anchored ships' hulls (btFoul's overlap at every heading of the swing) and lie off their cables.
+                 r440: a side the day lists as moored on two anchors (day.moor) swings round her hawse, at her stem, with a cable run
+                 ahead of it and one astern along the stream, each the scope's run. And every pair of anchored ships of one side is
+                 tested, kept stations included: at Calais the drawn formation put neighbours 19-35 m apart, and 15-17 Armada pairs and
+                 4 English pairs would have fouled at the turn of the tide. */
               if (B.spec && B.spec.id === b.id && B.ships && B.ships.length && B.shoreGrid && SHIPS_BT.btAnchored) {
-                const X = SHIPS_BT, bad = [], K = (b.anchoring && b.anchoring.scope) || 5, A = [];
+                const X = SHIPS_BT, bad = [], K = (b.anchoring && b.anchoring.scope) || 5, A = [], moor = b.campaign[B.day].moor || [];
                 B.ships.forEach((s, i) => {
                   if (!X.btAnchored(s)) return;
                   if (!s.sole || !s.sole.length) { bad.push(`ship ${i}: no built bottom`); return; }
                   const d = s.lh, fx = -Math.sin(d), fz = Math.cos(d), dep = Math.max(.5, -X.btElevLocal(s.tx + fx * s.loa / 2, s.tz + fz * s.loa / 2));
-                  const r = Math.sqrt(Math.max(0, K * K * dep * dep - dep * dep)) + s.loa / 2, ax = s.tx + fx * r, az = s.tz + fz * r;
-                  A.push({ s, i, ax, az, r });
+                  const run = Math.sqrt(Math.max(0, K * K * dep * dep - dep * dep)), m = moor.indexOf(s.side) >= 0 ? run : 0;
+                  const r = (m ? 0 : run) + s.loa / 2, ax = s.tx + fx * r, az = s.tz + fz * r;
+                  A.push({ s, i, ax, az, r, m });
                   let top = -1e9, at = 0;
                   for (let k = 0; k < 24; k++) { const t = d + k * Math.PI / 12, cx = ax + Math.sin(t) * r, cz = az - Math.cos(t) * r, a = -Math.sin(t), c = Math.cos(t);
                     for (const [u, h] of s.sole) { const e = X.btElevLocal(cx + a * u, cz + c * u) + h; if (e > top) { top = e; at = k * 15; } } }
-                  if (top > 0.1) bad.push(`ship ${i}: keel ${top.toFixed(2)} m into the ground swung ${at} degrees round her anchor (${r.toFixed(0)} m off)`);
+                  if (top > 0.1) bad.push(`ship ${i}: keel ${top.toFixed(2)} m into the ground swung ${at} degrees round her ${m ? 'hawse' : 'anchor'} (${r.toFixed(0)} m off)`);
                 });
                 for (let p = 0; p < A.length; p++) for (let q = p + 1; q < A.length; q++) { const a = A[p], c = A[q];
-                  if (!a.s.shore && !c.s.shore) continue;
-                  if (Math.hypot(a.ax - c.ax, a.az - c.az) > a.r + c.r + (a.s.loa + c.s.loa) / 2) continue;
+                  if (a.s.side !== c.s.side) continue;
+                  if (Math.hypot(a.ax - c.ax, a.az - c.az) > a.r + c.r + a.m + c.m + (a.s.loa + c.s.loa) / 2) continue;
                   let w = 0;
                   for (let k = 0; k < 24; k++) { const t = a.s.lh + k * Math.PI / 12;
                     w = Math.max(w, X.btFoul({ tx: a.ax + Math.sin(t) * a.r, tz: a.az - Math.cos(t) * a.r, loa: a.s.loa, beam: a.s.beam, room: a.s.room }, t,
                                              { tx: c.ax + Math.sin(t) * c.r, tz: c.az - Math.cos(t) * c.r, loa: c.s.loa, beam: c.s.beam, room: c.s.room }, t)); }
                   if (w > 0.05) bad.push(`ships ${a.i} and ${c.i}: hulls ${w.toFixed(1)} m into each other in the swing`);
-                  for (const [x, y] of [[a, c], [c, a]]) { const ov = X.btOverCable(x.s, x.s.lh, [x.ax, x.az], y.s, y.s.lh);
+                  for (const [x, y] of [[a, c], [c, a]]) { const ov = X.btOverCable(x.s, x.s.lh, [x.ax, x.az, x.r, 0, x.m], y.s, y.s.lh);
                     if (ov > 0.05) bad.push(`ship ${y.i}: ${ov.toFixed(1)} m over ship ${x.i}'s cable`); }
                 }
                 const day = b.campaign[B.day];
