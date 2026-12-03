@@ -35270,4 +35270,4 @@ From 13–14 km up (`wit/lz-a.png`, `wit/lz-b.png`) the whole crescent is in the
 4. r440's items 4–6 stand: the fire line on 7 August, the patches' bathymetry, Salamis `eb`.
 5. r447's item 4 stands: the WPI's largest-vessel fields at 30 ports.
 
-Live stamp **__STAMP__**.
+Live stamp **1796322292**, read at 11:16 on 3 December at https://augustg97.github.io/ships/index.html; battles.json served live with the Armada's 30 July `forms` (front 11265).
