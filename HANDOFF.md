@@ -34594,7 +34594,7 @@ A viewer cannot read off it that the end ship lies on the edge of a shoal, becau
 - action-gravelines (Armada day 10) 0.044%, action-neck (day 3) 0.039%, action-myeongnyang (day 3) 0.024%, action-lepanto (day 7) 0.015%. All under the gate; each was looked at, and in each the same hulls stand a few pixels off. Not accepted.
 - No frame of a day the measurement shows unchanged was captured.
 - Build: first paint 8.59 of 8.6 MB, 5,454 bytes under.
-- Live stamp **__STAMP__**.
+- Live stamp **1796271596**, read at 20:27 at https://augustg97.github.io/ships/index.html (Pages deploy 47035115203). The live battle.js exports btAfloat and btLies and carries the 2 m rings; the live audit carries A-SHORESTEP.
 
 **FOR r435:**
 1. The shoal flat off Usuyeong is not drawn. btShoreElev reads −0.08 m over at least 64 m south-east of the Korean line's south-west end on 25 October, and the render draws it as the same blue as 8 m water. Measure how much of each battle's raster lies between −0.5 m and 0 m, and read how BTSHORE.chunk.glsl colours water by depth. A ship standing off a shoal the viewer cannot see fails Rule 0's legibility test.
