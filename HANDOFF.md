@@ -35525,4 +35525,4 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 5. Two small pale wedges remain on Lepanto's far shore (`wit/lep-crop2.png`), where the ground rises enough to pass the relief gate.
 6. r454's items 2–4 stand.
 
-**Build:** first paint 8.52 of 8.6 MB, 81,028 bytes under. data-version 1796348489. Live stamp **__STAMP__**.
+**Build:** first paint 8.52 of 8.6 MB, 81,028 bytes under. Live stamp **1796348489**, read at 17:43 on 3 December at https://augustg97.github.io/ships/index.html; the live shaders.js carries `vDir`.
