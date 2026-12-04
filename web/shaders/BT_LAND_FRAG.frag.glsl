@@ -13,6 +13,8 @@ precision highp float;
 varying vec3 vP;
 varying vec2 vLL;
 varying float vE;
+varying vec3 vN;          /* r455: the drawn surface's normal (BT_LAND_VERT) */
+varying vec2 vDir;        /* r455: how far the ground rises across 180 m, metres, as a vector */
 
 uniform sampler2D uShore;
 uniform vec4  uB;
@@ -78,11 +80,35 @@ void main(){
   float hN = max(shoreElevF(vLL + dN), 0.0), hS = max(shoreElevF(vLL - dN), 0.0);
   /* +X is WEST: d(height)/dX runs against longitude, so the east sample carries the +x sign */
   vec3 nrm = normalize(vec3((hE - hW) / (2.0 * stepM), 1.0, -(hN - hS) / (2.0 * stepM)));
+  /* r455: A FACE IS WHAT THE MESH DRAWS. Where the drawn surface stands steeper than 55 degrees it is a cliff's face, and
+     the pixel's plan point says nothing about it: that point can be the flat top or the beach a cell away. On a face the
+     normal, the slope and the height that pick the material are the drawn surface's (vN, vE). Gentler ground is as it was.
+     Two things find a face. The drawn slope at the vertices (vN) finds one that a vertex stands on. A triangle can also run
+     from a flat beach vertex to a flat top vertex, with an upright normal at both ends, and every pixel inside it is face:
+     there the drawn height and the raster's height at the pixel's plan point differ by metres. The raster's own slope at
+     the plan point is the third: at the brink and the foot the drawn surface leans less than the ground it stands over
+     (r455 wit/bhn-dbg.png), and lit by the raster's normal there the face wore bright wedges. The height test holds only
+     where the disc's rings are finer than the raster's 30 m (within about 2.4 km of the camera). Farther out a chord
+     spans several cells and differs from the raster on any rolling ground. All three count only where the ground rises 20
+     to 40 m or more across 180 m: a cliff does, and a low shore drawn by a chord does not. Without that the far coast of
+     action-lepanto wore pale wedges (r455 wit/lep-crop.png). A face is lit as facing
+     toward the sea side of the coast's direction read across three cells, and as standing at 76 degrees whatever the
+     triangle's own lean: a triangle across one cell leans anywhere from 60 to 85 degrees by where its vertices fall, and
+     lit at that lean the face swung light and dark in V shapes that are the mesh, not the cliff. */
+  float ringM = max(15.0, 0.0125 * length(vP.xz - uCam.xz));
+  float wF = max(max(smoothstep(0.42, 0.62, 1.0 - normalize(vN).y), smoothstep(0.42, 0.62, 1.0 - nrm.y)),
+                 smoothstep(2.0, 6.0, abs(vE - max(eF, 0.0))) * (1.0 - smoothstep(30.0, 60.0, ringM)))
+           * smoothstep(20.0, 40.0, length(vDir));
+  vec2 hd = length(vDir) > 1e-3 ? normalize(vDir) : vec2(0.0);
+  const float tanF = 4.0;
+  vec3 nF = length(hd) > 0.5 ? normalize(vec3(-hd.x * tanF, 1.0, -hd.y * tanF)) : normalize(vN);
+  nrm = normalize(mix(nrm, nF, wF));
 
   /* the named palette: vegetation on the gentle ground, the rock material where the slope
      passes its own threshold, a waterline band where the ground meets the sea */
   /* r408: the ground's own height, not the chord's: max(vE, eF) laid the sand band out by cells too */
   float e0 = face > 0.0 ? face : max(eF <= 0.0 ? vE : eF, 0.0);   /* a ray that met neither in a cell keeps the chord's */
+  e0 = mix(e0, max(vE, 0.0), wF);                  /* r455: on a face, the height the pixel is drawn at */
   float slope = 1.0 - nrm.y;                       /* 0 flat .. ~1 cliff */
   float foot = dist * dist * 4.0e-4 / max(uCam.y - vP.y, 1.0);   /* r401: the ground one pixel covers along the line of sight */
   float g1 = mix(vnoiseB(vP.xz * 0.011), 0.5, smoothstep(45.0, 150.0, foot));   /* vegetation patchiness, ~90 m */
@@ -101,6 +127,21 @@ void main(){
   /* r413: the ground the tide uncovers is sand or mud however far the water has fallen below it. By height above the water the
      band went to grass more than 4 m up, and at low water the Platier d'Oye's flats read as fields (r413 wit/grav-base-vs-final.png). */
   col = mix(col, uShoreC, btTidalAt(uShore, uB, vLL * 57.29577951));
+  /* r455: a face's grain runs along it and up it. Sampled in plan, every height of a wall read one value and the grain fell
+     down the face in stripes. A chalk or limestone face is bedded: its layers run level along the cliff a few metres
+     apart (the Seven Sisters' flint bands, Portland's beds), so on a face the grain is drawn on the face's own (along, up)
+     plane, and the beds as a level band stretched along it. Each fades as it shrinks under a pixel or two. */
+  /* The along coordinate is the world's own X or Z, whichever the face runs nearer, blended where it runs between (a
+     triplanar read). A projection onto the coast's local direction swung by hundreds of metres wherever that direction
+     turned, since the world's origin is kilometres away, and drew the grain in chevrons. */
+  float fF = dist * 7.0e-4;                        /* metres a pixel spans on a face seen square */
+  vec2 tw = pow(abs(hd) + 1e-3, vec2(4.0)); tw /= tw.x + tw.y;    /* facing X: the face runs along Z */
+  float g2f = mix(tw.x * vnoiseB(vec2(vP.z * 0.09, vE * 0.09)) + tw.y * vnoiseB(vec2(vP.x * 0.09, vE * 0.09) + 17.0),
+                  0.5, smoothstep(5.0, 18.0, fF));
+  float bed = mix(tw.x * vnoiseB(vec2(vP.z * 0.004, vE * 0.45)) + tw.y * vnoiseB(vec2(vP.x * 0.004, vE * 0.45) + 17.0),
+                  0.5, smoothstep(0.6, 1.5, fF));
+  g2 = mix(g2, mix(0.5, g2f, 0.5), wF);            /* a chalk or limestone face is more even than ground cover */
+  col *= mix(1.0, 0.93 + 0.14 * bed, wF * smoothstep(uRockS.x, uRockS.y, slope));
   col *= 0.88 + 0.24 * g2;
 
   /* underwater ground: wet dark rock, so the seabed seen through a wave trough is not beige */

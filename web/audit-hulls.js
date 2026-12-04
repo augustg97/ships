@@ -15966,6 +15966,17 @@
           const need = 0.6 * p.face * (window.__cliffPlant ? 2 : 1);
           if (hi - lo < need) say(bid, 'A-SHORES a sea cliff drawn as a slope', `${nm}: "${p.n}" has ${(hi - lo).toFixed(0)} m of relief within 60 m; its recorded ${p.face} m face needs ${need.toFixed(0)}`);
         }
+        /* r455 A-SHORES A FACE PAINTED BY ITS PLAN POINT. The mesh stands a sea cliff across one 30 m cell, so a pixel on the face has
+           a plan point on the flat top or on the beach a cell away. Coloured and lit there, Beachy Head's face wore grass in wedges,
+           the beach's shingle in a saw-tooth up its foot, and stripes of light that were the raster's staircase. The land shader must
+           carry the drawn surface's normal and the coast's direction from its vertex stage (vN, vDir) and, where the surface is a
+           face, read the material's height from the drawn height (vE) and the grain on the face's own plane. Once per run. */
+        if (sh.cliffFace && sh.cliffFace.by === 'osm' && window.__faceRuleFor !== say) {
+          window.__faceRuleFor = say;
+          const fv = SHADERS['BT_LAND_VERT.vert'] || '', ff = SHADERS['BT_LAND_FRAG.frag'] || '';
+          if (!/vN\s*=/.test(fv) || !/vDir\s*=/.test(fv) || !/varying vec3 vN/.test(ff) || !/float wF\s*=/.test(ff) || !/e0 = mix\(e0, max\(vE, 0\.0\), wF\)/.test(ff) || !/vnoiseB\(vec2\(vP\.z \* 0\.09, vE/.test(ff) || window.__facePlant)
+            say(bid, 'A-SHORES a face painted by its plan point', `${nm}: BT_LAND_FRAG must light and colour a face by the drawn surface (vN, vDir, vE) and not the raster at the pixel's plan point`);
+        }
         const nb = SHIPS_BT.closeBasins(Float32Array.from(B.shoreGrid), B.shoreW, B.shoreH, b, sh, new Uint8Array(B.shoreGrid.length * 4));
         if (nb) say(bid, 'A-SHORES a polder drawn as sea', `${nm}: ${nb} cells at or under 0 that the sea does not reach`);
         const shallow = (G, T) => { let n = 0; for (let i = 0; i < G.length; i++) if (G[i] > -7.5 && G[i] <= 0 && !(T && T[i] > 0)) n++; return n; };

@@ -35483,3 +35483,46 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 4. r453's items 2 (dug water already in the raster) and 3 (run `day-reach.py` when an anchor moves) and r452's items stand. No anchor moved this round.
 
 **Build:** first paint 8.52 of 8.6 MB, 82,789 bytes under. Live stamp **__STAMP__**.
+
+## Round 455 — 2026-12-03 — The Action now colours and lights a sea cliff's face by the surface it draws. Until this round each pixel on Beachy Head's face took its material, its light and its grain from the raster at the pixel's plan point. The mesh stands the 130 m face across a single 30 m cell, so that point could lie on the flat downland on top or on the 1 m beach below. The face wore grass in wedges and a saw-tooth of beach shingle up its foot, and its light swung in vertical stripes that followed the raster's cell steps. The face is now chalk-white to a level foot, lit evenly toward the sea, with its beds drawn as level bands a few metres apart. No other Action frame moved past the gate.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r454's item 1 (the face's foot and its streaks). It opened at 16:50 with 23 GB free and a load of 1.2.
+
+**THE CAUSE, MEASURED** (`build/staging/r455/wit/`, headed Metal witnesses by `r455/shot.py`; views in `r455/views.sh`).
+- `bhn-a0.png` (Beachy Head from 500 m) and `bhq-a0.png` (from 900 m, 40° down) are HEAD. The quarter view shows the cause: the beach is a band of 30 m cells, and the beach colour climbs the face in triangles. Each triangle runs from a beach vertex to a top vertex, and its pixels have plan points on the beach.
+- The first fix (`b1`) gave the vertex stage the drawn surface's normal. It took the stripes off most of the face but left the saw-tooth. A triangle from a flat beach vertex to a flat top vertex has an upright normal at both ends.
+- `bhn-dbg.png` debug-paints the face tests (red: the drawn slope at the vertices; green: the drawn height and the raster's height at the plan point differ by metres; blue: the raster's slope passes the rock threshold). Blue alone, at the brink and the foot, was where the remaining bright wedges were.
+- `b3` → `b4`: V-shaped chevrons in the grain came from an "along the face" coordinate projected on the coast's local direction. The world origin is kilometres away, so a small turn in that direction moved the coordinate by hundreds of metres.
+
+**WHAT CHANGED.**
+- `web/shaders/BT_LAND_VERT.vert.glsl`: two new varyings. `vN` is the normal of the drawn surface: its steepness is the slope across one ring of the disc (`max(15 m, 1.25% of range)`, from `length(position.xy)`), and the way it faces is read across three raster cells (90 m). `vDir` is that direction as a unit vector. These take eight more height reads a vertex.
+- `web/shaders/BT_LAND_FRAG.frag.glsl`: `wF`, how much a pixel is on a face, is the largest of three tests:
+  - the drawn slope at the vertices passes 55°;
+  - the raster's slope at the plan point passes 55°;
+  - the drawn height `vE` and the raster's height at the plan point differ by 2–6 m. This test applies only where the disc's rings are finer than 30 m, about 2.4 km from the camera. Farther out a chord spans several cells and differs from the raster on any rolling ground.
+
+  On a face:
+  - the normal faces the sea side of the 90 m direction at a fixed 76°;
+  - the height that picks the shore band and the bare band is the drawn height;
+  - the grain is a triplanar read on the face's own (along, up) plane, at half its ground strength;
+  - level beds are drawn, stretched 250 m along and 2.2 m apart, each fading out as it shrinks under a pixel or two.
+- Audit: a new rule, **A-SHORES a face painted by its plan point**. Once per run, on the first patch that records `cliffFace`, it requires the land shaders to carry `vN` and `vDir` and to key a face's material and grain on `vE`. HEAD's `shaders.js` is convicted and the new one passes (a Node check of both). The planted run (`window.__facePlant`, `r455/audit_plant.py`) closed its page twice before the audit returned and did not run, so the Node check is the only proof. Copied to `web/audit-hulls.js`.
+
+**MEASURED.** Audit (`r455/a1.out`): **33 hulls, 0 problems.** The first version of the face tests also fired on low shore drawn by chords on Lepanto's far coast, 2–3 km off, and painted it with pale wedges (`wit/lep-crop.png`, 0.081%). All three tests now count only where the ground rises 20–40 m or more across 180 m. After that change Lepanto moved 0.032%, and two small pale wedges remain (`wit/lep-crop2.png`).
+
+**RULE 0** (`action-beachy`, full frame looked at). It reads as a rendered world: a sheer white chalk wall stands along the frame over a narrow strip of beach, with downland on top and the sea in front. Three facts a viewer can read off it:
+1. The coast ends in a vertical chalk face about 130 m high, not a slope.
+2. The face is bedded in level layers.
+3. Grass runs to the cliff edge, and the cliff top rises toward the right (east, toward Beachy Head).
+
+**FRAMES** (`r455/capA`, `capB`, scored against the baselines by r452's `score.py`). `action-beachy` 8.49% (mean 2.17), accepted with a written reason. Every other Action frame is under the gate: `lepanto` 0.032%, `ebb` 0.006%, `salamis` 0.002%, `neck` 0.002%, `myeongnyang` 0.002%, `night` 0.0003%. The other seven read 0.0000%. The other 63 frames were not captured. The change is in the Action's land shader alone.
+
+**NOT DONE, FOR r456:**
+1. The waterline is a staircase of 30 m cells (`r455/wit/bhq-b5.png`, seen from 900 m and 40° down). The cut decides land and water cell by cell, and the fine patch carries no sub-cell coast. OSM's coastline is metre-accurate. A signed distance to it, baked into the patch, would put the drawn waterline where OSM has it and would also close r454's item 2 (the shore moving by part of a cell when a land cell's height changes). This is the next item.
+2. A few small green patches remain at the foot (`bhn-b5.png`), where none of the three face tests fires on a triangle that leans less than 55°.
+3. The face's look at 6 km is unchanged. Past about 2.4 km the disc's rings are coarser than the raster, so a face spans less than one ring, and none of the tests fires there. `action-portland` and `action-lizard` moved 0.0000%.
+4. Frame cost of the eight extra height reads a vertex was not measured on Metal. Run `r454/perf.py` against this shader.
+5. Two small pale wedges remain on Lepanto's far shore (`wit/lep-crop2.png`), where the ground rises enough to pass the relief gate.
+6. r454's items 2–4 stand.
+
+**Build:** first paint 8.52 of 8.6 MB, 81,028 bytes under. data-version 1796348489. Live stamp **__STAMP__**.
