@@ -35429,3 +35429,57 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 4. r452's items 2 (the Fleet lagoon) and 3 (r451's items 2 and 3) stand.
 
 **Build:** first paint 8.51 of 8.6 MB, 86,707 bytes under. Live stamp **1796337907**, read at 15:09 on 3 December at https://augustg97.github.io/ships/index.html; the live battles.json carries `beachy.png`, `messina.png` and `corfu.png`.
+
+## Round 454 — 2026-12-03 — The Action now draws a sea cliff as a face. Beachy Head stands as a white chalk wall 130 m high over a 1 m beach, where until this round it was a green slope with a pale smear on it from every range. SRTM, which the shore patches' land comes from, spreads a vertical face over four to six 30 m cells: Beachy Head fell 132, 123, 93, 74, 53, 28 m and then the sea, across 180 m, which is a 40° slope. A new pass, `Research/cliff-steepen.py`, reads where each sea cliff stands from OpenStreetMap, which maps a cliff's top edge from imagery at a few metres. It carries the ground behind each mapped sea cliff out to that line and lowers the smear between its foot and the water to a beach. Ten patches carry it. The land mesh now rides with the camera, as the sea's does, with its rings 1.25% of their range apart, where they were 3.8% apart and fixed at the day's anchor. Every ship on all 42 battle days stands where she stood, to the bit.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r453's item 1 (cliffs). It opened at 15:20 with 26 GB free and a load of 1.4.
+
+**THE CAUSE, MEASURED.** r453 named the land disc's ring spacing as the suspect. It is part of the cause and not the main part. Beachy Head stands 6.5 km from 5 August's anchor, where the old rings were 245 m apart radially and 142 m round. A denser disc alone (`r454/cap1/bh-new.png` against `bh-old.png`, the same camera) drew the same pale slope, because the raster itself is a slope: a profile down the 0.244°E column reads the six cells above. OSM's cliff line falls at the top of that ramp (`r454/cliffprof.py`).
+
+**WHAT CHANGED.**
+- `Research/cliff-steepen.py` (new). OSM draws natural=cliff with the top on the way's LEFT. For each open cliff way, at every cell's nearest point on the line:
+  - the line is a sea cliff when water lies within 120 m past it, read from the cell's own distance to water;
+  - the ground 120 m behind the line stands 10 m or more over the sea, at a grade of 0.3 or more to the water;
+  - no second mapped cliff line crosses the ray that reads it. That rule covers stepped cliffs: Hooken, White Nothe and the Undercliff.
+
+  Where all three hold, top-side cells within 120 m rise to the ground behind the smear, extended at its own grade where it falls toward the line and flat where it rises. Foot-side land between the line and the water drops to 1 m. Changes fade over 60 m past a way's ends, and a 3×3 median over the changed cells removes single-cell spikes. No cell changes between land and water (asserted). Each rule in that list was added because the first pass got a place wrong:
+  - White Nothe: a 26 m lip built by extrapolating a rise.
+  - Hooken, White Nothe and Wight: terraces raised 100 m, or flattened to a beach.
+  - Perama, Salamis: a 15% shore slope under a mapped rock bank was raised, and it moved the Persian line 10 m on the afternoon.
+  - Bat's Head: a 121 m spike beside a 73 m cell.
+  - Beachy Head's point: a 42 m cell past the end of a way.
+- The ten cut patches were steepened in `web/data/terrain/`. `Research/osm-coast/recut.sh` runs the pass after the cut, and its steepen stage reproduces all ten shipped rasters byte for byte from HEAD's cut rasters (checked). Cells raised / foot lowered:
+  - beachy 1,122 / 58 ha
+  - portland 1,463 / 106 ha
+  - torbay 1,513 / 134 ha
+  - wight 1,197 / 91 ha
+  - cornwall 550 / 10 ha
+  - corfu 154 / 3 ha
+  - lepanto 110 / 6 ha
+  - messina 102 / 4 ha
+  - gravelines 24 / 1 ha
+  - salamis 9 / 0
+  - Myeongnyang has no mapped cliff.
+- `battles.json`: each of the ten patches carries `cliffFace {by:"osm", r, raisedCells, footCells, footHa}`. The seven with a provenance say what the pass did; the three without one carry it in `cliffFace.note`. There are two new probes with `face`: "Beachy Head, the face" (0.24937, 50.73784, recorded 162 m) and "Tennyson Down, the face" (−1.54152, 50.66651, recorded 147 m).
+- `battle.js` `shoreDisc()`: the land mesh's rings stand max(15 m, 1.25% of range) apart, with 504 spokes, out to 60 km (395 rings, 199k vertices, 398k triangles; 138k before). It rides with the camera, so its Earth drop is measured from the same middle as the sea's. `BT_LAND_FRAG` discards ground past 42 km from the day's anchor, the old outer edge and the reach every wide patch is audited to hold. Past a wide patch the raster reads −30 m, and a camera-centred disc with no limit would have stopped the land in a straight line. `?lm=0` keeps the r396 disc for A/B.
+- Audit: two new A-SHORES rules. **A-SHORES a sea cliff drawn as a slope**: a `face` probe must find 0.6 of its recorded height in the ground within 60 m, with water read as sea level. **A-SHORES a cut coast whose cliffs were not drawn**: a patch cut by OSM must record `cliffFace`. Copied to `web/audit-hulls.js`.
+
+**MEASURED.**
+- Placement (`r454/probe.py`, :8149 new against HEAD's battle.js and rasters on :8150 from `r454/old/`): on all 42 days of the four battles every ship's `tx, tz` is bit-identical. The Perama raise had moved the whole Persian fleet 10 m on Salamis' afternoon (`fits.py`: stretch end b 330 → 320, shift −35 → −45). The face test removed it.
+- Audit (`r454/a1.out`): **33 hulls, 0 problems.** Proof against HEAD's rasters (`p1.out`, :8150): exactly 2 problems, both "a sea cliff drawn as a slope": Beachy Head 87 m of relief where 97 are needed, Tennyson Down 71 m where 88 are needed. The `cliffFace` record rule was not planted.
+- Cost on the M1 (`perf.py`, headed Metal, Beachy Head at 1.2 km): median frame 16.7 ms and p95 50 ms for the new and the old mesh alike. The headless capture harness (SwiftShader) took about 3.5 minutes a frame, where r453 reports 2.5 at a similar load.
+
+**RULE 0** (`action-beachy`, new, full frame looked at). It reads as a rendered world: a white chalk wall stands along the whole frame over a narrow pale beach, with green downland on its top and the sea in the foreground. Three facts a viewer can read off it:
+1. This coast ends in a sheer white chalk cliff, not a slope.
+2. The cliff top is downland, grass to the edge, and it rises toward the right (east, to Beachy Head).
+3. A strip of beach lies at the cliff's foot between the face and the sea.
+
+**FRAMES** (`r454/cap3`, scored against the baselines by r452's `score.py`). `action` 0.0000%. Twelve moved and were accepted with written reasons; all were looked at (`r454/sheet.png`, the neck, Corfu and Portland in full). Myeongnyang has no mapped cliff, so its three frames isolate the mesh change: `action-myeongnyang` 1.03%, `action-neck` 1.20%, `action-ebb` 0.39%, on ridge silhouettes, which are sharper, and one-pixel coast outlines. The others moved 0.07–0.61%: `corfu` 0.61, `lepanto` 0.52, `salamis` 0.46, `portland` 0.34, `lizard` 0.33, `gravelines` 0.24, `lepanto-south` 0.15, `night` 0.09, `fireships` 0.07. `action-beachy` is new. The other 62 frames were not captured: the change is read only in the Action's land.
+
+**NOT DONE, FOR r455:**
+1. The foot of the face shows a saw-tooth edge where the mesh's triangles meet the 1 m beach (`action-beachy`, along the bottom of the face). The face shading also streaks vertically, because the ground noise is sampled in plan. Next: read the face's colour along the face (triplanar or height-keyed), and look at the foot with the mesh's wireframe.
+2. The drawn shore moves by part of a cell wherever a land cell beside the water changes height, because the Action interpolates between −8 m water and the land cell. That is why a raise could move a fleet. The cut's intended coast is the cell edge, which needs the land cell at +8 m. A shore position that does not depend on the land's height would end this class.
+3. Inland cliffs and stepped sea cliffs keep SRTM's smear by design. The Undercliff and Hooken are drawn as slopes.
+4. r453's items 2 (dug water already in the raster) and 3 (run `day-reach.py` when an anchor moves) and r452's items stand. No anchor moved this round.
+
+**Build:** first paint 8.52 of 8.6 MB, 82,789 bytes under. Live stamp **__STAMP__**.

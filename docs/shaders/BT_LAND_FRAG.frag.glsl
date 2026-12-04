@@ -46,6 +46,9 @@ void main(){
      not match, so beyond 2 km their chords cross wherever low land is within a swell of the sea, and the depth test drew
      streaks of water over Flanders. The sea leaves every pixel whose ground is land (SEA_FRAG, uHasDepth 2); the land
      leaves the rest, but for what its own chord stands over the water there (a headland's front wall). */
+  /* r454: the land's mesh rides with the camera (battle.js shoreDisc) and reaches 60 km from it; the ground it draws stops where
+     it always has, 42 km from the day's anchor (the world origin), the reach every wide patch is audited to hold. */
+  if (dot(vP.xz, vP.xz) > 42000.0 * 42000.0) discard;
   float eF = shoreElevF(vLL);
   if (eF <= 0.0 && vE < 2.0) discard;
   float dist = length(vP - uCam);

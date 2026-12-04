@@ -15947,6 +15947,25 @@
           const el = elevAt(p.lon, p.lat, 0);
           if (p.land !== (el > 0)) say(bid, 'A-SHORES a patch that contradicts its witnesses', `${nm}: "${p.n}" (${p.lon}, ${p.lat}) reads ${el.toFixed(1)} m but must be ${p.land ? 'land' : 'water'}`);
         }
+        /* r454 A-SHORES A SEA CLIFF DRAWN AS A SLOPE. SRTM smears a vertical face across several 30 m cells: Beachy Head's 160 m of
+           chalk fell 132, 123, 93, 74, 53, 28 m and then the sea, over 180 m, and the Action drew it as a pale bank from every range.
+           Research/cliff-steepen.py redraws each sea cliff OpenStreetMap maps as a face (top on the way's left); the patch records it
+           (cliffFace), and a probe carrying `face` (the recorded height of the cliff at that point, with its cite) must find at least
+           six tenths of that height in the ground within 60 m of it, the water read as the sea's level. On HEAD's rasters Beachy Head
+           read 87 m of its 162 and Tennyson Down 71 of its 147. */
+        if (sh.coastCut && sh.coastCut.by === 'osm' && !(sh.cliffFace && (sh.cliffFace.by === 'osm' || (typeof sh.cliffFace.reason === 'string' && sh.cliffFace.reason.length > 20))))
+          say(bid, 'A-SHORES a cut coast whose cliffs were not drawn', `${nm}: cliffFace must record Research/cliff-steepen.py's pass (by "osm") or why there is none`);
+        for (const p of pr.filter(q => isFinite(q.face))) {
+          let hi = -Infinity, lo = Infinity;
+          const kx = 111195 * Math.cos(p.lat * Math.PI / 180);
+          for (let dx = -60; dx <= 60; dx += 15) for (let dy = -60; dy <= 60; dy += 15) {
+            if (Math.hypot(dx, dy) > 60) continue;
+            const h = Math.max(0, elevAt(p.lon + dx / kx, p.lat + dy / 111195, 0));
+            hi = Math.max(hi, h); lo = Math.min(lo, h);
+          }
+          const need = 0.6 * p.face * (window.__cliffPlant ? 2 : 1);
+          if (hi - lo < need) say(bid, 'A-SHORES a sea cliff drawn as a slope', `${nm}: "${p.n}" has ${(hi - lo).toFixed(0)} m of relief within 60 m; its recorded ${p.face} m face needs ${need.toFixed(0)}`);
+        }
         const nb = SHIPS_BT.closeBasins(Float32Array.from(B.shoreGrid), B.shoreW, B.shoreH, b, sh, new Uint8Array(B.shoreGrid.length * 4));
         if (nb) say(bid, 'A-SHORES a polder drawn as sea', `${nm}: ${nb} cells at or under 0 that the sea does not reach`);
         const shallow = (G, T) => { let n = 0; for (let i = 0; i < G.length; i++) if (G[i] > -7.5 && G[i] <= 0 && !(T && T[i] > 0)) n++; return n; };
