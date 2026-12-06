@@ -32,6 +32,10 @@ def appgrid(bid):
         if q is None: out[k]=None; continue
         g=np.frombuffer(base64.b64decode(q['g']),'<f4').reshape(q['H'],q['W']); out[k]=(g,q['W'],q['H'],q['B'])
     out['sea']={k:(int((out[k][0]<=0).sum()) if out[k] is not None else None) for k in ('fine','wide')}
+    # r461: the heights as well as the sign. r435 floored 3,036 wide cells near Lepanto's 4 October anchor from -0.1 m to -8 m; no
+    # cell changed between land and water, so the sea counts held, but the walk reads land on the bilinear height's sign and its
+    # zero crossing moved: the day read 2.13 km where 2.05 was stored. sum of floor(10 h + 0.5), as audit-hulls.js A-SEASHORE sums it.
+    out['z']={k:(int(np.floor(out[k][0].astype(np.float64)*10+0.5).sum()) if out[k] is not None else None) for k in ('fine','wide')}
     return out
 def gridat(T,lo,la):
     G,W,H,B=T; u=(lo-B['lon0'])/(B['lon1']-B['lon0']); v=(la-B['lat0'])/(B['lat1']-B['lat0'])
@@ -78,7 +82,7 @@ for b in D['battles']:
         X=num/den; dd=[(max(0,q),w) for q,w in dep]; dm=sum(q*w for q,w in dd)/max(1,sum(w for _,w in dd))
         nf=float('%.3g'%(X/1000)); nd=float('%.2g'%max(dm,1)); STALE.append((b['id'],d['d'],d.get('fetch'),nf,d.get('depth'),nd)); d['fetch']=nf; d['depth']=nd
         print('  ',d['d'],d['w'],d['f'],'fetch %.1f km depth %.0f m, moved %.1f km'%(d['fetch'],d['depth'],off))
-    if sh: b['seaShore']={'fine':SEA[b['id']]['fine'],'wide':SEA[b['id']]['wide'],'pts':sum((i+1)*(math.floor(d['lon']*1e5+.5)+3*math.floor(d['lat']*1e5+.5)) for i,d in enumerate(b['campaign']))}   # r429 A-SEASHORE: what this was measured on
+    if sh: b['seaShore']={'fine':SEA[b['id']]['fine'],'wide':SEA[b['id']]['wide'],'zFine':APP['z']['fine'],'zWide':APP['z']['wide'],'pts':sum((i+1)*(math.floor(d['lon']*1e5+.5)+3*math.floor(d['lat']*1e5+.5)) for i,d in enumerate(b['campaign']))}   # r429 A-SEASHORE: what this was measured on
     b['seaProvenance']=(f"Fetch (km) and depth (m) for each day are measured from the fleet's position. Fifteen rays are run upwind, every 6 degrees to 42 degrees either side of the recorded wind, until each meets land or reaches 800 km, and the fetch is their weighted mean (Saville 1954). "
         f"Land is the battle's shore as the app draws it at mean sea level: the fine patch, the wide patch around it, and low ground not joined to the sea, which the app raises to land. Past the patches it is {SRC}. A position on land is first moved to the nearest water. "
         f"Depth is GEBCO's mean over the first 100 km of the rays' water; the shore patches set all water to 8 m and carry no soundings. The soundings are present-day. How long each wind had blown is not recorded: 12 hours is taken for every day. "
