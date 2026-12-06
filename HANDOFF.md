@@ -36014,7 +36014,7 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
 
 **Build:** first paint 8.56 of 8.6 MB, 37,083 bytes under. Stamp 1796567248 (`72e97a88`, code, data, audit and frames.json in one commit).
 
-**Live check:** __LIVE__
+**Live check:** stamp **1796567248** read at 06:39 on 6 December at https://augustg97.github.io/ships/index.html (Pages run 47660970139, success).
 
 **NOT DONE, FOR r467:**
 1. The Fleet's inner shore and the creeks' banks carry the height band's sand strip (`wit/fleetB-mud.png`): a pale rim along water that has no surf to sort sand. Along joined water the strip should be the mud's colour, or saltmarsh where OSM maps `wetland=saltmarsh`.
