@@ -32,10 +32,26 @@ uniform vec3 uFootC;    /* r458: the ground at a mapped cliff's foot: the palett
 uniform float uBeachM;  /* r457: the beach's width from OSM's line, metres */
 uniform vec2  uLandTx;   /* r467: the fine patch's size in cells, for btJoinedAt's cell-centre read */
 uniform float uJoinBank; /* r467: 1 = joined water (a lagoon, a creek) lays no beach on its bank; 0 (?jb=0) = every water does */
+uniform sampler2D uMarsh; /* r468: the patch's saltmarsh field (Research/marsh-field.py): 128 + metres from a mapped marsh's edge, inside positive */
+uniform float uHasMarsh;  /* r468: 1 where the patch carries one (shore.marsh.src); 0 off, or under ?sm=0 */
+uniform vec3  uMarshC;    /* r468: the marsh's sward, display gamma (battle.js BT_MARSH) */
+uniform vec3  uCreekC;    /* r468: the mud of its creeks and pans, wet, display gamma */
 
 #include "BTSHORE.chunk.glsl"
 
 const float BTL_R = 6371000.0;
+
+/* r468: metres from the edge of the nearest saltmarsh OSM maps, positive inside one (clamped at 127), or BT_NO_COAST where the field
+   does not hold (off the fine patch, in its 1.5 km hand-over band) or the patch carries none. Read through btFieldUV, as the
+   mapped beaches are: a marsh is where it is mapped, whatever the day's tide does to the water's edge. */
+#ifdef BT_TIDE
+float btMarshM(vec2 d){
+  vec2 uv = btFieldUV(uB, d);
+  return (uv.x < 0.0 || uHasMarsh < 0.5) ? BT_NO_COAST : texture2D(uMarsh, uv).r * 255.0 - 128.0;
+}
+#else
+float btMarshM(vec2 d){ return BT_NO_COAST; }
+#endif
 
 float shoreElevF(vec2 ll){ return btShoreAt(uShore, uB, ll * 57.29577951); }
 
@@ -186,6 +202,29 @@ void main(){
     float rockFoot = (1.0 - smoothstep(95.0, 125.0, clM)) * (1.0 - smoothstep(60.0, 90.0, cM))
                * (1.0 - smoothstep(uShoreHi + 2.0, uShoreHi + 6.0, e0)) * (1.0 - smoothstep(-8.0, -2.0, bM));
     col = mix(col, uFootC, rockFoot);
+  }
+  /* r468: A MAPPED SALTMARSH IS MARSH, NOT PASTURE. r467 took the beach off the banks of the lagoons and creeks and left them the
+     palette's grass to the water. Where the bank floods at the spring tides it is saltmarsh: a low sward of cordgrass, sea purslane
+     and glasswort over grey mud, cut by creeks a few metres wide that drain it at every ebb, with bare pans where the water stands.
+     From the air it is greyer and paler than pasture, and the creeks are dark lines through it. OpenStreetMap maps it as
+     wetland=saltmarsh; the patch's marsh field (uMarsh) holds the signed distance to its edge. Inside it (and 5 m past the edge, as
+     for a beach, so a strip narrower than a cell is not lost) the ground is the sward, not on a face. The creeks are the zero line
+     of a noise ~90 m across, its domain bent by a second (~30 m), so each is a continuous line that meanders and closes on itself,
+     3-6 m wide: the shape a creek net takes, not a map of any creek. Their mud is wet and dark (uCreekC). The sward is not one
+     plant: sea purslane lines the creeks and the marsh's edge in silver-grey, and cordgrass and the grasses stand darker between,
+     in stands tens of metres across (sw, two noises at ~50 m and ~20 m, turned against each other so neither one's grid shows).
+     Under a pixel wider than they are, the creeks fade to their share of the marsh and the stands to their mean. ?sm=0 draws
+     the ground as before. */
+  float mM = btMarshM(vLL * 57.29577951);
+  if (mM < 0.5 * BT_NO_COAST) {
+    float mk = smoothstep(-8.0, -2.0, mM) * (1.0 - wF);
+    vec2 pm = vP.xz;
+    vec2 wq = pm * 0.011 + 0.9 * vec2(vnoiseB(pm * 0.033), vnoiseB(pm * 0.033 + 17.0));
+    float creek = mix(1.0 - smoothstep(0.012, 0.028, abs(vnoiseB(wq) - 0.5)), 0.1, smoothstep(3.0, 12.0, foot));
+    float sw = mix(0.6 * vnoiseB(pm * 0.021 + 11.0) + 0.4 * vnoiseB(mat2(0.8, -0.6, 0.6, 0.8) * pm * 0.047 + 3.0), 0.5,
+                   smoothstep(12.0, 40.0, foot));
+    vec3 sward = uMarshC * mix(0.88, 1.08, sw) * (0.95 + 0.1 * g1);
+    col = mix(col, mix(sward, uCreekC, creek), mk);
   }
   /* r413: the ground the tide uncovers is sand or mud however far the water has fallen below it. By height above the water the
      band went to grass more than 4 m up, and at low water the Platier d'Oye's flats read as fields (r413 wit/grav-base-vs-final.png). */

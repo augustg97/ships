@@ -1471,6 +1471,10 @@ function btShoreElev(lonDeg, latDeg) {
    Action lays sand where they are (btBeachM), so beachM is now used only by a patch with no such record. None has one now.
    footSand: the cliffs OSM maps on this coast are dune scarps, so the ground at their foot is sand, not the face's rock. */
 const BT_MUD = [0.49, 0.47, 0.39];   // r466: dry mud, display gamma: Munsell 5Y 5/2, olive grey (uMudC)
+/* r468: a saltmarsh's sward in late summer, display gamma (BT_LAND_FRAG uMarshC). Sea purslane is silver-grey, cordgrass and
+   glasswort yellow-green, and from the air a north-west European marsh in July and August reads as a grey olive, paler and greyer
+   than the pasture beside it. A stated DEFAULT for every marsh, not a measurement of any; the creeks are BT_MUD wetted (uCreekC). */
+const BT_MARSH = [0.35, 0.37, 0.27];
 const SHORE_PALS = {
   /* dry limestone Greece, late September: phrygana scrub, grey-buff rock going bare above
      ~220 m (upper Aigaleo), a narrow pale-rock waterline */
@@ -1576,8 +1580,9 @@ function btShoreDecode(battle, sh) {
   if (BT.shoreCache.has(sh)) return BT.shoreCache.get(sh).p;
   const E = {}, dec = b => createImageBitmap(b, { colorSpaceConversion: 'none' });
   E.p = Promise.all([window.fetchRetry(sh.src, 'blob').then(dec), sh.wide ? window.fetchRetry(sh.wide.src, 'blob').then(dec) : null,
-                     sh.coast ? window.fetchRetry(sh.coast.src, 'blob').then(dec) : null])
-    .then(([img, imgW, imgC]) => {
+                     sh.coast ? window.fetchRetry(sh.coast.src, 'blob').then(dec) : null,
+                     sh.marsh && sh.marsh.src ? window.fetchRetry(sh.marsh.src, 'blob').then(dec) : null])
+    .then(([img, imgW, imgC, imgM]) => {
       /* r407: the wide patch, decoded and basin-closed as the fine one is below */
       let cvW = null;
       if (imgW) {
@@ -1619,6 +1624,12 @@ function btShoreDecode(battle, sh) {
         if (flipped) ccx.putImageData(ic, 0, 0);
         E.cvC = cc; E.coastFlipped = flipped;
       } else if (imgC) console.warn('coast field ' + sh.coast.src + ' is not the size of its patch; the height\'s sign draws the coast');
+      /* r468: the saltmarsh field (Research/marsh-field.py), one byte a cell, drawn as it is shipped */
+      if (imgM && imgM.width === cv.width && imgM.height === cv.height) {
+        const cm = document.createElement('canvas'); cm.width = imgM.width; cm.height = imgM.height;
+        cm.getContext('2d', { willReadFrequently: true }).drawImage(imgM, 0, 0);
+        E.cvM = cm;
+      } else if (imgM) console.warn('marsh field ' + sh.marsh.src + ' is not the size of its patch; no marsh is drawn');
       E.G = G; E.TG = TG; E.W = cv.width; E.H = cv.height; E.cv = cv; E.cvW = cvW; E.ok = true;
       return E;
     });
@@ -1690,6 +1701,7 @@ function btShoreUse(battle, sh) {
           uShoreHi: { value: 4.0 }, uBeachM: { value: 20.0 }, uJoinBank: { value: /[?&]jb=0\b/.test(location.search) ? 0 : 1 }, uLandTx: { value: new THREE.Vector2() },   // r467: BT_LAND_FRAG, a lagoon's bank is no beach
           uShoreW: { value: null }, uBW: { value: new THREE.Vector4() },   // r407: BTSHORE's wide patch
           uCoast: { value: null }, uHasCoast: { value: 0 }, uHasBeach: { value: 0 },                // r456: BTSHORE's coast field
+          uMarsh: { value: null }, uHasMarsh: { value: 0 }, uMarshC: { value: new THREE.Vector3() }, uCreekC: { value: new THREE.Vector3() },   // r468: the saltmarsh field
         },
       }));
     BT.land.rotation.x = -Math.PI / 2;
@@ -1724,6 +1736,14 @@ function btShoreUse(battle, sh) {
     /* r458: G holds OSM's mapped beaches where the record says so (coast.beach); ?bf=0 lays r457's drawn width, for the A/B */
     U.uHasBeach.value = US.uHasBeach.value = sh.coast.beach && !/[?&]bf=0\b/.test(location.search) ? 1 : 0;
   } else { U.uHasCoast.value = US.uHasCoast.value = 0; U.uHasBeach.value = US.uHasBeach.value = 0; }
+  /* r468: the saltmarsh OSM maps, where the patch carries it (shore.marsh.src) and the coast field holds; ?sm=0 draws none, for the A/B */
+  if (E.cvM && E.cvC && !/[?&]sm=0\b/.test(location.search)) {
+    const tm = E.texM || (E.texM = new THREE.CanvasTexture(E.cvM));
+    tm.minFilter = tm.magFilter = THREE.LinearFilter; tm.wrapS = tm.wrapT = THREE.ClampToEdgeWrapping;
+    tm.generateMipmaps = false; tm.colorSpace = THREE.NoColorSpace; tm.flipY = false;   // the same rows as uShore
+    U.uMarsh.value = tm; U.uHasMarsh.value = 1;
+  } else { U.uMarsh.value = null; U.uHasMarsh.value = 0; }
+  U.uMarshC.value.fromArray(BT_MARSH); U.uCreekC.value.fromArray(BT_MUD.map(c => c * Math.pow(0.3, 1 / 2.2)));   // wet mud at the creek's floor, under a film of water
   if (cvW) {
     const tw = E.texW || (E.texW = new THREE.CanvasTexture(cvW));
     tw.minFilter = tw.magFilter = THREE.LinearFilter; tw.wrapS = tw.wrapT = THREE.ClampToEdgeWrapping;

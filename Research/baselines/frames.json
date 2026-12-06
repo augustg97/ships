@@ -406,6 +406,11 @@
    "name": "action-fleet",
    "path": "/?frozen=1#v=action&bt=armada&day=3&ct=-2.53,50.615&cb=200&cd=3000&ch=30",
    "note": "r466: the Fleet behind Chesil Beach from 3 km and 30 degrees up, 5 a.m. on 2 Aug 1588. Watches the joined water (osm-coast-cut.py --bridge): its depth (shore.bed), its mud bed (bed.sediment, SEA_FRAG btCellBed), its sheltered fetch, and Chesil's mapped beach."
+  },
+  {
+   "name": "action-otter",
+   "path": "/?frozen=1#v=action&bt=armada&day=2&ct=-3.307,50.632&cb=160&cd=2000&ch=60",
+   "note": "r468: the mouth of the Otter at Budleigh Salterton from 2 km, 1 Aug 1588. Watches the saltmarsh OSM maps (shore.marsh, Research/marsh-field.py, BT_LAND_FRAG btMarshM): the sward, its creeks, and the edge against the fields."
   }
  ]
 }

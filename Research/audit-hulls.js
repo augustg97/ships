@@ -15175,6 +15175,22 @@
          the anchors), and a patch that silently fails to load, staging the strait on open
          ocean under a working UI. The record carries named probes — points that must be
          land and points that must be water — so the data can convict its own placement. */
+      /* r468 A-SHORES A SALTMARSH DRAWN AS GRASS, the record and its field, for the battle's own patch and for every other patch
+         (the shader half is checked once per run below, with the shores' coast fields) */
+      const marshRec = (sh, nm, E) => {
+        const mr = window.__marshPlant ? undefined : sh.marsh;
+        if (!mr || mr.by !== 'osm' || !(mr.areas >= 0) || !mr.cells || !(mr.cells.land >= 0) || !(mr.cells.water >= 0) || typeof mr.note !== 'string'
+            || typeof mr.contested !== 'string' || (mr.cells.land > 0) !== (typeof mr.src === 'string'))
+          say(b.id, 'A-SHORES a saltmarsh drawn as grass', `${nm}: a cut patch must say where OSM maps saltmarsh (marsh: by "osm", areas, cells.land, cells.water, note, contested, and src wherever any lies on land)`);
+        else if (mr.src) {
+          if (!E || !E.cvM) say(b.id, 'A-SHORES a saltmarsh drawn as grass', `${nm}: the marsh field ${mr.src} did not load or is not the size of its patch`);
+          else {
+            const pm = E.cvM.getContext('2d').getImageData(0, 0, E.W, E.H).data;
+            let nin = 0; for (let i = 0; i < E.W * E.H; i++) if (pm[i * 4] > 128) nin++;
+            if (nin !== mr.cells.land + mr.cells.water) say(b.id, 'A-SHORES a saltmarsh drawn as grass', `${nm}: the marsh field holds ${nin} cells inside a mapped marsh, the record says ${mr.cells.land + mr.cells.water}`);
+          }
+        }
+      };
       if (b.shore) {
         const sh = b.shore;
         if (!sh.src || ![sh.lon0, sh.lat0, sh.lon1, sh.lat1].every(isFinite)
@@ -15240,6 +15256,7 @@
             const sedF = window.__mudPlant ? undefined : bed && bed.sediment;
             if (bed && bed.cells > 0 && (!sedF || sedF.joined !== 'mud' || sedF.flats !== 'sand' || sedF.by !== 'default' || typeof sedF.note !== 'string'))
               say(bid, 'A-SHORES a lagoon floored in sand', `${b.shore.src}: shore.bed.sediment must say what the ${bed.cells} joined cells are floored in (joined "mud", flats "sand", by "default", note)`);
+            if (b.shore.coast) marshRec(b.shore, b.shore.src, B.shoreCache && B.shoreCacheFor === b.id && B.shoreCache.get(b.shore));
             for (const k of ['fine', 'wide']) if (fl[k] !== (k === 'fine' && bed ? bed.cells : 0))
               say(bid, 'A-FLOOR water above the floor that no record puts there',
                   `${fl[k]} cells of the ${k} patch read between -7.5 and 0 m and are not marked intertidal, where the record (shore.bed) puts ${k === 'fine' && bed ? bed.cells : 0}; the patch has no bathymetry, so the rest are ground the DEM put at sea level (built work or void-fill edges), not depths. Floor them (Research/osm-coast-cut.py, Research/floor-sea-level.py)`);
@@ -16064,6 +16081,25 @@
               for (const f of ['btBeachM', 'btCliffM'])
                 if (readsTide(f, new Set()))
                   say(bid, 'A-SHORES a mapped beach gated by the tide', `${nm}: ${f} reads the tide (uTide), so the mapped beach or cliff is off on the cells beside the intertidal ground, in 30 m steps`);
+            }
+            /* r468 A-SHORES A SALTMARSH DRAWN AS GRASS. r467 took the beach off the banks of the lagoons and creeks and left them the
+               palette's pasture to the water, and the marsh OSM maps along them (the Fleet at Langton Herring, Keyhaven, the Otter's
+               mouth, Poole Harbour) was drawn as fields. Every cut patch must say where OSM maps saltmarsh (shore.marsh: by "osm", the
+               areas fetched, the cells inside one on land and on water, a note, and the field's src wherever any lies on land); the
+               loaded field must hold exactly the cells the record counts; and BT_LAND_FRAG must draw the ground inside it as marsh
+               (btMarshM, uMarshC, uCreekC), which battle.js must switch on from the record. The planted faults: window.__marshPlant
+               reads each patch as though it had no record, window.__marshShaderPlant the shaders as though they drew none. */
+            marshRec(sh, nm, E);
+            if (window.__marshRuleFor !== say) {
+              window.__marshRuleFor = say;
+              const lf = SHADERS['BT_LAND_FRAG.frag'] || '';
+              let bjM = ''; try { bjM = await (await fetch('js/battle.js', { cache: 'no-store' })).text(); } catch (e) { /* convicted below */ }
+              if (window.__marshShaderPlant || !/uniform sampler2D uMarsh;/.test(lf) || !/texture2D\(uMarsh, uv\)\.r \* 255\.0 - 128\.0/.test(lf)
+                  || !/float mM = btMarshM\(vLL \* 57\.29577951\);/.test(lf) || !/float mk = smoothstep\(-8\.0, -2\.0, mM\) \* \(1\.0 - wF\);/.test(lf)
+                  || !/vec3 sward = uMarshC \* mix\(0\.88, 1\.08, sw\)/.test(lf) || !/col = mix\(col, mix\(sward, uCreekC, creek\), mk\);/.test(lf)
+                  || !/const BT_MARSH = \[[\d., ]+\];/.test(bjM) || !/U\.uMarsh\.value = tm; U\.uHasMarsh\.value = 1;/.test(bjM)
+                  || !/sh\.marsh && sh\.marsh\.src \? window\.fetchRetry\(sh\.marsh\.src, 'blob'\)/.test(bjM))
+                say(bid, 'A-SHORES a saltmarsh drawn as grass', `${nm}: BT_LAND_FRAG must draw the ground inside a mapped saltmarsh as marsh (btMarshM, uMarshC, uCreekC), and battle.js must load the patch's marsh field and switch it on`);
             }
           }
         }

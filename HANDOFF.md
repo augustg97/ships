@@ -36056,3 +36056,38 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
 2. r466's items 2 (turbidity per water body) and 3 (the Fleet's seagrass) stand, as do r465's items 1 and 2, r462's items 1 and 4, r458's items 2, 3 and 4, r460's item 5 and r461's item 4.
 
 **Live check:** stamp **1796570975** read at 07:32 on 6 December at https://augustg97.github.io/ships/index.html (Pages run 47667248637, success).
+
+## Round 468 — 2026-12-06 — In the Action, the saltmarsh OpenStreetMap maps is now drawn as marsh. Until this round, low ground away from the beach was the palette's pasture wherever it lay. r467 took the beach off the banks of lagoons and creeks and left them grass to the water. The marsh along them was drawn as fields: the valley floors of the Otter at Budleigh Salterton and the Cuckmere, the Platier d'Oye beside Gravelines, Poole Harbour, and the land side of Keyhaven. Inside a mapped saltmarsh the ground is now a grey-green sward, paler and greyer than pasture, with darker and lighter stands tens of metres across. Creeks of wet mud 3–6 m wide meander through it. The marsh is today's, as the coastline the patches are cut by is today's, and the record says so.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r467's item 1 (saltmarsh). It opened at 07:42 with 23 GB free and a load of 2.8.
+
+**THE CHANGE.**
+- `Research/osm-coast/fetch_marsh.py` fetches `wetland=saltmarsh` areas over a patch (the maps.mail.ru mirror, with overpass-api.de as the fallback). Fetched for all 11 patches and kept as `Research/osm-coast/marsh-<patch>.json.gz`.
+- `Research/marsh-field.py` writes `<patch>-marsh.png`, one byte a cell: 128 + the signed distance to the nearest mapped marsh's edge, positive inside. It reuses `coast-field.py`'s `rings_of` and `beach_field`, so it has the beach byte's encoding. It is a separate image because the coast field's canvas path is premultiplied: an alpha byte would destroy its RGB.
+- `battles.json`: every patch carries `marsh: {by: "osm", r: 468, areas, cells: {land, water}, note, contested, src?}`. `src` is present where any marsh lies on land. Land/water cells inside a mapped marsh: Wight 2,667/11,963, Beachy 2,337/70, Portland 2,182/104, Torbay 766/14, Gravelines 684/0, Messina 128/0, Cornwall 62/0, Corfu 56/2,117, Lepanto 0/38. Salamis and Myeongnyang map none.
+- `battle.js`: `btShoreDecode` fetches the marsh field with the patch, and `btShoreUse` binds it (`uMarsh`, `uHasMarsh`). `BT_MARSH = [0.35, 0.37, 0.27]` (display gamma) is a stated default for every marsh. The creeks are `BT_MUD` wetted (×0.3 in linear). `?sm=0` draws no marsh, for the A/B.
+- `BT_LAND_FRAG`: `btMarshM` reads the field through `btFieldUV`, so it does not depend on the tide, as the mapped beach does not. Inside the marsh, and 5 m past its edge, the ground is marsh except on a face (`wF`). The creeks are the 0.5 isoline of a ~90 m noise whose domain is bent by a ~30 m noise. That gives continuous meandering lines, and it is not a map of any creek. The stands come from two noises turned against each other. Each fades by the pixel's footprint (`foot`).
+- Two versions came before this one, and both are kept. (1) `wit-v1/`: a flat pale tint, read as an overlay on the fields. (2) `wit-v2/`: ridged creeks with pans, which drew scattered purple-brown blobs and a blocky mottle (`wit-v2/cuckclose-sm.png`).
+
+**WITNESS** (`r468/ab.py`, Metal 1440×900 on :8149, `?sm=0` against the change; `wit/`).
+- `otter-*`, `cuckmere-*`, `cuckclose-*` and `platier-*`: the marsh is drawn where it is mapped, and the Platier d'Oye's mapped holes are left as dune and pond. `keyhaven-*` moves only 1.3%, because Keyhaven's marsh lies on cells the cut made water (below).
+- All 15 Action frames (`abF.out`): none moved past the gate. The largest was action-corfu at 0.022%. action-fleet did not move, because the Fleet's two small mapped marshes are out of its view.
+
+**AUDIT** (`r468/a1.out`, headed Metal on :8149): **33 hulls, 0 problems.**
+- New rule **A-SHORES a saltmarsh drawn as grass**. (1) Every patch, each battle's own patch included, must carry `marsh` with its counts, note and `contested`, and `src` wherever any marsh lies on land. (2) The loaded field must hold exactly `cells.land + cells.water` cells inside a marsh. (3) BT_LAND_FRAG must read `uMarsh` and draw the sward and creeks. battle.js must define `BT_MARSH`, fetch the field and switch it on.
+- Plants: `__marshPlant` gives 11 convictions, one per patch (`p_marsh.out`). `__marshShaderPlant` gives 1 (`p_marshS.out`).
+
+**RULE 0** (`Research/baselines/frames/action-otter.png`, full frame). It reads as a rendered world: a river mouth behind a shingle bar, red cliffs running away to the east, and the valley floor behind them a different, greyer ground cut by creeks. Three facts a viewer can read off it:
+- the Otter reaches the sea through a gap in a shingle bar, at the west end of a coast of red sandstone cliffs;
+- the floor of its valley for two kilometres inland is saltmarsh threaded with creeks, not fields;
+- it is 11:00 on 1 August 1588, with a force 4 westerly, and the English fleet holds the weather gauge.
+
+**FRAMES.** New frame **`action-otter`** (`#v=action&bt=armada&day=2&ct=-3.307,50.632&cb=160&cd=2000&ch=60`). It was captured with `check --frame`, looked at and accepted, with the reason in FRAME-LOG.md. The first aim (`ct=-3.31,50.638`) put the card over the mouth, so it was re-aimed. No other frame was captured, because the Metal A/B moved no Action frame past the gate and the term is in BT_LAND_FRAG alone.
+
+**Build:** first paint 8.57 of 8.6 MB, 26,665 bytes under. Stamp 1796573749.
+
+**NOT DONE, FOR r469:**
+1. Most of the Solent's marsh lies seaward of OSM's coastline: 11,963 Wight cells (Keyhaven, Lymington, Newtown, Portsmouth Harbour) and 2,117 at Corfu. The cut made those cells −8 m water, so they are drawn as open sea (`wit/keyhaven-sm.png`). Saltmarsh stands between mean high water neaps and springs. Drawing it needs the cut to give those cells a marsh height and a tide mark, as `--flats` does at Gravelines, and then the marsh on the intertidal ground.
+2. Today's marsh is not 1588's. The Lower Otter's valley floor, for one, is drawn as OSM maps it now. The record carries this as `contested`. A period map (an early estate or Admiralty survey) would be the evidence, and none is held.
+3. `BT_MARSH` is one colour for every marsh. A Mediterranean marsh (Messina's, Corfu's) is glasswort and rush, and in September it is redder and browner. It would need a colour per palette.
+4. r466's items 2 (turbidity per water body) and 3 (the Fleet's seagrass) stand, as do r465's items 1 and 2, r462's items 1 and 4, r458's items 2, 3 and 4, r460's item 5 and r461's item 4.
