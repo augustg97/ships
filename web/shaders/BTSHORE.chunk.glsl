@@ -49,15 +49,24 @@ uniform float uHasBeach;   /* r458: the coast field's G byte holds OSM's mapped 
 /* r457: btCoastM is the field itself, in metres from OSM's line (land positive), or BT_NO_COAST wherever btLandAt hands back
  * the height. BT_LAND_FRAG lays the beach out by it. */
 #define BT_NO_COAST 1.0e4
-/* r458: the field's texel coordinate where it holds, or vec2(-1) wherever btLandAt hands back the height */
-vec2 btCoastUV(sampler2D sF, vec4 bF, vec2 d){
+/* r459: the field's texel coordinate inside the fine patch and clear of its 1.5 km hand-over band, or vec2(-1). The mapped
+   beaches and cliffs (G, B) read through this alone: the tide moves the water's edge, not where a beach or a cliff is. Gated by
+   the tide as well (btCoastUV below), r458's beach term was off on every cell beside the intertidal ground, and the gate's edge
+   traced that ground's 30 m cells: at Gravelines the mapped beach stopped in steps with an olive seam along them (r459
+   wit/grav-dbg-crop.png: red the mapped-beach term, blue the gate). */
+vec2 btFieldUV(vec4 bF, vec2 d){
   if (uHasCoast < 0.5) return vec2(-1.0);
   vec2 q = (d - bF.xy) / (bF.zw - bF.xy);
   if (q.x <= 0.0 || q.x >= 1.0 || q.y <= 0.0 || q.y >= 1.0) return vec2(-1.0);
   vec2 m = min(d - bF.xy, bF.zw - d) * vec2(111195.0 * cos(d.y * 0.01745329), 111195.0);
   if (uBW.z > uBW.x && min(m.x, m.y) < 1500.0) return vec2(-1.0);
-  vec2 uv = vec2(q.x, 1.0 - q.y);
-  if (uTide != 0.0 && texture2D(sF, uv).b > 0.002) return vec2(-1.0);
+  return vec2(q.x, 1.0 - q.y);
+}
+/* r458: the waterline field's texel coordinate where it holds, or vec2(-1) wherever btLandAt hands back the height: also on the
+   intertidal ground when the day has a tide, where the water's edge is the tide's and not OSM's mean high water */
+vec2 btCoastUV(sampler2D sF, vec4 bF, vec2 d){
+  vec2 uv = btFieldUV(bF, d);
+  if (uv.x >= 0.0 && uTide != 0.0 && texture2D(sF, uv).b > 0.002) return vec2(-1.0);
   return uv;
 }
 float btCoastM(sampler2D sF, vec4 bF, vec2 d){
@@ -67,12 +76,12 @@ float btCoastM(sampler2D sF, vec4 bF, vec2 d){
 /* r458: metres from the edge of the nearest beach or shingle area OSM maps, positive inside one (clamped at 127), or
    BT_NO_COAST where the field does not hold or the patch carries no beach record */
 float btBeachM(sampler2D sF, vec4 bF, vec2 d){
-  vec2 uv = btCoastUV(sF, bF, d);
+  vec2 uv = btFieldUV(bF, d);
   return (uv.x < 0.0 || uHasBeach < 0.5) ? BT_NO_COAST : texture2D(uCoast, uv).g * 255.0 - 128.0;
 }
-/* r458: metres from the nearest cliff line OSM maps (its top edge), clamped at 127, under the same conditions as btBeachM */
+/* r458: metres from the nearest cliff line OSM maps (its top edge), clamped at 127, under the same conditions as btBeachM (r459: not gated by the tide) */
 float btCliffM(sampler2D sF, vec4 bF, vec2 d){
-  vec2 uv = btCoastUV(sF, bF, d);
+  vec2 uv = btFieldUV(bF, d);
   return (uv.x < 0.0 || uHasBeach < 0.5) ? BT_NO_COAST : texture2D(uCoast, uv).b * 255.0;
 }
 float btLandAt(sampler2D sF, vec4 bF, vec2 d, float e){

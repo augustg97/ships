@@ -16036,6 +16036,17 @@
               const lf = SHADERS['BT_LAND_FRAG.frag'] || '';
               if (!/float bM = btBeachM\(/.test(lf) || !/float btBeachM\(/.test(lf) || !/smoothstep\(-8\.0, -2\.0, bM\)/.test(lf) || !/btCliffM\(uShore/.test(lf))
                 say(bid, 'A-SHORES a beach drawn where none is mapped', `${nm}: BT_LAND_FRAG must lay the sand where OSM maps a beach (btBeachM), and a mapped cliff's foot as its rock (btCliffM), where the patch carries the record`);
+              /* r459 A-SHORES A MAPPED BEACH GATED BY THE TIDE. r458 read the beach (G) and cliff (B) bytes through the waterline's own
+                 gate, which hands back the height on the intertidal ground on a day with a tide. The tide moves the water's edge, not
+                 where OSM maps a beach: the beach term was off on every cell beside the flats, and at Gravelines the mapped beach
+                 stopped in 30 m steps with an olive seam (r459 wit/grav-dbg-crop.png). btBeachM and btCliffM, and every bt function
+                 they call, must not read uTide. Proven on r458's shaders.js, which it convicts (r459/rulecheck.js). */
+              const fnBody = (n) => { const m = lf.match(new RegExp('\\b(?:float|vec2) ' + n + '\\([^)]*\\)\\{([\\s\\S]*?)\\n\\}')); return m ? m[1] : null; };
+              const readsTide = (n, seen) => { if (seen.has(n)) return false; seen.add(n); const b = fnBody(n); if (b == null) return false;
+                if (/\buTide\b/.test(b)) return true; return (b.match(/\bbt[A-Z]\w*(?=\()/g) || []).some(c => readsTide(c, seen)); };
+              for (const f of ['btBeachM', 'btCliffM'])
+                if (readsTide(f, new Set()))
+                  say(bid, 'A-SHORES a mapped beach gated by the tide', `${nm}: ${f} reads the tide (uTide), so the mapped beach or cliff is off on the cells beside the intertidal ground, in 30 m steps`);
             }
           }
         }
