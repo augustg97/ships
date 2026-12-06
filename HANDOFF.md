@@ -35526,3 +35526,41 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 6. r454's items 2–4 stand.
 
 **Build:** first paint 8.52 of 8.6 MB, 81,028 bytes under. Live stamp **1796348489**, read at 17:43 on 3 December at https://augustg97.github.io/ships/index.html; the live shaders.js carries `vDir`.
+
+## Round 456 — 2026-12-05 — The Action now draws the waterline on OpenStreetMap's coastline, inside a 30 m cell. Until this round a shore patch told land from water by the sign of its height, and every cell of a cut patch is either land or water. The sign therefore changed only between the centre of a land cell and the centre of a water cell, and any coast at an angle to the grid was drawn as a staircase of 30 m steps. From 900 m above Beachy Head the beach's edge was a row of square teeth, and the banks of the Myeongnyang strait were saw-toothed from end to end. Each cut patch now carries a coast field, and the waterline is drawn where OSM's line runs between the cell centres. No cell changes between land and water, so nothing that grounds or places a ship moves.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r455's item 1 (the staircase). A round started at 17:54 on 3 December and stopped about 18:05, when the machine went down. It left this change written but not committed: the coast fields, the shader code and three witness pairs. This round opened at 18:25 on 5 December with 27 GB free and a load of 26 (Spotlight indexing). It checked that work, A/B'd it, audited it and shipped it.
+
+**WHAT CHANGED.**
+- `Research/coast-field.py` (new) writes `<patch>-coast.png` beside each cut patch. Each cell holds one byte: 128 plus the distance in metres from the cell's centre to OSM's coastline, clamped at 127 m. The distance is positive where the patch has land and negative where it has water. The script asserts that no cell changes sides. `Research/osm-coast/recut.sh` now writes all eleven fields from the same `coast-<patch>.json.gz` that the cut reads. Re-running Beachy Head reproduced the shipped file exactly.
+- `web/data/battles.json`: each of the eleven cut patches has `shore.coast` (`src`, `by: "osm"`, `r: 456`, `note`). The eleven fields add 872 KB, fetched with their patch and not at first paint.
+- `web/js/battle.js` `btShoreDecode` fetches the field with the patch. Where `closeBasins` raised a basin to land, it turns that cell's sign over, so the field matches the grid as shipped. `btShoreUse` binds it as `uCoast`/`uHasCoast` on both the land and the sea. **`?cf=0` turns it off for an A/B.**
+- `web/shaders/BTSHORE.chunk.glsl` has a new function, `btLandAt`. It returns the field's signed distance inside the fine patch. It returns the height instead in three places: on intertidal ground when the day has a tide (there the tide moves the water's edge), in the 1.5 km band where the fine patch hands over to the wide one, and outside the Action (`BT_TIDE`).
+- `BT_LAND_FRAG`: the discard and the face ray test (r408) read `cF = btLandAt(...)`. Land the field calls land is coloured at the lower of the raster's height and the drawn height, with a floor of 0.8 m. Without that, the old staircase stayed visible in the beach's colour as a dark underwater band.
+- `SEA_FRAG`: the sea's discard reads `seaLandAt`, which is the field inside the Action's patch and the height everywhere else.
+
+**AUDIT.**
+- New rule: **A-SHORES a waterline drawn cell by cell**. Every patch cut `by "osm"` must carry its coast field, or give a reason why it has none. The field must load at the patch's size and agree with `BT.shoreGrid` on land and water at every cell. Once per run, the rule also requires the land and sea shaders to discard at the field's zero.
+  - A Node check of the shader requirement convicts HEAD's `shaders.js` and passes the new one.
+  - The planted run (`window.__coastPlant`, which turns one land cell of the field to water) convicted each of the 7 cut patches it loaded exactly once (`r456/p1.out`).
+- The r396 rule "a land drawn over the sea" read the literal `eF <= 0.0`. It now also accepts `cF <= 0.0` when `cF` is `btLandAt` of `eF`. That is the same test wherever there is no field.
+- Result (`r456/a2.out`): **33 hulls, 0 problems.**
+
+**MEASURED** (`r456/wit/`; headed Metal shots taken with `shot.py`; `-c0` is `&cf=0` and `-c1` is the field, on the same build).
+- `bhq-cab.png`, Beachy Head from 900 m and 40° down: the square teeth along the beach's edge are gone. 1.03% of pixels changed.
+- `nq-cab.png`, the Myeongnyang strait from 700 m and 35° down: both banks are smooth where they were saw-toothed. 1.49% changed.
+- `pq-cab.png`, Portland: 0.11% changed, and nothing visible moved.
+
+**RULE 0** (`action-salamis`, full frame looked at). It reads as a rendered world: a strait in morning light, with Persian and Greek triremes in columns, a long low island across the middle distance, and grey mountains behind it. Three facts a viewer can read off it:
+1. The fleets are in line-ahead columns about 130 m apart.
+2. The sun is in the south-east, and the glitter lies on that side.
+3. The island's shore is a smooth line of beach.
+
+**FRAMES** (`r456/capA`, scored by `score.py`): see the close below.
+
+**NOT DONE, FOR r457:**
+1. On Beachy Head, the beach's colour still shows faint cell steps inside the new waterline (`bhq-cab.png`, bottom). The beach band is keyed on the raster's height, which is stepped by cell. Keying the sand band on the coast field's distance would give the beach a width measured in metres from OSM's line.
+2. Where OSM's line is more than 127 m from both of two neighbouring cell centres, the field's zero falls half way between them, on the cell edge. A coast the raster has and OSM does not, such as a dug harbour the cut kept as land, is still drawn by cell there.
+3. On intertidal ground the waterline is still the tide's, drawn by the height and therefore stepped.
+4. The waterline's edge is a hard discard and is aliased at pixel scale close to the camera (`wit/salamis-br.png`). It was aliased before this change too.
+5. r455's items 2–5 stand.
