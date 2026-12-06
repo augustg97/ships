@@ -36021,3 +36021,36 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
 2. The joined water's own body is the open sea's. A river creek such as the Looe is turbid, and its water sends back yellow-green light from the sediment in suspension. The Fleet is fairly clear, since its seagrass needs light. Turbidity would need a record per water body.
 3. The Fleet's seagrass meadows (Zostera) are not drawn. They are patchy, so drawing them needs a map of where they are.
 4. r465's items 1 (visibility per day) and 2 (`aboard-off` and `aboard-yamato` frozen at night, a question for August) stand, as do r462's items 1 and 4, r458's items 2, 3 and 4, r460's item 5 and r461's item 4.
+
+## Round 467 — 2026-12-06 — In the Action, the banks of lagoons and creeks are no longer drawn as beach. Until this round the land's shore band laid sand on any low ground with water within 450 m. So the Fleet's landward shore, behind Chesil Beach, carried the same 6 m band of pale sand as the open coast, and so did the banks of the Looe river and the other creeks the coast cut joins to the sea. A beach is sand because waves break on it and carry the fine grains away. The joined water gets no waves from the open sea, and its banks above high water carry the land's own cover. The band now counts only open water. The Fleet's bank and the Looe's banks are now grass down to the water. Chesil Beach, the open coast and the beach at Looe's mouth keep their sand.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r466's item 1 (the sand strip along joined water). It opened at 06:50 with 23 GB free and a load of 1.8.
+
+**THE CHANGE.**
+- `BTSHORE`: new `btJoinedAt(sF, bF, d, tx)` returns 1 where the fine patch's cell is joined water. That is the same definition SEA_FRAG's `btCellBed` uses and `shore.bed.cells` counts: above the −8 m floor, with no tide mark. It returns 1 if any of the four cells the texture filter blends at the point is joined. Each cell is read at its centre through `btJoinedCell`.
+- `BT_LAND_FRAG`: the eight looks (150 m and 450 m) that decide whether low ground has the sea beside it now count only open water. When a 150 m look finds joined water, the 450 m looks do not count either. Without that, ground on the Fleet's narrow east end would see the Channel across the bar. Chesil Beach's own shingle comes from OSM's mapped beach (`btBeachM`), so it is unaffected.
+- `battle.js`: the land material takes `uLandTx` (the patch's size in cells) and `uJoinBank`. `?jb=0` counts every water, for the A/B.
+- Two wrong versions came before this one, and both are kept. (1) A filtered read: between a land cell and a −8 m cell the blend passes through every shallow depth with no tide mark, so it marked a half-cell strip along every coast as joined. Every Action frame moved, and action-ebb showed stepped olive notches in Salamis's sand (`witF-linear/action-ebb-diff.png`, `ebb-ab.png`). (2) A read at the single nearest cell: it disagreed with the filtered height test along the bank and left straight sand lines one cell long on the Looe's banks (`wit-nearest/looe-zoom.png`). The four-cell read clears both.
+
+**WITNESS** (`r467/ab.py`, Metal 1440×900 on :8149, `?jb=0` against the change; `wit/`).
+- `fleet-ab.png`, `fleetN-ab.png`: the Fleet's landward bank goes from a pale sand rim to grass at the water's edge. Chesil is unchanged.
+- `looe-ab.png`, `looe-zoom.png` (31 July, the Looe river): the sand along both river banks is gone. The open coast and the harbour at the mouth keep theirs.
+- All 15 Action frames (`abF.out`): only action-fleet (1.93%) and action-portland (0.012%, under the gate) moved.
+- Render time with the change (`perf.py`): 10.1 ms a frame at the Fleet and 9.4 ms at Looe. Turning `uJoinBank` off does not skip the texture reads, so this does not isolate their cost.
+
+**AUDIT** (`r467/a1.out`, headed Metal on :8149): **33 hulls, 0 problems.**
+- New rule **A-SHORES a lagoon's bank drawn as beach**. It requires that BTSHORE define `btJoinedCell` and `btJoinedAt` (the four-cell, cell-centre read), that BT_LAND_FRAG's look count only open water (`uJoinBank`, `uLandTx`, the near-look gate), and that battle.js set both uniforms.
+- The plant `__bankPlant` gives 1 conviction (`p_bank.out`). A Node proof (`proof.out`) convicts HEAD's shaders.js and battle.js and passes this round's.
+
+**RULE 0** (`Research/baselines/frames/action-fleet.png`, full frame). It reads as a rendered world: a shingle bar running away from the camera, with open sea on one side and a narrow lagoon on the other, and farmland beyond it under a dawn haze. Three facts a viewer can read off it:
+- Chesil Beach is one bar of shingle between the open Channel and the Fleet;
+- the Fleet's landward shore is fields running down to the water, with no beach, while the bar facing the open sea is shingle;
+- it is 5 a.m. on 2 August 1588, with a force 4 north-easterly, and the card says this is the one day the Armada held the weather gauge.
+
+**FRAMES.** `action-fleet` was captured with `check --frame` (1.904%, mean 0.433), looked at and accepted, with the reason in FRAME-LOG.md. No other frame was captured. The term is in BT_LAND_FRAG alone, which only the Action draws, and the Metal A/B moved no other Action frame past the gate.
+
+**Build:** first paint 8.56 of 8.6 MB, 35,323 bytes under. Stamp 1796570975.
+
+**NOT DONE, FOR r468:**
+1. Saltmarsh: where OSM maps `wetland=saltmarsh` beside joined water (the Fleet at Abbotsbury and Langton Herring, the upper Looe), the bank should be marsh, not grass. This needs a fourth field in the coast texture or a new one, and an Overpass fetch (the maps.mail.ru mirror).
+2. r466's items 2 (turbidity per water body) and 3 (the Fleet's seagrass) stand, as do r465's items 1 and 2, r462's items 1 and 4, r458's items 2, 3 and 4, r460's item 5 and r461's item 4.
