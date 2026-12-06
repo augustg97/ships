@@ -14,21 +14,27 @@ uniform vec4 uShoreB;
 uniform vec2 uAnchor;
 uniform float uHasDepth;
 #include "BTSHORE.chunk.glsl"
-/* r460: the rest point's own fetch. Walked at the vertex, which on the Action's disc stands 2.8% of its distance from the next: a
-   lagoon 300 m across 2 km off holds six of them. The walk at every pixel would cost forty reads of the ground a pixel.
-   Three rays, up the wind and 30 degrees either side, weighted by the square of the cosine as Saville's (1954) fifteen are
-   (Research/sea-fetch.py): a wind sea spreads either side of the wind, so the lee of a headland fades out sideways and does not
-   end on a line drawn downwind from its point. battle.js btFetchM is the same walk on the CPU. */
+/* r460: the rest point's own fetch, log2 metres: the open water upwind of it, read against the anchor's own walk (uFetchTo.w) so
+   that at the anchor it is the record's fetch. r461: walked once a day into two grids (BT_FETCH_FRAG, battle.js btFetchBake) and
+   read here; r460 walked three rays from every vertex on every frame. uFetchW covers the last patch the walk can see (the wide
+   one, or the fine where there is none): past it the walk runs to the cap, so the share is the day's. uFetchN is the finer grid
+   round the camera, and hands over to the wide one across the outer 15% of its half-width. battle.js btFetchM is the same walk
+   on the CPU. */
+uniform sampler2D uFetchN, uFetchW;
+uniform vec4 uFetchNB, uFetchWB;   // each grid's corners, lon0, lat0, lon1, lat1 in degrees; z <= x where it has not been baked
 float seaFetchAt(vec2 P){
   if (uHasDepth < 1.5 || uFetchTo.z <= 0.0 || uFetchTo.w <= 0.0) return 20.0;
   float lat = uAnchor.y + P.y / 6371000.0, cl = max(0.05, cos(lat));   // SEA_FRAG seaUV
   vec2 d = vec2(uAnchor.x - P.x / (6371000.0 * cl), lat) * 57.29578;
-  vec2 m = vec2(1.0 / (111195.0 * cos(d.y * 0.01745329)), -1.0 / 111195.0);   // the scene's metres to degrees east and north
-  vec2 w = uFetchTo.xy, s = vec2(-w.y, w.x) * 0.5;
-  float f = (btFetchM(uDepth, uShoreB, d, w * m, uFetchTo.z)
-           + 0.75 * btFetchM(uDepth, uShoreB, d, (w * 0.8660254 + s) * m, uFetchTo.z)
-           + 0.75 * btFetchM(uDepth, uShoreB, d, (w * 0.8660254 - s) * m, uFetchTo.z)) / 2.5;
-  return log2(max(min(f * uFetchTo.z / uFetchTo.w, uFetchTo.z), 1.0));
+  float lF = log2(uFetchTo.z), r = lF;
+  vec2 q = (d - uFetchWB.xy) / max(uFetchWB.zw - uFetchWB.xy, vec2(1e-9));
+  if (uFetchWB.z > uFetchWB.x && q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) r = texture2D(uFetchW, q).r * 20.0;
+  q = (d - uFetchNB.xy) / max(uFetchNB.zw - uFetchNB.xy, vec2(1e-9));
+  if (uFetchNB.z > uFetchNB.x && q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) {
+    vec2 e = min(q, 1.0 - q);
+    r = mix(r, texture2D(uFetchN, q).r * 20.0, smoothstep(0.0, 0.075, min(e.x, e.y)));
+  }
+  return clamp(r + lF - log2(uFetchTo.w), 0.0, lF);
 }
 #endif
 /* ── ⚠ AND THE WATER WAS FIXED TO THE SHIP ──────────────────────────────────────────────

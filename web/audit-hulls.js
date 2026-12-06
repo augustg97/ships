@@ -16811,8 +16811,13 @@
        drawn twice. (2) Every hull the Action floats rides btSeaHere, the same sea the water under her is drawn with. (3) The law:
        shares lie in [0, 1], are 1 at the day's fetch and continuous into it, and the longest band is gone (under 5%) on 500 m of a
        35 km day at 8 m/s. (4) The walk is Saville's three rays in the shader and on the CPU, and the anchor's walk is what the
-       record's fetch is read against. Proven on r459's shaders.js and battle.js, which it convicts (r460/rulecheck.js). */
-    const shelterRule = (V, G, bt, SEA, say) => {
+       record's fetch is read against. Proven on r459's shaders.js and battle.js, which it convicts (r460/rulecheck.js).
+       r461 A-SHELTER a walk taken every frame: the fetch is the ground's and the day's wind's, so it is walked once into a grid
+       (BT_FETCH_FRAG, battle.js btFetchBake) and SEA_VERT reads the grid. (5) SEA_VERT calls no btFetchM and reads both grids; the
+       three rays of (4) are read in BT_FETCH_FRAG; the patch's grid is baked where the anchor's walk is taken, over the last patch
+       the walk can see, and the camera's grid is baked anew whenever that happens. r460's per-vertex walk cost 2.1-2.7 ms a frame
+       on Metal and doubled a SwiftShader capture. Proven on r460's files, which it convicts (r461/rulecheck.js). */
+    const shelterRule = (V, G, bt, SEA, say, K) => {
       for (const [n, t] of [['SEA_VERT', V], ['SEA_FRAG', G]])
         if (!/A \*= fetchShare\(uFetchAmp\[i\], vFetch\)/.test(t || '')) say(n, 'A-SHELTER sheltered water drawn in one stage', 'the wave loop does not scale A by fetchShare(uFetchAmp[i], vFetch)');
       const rides = (bt.match(/SHIPS_SEA\.rideWater\(/g) || []).length, here = (bt.match(/SHIPS_SEA\.rideWater\([^;]*btSeaHere\(/g) || []).length;
@@ -16825,10 +16830,13 @@
         if (F === 34500 && U === 8 && !(SEA.fetchShare(A[0], Math.log2(500), F) < 0.05)) say('sea.js', 'A-SHELTER a lagoon that keeps the open sea\'s swell', `band 0 keeps ${SEA.fetchShare(A[0], Math.log2(500), F).toFixed(3)} on 500 m`);
       }
       const walk = /function btFetchM\(x, z\)[\s\S]*?\n\}/.exec(bt);
-      if (!walk || !/0\.8660254/.test(walk[0]) || !/\/ 2\.5/.test(walk[0]) || !/0\.8660254/.test(V) || !/\/ 2\.5;/.test(V)) say('battle.js', 'A-SHELTER a walk the two sides take differently', 'btFetchM and SEA_VERT seaFetchAt must both be three rays weighted 1, 0.75, 0.75');
+      if (!walk || !/0\.8660254/.test(walk[0]) || !/\/ 2\.5/.test(walk[0]) || !/0\.8660254/.test(K || '') || !/\/ 2\.5;/.test(K || '')) say('battle.js', 'A-SHELTER a walk the two sides take differently', 'btFetchM and BT_FETCH_FRAG must both be three rays weighted 1, 0.75, 0.75');
+      const sfa = (/float seaFetchAt\(vec2 P\)\{[\s\S]*?\n\}/.exec(V) || [''])[0];
+      if (!sfa || /btFetchM\(/.test(sfa) || !/texture2D\(uFetchW, q\)/.test(sfa) || !/texture2D\(uFetchN, q\)/.test(sfa)) say('SEA_VERT', 'A-SHELTER a walk taken every frame', 'SEA_VERT must read the baked grids (uFetchW, uFetchN) and walk nothing');
+      if (!/FT\.w = Math\.min\(FT\.z, btFetchM\(0, 0\)\);[^\n]*\n\s*btFetchBake\('W', BT\.wideB \|\| BT\.shoreB\); BT\.fetchNC = null;/.test(bt)) say('battle.js', 'A-SHELTER a grid baked on other ground than the walk', 'the patch grid must be baked with the anchor\'s walk, over BT.wideB || BT.shoreB, and the camera grid reset');
       if (!/FT\.w = Math\.min\(FT\.z, btFetchM\(0, 0\)\)/.test(bt)) say('battle.js', 'A-SHELTER an anchor that does not read the record', 'uFetchTo.w must be the walk from the day\'s anchor');
     };
-    shelterRule(V, G, await (await fetch('js/battle.js', { cache: 'no-store' })).text(), SHIPS_SEA, say);
+    shelterRule(V, G, await (await fetch('js/battle.js', { cache: 'no-store' })).text(), SHIPS_SEA, say, SHADERS['BT_FETCH_FRAG.frag']);
   }
   /* ── A-SKY (round 394): THE GLOBE'S PASS LEAVES THE SKY OF THE CLOSE-UP STANDING. A scene.background that is a colour makes
      three.js clear the colour buffer even with autoClear off, so the page's paper stood over the sea in every close-up. The

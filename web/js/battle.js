@@ -129,7 +129,8 @@ function btInit() {
                   t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })() },
                 uStreamB: { value: new THREE.Vector4() }, uStreamTo: { value: new THREE.Vector2(0, 1) },
                 /* r460: the day's wind and fetch, and each wave's share of itself on shorter fetches (WAVE_MESH fetchShare) */
-                uFetchTo: { value: new THREE.Vector4() }, uFetchAmp: { value: Array.from({ length: 8 }, () => new THREE.Vector4(1, 1, 1, 1)) }, uFetchTp: { value: new THREE.Vector4(1, 1, 1, 1) } },
+                uFetchTo: { value: new THREE.Vector4() }, uFetchN: { value: null }, uFetchW: { value: null }, uFetchNB: { value: new THREE.Vector4() }, uFetchWB: { value: new THREE.Vector4() },   // r461: the walk, baked (btFetchBake)
+                uFetchAmp: { value: Array.from({ length: 8 }, () => new THREE.Vector4(1, 1, 1, 1)) }, uFetchTp: { value: new THREE.Vector4(1, 1, 1, 1) } },
   }));
   BT.sea.rotation.x = -Math.PI / 2; BT.sea.frustumCulled = false; BT.sea.receiveShadow = true;
   /* after the open-hull depth plug (renderOrder 1), so the sea cannot render inside an
@@ -1385,6 +1386,47 @@ function btFetchM(x, z) {
   const ray = (wx, wz) => btFetchRay(lon, lat, wx * mx, wz * my, FT.z);
   return (ray(FT.x, FT.y) + 0.75 * ray(FT.x * c - FT.y * 0.5, FT.y * c + FT.x * 0.5) + 0.75 * ray(FT.x * c + FT.y * 0.5, FT.y * c - FT.x * 0.5)) / 2.5;
 }
+/* r461: THE WALK, BAKED. The open water upwind of a point is a property of the ground and the day's wind, and r460 walked it
+   again from every vertex of the sea on every frame: 2.1-2.7 ms a frame on Metal, and the frame harness's SwiftShader runs the
+   vertex stage on the CPU, so a capture took twice as long. BT_FETCH_FRAG walks it once for every texel of a grid, and SEA_VERT
+   reads the grid. Two grids: 'W' over the last patch the walk can see (the wide one, or the fine where there is none), about
+   160 m a texel, baked once a day when the patch is in; and 'N', 24 km square round the camera at 23 m a texel, the patch's own
+   resolution, baked again when the camera has gone 3 km from its middle. N's corners are snapped to its own texel pitch at the
+   day's anchor, so a texel always stands on the same ground and a fresh bake draws the same water where two grids overlap. */
+const BT_FETCH_NPX = 1024, BT_FETCH_NM = 12000, BT_FETCH_WPX = 1024;
+function btFetchBake(k, b) {
+  const R = BT.renderer, U = BT.sea.material.uniforms, n = k === 'N' ? BT_FETCH_NPX : BT_FETCH_WPX;
+  if (!BT.fetchMat) {
+    const hf = R.capabilities.isWebGL2 && R.extensions.has('EXT_color_buffer_float');
+    BT.fetchType = hf ? THREE.HalfFloatType : THREE.UnsignedByteType;   // 8 bits hold log2 of the fetch to 0.08, 9% in metres
+    BT.fetchMat = new THREE.ShaderMaterial({ vertexShader: SHADERS['BT_FETCH_VERT.vert'], fragmentShader: SHADERS['BT_FETCH_FRAG.frag'],
+      defines: { BT_TIDE: 1 }, depthTest: false, depthWrite: false,
+      uniforms: { uFetchTo: U.uFetchTo, uDepth: U.uDepth, uShoreB: U.uShoreB, uShoreW: U.uShoreW, uBW: U.uBW, uCoast: U.uCoast,
+        uHasCoast: U.uHasCoast, uHasBeach: U.uHasBeach, uTide: U.uTide, uBakeB: { value: new THREE.Vector4() } } });
+    BT.fetchQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), BT.fetchMat); BT.fetchQuad.frustumCulled = false;
+    BT.fetchScene = new THREE.Scene(); BT.fetchScene.add(BT.fetchQuad);
+    BT.fetchCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  }
+  const key = 'fetchRT' + k;
+  if (!BT[key]) BT[key] = new THREE.WebGLRenderTarget(n, n, { type: BT.fetchType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter,
+    magFilter: THREE.LinearFilter, depthBuffer: false, stencilBuffer: false, generateMipmaps: false });
+  const t0 = performance.now();
+  BT.fetchMat.uniforms.uBakeB.value.set(b.lon0, b.lat0, b.lon1, b.lat1);
+  const prev = R.getRenderTarget(), ac = R.autoClear;
+  R.autoClear = true; R.setRenderTarget(BT[key]); R.render(BT.fetchScene, BT.fetchCam); R.setRenderTarget(prev); R.autoClear = ac;
+  U['uFetch' + k].value = BT[key].texture; U['uFetch' + k + 'B'].value.set(b.lon0, b.lat0, b.lon1, b.lat1);
+  (BT.fetchLog || (BT.fetchLog = [])).push([k, +(performance.now() - t0).toFixed(1)]);
+}
+/* the camera's grid: baked when the camera stands 3 km from its middle, or the day's walk is new (BT.fetchNC null) */
+function btFetchNear() {
+  const U = BT.sea.material.uniforms, A = U.uAnchor.value, R = 6371000, D = 180 / Math.PI;
+  const la = A.y + BT.cam.position.z / R, lon = (A.x - BT.cam.position.x / (R * Math.max(0.05, Math.cos(la)))) * D, lat = la * D;
+  const C = BT.fetchNC, hy = BT_FETCH_NM / 111195, hx = BT_FETCH_NM / (111195 * Math.cos(A.y));
+  if (C && Math.abs(lat - C[1]) * 111195 < 3000 && Math.abs(lon - C[0]) * 111195 * Math.cos(A.y) < 3000) return;
+  const py = 2 * hy / BT_FETCH_NPX, px = 2 * hx / BT_FETCH_NPX, cy = Math.round(lat / py) * py, cx = Math.round(lon / px) * px;
+  BT.fetchNC = [cx, cy];
+  btFetchBake('N', { lon0: cx - hx, lat0: cy - hy, lon1: cx + hx, lat1: cy + hy });
+}
 /* r460: the sea a hull at (x, z) rides: the day's, as the water there carries it. o caches the walk until she has moved 25 m. */
 function btSeaHere(o, x, z) {
   const FT = BT.sea.material.uniforms.uFetchTo.value;
@@ -1929,7 +1971,9 @@ function btFrame(now, dt) {
   if (BT.fetchAmp && BT.shoreGrid && BT.sea.material.uniforms.uHasDepth.value > 1.5 && BT.fetchRefGrid !== BT.shoreGrid) {
     const FT = BT.sea.material.uniforms.uFetchTo.value;
     BT.fetchRefGrid = BT.shoreGrid; FT.w = 0; FT.w = Math.min(FT.z, btFetchM(0, 0)); BT.fetchSeq++;
+    btFetchBake('W', BT.wideB || BT.shoreB); BT.fetchNC = null;   // r461: the patch's grid once a day, and the camera's anew
   }
+  if (BT.fetchRefGrid && BT.fetchRefGrid === BT.shoreGrid && BT.sea.material.uniforms.uFetchTo.value.w > 0) btFetchNear();
   BT.seaBack.position.copy(BT.sea.position); BT.seaBack.visible = BT.sea.material.uniforms.uHasDepth.value > 1.5;
 
   if (BT.playing) {
