@@ -121,11 +121,39 @@ def main():
     for k in ('lon0', 'lat0', 'lon1', 'lat1'): ap.add_argument('--' + k, type=float, required=True)
     ap.add_argument('--beach', help='r458: OSM beach/shingle areas; writes the G byte')
     ap.add_argument('--cliff', help='r458: OSM cliff lines; writes the B byte (needs --beach)')
+    ap.add_argument('--marsh', help="r469: OSM saltmarsh areas (fetch_marsh.py). marsh-raise.py lifts the marsh OSM maps seaward of its "
+                    "coastline out of the sea, and there the waterline is the marsh's edge, not OSM's coastline behind it")
     a = ap.parse_args()
     px = np.asarray(Image.open(a.patch).convert('RGB')).astype(np.int64)
     e = (px[..., 0] * 256 + px[..., 1]) / 65535 * 20000 - 11000
     src = gzip.open(a.coast, 'rt') if a.coast.endswith('.gz') else open(a.coast)
     ways = [el['geometry'] for el in json.load(src)['elements'] if el.get('type') == 'way' and el.get('geometry')]
+    if a.marsh:
+        # r469: every edge of a mapped saltmarsh that runs beside drawn water is a waterline: the seaward edge of a marsh
+        # marsh-raise.py lifted, and the banks of the creeks inside it. An edge is kept, segment by segment, where a water cell
+        # lies within one cell of its midpoint; a marsh edge inland, away from the water, is not a coast.
+        msrc = gzip.open(a.marsh, 'rt') if a.marsh.endswith('.gz') else open(a.marsh)
+        mareas, _ = rings_of(json.load(msrc)['elements'])
+        H, W = e.shape; wp = np.pad(e <= 0, 1)
+        nearw = np.zeros((H, W), bool)
+        for dy in (0, 1, 2):
+            for dx in (0, 1, 2): nearw |= wp[dy:dy + H, dx:dx + W]
+        nm = 0
+        for outer, inner in mareas:
+            for r in outer + inner:
+                for q0, q1 in zip(r[:-1], r[1:]):
+                    # a long straight edge is cut into pieces of at most a quarter cell first: tested whole, at its midpoint, a
+                    # 500 m edge along open water was dropped wherever its middle lay more than a cell from the water (r469
+                    # wit/kalamas: a stepped seaward edge)
+                    n = max(1, int(math.ceil(max(abs(q1['lon'] - q0['lon']) / (a.lon1 - a.lon0) * W,
+                                                 abs(q1['lat'] - q0['lat']) / (a.lat1 - a.lat0) * H) * 4)))
+                    for k in range(n):
+                        p0 = {'lon': q0['lon'] + (q1['lon'] - q0['lon']) * k / n, 'lat': q0['lat'] + (q1['lat'] - q0['lat']) * k / n}
+                        p1 = {'lon': q0['lon'] + (q1['lon'] - q0['lon']) * (k + 1) / n, 'lat': q0['lat'] + (q1['lat'] - q0['lat']) * (k + 1) / n}
+                        i = int(((p0['lon'] + p1['lon']) / 2 - a.lon0) / (a.lon1 - a.lon0) * W)
+                        j = int((a.lat1 - (p0['lat'] + p1['lat']) / 2) / (a.lat1 - a.lat0) * H)
+                        if 0 <= i < W and 0 <= j < H and nearw[j, i]: ways.append([p0, p1]); nm += 1
+        print(f'  marsh edges beside drawn water: {nm} segments of {len(mareas)} areas')
     f, (mx, my), nseg = field(e, ways, a.lon0, a.lat0, a.lon1, a.lat1)
     b = np.clip(np.round(128 + f), 1, 255).astype(np.uint8)
     assert ((b > 128) == (e > 0)).all(), 'a cell changed sides'

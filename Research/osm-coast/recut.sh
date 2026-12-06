@@ -38,6 +38,16 @@ python3 "$S" "$OUT/wight.png"      "$OUT/wight.png"      "$D/cliff-wight.json.gz
 python3 "$S" "$OUT/beachy.png"     "$OUT/beachy.png"     "$D/cliff-beachy.json.gz"     --lon0 -0.10 --lat0 50.62 --lon1 0.78  --lat1 50.90
 python3 "$S" "$OUT/messina.png"    "$OUT/messina.png"    "$D/cliff-messina.json.gz"    --lon0 15.38 --lat0 37.93 --lon1 15.78 --lat1 38.32
 python3 "$S" "$OUT/corfu.png"      "$OUT/corfu.png"      "$D/cliff-corfu.json.gz"      --lon0 19.72 --lat0 39.42 --lon1 20.18 --lat1 39.82
+# r469: then the saltmarsh OSM maps seaward of its coastline is lifted out of the sea to a stated marsh platform (Research/marsh-raise.py;
+# 0.8 m on the Channel coasts, 0.3 m in the Ionian), keeping a channel a cell wide open for every water body the lift would shut off.
+# Only the six patches with marsh on water are lifted; their coast fields below take --marsh, so the waterline is the marsh's edge.
+R="$D/../marsh-raise.py"
+python3 "$R" "$OUT/wight.png"    "$D/marsh-wight.json.gz"    "$OUT/wight.png"    --level 0.8 --lon0 -1.95 --lat0 50.40 --lon1 -0.95 --lat1 50.85
+python3 "$R" "$OUT/corfu.png"    "$D/marsh-corfu.json.gz"    "$OUT/corfu.png"    --level 0.3 --lon0 19.72 --lat0 39.42 --lon1 20.18 --lat1 39.82
+python3 "$R" "$OUT/portland.png" "$D/marsh-portland.json.gz" "$OUT/portland.png" --level 0.8 --lon0 -2.95 --lat0 50.30 --lon1 -2.05 --lat1 50.74
+python3 "$R" "$OUT/beachy.png"   "$D/marsh-beachy.json.gz"   "$OUT/beachy.png"   --level 0.8 --lon0 -0.10 --lat0 50.62 --lon1 0.78  --lat1 50.90
+python3 "$R" "$OUT/torbay.png"   "$D/marsh-torbay.json.gz"   "$OUT/torbay.png"   --level 0.8 --lon0 -3.80 --lat0 50.18 --lon1 -2.95 --lat1 50.72
+python3 "$R" "$OUT/lepanto.png"  "$D/marsh-lepanto.json.gz"  "$OUT/lepanto.png"  --level 0.3 --lon0 20.95 --lat0 38.05 --lon1 21.65 --lat1 38.48
 # r456: then each cut patch gets its coast field, <patch>-coast.png: the distance from each cell's centre to OSM's coastline,
 # signed by the cut raster's land and water (Research/coast-field.py). The shader draws the waterline at its zero, so the coast
 # lies on OSM's line inside a cell where it stepped from cell to cell. No cell changes sides.
@@ -49,6 +59,7 @@ for P in "gravelines 1.55 50.85 2.55 51.15" "salamis 23.4 37.84 23.8 38.08" "lep
          "portland -2.95 50.30 -2.05 50.74" "wight -1.95 50.40 -0.95 50.85" "beachy -0.10 50.62 0.78 50.90" \
          "messina 15.38 37.93 15.78 38.32" "corfu 19.72 39.42 20.18 39.82"; do
   set -- $P
+  M=""; case "$1" in wight|corfu|portland|beachy|torbay|lepanto) M="--marsh $D/marsh-$1.json.gz";; esac
   python3 -W ignore "$F" "$OUT/$1.png" "$D/coast-$1.json.gz" "$OUT/$1-coast.png" --lon0 "$2" --lat0 "$3" --lon1 "$4" --lat1 "$5" \
-      --beach "$D/beach-$1.json.gz" --cliff "$D/cliff-$1.json.gz"
+      --beach "$D/beach-$1.json.gz" --cliff "$D/cliff-$1.json.gz" $M
 done

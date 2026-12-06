@@ -15188,8 +15188,28 @@
             const pm = E.cvM.getContext('2d').getImageData(0, 0, E.W, E.H).data;
             let nin = 0; for (let i = 0; i < E.W * E.H; i++) if (pm[i * 4] > 128) nin++;
             if (nin !== mr.cells.land + mr.cells.water) say(b.id, 'A-SHORES a saltmarsh drawn as grass', `${nm}: the marsh field holds ${nin} cells inside a mapped marsh, the record says ${mr.cells.land + mr.cells.water}`);
+            /* r469 A-SHORES A SALTMARSH DRAWN AS SEA. OSM's coastline is mean high water springs and saltmarsh grows below it, so
+               OSM maps marsh seaward of the line. The cut made those cells sea at -8 m, and r468 drew 11,963 of the Wight patch's
+               marsh cells (Keyhaven, Lymington, Langstone and Portsmouth harbours) and 2,117 of Corfu's (the Kalamas delta) as open
+               water. No cell inside a mapped marsh may read as water in the grid the page holds (Research/marsh-raise.py lifts them
+               to a stated platform, recorded as marsh.raised), and the record's cells.water must say so. The planted fault
+               (window.__marshSeaPlant) reads a cell at or below 0.9 m as water, which every raised platform is. r469 also found the lift
+               shutting rivers and lagoons off from the sea, which the page then raises to land; marsh-raise.py asserts it leaves none. */
+            if (E.G && E.G.length === E.W * E.H) {
+              const lim = window.__marshSeaPlant ? 0.9 : 0;
+              let nw = 0; for (let i = 0; i < E.W * E.H; i++) if (pm[i * 4] > 128 && E.G[i] <= lim) nw++;
+              /* the lift keeps a channel a cell wide open from each water body it would shut off from the sea (marsh.raised.channels);
+                 those, and only those, are water inside a marsh */
+              const ch = (mr.raised && mr.raised.channels) || 0;
+              if (nw !== ch || mr.cells.water !== ch)
+                say(b.id, 'A-SHORES a saltmarsh drawn as sea', `${nm}: ${nw} cells inside a mapped saltmarsh are drawn as water, where the record says ${mr.cells.water} and keeps ${ch} open as channels; lift the rest to the marsh platform (Research/marsh-raise.py) and record it (marsh.raised)`);
+            } else say(b.id, 'A-SHORES a saltmarsh drawn as sea', `${nm}: the patch's heights did not load beside its marsh field`);
+            const rz = mr.raised;
+            if (rz && (rz.by !== 'default' || !(rz.cells > 0) || !(rz.channels >= 0) || !(rz.level > 0 && rz.level < 3) || typeof rz.note !== 'string'))
+              say(b.id, 'A-SHORES a saltmarsh drawn as sea', `${nm}: marsh.raised must give by "default", the cells lifted, the channels kept open, the platform's level and a note`);
           }
-        }
+        } else if (mr.cells.water > 0)
+          say(b.id, 'A-SHORES a saltmarsh drawn as sea', `${nm}: ${mr.cells.water} cells inside a mapped saltmarsh are drawn as water, and the patch carries no marsh field; lift them (Research/marsh-raise.py) and write the field (Research/marsh-field.py)`);
       };
       if (b.shore) {
         const sh = b.shore;
