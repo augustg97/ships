@@ -35886,3 +35886,44 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 2. The close-up Sea (`passage.js`, no `BT_TIDE`) still lights its water for 48 degrees at every hour. `sea-sundown` (3.4 degrees of sun) is the frame that shows it. Taking `btWaterLit` there moves every `aboard-*` and `sea-*` frame whose sun is not near 48 degrees, so it needs a round with time for those captures.
 3. r462's items 1 (one joined depth everywhere), 2 (one bed colour per coast) and 4 (Gravelines' 8 joined cells raised by `closeBasins`) are still open.
 4. r458's items 2, 3 and 4, r460's item 5 (swell) and r461's item 4 (hulls walking on the CPU) are still open.
+
+## Round 464 — 2026-12-06 — In the close-up Sea, the water is now lit by the hour's sun, as the Action's has been since r463. Until this round the close-up lit its water's body, its whitecaps and its wakes' white for a sun 48 degrees up at every hour. Looking into a sun 3.4 degrees up from Preussen (`sea-sundown`), the near water and her wake were as bright as at noon. They are now greyer and dimmer. At night the water and the wakes take only the sky's share of the light, before the night factor dims the whole frame. Under a sun higher than 48 degrees the water is a little brighter than before. The surface's reflection of the sky, the sun's glitter, the ships and the sky are unchanged.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r463's item 2 (the close-up Sea's water lit for 48 degrees at every hour). It opened at 04:04 with 24 GB free and a load of 6.8.
+
+**THE CHANGE.**
+- `SEA_FRAG` takes `litW = btWaterLit(L, vis)` under a `WLIT` define. Until this round the test was `#ifdef BT_TIDE` / `#if BT_WLIT`, so only the Action could reach it.
+- `passage.js` sets `WLIT` on the close-up's sea; `battle.js` sets it on both Action seas (the define was `BT_WLIT`; the JS constant keeps that name). `?wlit=0` draws the old water in both views, for the A/B.
+- The Shipwright's water (`shipwright.js`) and the yard's (`yard.js`) define no `WLIT` and keep `sunless`. Their light is a fixed studio light, so an hour does not apply to it.
+- `btWaterLit` is unchanged. The ATMO comment and the stale comment over `btBedShow` (it still said the body is lit for 48 degrees) now say what the code does.
+
+**WITNESS** (`r464/ab.py`, Metal 1440×900, `?wlit=0` against the change, same freeze; `wit/`; sun heights by `r464/sun.py` off `PSG`'s `uSun`, `sun.out`).
+- `sea-sundown` (sun 3.4°): the near water is greyer and the wake's white dims. The sun's road, the sky, the hull and the sails are unchanged (`wit/sea-sundown-off.png` against `-on.png`).
+- `aboard-off` (−9.2°) and `aboard-yamato` (−19.2°): the sun is down, so the water's body and the wakes take only the sky's 0.38 and are darker. `vd_aboard-off.png` shows the diff on the water only, strongest on the wake; the ship, the sky and the card are zero.
+- `aboard-wyoming` (28.3°): foreground water 77/104/123 → 75/98/115.
+- Sun above 48°: `aboard-coast` (65.0°) 77/108/126 → 79/112/130, `sea-dugout-floor` (59.9°) 107/127/134 → 108/130/137.
+- Shares of pixels moved by more than 8 levels on Metal: aboard-off 14.4%, aboard-yamato 12.3%, sea-sundown 4.5%, aboard-wyoming 3.5%, sea-ever-given 2.0%, wake-plan 0.58%, aboard-carrier 0.28%, aboard-clipper 0.10%, and under 0.03% for the rest. `descent-high`, `sea-magnified`, `map-floor` and `board-salamis` read 0.000 in both measures: none of them draws the close-up's water at its frozen instant.
+
+**AUDIT** (`r464/a1.out`, headed Metal on :8149): **33 hulls, 0 problems.**
+- A-SHORES "water lit at one hour" now tests `#ifdef WLIT` / `#if WLIT` in `SEA_FRAG`, `WLIT: BT_WLIT` on both Action seas, and `WLIT` among the close-up sea's defines in `passage.js`.
+- Plant: `__litPlant` gives 1 conviction (`r464/p_lit.out`). A Node proof (`r464/proof.out`) runs the rule's new regexes on r463's files: r463's `passage.js` and r463's `SEA_FRAG` both fail it, and this round's pass.
+
+**RULE 0** (`wit/sea-sundown-on.png`, full frame). It reads as a rendered world: a five-masted ship under all sail on a calm sea, with the sun on the horizon. Three facts a viewer can read off it:
+- the sun is setting or rising almost dead ahead of the camera: its disc sits just above the horizon, and a gold road of glitter runs from it to the ship;
+- the ship carries square sails on five masts, and the side facing the sun is lit warm while the hull is in shadow;
+- the wind is light: the sea has no whitecaps, and the wake is a short pale line along her quarter.
+
+**FRAMES** (`r464/capA`, one stream on :8149 before the build, scored by `r464/score.py` against the committed baselines, `r464/scores.txt`). Twenty frames were captured: every close-up frame the Metal A/B found moving. The SwiftShader scores match the Metal A/B to within a few hundredths, so the baselines were current. 19 were over the gate and are **accepted**, each with its sun height and reason in FRAME-LOG.md:
+- by the share changed: `aboard-off` 14.336% (mean 2.054), `aboard-yamato` 12.434% (1.846), `sea-sundown` 4.348% (0.709), `aboard-wyoming` 3.408% (1.504), `sea-ever-given` 1.958% (0.766), `wake-plan` 0.624% (1.042), `aboard-carrier` 0.317% (0.869), `aboard-clipper` 0.094% (0.923);
+- over the gate's mean only: `sea-dugout-floor` 0.046% (1.751), `aboard-coast` 0.014% (0.949), `aboard` 0.010% (0.647), `passage-sahul` 0.000% (0.803), `descent-coast` (0.928), `descent` (0.577), `sea-canoe-floor` (0.404), `aboard-preussen` (0.314), `aboard-titanic` (0.278), `aboard-cable` (0.222), `coast-desert` (0.181).
+- `aboard-treasure` (sun 45.8°, 0.021%, mean 0.135) is under the gate and was not accepted.
+- The capture log shows one ERR_SOCKET_NOT_CONNECTED; all 20 frames came back whole.
+
+**Build:** first paint 8.56 of 8.6 MB, 42,522 bytes under. Stamp 1796560437 (`1123271f`), built after the code commit (`ce0b16e3`).
+
+**Live check:** __STAMP__
+
+**NOT DONE, FOR r465:**
+1. r463's item 1 stands: the land's sky share (0.18 in linear light in `BT_LAND_FRAG`, similar in `LAND_FRAG`) is low against the sky the app draws, so at dawn the land is lit at a fifth of its noon light under a sky drawn at noon brightness. The close-up's coasts now sit beside water lit by `btWaterLit`'s 0.38 sky share, so the mismatch is the same in both views. Raising it moves every Action frame and the close-up's coasts, and needs its own A/B.
+2. Two close-up frames are frozen at night by `?frozen=1`: `aboard-off` (sun −9.2°) and `aboard-yamato` (−19.2°). Their notes in frames.json describe daytime views (the container ship's deck, Yamato's silhouette). Whether to re-freeze them at a daytime instant is a question for August; re-freezing moves both baselines.
+3. r462's items 1, 2 and 4, r458's items 2, 3 and 4, r460's item 5 and r461's item 4 are still open.
