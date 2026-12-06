@@ -127,6 +127,9 @@ function psgInit(R, globeCamera) {
   PSG.mesh = discMesh(2.0, SEA_R, 340, 256);
   PSG.sea = new THREE.Mesh(g, new window.SHIPS_HULL.ShipMaterial({
     vertexShader: SHADERS['SEA_VERT.vert'], fragmentShader: SHADERS['SEA_FRAG.frag'],
+    /* r464: the water's body, foam and wakes' white lit by the hour's sun (SEA_FRAG litW, btWaterLit), as the Action's are since
+       r463. Until r464 they were lit for a sun 48 degrees up at every hour. ?wlit=0 draws r463's water, for the A/B. */
+    defines: { WLIT: /[?&]wlit=0\b/.test(location.search) ? 0 : 1 },
     uniforms: {
       uSun: { value: new THREE.Vector3(0.4, 0.7, 0.5) },
       uCam: { value: new THREE.Vector3() }, uTime: { value: 0 },

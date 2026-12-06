@@ -58,7 +58,7 @@ const BT = {
    load wins silently. That overwrite has already happened here once, the other way. */
 
 const BT_WAKES = 48;                                  // the hulls of the largest fleet staged whose wakes the water carries (two fleets: Salamis 56, the 48 nearest)
-const BT_WLIT = /[?&]wlit=0\b/.test(location.search) ? 0 : 1;   // r463: the water lit by the hour (SEA_FRAG litW); ?wlit=0 draws r462's, for the A/B
+const BT_WLIT = /[?&]wlit=0\b/.test(location.search) ? 0 : 1;   // r463: the water lit by the hour (SEA_FRAG litW, define WLIT); ?wlit=0 draws r462's, for the A/B
 function btInit() {
   if (BT.renderer) return;
   const cv = document.getElementById('btCanvas');
@@ -114,7 +114,7 @@ function btInit() {
      sea is now the disc the Shipwright and the close-up have, 40 m to 26 km, as many vertices as the square. */
   BT.mesh = window.SHIPS_PSG.discMesh(20, 70000, 300, 288);   // r397: 2.8 per cent, so a 60 m wave stands whole in the mesh to 430 m and a 120 m swell to 860. 70 km: the horizon of an eye 380 m up; at 26 km the water stopped short of it and the sky showed between
   BT.sea = new THREE.Mesh(window.SHIPS_PSG.radialDisc(20, 70000, 300, 288, 6371000), new window.SHIPS_HULL.ShipMaterial({
-    vertexShader: SEA_VERT, fragmentShader: SEA_FRAG, defines: { WAKES: BT_WAKES, WAKE_HUB: 1, BT_TIDE: 1, BT_WLIT: BT_WLIT },
+    vertexShader: SEA_VERT, fragmentShader: SEA_FRAG, defines: { WAKES: BT_WAKES, WAKE_HUB: 1, BT_TIDE: 1, WLIT: BT_WLIT },
     uniforms: { uSun: { value: BT.sunDir }, uTide: { value: 0 },   // r413: the day's tide on the intertidal ground (BTSHORE)
                 uCam: { value: new THREE.Vector3() }, uTime: { value: 0 },
                 uWind: { value: 9 }, uScale: { value: 240 }, uRip: { value: 3000 },
@@ -141,7 +141,7 @@ function btInit() {
   BT.scene.add(BT.sea);
   /* r396: the whole of the water once more, behind the land and writing no depth. Where the sea stops at the shore's raster and
      the land stands a metre above or below it, a sight line passes between the two, and what it finds is water. */
-  BT.seaBack = new THREE.Mesh(BT.sea.geometry, new window.SHIPS_HULL.ShipMaterial({ vertexShader: SEA_VERT, fragmentShader: SEA_FRAG, defines: { WAKES: BT_WAKES, WAKE_HUB: 1, BT_TIDE: 1, BT_WLIT: BT_WLIT },
+  BT.seaBack = new THREE.Mesh(BT.sea.geometry, new window.SHIPS_HULL.ShipMaterial({ vertexShader: SEA_VERT, fragmentShader: SEA_FRAG, defines: { WAKES: BT_WAKES, WAKE_HUB: 1, BT_TIDE: 1, WLIT: BT_WLIT },
     depthWrite: false, uniforms: { ...BT.sea.material.uniforms, uHasDepth: { value: 0 }, uBack: { value: 1 } } }));
   BT.seaBack.rotation.x = -Math.PI / 2; BT.seaBack.frustumCulled = false; BT.seaBack.renderOrder = 3; BT.seaBack.visible = false; BT.seaBack.receiveShadow = true;
   BT.scene.add(BT.seaBack);
