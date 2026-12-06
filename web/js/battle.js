@@ -122,6 +122,7 @@ function btInit() {
                 uDepth: { value: null }, uAnchor: { value: new THREE.Vector2() }, uSeaLevel: { value: 0 }, uFire: { value: Array.from({ length: BT_FIRE }, () => new THREE.Vector4(0, 0, 0, 0)) },   // ⚠ a Vector4's w defaults to 1: a fire at the origin   // r396: the sea ends where the shore's raster is land
                 uHasDepth: { value: 0 }, uShoreB: { value: new THREE.Vector4() },
                 uShoreW: { value: null }, uBW: { value: new THREE.Vector4() },   // r407: BTSHORE's wide patch; uBW all 0 is none
+                uCoast: { value: null }, uHasCoast: { value: 0 },   // r456: BTSHORE's coast field
                 /* r422: the stream's field (btStreamField): R is the rate over the day's, over 4; uStreamB the corner, the span and the
                    day's rate in m/s, its z 0 where there is no field; uStreamTo the day's set */
                 uStream: { value: (() => { const t = new THREE.DataTexture(new Uint8Array(STRM_N * STRM_N * 4), STRM_N, STRM_N);   // R the rate, GB the direction
@@ -1475,8 +1476,9 @@ function btShoreDecode(battle, sh) {
   if (BT.shoreCacheFor !== battle.id) { BT.shoreCacheFor = battle.id; BT.shoreCache = new Map(); }
   if (BT.shoreCache.has(sh)) return BT.shoreCache.get(sh).p;
   const E = {}, dec = b => createImageBitmap(b, { colorSpaceConversion: 'none' });
-  E.p = Promise.all([window.fetchRetry(sh.src, 'blob').then(dec), sh.wide ? window.fetchRetry(sh.wide.src, 'blob').then(dec) : null])
-    .then(([img, imgW]) => {
+  E.p = Promise.all([window.fetchRetry(sh.src, 'blob').then(dec), sh.wide ? window.fetchRetry(sh.wide.src, 'blob').then(dec) : null,
+                     sh.coast ? window.fetchRetry(sh.coast.src, 'blob').then(dec) : null])
+    .then(([img, imgW, imgC]) => {
       /* r407: the wide patch, decoded and basin-closed as the fine one is below */
       let cvW = null;
       if (imgW) {
@@ -1503,7 +1505,19 @@ function btShoreDecode(battle, sh) {
       /* r413: B marks the intertidal ground, where btShoreElev takes the day's tide off as BTSHORE does */
       const TG = new Float32Array(G.length);
       for (let i = 0; i < G.length; i++) TG[i] = px[i * 4 + 2] / 255;
+      const G0 = imgC ? G.slice() : null;
       if (closeBasins(G, cv.width, cv.height, battle, sh, px)) cx.putImageData(im, 0, 0);
+      /* r456: the coast field (Research/coast-field.py), signed by the patch's land as shipped. A basin closeBasins raised is land
+         now, so its cells' sign is turned over: 128 + d becomes 128 - d, the same distance on the land side. */
+      if (imgC && imgC.width === cv.width && imgC.height === cv.height) {
+        const cc = document.createElement('canvas'); cc.width = imgC.width; cc.height = imgC.height;
+        const ccx = cc.getContext('2d', { willReadFrequently: true }); ccx.drawImage(imgC, 0, 0);
+        const ic = ccx.getImageData(0, 0, cc.width, cc.height), pc = ic.data;
+        let flipped = 0;
+        for (let i = 0; i < G.length; i++) if (G0[i] <= 0 && G[i] > 0 && pc[i * 4] < 128) { pc[i * 4] = 256 - pc[i * 4]; flipped++; }
+        if (flipped) ccx.putImageData(ic, 0, 0);
+        E.cvC = cc; E.coastFlipped = flipped;
+      } else if (imgC) console.warn('coast field ' + sh.coast.src + ' is not the size of its patch; the height\'s sign draws the coast');
       E.G = G; E.TG = TG; E.W = cv.width; E.H = cv.height; E.cv = cv; E.cvW = cvW; E.ok = true;
       return E;
     });
@@ -1574,6 +1588,7 @@ function btShoreUse(battle, sh) {
           uRockS: { value: new THREE.Vector2() }, uBare: { value: new THREE.Vector3() },
           uShoreHi: { value: 4.0 },
           uShoreW: { value: null }, uBW: { value: new THREE.Vector4() },   // r407: BTSHORE's wide patch
+          uCoast: { value: null }, uHasCoast: { value: 0 },                // r456: BTSHORE's coast field
         },
       }));
     BT.land.rotation.x = -Math.PI / 2;
@@ -1596,6 +1611,13 @@ function btShoreUse(battle, sh) {
   U.uDay.value.set(BT.dayLonR, BT.dayLatR);
   const US = BT.sea.material.uniforms;
   US.uDepth.value = tex; US.uShoreB.value.copy(U.uB.value); US.uAnchor.value.copy(U.uDay.value); US.uHasDepth.value = 2;
+  /* r456: the coast field, if the patch has one; ?cf=0 draws the coast by the height's sign, for the A/B */
+  if (E.cvC && !/[?&]cf=0\b/.test(location.search)) {
+    const tc = E.texC || (E.texC = new THREE.CanvasTexture(E.cvC));
+    tc.minFilter = tc.magFilter = THREE.LinearFilter; tc.wrapS = tc.wrapT = THREE.ClampToEdgeWrapping;
+    tc.generateMipmaps = false; tc.colorSpace = THREE.NoColorSpace; tc.flipY = false;   // the same rows as uShore
+    U.uCoast.value = US.uCoast.value = tc; U.uHasCoast.value = US.uHasCoast.value = 1;
+  } else { U.uHasCoast.value = US.uHasCoast.value = 0; }
   if (cvW) {
     const tw = E.texW || (E.texW = new THREE.CanvasTexture(cvW));
     tw.minFilter = tw.magFilter = THREE.LinearFilter; tw.wrapS = tw.wrapT = THREE.ClampToEdgeWrapping;

@@ -100,6 +100,14 @@ float seaElevAt(vec3 p){
   vec3 t = texture2D(uDepth, fract(uv)).rgb;
   return (t.r * 65280.0 + t.g * 255.0) / 65535.0 * SEA_ELEV_SPAN + SEA_ELEV_MIN - uSeaLevel;
 }
+/* r456: land or water at p, by the Action's coast field where it has one (BTSHORE btLandAt); the height's sign elsewhere */
+float seaLandAt(vec3 p){
+  float e = seaElevAt(p);
+  if (uHasDepth < 1.5) return e;
+  float cl;
+  vec2 uv = seaUV(p, cl);
+  return btLandAt(uDepth, uShoreB, vec2((uv.x - 0.5) * 360.0, (0.5 - uv.y) * 180.0), e);
+}
 float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 float noise(vec2 p){ vec2 i=floor(p),f=fract(p); vec2 u=f*f*(3.0-2.0*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),u.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),u.x),u.y); }
@@ -275,7 +283,7 @@ float shipWake(vec2 rel, vec2 dir, float loa, float beamB, float kn, float dist,
 void main(){
   if (uHasDepth > 0.5) {
     /* at the REST position: the wave must not carry the coastline with it */
-    float e = seaElevAt(vec3(vRest.x, 0.0, vRest.y));
+    float e = seaLandAt(vec3(vRest.x, 0.0, vRest.y));
     if (e > 0.0) discard;                      // this is land: let the ground own the pixel
   }
   vec3 V = normalize(uCam - vP);

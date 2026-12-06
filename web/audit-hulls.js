@@ -15977,6 +15977,35 @@
           if (!/vN\s*=/.test(fv) || !/vDir\s*=/.test(fv) || !/varying vec3 vN/.test(ff) || !/float wF\s*=/.test(ff) || !/e0 = mix\(e0, max\(vE, 0\.0\), wF\)/.test(ff) || !/vnoiseB\(vec2\(vP\.z \* 0\.09, vE/.test(ff) || window.__facePlant)
             say(bid, 'A-SHORES a face painted by its plan point', `${nm}: BT_LAND_FRAG must light and colour a face by the drawn surface (vN, vDir, vE) and not the raster at the pixel's plan point`);
         }
+        /* r456 A-SHORES A WATERLINE DRAWN CELL BY CELL. Every cell of a cut patch is land or water, so a waterline drawn by the sign
+           of the height changes sides only between cell centres, and a coast at an angle to the grid was drawn as a staircase of
+           30 m cells (r455 wit/bhq-b5.png, Beachy Head from 900 m). A cut patch must carry its coast field (shore.coast,
+           Research/coast-field.py: the distance to OSM's coastline, signed by the patch's land), the field must agree with the
+           grid the CPU grounds ships on at every cell, and the Action's land and sea shaders must draw the waterline at its zero
+           (btLandAt, seaLandAt). The planted fault (window.__coastPlant) turns one land cell of the field to water. */
+        if (sh.coastCut && sh.coastCut.by === 'osm') {
+          const cf = sh.coast;
+          if (!cf || !((cf.by === 'osm' && typeof cf.src === 'string') || (typeof cf.reason === 'string' && cf.reason.length > 20)))
+            say(bid, 'A-SHORES a waterline drawn cell by cell', `${nm}: a cut patch must carry its coast field (coast.src, by "osm") or say why it has none`);
+          else if (cf.by === 'osm') {
+            const E = B.shoreCache && B.shoreCacheFor === b.id && B.shoreCache.get(sh);
+            if (!E || !E.cvC) say(bid, 'A-SHORES a waterline drawn cell by cell', `${nm}: the coast field ${cf.src} did not load or is not the size of its patch`);
+            else {
+              const pc = E.cvC.getContext('2d').getImageData(0, 0, E.W, E.H).data, G = B.shoreGrid;
+              const pk = window.__coastPlant ? G.findIndex(v => v > 0) : -1; if (pk >= 0) G[pk] = -1;
+              let bad = 0, first = -1;
+              for (let i = 0; i < G.length; i++) if ((pc[i * 4] > 128) !== (G[i] > 0)) { bad++; if (first < 0) first = i; }
+              if (pk >= 0) G[pk] = 1;
+              if (bad) say(bid, 'A-SHORES a waterline drawn cell by cell', `${nm}: ${bad} cells where the coast field and the grid disagree on land and water (first at column ${first % E.W}, row ${Math.floor(first / E.W)})`);
+            }
+            if (window.__coastRuleFor !== say) {
+              window.__coastRuleFor = say;
+              const lf = SHADERS['BT_LAND_FRAG.frag'] || '', sf = SHADERS['SEA_FRAG.frag'] || '';
+              if (!/float cF = btLandAt\(/.test(lf) || !/if \(cF <= 0\.0 && vE < 2\.0\) discard/.test(lf) || !/float e = seaLandAt\(/.test(sf) || !/float btLandAt\(/.test(sf))
+                say(bid, 'A-SHORES a waterline drawn cell by cell', `${nm}: the Action's land and sea shaders must draw the waterline at the coast field's zero (btLandAt, seaLandAt)`);
+            }
+          }
+        }
         const nb = SHIPS_BT.closeBasins(Float32Array.from(B.shoreGrid), B.shoreW, B.shoreH, b, sh, new Uint8Array(B.shoreGrid.length * 4));
         if (nb) say(bid, 'A-SHORES a polder drawn as sea', `${nm}: ${nb} cells at or under 0 that the sea does not reach`);
         const shallow = (G, T) => { let n = 0; for (let i = 0; i < G.length; i++) if (G[i] > -7.5 && G[i] <= 0 && !(T && T[i] > 0)) n++; return n; };
@@ -16357,7 +16386,7 @@
      water that the sea does not reach: closeBasins run again raises none. */
   { const bt = await (await fetch('js/battle.js', { cache: 'no-store' })).text(), L = SHADERS['BT_LAND_FRAG.frag'], S = SHADERS['SEA_FRAG.frag'];
     if (!/uHasDepth\s*>\s*1\.5/.test(S) || !/uHasDepth\.value\s*=\s*2/.test(bt)) say('battle.js', 'a sea drawn over the land', 'the Action’s water does not read the shore');
-    if (!/eF\s*<=\s*0\.0\s*&&\s*vE\s*</.test(L)) say('battle.js', 'a land drawn over the sea', 'the Action’s ground does not read the shore');
+    /* r456: or by the coast field, which is eF's sign wherever it has no field (BTSHORE btLandAt) */ if (!(/eF\s*<=\s*0\.0\s*&&\s*vE\s*</.test(L) || (/cF\s*<=\s*0\.0\s*&&\s*vE\s*</.test(L) && /float cF = btLandAt\(uShore, uB, [^;]*, eF\)/.test(L)))) say('battle.js', 'a land drawn over the sea', 'the Action’s ground does not read the shore');
     if (!SHIPS_BT.closeBasins) say('battle.js', 'a polder drawn as sea', 'closeBasins is missing');
     const d = SHADERS['DECK_FRAG.frag']; if ((d.match(/lineCov\(d(Seam|Butt)/g) || []).length < 2) say('DECK_FRAG', 'a seam read at one point of the pixel', 'lineCov is not used on both'); }
   /* ── A-RIDE (round 396): A SHIP AT SEA RIDES THE WATER DRAWN UNDER HER. A short narrow boat is put on the close-up's sea, which has drifted,

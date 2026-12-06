@@ -35,3 +35,26 @@ float btShoreAt(sampler2D sF, vec4 bF, vec2 d){
   vec2 m = min(d - bF.xy, bF.zw - d) * vec2(111195.0 * cos(d.y * 0.01745329), 111195.0);
   return mix(e, f, smoothstep(0.0, 1500.0, min(m.x, m.y)));
 }
+/* r456: THE WATERLINE IS OSM'S LINE INSIDE A CELL. Land and water were told apart by the sign of btShoreAt, and every cell of a
+ * cut patch is land or water, so the sign changed only between cell centres and a coast at an angle to the grid was drawn as a
+ * staircase of 30 m cells (r455 wit/bhq-b5.png). uCoast (battles.json shore.coast, Research/coast-field.py) holds, a byte a cell,
+ * 128 + the distance in metres from the cell's centre to OSM's coastline, signed by the cell's own land or water, so its zero
+ * lies where OSM's line crosses between a land centre and a water centre. This returns it in place of e inside the fine patch;
+ * e itself (the height) on the intertidal ground when the day has a tide, where the tide moves the water's edge, and in the
+ * 1.5 km where the fine patch hands over to the wide one. Only the Action's materials carry it (BT_TIDE); a positive return is land. */
+#ifdef BT_TIDE
+uniform sampler2D uCoast;
+uniform float uHasCoast;
+float btLandAt(sampler2D sF, vec4 bF, vec2 d, float e){
+  if (uHasCoast < 0.5) return e;
+  vec2 q = (d - bF.xy) / (bF.zw - bF.xy);
+  if (q.x <= 0.0 || q.x >= 1.0 || q.y <= 0.0 || q.y >= 1.0) return e;
+  vec2 m = min(d - bF.xy, bF.zw - d) * vec2(111195.0 * cos(d.y * 0.01745329), 111195.0);
+  if (uBW.z > uBW.x && min(m.x, m.y) < 1500.0) return e;
+  vec2 uv = vec2(q.x, 1.0 - q.y);
+  if (uTide != 0.0 && texture2D(sF, uv).b > 0.002) return e;
+  return texture2D(uCoast, uv).r * 255.0 - 128.0;
+}
+#else
+float btLandAt(sampler2D sF, vec4 bF, vec2 d, float e){ return e; }
+#endif

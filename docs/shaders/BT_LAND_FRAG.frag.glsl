@@ -52,7 +52,10 @@ void main(){
      it always has, 42 km from the day's anchor (the world origin), the reach every wide patch is audited to hold. */
   if (dot(vP.xz, vP.xz) > 42000.0 * 42000.0) discard;
   float eF = shoreElevF(vLL);
-  if (eF <= 0.0 && vE < 2.0) discard;
+  /* r456: land is where the coast field says so (BTSHORE btLandAt): OSM's line inside the cell, where the height's sign stepped
+     from cell to cell. eF stays the height everything below is coloured and lit by. */
+  float cF = btLandAt(uShore, uB, vLL * 57.29577951, eF);
+  if (cF <= 0.0 && vE < 2.0) discard;
   float dist = length(vP - uCam);
   /* r408: A CHORD OVER THE WATER IS A FACE ONLY IF THE VIEW RAY MEETS THE GROUND BEHIND IT. The disc's cells are 4.5 per cent
      of their range across, 400 m at 9 km, and a chord from a dune's vertex to the sea's leans out over the water for a whole
@@ -60,15 +63,16 @@ void main(){
      the raster's: follow the ray on from this point across one cell. If it comes down to the sea before it meets ground that
      stands as high as it is, this pixel is water, and the sea draws it. If it meets the ground, this is the coast's face. */
   float face = -1.0;
-  if (eF <= 0.0) {
+  if (cF <= 0.0) {
     vec3 R = (vP - uCam) / dist;                             /* vE - vP.y is the Earth's drop here, built into the disc */
     float hz = max(length(R.xz), 1e-4), cell = 30.0 + 0.045 * sqrt(max(0.0, 2.0 * BTL_R * (vE - vP.y)));
     for (int k = 1; k <= 12; k++) {
       float t = cell * float(k) / 12.0 / hz, y = vE + R.y * t;   /* a twelfth of a cell on over the ground; y over the sea */
       if (y <= 0.0) discard;
       vec3 q = R * t;
-      float h = shoreElevF(vLL + vec2(-q.x / (BTL_R * max(0.05, cos(vLL.y))), q.z / BTL_R));
-      if (h >= y) { face = h; break; }
+      vec2 llq = vLL + vec2(-q.x / (BTL_R * max(0.05, cos(vLL.y))), q.z / BTL_R);
+      float h = shoreElevF(llq);
+      if (h >= y && btLandAt(uShore, uB, llq * 57.29577951, h) > 0.0) { face = h; break; }   /* r456: ground the field calls land */
     }
   }
   /* the stencil follows the ground one pixel covers: the data is ~30 m, so never finer */
@@ -109,6 +113,14 @@ void main(){
   /* r408: the ground's own height, not the chord's: max(vE, eF) laid the sand band out by cells too */
   float e0 = face > 0.0 ? face : max(eF <= 0.0 ? vE : eF, 0.0);   /* a ray that met neither in a cell keeps the chord's */
   e0 = mix(e0, max(vE, 0.0), wF);                  /* r455: on a face, the height the pixel is drawn at */
+  /* r456: ground the coast field calls land is above the water, whatever the raster's height there: the field puts the
+     waterline on OSM's line, up to a cell from where the height crosses 0, and the underwater darkening below took the old
+     staircase into the beach as a dark band. It stands at the beach's own height. */
+  /* At a cliff's foot the raster ramps from the beach cell to the top cell across 30 m while the mesh draws the beach flat and
+     the face upright, so a pixel drawn at beach height had its plan point on the ramp and wore the ramp's grass and rock: the
+     beach was olive inside the old waterline and sand outside it, and the staircase stayed in the colour. Land is coloured at
+     the lower of the two heights, the raster's and the drawn. */
+  if (cF > 0.0) e0 = max(min(e0, max(vE, 0.0)), 0.8);
   float slope = 1.0 - nrm.y;                       /* 0 flat .. ~1 cliff */
   float foot = dist * dist * 4.0e-4 / max(uCam.y - vP.y, 1.0);   /* r401: the ground one pixel covers along the line of sight */
   float g1 = mix(vnoiseB(vP.xz * 0.011), 0.5, smoothstep(45.0, 150.0, foot));   /* vegetation patchiness, ~90 m */
