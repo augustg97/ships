@@ -114,10 +114,32 @@ float btFetchM(sampler2D sF, vec4 bF, vec2 d, vec2 up, float cap){
   }
   return cap;
 }
+/* r467: 1 where the fine patch's cell is JOINED water: above the -8 m floor (Research/floor-sea-level.py) with no tide mark (the
+   B channel unset), the lagoons and creeks the cut joined to the sea through a mouth one or two cells wide (shore.bed.cells counts
+   them; SEA_FRAG btCellBed floors them in mud). 0 on land, on open water, on the intertidal ground, and off the fine patch.
+   BT_LAND_FRAG uses it to tell the sea's shore from a lagoon's bank. tx is the patch's size in cells. Each cell is read at its
+   centre, because the texture is filtered: between a land cell and a -8 m floor cell the blend passes through every depth above
+   the floor with no tide mark, and read filtered it marked a half-cell strip along every coast as joined (r467
+   witF-linear/action-ebb-diff.png). A point is joined if any of the four cells the filter blends there is: the height test it
+   is paired with (btShoreAt) is filtered, so a point it calls water beside a joined cell is that cell's water. Read at the
+   one nearest cell, the two disagreed along the bank and laid straight lines of sand a cell long (r467 wit/looe-zoom.png). */
+float btJoinedCell(sampler2D sF, vec2 uv){
+  vec3 t = texture2D(sF, uv).rgb;
+  float h = btDec(t);
+  return (h <= 0.0 && h > -7.4 && t.b < 0.5) ? 1.0 : 0.0;
+}
+float btJoinedAt(sampler2D sF, vec4 bF, vec2 d, vec2 tx){
+  vec2 q = (d - bF.xy) / (bF.zw - bF.xy);
+  if (q.x <= 0.0 || q.x >= 1.0 || q.y <= 0.0 || q.y >= 1.0 || tx.x < 1.0) return 0.0;
+  vec2 i = floor(vec2(q.x, 1.0 - q.y) * tx - 0.5);
+  return max(max(btJoinedCell(sF, (i + vec2(0.5, 0.5)) / tx), btJoinedCell(sF, (i + vec2(1.5, 0.5)) / tx)),
+             max(btJoinedCell(sF, (i + vec2(0.5, 1.5)) / tx), btJoinedCell(sF, (i + vec2(1.5, 1.5)) / tx)));
+}
 #else
 #define BT_NO_COAST 1.0e4
 float btCoastM(sampler2D sF, vec4 bF, vec2 d){ return BT_NO_COAST; }
 float btBeachM(sampler2D sF, vec4 bF, vec2 d){ return BT_NO_COAST; }
 float btCliffM(sampler2D sF, vec4 bF, vec2 d){ return BT_NO_COAST; }
 float btLandAt(sampler2D sF, vec4 bF, vec2 d, float e){ return e; }
+float btJoinedAt(sampler2D sF, vec4 bF, vec2 d, vec2 tx){ return 0.0; }
 #endif

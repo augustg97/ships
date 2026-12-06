@@ -16099,6 +16099,17 @@
               || !/uniform vec3 uMudC;/.test(sf) || !/sed && sed\.joined === 'mud'[\s\S]{0,80}? \? BT_MUD : pal\.shoreC\)\.map\(c => 0\.5 \* Math\.pow\(c, 2\.2\)\)/.test(bj)
               || !/const BT_MUD = \[0\.49, 0\.47, 0\.39\];/.test(bj))
             say(bid, 'A-SHORES a lagoon floored in sand', `${nm}: SEA_FRAG must draw the joined water's bed (above the floor, no tide mark) in uMudC, and battle.js must set uMudC from BT_MUD where the record names mud`);
+          /* r467 A-SHORES A LAGOON'S BANK DRAWN AS BEACH. Until r467 the land's shore band laid sand on low ground with ANY water
+             within 450 m, so the Fleet's landward shore and the banks of the Cornish and Devon creeks wore the open coast's beach.
+             The joined water has no surf to sort sand. BTSHORE must tell joined water (above the floor, no tide mark) by
+             btJoinedAt; BT_LAND_FRAG's look must count only open water, and none of the far look's where the near one finds
+             joined water; battle.js must switch it on (uJoinBank) and off only under ?jb=0. */
+          const lfB = SHADERS['BT_LAND_FRAG.frag'] || '';
+          if (window.__bankPlant || !/float btJoinedCell\(sampler2D sF, vec2 uv\)\{\s*vec3 t = texture2D\(sF, uv\)\.rgb;\s*float h = btDec\(t\);\s*return \(h <= 0\.0 && h > -7\.4 && t\.b < 0\.5\) \? 1\.0 : 0\.0;/.test(lfB) || !/float btJoinedAt\(sampler2D sF, vec4 bF, vec2 d, vec2 tx\)\{[\s\S]{0,200}?vec2 i = floor\(vec2\(q\.x, 1\.0 - q\.y\) \* tx - 0\.5\);[\s\S]{0,140}?btJoinedCell\(sF, \(i \+ vec2\(0\.5, 0\.5\)\) \/ tx\)/.test(lfB)
+              || !/float j = w \* uJoinBank \* btJoinedAt\(uShore, uB, llL \* 57\.29577951, uLandTx\);/.test(lfB) || !/U\.uLandTx\.value\.set\(cv\.width, cv\.height\);/.test(bj)
+              || !/if \(nearL\) \{ by \+= w - j; nearJ \+= j; \} else byF \+= w - j;/.test(lfB) || !/by \+= nearJ > 0\.0 \? 0\.0 : byF;/.test(lfB)
+              || !/uJoinBank: \{ value: \/\[\?&\]jb=0\\b\/\.test\(location\.search\) \? 0 : 1 \}/.test(bj))
+            say(bid, 'A-SHORES a lagoon\'s bank drawn as beach', `${nm}: BT_LAND_FRAG's shore band must count only open water (btJoinedAt, uJoinBank), read at cell centres (uLandTx), so a lagoon's or a creek's bank is not laid in beach sand`);
           /* r463 A-SHORES WATER LIT AT ONE HOUR. Until r463 the water's body, its bed, its foam and its wakes' white were lit for a sun
              48 degrees up at every hour, while the land beside them took the hour's sun, so at dawn the water sent back as much light
              as at noon. SEA_FRAG must light them by btWaterLit under BT_TIDE (litW). btWaterLit must keep the sky's 0.38 and scale the

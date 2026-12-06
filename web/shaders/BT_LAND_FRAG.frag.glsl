@@ -30,6 +30,8 @@ uniform vec3  uBare;    /* bare-summit band: lo m, hi m, strength         */
 uniform float uShoreHi; /* the waterline band's upper edge, metres        */
 uniform vec3 uFootC;    /* r458: the ground at a mapped cliff's foot: the palette's rock, or its sand on a dune coast */
 uniform float uBeachM;  /* r457: the beach's width from OSM's line, metres */
+uniform vec2  uLandTx;   /* r467: the fine patch's size in cells, for btJoinedAt's cell-centre read */
+uniform float uJoinBank; /* r467: 1 = joined water (a lagoon, a creek) lays no beach on its bank; 0 (?jb=0) = every water does */
 
 #include "BTSHORE.chunk.glsl"
 
@@ -133,11 +135,24 @@ void main(){
   col = mix(col, uRock * 1.06, smoothstep(uBare.x, uBare.y, e0) * uBare.z);
   /* r401: sand is low ground WITH THE SEA BESIDE IT. By height alone the polders, which are lower than the dunes before them,
      were a desert of sand to the horizon. Eight looks, 150 m and 450 m off; a basin the sea does not reach is raised (closeBasins). */
-  float by = 0.0;
+  /* r467: A LAGOON'S BANK IS NOT A BEACH. The look counted any water, so the Fleet's landward shore and the banks of the creeks the
+     cut joins to the sea (btJoinedAt) wore the same 6 m band of sand as the open coast (r466 wit/fleetB-mud.png). A beach is sand
+     because waves break on it and carry the fine grains away; the joined water is closed to the sea's waves from every bearing
+     (its fetch is a few hundred metres, r460), and its banks above high water are the land's own cover: grass and reed down to
+     the water, with saltmarsh where it floods. So only OPEN water counts. And where the near look (150 m) finds joined water,
+     the water in front of this ground is the lagoon, and open sea the far look (450 m) finds beyond it, across a bar such as
+     Chesil, does not count either. Chesil's own shingle is OSM's mapped beach (btBeachM below) and keeps its sand. The mud
+     the lagoon is floored in shows through its shallow edge (SEA_FRAG btBedShow). ?jb=0 counts every water, for the A/B. */
+  float by = 0.0, byF = 0.0, nearJ = 0.0;
   for (int i = 0; i < 8; i++) {
-    float a = 0.7853982 * float(i), r = mod(float(i), 2.0) < 0.5 ? 150.0 : 450.0;
-    by += 1.0 - step(0.0, shoreElevF(vLL + vec2(cos(a) / cl, sin(a)) * r / BTL_R) - 0.001);
+    float a = 0.7853982 * float(i);
+    bool nearL = mod(float(i), 2.0) < 0.5;
+    vec2 llL = vLL + vec2(cos(a) / cl, sin(a)) * (nearL ? 150.0 : 450.0) / BTL_R;
+    float w = 1.0 - step(0.0, shoreElevF(llL) - 0.001);
+    float j = w * uJoinBank * btJoinedAt(uShore, uB, llL * 57.29577951, uLandTx);
+    if (nearL) { by += w - j; nearJ += j; } else byF += w - j;
   }
+  by += nearJ > 0.0 ? 0.0 : byF;
   float keep = max(smoothstep(0.8, uShoreHi, e0), 1.0 - smoothstep(0.0, 2.0, by));
   /* r457: INSIDE A CUT PATCH THE BEACH IS A WIDTH FROM OSM'S LINE. The band above is keyed on the raster's height, interpolated
      between 30 m cells, and a patch's cut sets each cell to land or water: so the 0.8 m to uShoreHi contour ran in steps a cell

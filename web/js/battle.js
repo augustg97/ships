@@ -1687,7 +1687,7 @@ function btShoreUse(battle, sh) {
           uVegLo: { value: new THREE.Vector3() }, uVegHi: { value: new THREE.Vector3() },
           uRock: { value: new THREE.Vector3() }, uShoreC: { value: new THREE.Vector3() }, uFootC: { value: new THREE.Vector3() },
           uRockS: { value: new THREE.Vector2() }, uBare: { value: new THREE.Vector3() },
-          uShoreHi: { value: 4.0 }, uBeachM: { value: 20.0 },
+          uShoreHi: { value: 4.0 }, uBeachM: { value: 20.0 }, uJoinBank: { value: /[?&]jb=0\b/.test(location.search) ? 0 : 1 }, uLandTx: { value: new THREE.Vector2() },   // r467: BT_LAND_FRAG, a lagoon's bank is no beach
           uShoreW: { value: null }, uBW: { value: new THREE.Vector4() },   // r407: BTSHORE's wide patch
           uCoast: { value: null }, uHasCoast: { value: 0 }, uHasBeach: { value: 0 },                // r456: BTSHORE's coast field
         },
@@ -1714,6 +1714,7 @@ function btShoreUse(battle, sh) {
   US.uDepth.value = tex; US.uShoreB.value.copy(U.uB.value); US.uAnchor.value.copy(U.uDay.value); US.uHasDepth.value = 2;
   /* r462: the fine patch's cells, for the bed under shallow water; ?bed=0 draws the water without it, for the A/B */
   US.uShoreTx.value.set(/[?&]bed=0\b/.test(location.search) ? 0 : cv.width, cv.height);
+  U.uLandTx.value.set(cv.width, cv.height);   // r467: btJoinedAt reads the fine patch at cell centres
   /* r456: the coast field, if the patch has one; ?cf=0 draws the coast by the height's sign, for the A/B */
   if (E.cvC && !/[?&]cf=0\b/.test(location.search)) {
     const tc = E.texC || (E.texC = new THREE.CanvasTexture(E.cvC));
