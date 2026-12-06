@@ -119,26 +119,38 @@ float seaLandAt(vec3 p){
    interpolated. Outside the fine patch, and fading across its 1.5 km hand-over to the wide one, the water is BT_DEEP. */
 uniform vec2 uShoreTx;   // the fine patch's size in cells; 0 where the Action has no patch
 uniform vec3 uBedC;      // the bed's colour under water: the coast's shore colour, wetted (battle.js)
+uniform vec3 uMudC;      // r466: the bed of the joined water, wet mud (battle.js, shore.bed.sediment)
 const float BT_DEEP = 60.0;
-float btCellDepth(vec2 uv){
+/* r466: THE JOINED WATER'S BED IS MUD. Until r466 the bed under every shallow cell was the coast's shore sand, wetted, so the
+   Fleet's floor was drawn as the same pale sand as the open beach at Gravelines. The two kinds of shallow cell the fine patch holds
+   are different ground. The intertidal cells (B channel set, --flats) are the beach OpenStreetMap maps seaward of the coastline:
+   sand, worked by the waves at every tide. The cells with no tide mark are the water the cut's bridge joined behind a mouth one or
+   two cells wide (shore.bed.cells counts them, and A-SHORES holds the patch to that count): a lagoon or a creek, closed to the sea's
+   waves from every bearing. Waves and currents too weak to keep fine grains moving let them settle (Hjulstrom's curve: silt and
+   clay settle out of still water and stay down), so sheltered water floors in mud. The Fleet's bed is soft organic mud (UK Marine
+   SACs project, the Fleet lagoon), as are the creeks of Cornwall, Devon and the Isle of Wight, and Myeongnyang's coast is tidal mud
+   flat. A cell gives (depth, mud); a land cell has no bed of its own and takes the deepest water beside it and the mud of any. */
+vec2 btCellBed(vec2 uv){
   vec3 t = texture2D(uDepth, uv).rgb;
   float h = btDec(t) - BT_TIDE_OF(t) - uSeaLevel;
-  return h > 0.0 ? -1.0 : (h < -7.4 ? BT_DEEP : -h);   // -1: land
+  if (h > 0.0) return vec2(-1.0, 0.0);       // land
+  if (h < -7.4) return vec2(BT_DEEP, 0.0);
+  return vec2(-h, t.b < 0.5 ? 1.0 : 0.0);    // above the floor: intertidal (B set) or joined
 }
-float btBedDepth(vec2 d){
-  if (uShoreTx.x < 1.0) return BT_DEEP;
+vec2 btBedDepth(vec2 d){
+  if (uShoreTx.x < 1.0) return vec2(BT_DEEP, 0.0);
   vec2 q = (d - uShoreB.xy) / (uShoreB.zw - uShoreB.xy);
-  if (q.x <= 0.0 || q.x >= 1.0 || q.y <= 0.0 || q.y >= 1.0) return BT_DEEP;
+  if (q.x <= 0.0 || q.x >= 1.0 || q.y <= 0.0 || q.y >= 1.0) return vec2(BT_DEEP, 0.0);
   vec2 p = vec2(q.x, 1.0 - q.y) * uShoreTx - 0.5, i = floor(p), f = p - i;
-  float a = btCellDepth((i + vec2(0.5, 0.5)) / uShoreTx), b = btCellDepth((i + vec2(1.5, 0.5)) / uShoreTx);
-  float c = btCellDepth((i + vec2(0.5, 1.5)) / uShoreTx), e = btCellDepth((i + vec2(1.5, 1.5)) / uShoreTx);
-  float w = max(max(a, b), max(c, e));
-  if (w < 0.0) return 0.0;                   // drawn as water among four land cells: the water's edge
-  a = a < 0.0 ? w : a; b = b < 0.0 ? w : b; c = c < 0.0 ? w : c; e = e < 0.0 ? w : e;
-  float z = mix(mix(a, b, f.x), mix(c, e, f.x), f.y);
+  vec2 a = btCellBed((i + vec2(0.5, 0.5)) / uShoreTx), b = btCellBed((i + vec2(1.5, 0.5)) / uShoreTx);
+  vec2 c = btCellBed((i + vec2(0.5, 1.5)) / uShoreTx), e = btCellBed((i + vec2(1.5, 1.5)) / uShoreTx);
+  float w = max(max(a.x, b.x), max(c.x, e.x)), mu = max(max(a.y, b.y), max(c.y, e.y));
+  if (w < 0.0) return vec2(0.0, 0.0);        // drawn as water among four land cells: the water's edge
+  a = a.x < 0.0 ? vec2(w, mu) : a; b = b.x < 0.0 ? vec2(w, mu) : b; c = c.x < 0.0 ? vec2(w, mu) : c; e = e.x < 0.0 ? vec2(w, mu) : e;
+  vec2 z = mix(mix(a, b, f.x), mix(c, e, f.x), f.y);
   if (uBW.z > uBW.x) {
     vec2 m = min(d - uShoreB.xy, uShoreB.zw - d) * vec2(111195.0 * cos(d.y * 0.01745329), 111195.0);
-    z = mix(BT_DEEP, z, smoothstep(0.0, 1500.0, min(m.x, m.y)));
+    z.x = mix(BT_DEEP, z.x, smoothstep(0.0, 1500.0, min(m.x, m.y)));
   }
   return z;
 }
@@ -148,11 +160,12 @@ float btBedDepth(vec2 d){
    Jerlov's coastal types 3 to 5 give 0.1-0.3 per metre in the green). uBedC is a linear albedo, and the bed is lit as the water's
    body is, by litW below (the hour's sun since r463). r462 first lit the bed by the hour's sun under a body that was lit for 48
    degrees, and that made the Fleet darker than the open Channel at five in the morning (r462 wit/flh-ab-small.png). */
-vec3 btBedShow(vec3 body, float z, vec3 V){
+vec3 btBedShow(vec3 body, vec2 bed, vec3 V){
+  float z = bed.x;
   if (z >= BT_DEEP) return body;
   float cv = sqrt(max(1.0 - (1.0 - V.y * V.y) / 1.7956, 0.05));
   vec3 T = exp(-vec3(0.42, 0.16, 0.20) * z * (1.0 + 1.0 / cv));
-  return mix(body, uBedC, T);
+  return mix(body, mix(uBedC, uMudC, bed.y), T);
 }
 #endif
 float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }

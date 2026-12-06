@@ -15236,6 +15236,10 @@
             const bed = window.__bedPlant ? undefined : b.shore.bed;
             if (!bed || bed.by !== 'default' || !(bed.joinedM > 0) || !(bed.cells >= 0) || typeof bed.note !== 'string')
               say(bid, 'A-FLOOR a depth with no record', `${b.shore.src}: shore.bed must say what depth the joined water is drawn at, and how many cells (by "default", joinedM, cells, note)`);
+            /* r466: and what the joined water is floored in (bed.sediment), as A-SHORES asks of every other patch */
+            const sedF = window.__mudPlant ? undefined : bed && bed.sediment;
+            if (bed && bed.cells > 0 && (!sedF || sedF.joined !== 'mud' || sedF.flats !== 'sand' || sedF.by !== 'default' || typeof sedF.note !== 'string'))
+              say(bid, 'A-SHORES a lagoon floored in sand', `${b.shore.src}: shore.bed.sediment must say what the ${bed.cells} joined cells are floored in (joined "mud", flats "sand", by "default", note)`);
             for (const k of ['fine', 'wide']) if (fl[k] !== (k === 'fine' && bed ? bed.cells : 0))
               say(bid, 'A-FLOOR water above the floor that no record puts there',
                   `${fl[k]} cells of the ${k} patch read between -7.5 and 0 m and are not marked intertidal, where the record (shore.bed) puts ${k === 'fine' && bed ? bed.cells : 0}; the patch has no bathymetry, so the rest are ground the DEM put at sea level (built work or void-fill edges), not depths. Floor them (Research/osm-coast-cut.py, Research/floor-sea-level.py)`);
@@ -16070,6 +16074,10 @@
         const bedS = window.__bedPlant ? undefined : sh.bed;
         if (!bedS || bedS.by !== 'default' || !(bedS.joinedM > 0) || !(bedS.cells >= 0) || typeof bedS.note !== 'string')
           say(bid, 'A-SHORES a depth with no record', `${nm}: bed must say what depth the joined water is drawn at, and how many cells (by "default", joinedM, cells, note)`);
+        /* r466: the joined water's sediment is recorded (bed.sediment), so the mud is the record's and not the shader's alone */
+        const sedS = window.__mudPlant ? undefined : bedS && bedS.sediment;
+        if (bedS && bedS.cells > 0 && (!sedS || sedS.joined !== 'mud' || sedS.flats !== 'sand' || sedS.by !== 'default' || typeof sedS.note !== 'string'))
+          say(bid, 'A-SHORES a lagoon floored in sand', `${nm}: bed.sediment must say what the ${bedS.cells} joined cells are floored in (joined "mud", flats "sand", by "default", note)`);
         for (const [k, n] of [['fine', shallow(B.shoreGrid, B.tideGrid)], ['wide', B.wideGrid ? shallow(B.wideGrid, null) : 0]])
           if (n !== (k === 'fine' && bedS ? bedS.cells : 0)) say(bid, 'A-SHORES water above the floor that no record puts there', `${nm}: ${n} cells of the ${k} patch read between -7.5 and 0 m, where the record (bed) puts ${k === 'fine' && bedS ? bedS.cells : 0} (Research/floor-sea-level.py)`);
         /* r462 A-SHORES SHALLOW WATER DRAWN AS DEEP. Until r462 the water's colour took no account of its depth, and the Fleet, a lagoon
@@ -16080,8 +16088,17 @@
           window.__bedRuleFor = say;
           const sf = SHADERS['SEA_FRAG.frag'] || '';
           let bj = '', pj = ''; try { bj = await (await fetch('js/battle.js', { cache: 'no-store' })).text(); pj = await (await fetch('js/passage.js', { cache: 'no-store' })).text(); } catch (e) { /* convicted below */ }
-          if (window.__bedShaderPlant || !/float btBedDepth\(/.test(sf) || !/h < -7\.4 \? BT_DEEP/.test(sf) || !/body = btBedShow\(body, btBedDepth\(/.test(sf) || !/US\.uShoreTx\.value\.set\(/.test(bj) || !/US\.uBedC\.value\.fromArray\(/.test(bj))
+          if (window.__bedShaderPlant || !/vec2 btBedDepth\(/.test(sf) || !/if \(h < -7\.4\) return vec2\(BT_DEEP, 0\.0\);/.test(sf) || !/body = btBedShow\(body, btBedDepth\(/.test(sf) || !/US\.uShoreTx\.value\.set\(/.test(bj) || !/US\.uBedC\.value\.fromArray\(/.test(bj))
             say(bid, 'A-SHORES shallow water drawn as deep', `${nm}: SEA_FRAG must show the bed through water above the patch's floor (btBedDepth, btBedShow), with the patch's cells and the bed's colour (uShoreTx, uBedC)`);
+          /* r466 A-SHORES A LAGOON FLOORED IN SAND. Until r466 the bed under every shallow cell was the shore's sand, so the Fleet's
+             floor, soft mud, was drawn as the beach at Gravelines. The joined water (above the floor, no tide mark: the cells
+             shore.bed.cells counts) is closed to the sea's waves and floors in mud. SEA_FRAG must mark those cells as mud (btCellBed:
+             the B channel unset) and mix uMudC by that mark (btBedShow); battle.js must take uMudC from BT_MUD when the record names
+             mud, and from the shore's sand when it does not. */
+          if (window.__mudShaderPlant || !/return vec2\(-h, t\.b < 0\.5 \? 1\.0 : 0\.0\);/.test(sf) || !/return mix\(body, mix\(uBedC, uMudC, bed\.y\), T\);/.test(sf)
+              || !/uniform vec3 uMudC;/.test(sf) || !/sed && sed\.joined === 'mud'[\s\S]{0,80}? \? BT_MUD : pal\.shoreC\)\.map\(c => 0\.5 \* Math\.pow\(c, 2\.2\)\)/.test(bj)
+              || !/const BT_MUD = \[0\.49, 0\.47, 0\.39\];/.test(bj))
+            say(bid, 'A-SHORES a lagoon floored in sand', `${nm}: SEA_FRAG must draw the joined water's bed (above the floor, no tide mark) in uMudC, and battle.js must set uMudC from BT_MUD where the record names mud`);
           /* r463 A-SHORES WATER LIT AT ONE HOUR. Until r463 the water's body, its bed, its foam and its wakes' white were lit for a sun
              48 degrees up at every hour, while the land beside them took the hour's sun, so at dawn the water sent back as much light
              as at noon. SEA_FRAG must light them by btWaterLit under BT_TIDE (litW). btWaterLit must keep the sky's 0.38 and scale the

@@ -124,7 +124,7 @@ function btInit() {
                 uHasDepth: { value: 0 }, uShoreB: { value: new THREE.Vector4() },
                 uShoreW: { value: null }, uBW: { value: new THREE.Vector4() },   // r407: BTSHORE's wide patch; uBW all 0 is none
                 uCoast: { value: null }, uHasCoast: { value: 0 }, uHasBeach: { value: 0 },   // r456: BTSHORE's coast field
-                uShoreTx: { value: new THREE.Vector2() }, uBedC: { value: new THREE.Vector3() },   // r462: SEA_FRAG btBedDepth, btBedShow
+                uShoreTx: { value: new THREE.Vector2() }, uBedC: { value: new THREE.Vector3() }, uMudC: { value: new THREE.Vector3() },   // r462: SEA_FRAG btBedDepth, btBedShow; r466 uMudC
                 /* r422: the stream's field (btStreamField): R is the rate over the day's, over 4; uStreamB the corner, the span and the
                    day's rate in m/s, its z 0 where there is no field; uStreamTo the day's set */
                 uStream: { value: (() => { const t = new THREE.DataTexture(new Uint8Array(STRM_N * STRM_N * 4), STRM_N, STRM_N);   // R the rate, GB the direction
@@ -1470,6 +1470,7 @@ function btShoreElev(lonDeg, latDeg) {
    r458: every cut patch now carries OpenStreetMap's mapped beach and shingle areas in its coast field (coast.beach), and the
    Action lays sand where they are (btBeachM), so beachM is now used only by a patch with no such record. None has one now.
    footSand: the cliffs OSM maps on this coast are dune scarps, so the ground at their foot is sand, not the face's rock. */
+const BT_MUD = [0.49, 0.47, 0.39];   // r466: dry mud, display gamma: Munsell 5Y 5/2, olive grey (uMudC)
 const SHORE_PALS = {
   /* dry limestone Greece, late September: phrygana scrub, grey-buff rock going bare above
      ~220 m (upper Aigaleo), a narrow pale-rock waterline */
@@ -1739,6 +1740,13 @@ function btShoreUse(battle, sh) {
      are darker when wet"). One colour for a coast's whole bed, sand and mud alike: the patches record no sediment. The palette is
      in display gamma (BT_LAND_FRAG takes it to linear before it lights it, since r465) and the sea is linear, so the albedo is taken to linear first. */
   US.uBedC.value.fromArray(pal.shoreC.map(c => 0.5 * Math.pow(c, 2.2)));
+  /* r466: the joined water's bed (SEA_FRAG btCellBed), as the patch's record names it (shore.bed.sediment.joined). Estuarine and
+     lagoon mud is fine silt and clay with organic matter in it, and sediment cores log it olive grey, Munsell 5Y 4/2 to 5Y 5/2
+     dry: about a fifth of the light back in the visible, against a quarter to a third for the dry sand of shoreC, and greener
+     and less yellow than sand. BT_MUD is 5Y 5/2 in display gamma, wetted here as the sand is. A stated DEFAULT for every coast's
+     mud and not a measurement of any. A record that names no mud gives the joined water the shore's sand, as before r466. */
+  const sed = sh.bed && sh.bed.sediment;
+  US.uMudC.value.fromArray((sed && sed.joined === 'mud' && !/[?&]mud=0\b/.test(location.search) ? BT_MUD : pal.shoreC).map(c => 0.5 * Math.pow(c, 2.2)));
   /* r458: what lies at the foot of a mapped cliff where no beach is mapped: the face's rock, or on a dune coast (footSand), sand */
   U.uFootC.value.fromArray(pal.footSand ? pal.shoreC : pal.rock);
   U.uRockS.value.fromArray(pal.rockS); U.uBare.value.fromArray(pal.bare);

@@ -401,6 +401,11 @@
    "name": "action-beachy",
    "path": "/?frozen=1#v=action&bt=armada&day=6&ct=0.244,50.735&cb=190&cd=1200&ch=4",
    "note": "r454: Beachy Head from 1.2 km at sea, 5 Aug 1588. Watches the sea-cliff face (Research/cliff-steepen.py) and the camera-centred land mesh."
+  },
+  {
+   "name": "action-fleet",
+   "path": "/?frozen=1#v=action&bt=armada&day=3&ct=-2.53,50.615&cb=200&cd=3000&ch=30",
+   "note": "r466: the Fleet behind Chesil Beach from 3 km and 30 degrees up, 5 a.m. on 2 Aug 1588. Watches the joined water (osm-coast-cut.py --bridge): its depth (shore.bed), its mud bed (bed.sediment, SEA_FRAG btCellBed), its sheltered fetch, and Chesil's mapped beach."
   }
  ]
 }
