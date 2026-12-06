@@ -35983,3 +35983,41 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
 1. The Action's land beyond a few kilometres is mostly haze: the haze colour is the horizon sky (0.76/0.85/0.93 linear), and over 38 km it takes a quarter of the pixel by 11 km. Whether 38 km is the right visibility for each day (the Armada's August haze, Lepanto's October) is a record question, not a lighting one.
 2. r464's item 2 stands: `aboard-off` and `aboard-yamato` are frozen at night; re-freezing them at a daytime instant is a question for August.
 3. r462's items 1, 2 and 4, r458's items 2, 3 and 4, r460's item 5 and r461's item 4 are still open.
+
+## Round 466 — 2026-12-06 — In the Action, the water behind a narrow mouth now has a mud bed. Until this round every shallow cell's bed was the coast's beach sand, wetted, so the Fleet behind Chesil Beach was drawn over the same pale sand as the open beach at Gravelines. The fine patches hold two kinds of shallow cell. The intertidal cells are the beach OpenStreetMap maps seaward of the coastline, and they keep the sand. The joined cells are the lagoons and creeks that the cut joined to the sea through a mouth one or two cells wide: the Fleet, and creeks in Cornwall, Devon, the Isle of Wight, Salamis, Corfu and Myeongnyang. No wave from the open sea reaches that water, and in still water silt and clay settle out. They are now drawn over olive-grey mud. The Fleet is now darker and greyer than it was over sand. It is still lighter than the Channel beyond the bar.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r462's item 2 (one bed colour per coast; the Fleet's bed is mud). It opened at 06:02 with 23 GB free and a load of 6.8.
+
+**THE CHANGE.**
+- `SEA_FRAG`: `btCellBed` returns each cell's depth and a mud mark. A water cell above the −8 m floor is either intertidal (B channel set) or joined (B channel unset). This is the definition `shore.bed.cells` already counts, and A-FLOOR/A-SHORES hold each patch to that count. Checked on all 11 patches: the cells above the floor with B unset are exactly `bed.cells` (Portland 4,782, Cornwall 628, Wight 344, Myeongnyang 64, Torbay 59, Salamis 14, Corfu 2). `btBedDepth` now returns `vec2(depth, mud)`. A land cell takes the deepest water beside it, and it takes the mud mark of any water cell beside it. `btBedShow` mixes `uBedC` (sand) and `uMudC` (mud) by that mark.
+- `battle.js`: `BT_MUD = [0.49, 0.47, 0.39]` is Munsell 5Y 5/2 olive grey, the colour sediment cores usually record for estuarine and lagoon mud. It is in display gamma and is wetted the way the sand is (×0.5, to linear). It is a stated default for every coast. `uMudC` takes it where the record names mud. `?mud=0` gives the joined water the sand, for an A/B.
+- `battles.json`: every shore's `bed` has a `sediment` record: `{joined: "mud", flats: "sand", by: "default", r: "r466", note}`. The note cites the UK Marine SACs project's account of the Fleet's bed (soft organic mud).
+- The first colour tried was a darker mud, [0.42, 0.40, 0.34]. It made the Cornish creeks blue-grey, because the bed fell below what the water's body sends back (`wit/looe2-*`, the first set). The 5Y 5/2 colour is greener and lighter. On the Cornish coast it is close to that palette's own dark shore sand, so the Looe creeks barely change (`wit/looe2-ab.png`).
+
+**WITNESS** (`r466/ab.py`, Metal 1440×900 on :8149, `?mud=0` against the change; `wit/`).
+- `fleet3-ab.png` and `fleetB-mud.png` (5 a.m., 2 August): the Fleet goes from pale green-grey to darker olive-grey. The diff (`fl-diff.png`) lies only on the Fleet.
+- All 14 Action frames: 0.000% changed and a mean of 0.000 (`abF.out`). None of them looks at joined water. So the change gets its own frame (below).
+
+**AUDIT** (`r466/a1.out`, headed Metal on :8149): **33 hulls, 0 problems.**
+- New rule **A-SHORES a lagoon floored in sand**. (1) SEA_FRAG must mark the joined cells as mud (`btCellBed`), declare `uMudC` and mix it by the mark (`btBedShow`). battle.js must take `uMudC` from `BT_MUD` where the record names mud. (2) Every patch with joined cells must carry `bed.sediment` (in A-SHORES for the extra shores, in A-FLOOR for each battle's own shore). The r462 rule's regexes now read the vec2 forms.
+- Plants: `__mudPlant` gives 7 convictions, one for each patch with joined cells (`p_mud.out`). `__mudShaderPlant` gives 1 (`p_mudS.out`). A Node proof (`proof.out`) convicts HEAD's shaders.js and battle.js and passes this round's.
+
+**RULE 0** (`Research/baselines/frames/action-fleet.png`, full frame). It reads as a rendered world: a long shingle bar running away from the camera, with open sea on one side and a narrow lagoon on the other, under a dawn haze. Three facts a viewer can read off it:
+- Chesil Beach is a single bar of shingle separating the open Channel from the Fleet, and it runs the whole length of the frame;
+- the Fleet is shallow, sheltered water: it is greyer and lighter than the Channel and has no whitecaps or swell;
+- it is 5 a.m. on 2 August 1588 with a force 4 north-easterly, and the card says it is the one day the Armada held the weather gauge.
+
+**FRAMES.**
+- **New frame `action-fleet`** (`#v=action&bt=armada&day=3&ct=-2.53,50.615&cb=200&cd=3000&ch=30`). It was captured with `check --frame`, looked at and accepted. FRAME-LOG.md has the reason.
+- `action-portland` timed out under the harness's 150 s readiness wait. It was captured instead with `r466/cap.py` (r465's, 900 s wait) together with `action-lizard`, and both were scored against the committed baselines (`r466/scores.txt`): portland 0.0000% (mean 0.000), lizard 0.0000% (mean 0.010). Both are under the gate.
+- No other frame was captured. The term is inside `#ifdef BT_TIDE`, which only the Action's seas define, and the Metal A/B moved none of the 14 Action frames.
+
+**Build:** first paint 8.56 of 8.6 MB, 37,083 bytes under. Stamp 1796567248 (`72e97a88`, code, data, audit and frames.json in one commit).
+
+**Live check:** __LIVE__
+
+**NOT DONE, FOR r467:**
+1. The Fleet's inner shore and the creeks' banks carry the height band's sand strip (`wit/fleetB-mud.png`): a pale rim along water that has no surf to sort sand. Along joined water the strip should be the mud's colour, or saltmarsh where OSM maps `wetland=saltmarsh`.
+2. The joined water's own body is the open sea's. A river creek such as the Looe is turbid, and its water sends back yellow-green light from the sediment in suspension. The Fleet is fairly clear, since its seagrass needs light. Turbidity would need a record per water body.
+3. The Fleet's seagrass meadows (Zostera) are not drawn. They are patchy, so drawing them needs a map of where they are.
+4. r465's items 1 (visibility per day) and 2 (`aboard-off` and `aboard-yamato` frozen at night, a question for August) stand, as do r462's items 1 and 4, r458's items 2, 3 and 4, r460's item 5 and r461's item 4.
