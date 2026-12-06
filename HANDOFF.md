@@ -35556,7 +35556,7 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 2. The sun is in the south-east, and the glitter lies on that side.
 3. The island's shore is a smooth line of beach.
 
-**FRAMES** (`r456/capA`, scored by `score.py`): see the close below.
+**FRAMES** (`r456/capA`: the 14 Action frames plus `sea-sundown`, `aboard-coast` and `coast-desert`, scored against the baselines by `score.py`). Eight moved past the gate, and each one's diff is a band along its waterlines and nothing else: `action-gravelines` 0.81%, `action-salamis` 0.68%, `action-ebb` 0.57%, `action-neck` 0.56%, `action-myeongnyang` 0.34%, `action-beachy` 0.27%, `action-corfu` 0.21% and `action-lepanto` 0.15%. At Gravelines the darker band under the beach's edge is gone. At Salamis the shore nearest the camera moved most, because one 30 m cell there spans tens of pixels (`wit/salamis-br.png`). All eight were accepted with a written reason. Under the gate: `action-night` 0.045%, `action-portland` 0.018%, `action-fireships` 0.011%, `action-lizard` 0.007% and `action-lepanto-south` 0.005%. `aboard-coast` read 0.002%, and `action`, `sea-sundown` and `coast-desert` read 0.0000%, so the sea outside the Action is unchanged. The other 60 frames were not captured, because the change reaches only the Action's land and sea.
 
 **NOT DONE, FOR r457:**
 1. On Beachy Head, the beach's colour still shows faint cell steps inside the new waterline (`bhq-cab.png`, bottom). The beach band is keyed on the raster's height, which is stepped by cell. Keying the sand band on the coast field's distance would give the beach a width measured in metres from OSM's line.
@@ -35564,3 +35564,5 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 3. On intertidal ground the waterline is still the tide's, drawn by the height and therefore stepped.
 4. The waterline's edge is a hard discard and is aliased at pixel scale close to the camera (`wit/salamis-br.png`). It was aliased before this change too.
 5. r455's items 2–5 stand.
+
+**Build:** first paint 8.53 of 8.6 MB, 73,557 bytes under. The live stamp read **1796524436** at 19:00 on 5 December at https://augustg97.github.io/ships/index.html, and the live `shaders.js` carries `btLandAt`. This close-out adds only the baselines and this note.

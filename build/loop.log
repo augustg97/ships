@@ -76428,3 +76428,130 @@ For those three the record names only a place, not where the fleet lay. `Researc
 ───────────────────────────────────────────────────────────────────────────
 2026-12-03 12:31:59  round starting
   starting the :8149 server
+Round 451 is shipped and the live site has it (stamp 1796330934). On 30 and 31 July 1588, the Action now draws the coast of south Cornwall behind the Armada.
+
+**Where the work came from.** August's second list was already finished, so I took the first item r449 left: drawing the coast on days that fall outside a battle's one shore patch. A round started at 12:02 on the same item, and the machine restarted at about 12:20 and killed it. Its code and the baked Cornwall terrain were already in `web/`, but nothing had been checked or committed. I kept that work and did the checking, rendering and shipping.
+
+**What changed**
+- A battle can now carry more than one shore patch (`shores` in `battles.json`). Each day is drawn on the patch that contains its position.
+- The new Cornwall patch covers the coast from the Dodman to Rame Head, with a coarser surrounding patch from the Lizard to Start Point.
+- A new audit rule, A-SHORES, checks each extra patch the way a battle's own patch is checked: known land and water points, connected water, coverage around each day, and no step at the patch's edge.
+
+**Checks**
+- **Ship positions:** I ran the new code against the previous version on all 42 battle days. Every ship stands exactly where she stood. The nearest ship is 5.3 km off the coast.
+- **Audit:** 33 hulls, 0 problems. When I deliberately flipped one landmark (Gribbin Head) from land to water, the new rule caught it.
+- **Rendered and looked at:**
+  - 30 July: a hazed green-grey coast with headlands and coves north of the Armada's line.
+  - 31 July: the coast about 15 km north of the two fleets, which stand 900 m apart.
+- **Frames:**
+  - `action-lizard` changed by 4.68% because the coast now appears; I accepted it with that reason logged.
+  - `action` changed by 0.0002%, since its camera faces away from the coast.
+  - All nine other Action frames stayed under the threshold (0.000–0.025%).
+  - The 55 non-Action frames were not captured. The changed code only runs in the Action view and the audit.
+
+**Not done, and queued for r452 in HANDOFF.md**
+- The Armada's days from 1 to 5 August are still drawn on open sea: Start Point, Portland, the Isle of Wight and Beachy Head. So are Lepanto's 16 September (Messina) and 27 September (Corfu). Each now only needs a patch baked with `Research/bake-shore.py` and a `shores` entry with landmark points; the loader, the audit and ship placement already read `shores`.
+- The fetch tools that compute wave fetch still read only a battle's main patch. That doesn't affect 30 July.
+
+The machine was very slow after the restart (load 99–128 at the start, still about 57 forty minutes later), so each frame took about 3 minutes. That is why I captured only the Action frames.
+2026-12-03 13:17:03  round finished; HEAD is e1d38f92 Round 451: web/index.html carries the published stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85:  3084 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-03 13:27:03  round starting
+  starting the :8149 server
+The Action now draws the English coast on 1, 2, 3 and 4 August 1588. Until this round those four days were drawn on open sea. Everything is committed and live: stamp 1796335739, read at 14:11, and the live `battles.json` carries the new patches.
+
+August's second list was already finished, so I took the first item the last round left: the Armada's days off the English coast that had no land.
+
+**What changed**
+- **1 August:** the coast of south Devon, from Start Point past Torbay to Sidmouth.
+- **2 August:** Dorset round Portland. The new `action-portland` frame shows the Isle of Portland, Chesil Beach running north-west from it, Weymouth behind, and both fleets south of the Bill at dawn.
+- **3 and 4 August:** the Isle of Wight, the Solent and the Hampshire harbours, on one patch for both days.
+- **Cornwall (30 and 31 July) was wrong as shipped last round.** The terrain data draws false strips of land in the sea parallel to the cliffs, some 18–23 m high and up to a kilometre out (off Talland and Branscombe, for example). It also drew Plymouth Sound as land. I cut every patch, Cornwall included, against OpenStreetMap's coastline. That turned 4,174 ha off Cornwall back into water, and Looe Island still stands.
+- **New audit rule:** a patch must record how its coast was cut. With Cornwall's record deleted on purpose, the audit reported it and nothing else.
+- The OpenStreetMap coastline files are now in the repo, and the cut script reproduces all four shipped coast images exactly from their uncut versions.
+
+**Checks**
+- Every ship on all 42 battle days stands exactly where she stood before.
+- Audit: 33 hulls, 0 problems. Every landmark point on the new patches reads on the right side of the water (Start Point, Berry Head, Portland Bill, Tennyson Down, the Solent, Spithead and others).
+- Rendered and looked at:
+  - Portland and the Isle of Wight read plainly.
+  - On 1 August the Devon coast is visible only as hazed land on the horizon, about 20 km off: you can tell it is land, but no headlands stand out.
+  - `action-lizard` moved 0.16%, all of it in the coast band, because the false strips are gone. I accepted that with a written reason.
+- The other 61 baseline frames were not captured. The change only reaches the Action view on these western Armada days.
+
+**Problems still open**
+- The Fleet lagoon behind Chesil Beach is drawn as land. The coastline cut won't open water that doesn't already connect to the sea in the terrain data.
+- The Isle of Wight uses the Dorset colours: right for its chalk, too pale for the brown clay cliffs on its south-west shore. Both points are stated in the data.
+- Two of the four audit runs died partway with "page closed" and no crash. The same command passed when re-run, and I haven't found the cause.
+
+5 August (Beachy Head) and Lepanto's 16 and 27 September are still drawn on open sea. They are queued for round 453 in HANDOFF.md with the exact steps.
+2026-12-03 14:11:56  round finished; HEAD is b1a5e4bb Round 452: HANDOFF — the second live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 11059 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-03 14:21:56  round starting
+  starting the :8149 server
+Round 453 is done and live (stamp 1796337907, read at 15:09). August's second list was already finished, so I took the first open item r452 left: three days that were drawn on empty sea even though land lay 1.5–5 km from the fleets.
+
+**What changed**
+- **5 August 1588** now shows the Sussex coast from Seaford to Fairlight: Beachy Head, the Seven Sisters, the South Downs, Pevensey Bay and Eastbourne.
+- **16 September 1571** (Lepanto) shows the Strait of Messina: Sicily, Messina's sickle-shaped harbour, and Calabria.
+- **27 September 1571** (Lepanto) shows Corfu town, the lagoon behind it, a small island off the harbour, and the mountains across the channel on the mainland.
+- I followed r452's recipe: each place got a detailed patch (30 m cells) cut to OpenStreetMap's coastline, plus a coarser patch covering the 42 km the Action draws around a day. Each also got a colour scheme (chalk for Sussex, grey rock and scrub for Calabria, olive and limestone for Corfu), with known errors stated in the code. For example, the sandstone cliffs east of Hastings are drawn in chalk colours.
+- **New check, `Research/day-reach.py`:** for every day of every battle it looks for real land within the Action's 42 km drawing range that no patch covers. On the old data it finds exactly these three days; on the new data it finds none across all 42 days.
+
+**Checks**
+- Every ship on all 42 battle days stands exactly where it stood before, to the bit.
+- Audit: 33 hulls, 0 problems. All 26 new landmark checks read land or water correctly, e.g. Beachy Head 125.6 m, Pantokrator 811 m, and each fleet's anchorage is water.
+- Five existing Action frames are all within the change threshold (largest 0.012%). The new `action-corfu` frame is accepted. The other 59 frames were not captured, because the change only affects the three new days.
+
+**Problems the close-up views found**
+- **Fixed:** Pevensey Levels (2–3 m high) were painted as beach. The Sussex beach band now stops at 1.6 m, and the re-shot view shows them as green marsh.
+- **Not fixed: cliffs don't look like cliffs.** From 2.5 km out, Beachy Head's 160 m chalk face shows only as a pale smear on a slope. The land mesh is too coarse at that distance to draw a wall, and this affects every coast patch. It is item 1 for r454.
+- **Not fixed: Sovereign Harbour**, a 1990s marina at Eastbourne, is drawn as a small basin behind the shore. It is already water in the elevation data, and the coastline cut can only turn land into water, not fill water in. It's noted in the patch's description and queued.
+2026-12-03 15:10:07  round finished; HEAD is 27d7cac2 Round 453: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 19562 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-03 15:20:07  round starting
+  starting the :8149 server
+  round overran 80 min — killing its process group
+  round exited non-zero — the next firing picks up from HANDOFF.md
+2026-12-03 16:40:12  round finished; HEAD is b55fc5e1 Round 454: sea cliffs drawn as faces. Research/cliff-steepen.py carries the ground behind each OSM-mapped sea cliff to its top edge and lowers SRTM's smear at its foot to a 1 m beach (ten patches; recut.sh reproduces them byte for byte); Beachy Head stands as a chalk wall where it was a slope. The Action's land mesh rides with the camera at 1.25% ring spacing, ground held to 42 km of the anchor. Every ship on all 42 days bit-identical; audit 33 hulls, 0 problems; A-SHORES face probes convict HEAD's rasters at Beachy Head and Tennyson Down
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 26804 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-03 16:50:12  round starting
+  starting the :8149 server
+Round 455 is committed and live, with stamp 1796348489. The live `shaders.js` carries the new code.
+
+**What changed.** August's second list is still finished (since r57), so I took the first open item from r454: Beachy Head's cliff face. Each pixel on the cliff took its colour and light from the height data at the point of ground directly beneath it. The model draws a 130 m cliff across a single 30 m cell, so that point was often the grass on top or the beach below. That gave three faults:
+- grass in wedges on the face;
+- a saw-tooth of beach shingle climbing the foot;
+- light that swung in vertical stripes.
+
+The land shaders now work out the surface the mesh actually draws. A pixel counts as cliff face if any of three tests fires, and only where the ground rises at least 20–40 m across 180 m:
+- the drawn slope is steep;
+- the height data's own slope is steep;
+- the drawn height and the height data beneath the pixel differ by several metres.
+
+A cliff face is now lit evenly toward the sea. Its shingle and bare-rock bands follow the height actually drawn, and level chalk beds show across it.
+
+**Checked.**
+- **Looked at:** before-and-after shots from 500 m, from 1.2 km, and from 900 m looking down at 40°.
+- **Frames:** I captured all 14 Action frames. Only `action-beachy` moved past the gate (8.49%). I accepted it with a written reason, after looking at the whole frame: a white chalk wall above a level foot.
+- **A fault the frames caught:** my first version also painted pale wedges on Lepanto's far, low shore. The relief requirement above was added for that, and Lepanto now moves 0.032%, under the gate. Two small wedges remain there.
+- **Audit:** 33 hulls, 0 problems. A new rule, "A-SHORES a face painted by its plan point", rejects the old shader and passes the new one.
+- **Not done:** the planted-fault audit run closed its browser page twice and never ran. The only proof of the new rule is a Node check against both versions of the shaders.
+
+**Next round (in HANDOFF.md):**
+- The waterline is still a staircase of 30 m cells, visible from above. The fix is to store each point's distance to OpenStreetMap's coastline in the height data, which would also fix the shoreline shifting when a land cell's height changes.
+- A few small green patches remain at the cliff foot.
+- Cliffs seen from beyond about 2.4 km look as before.
+- I have not measured the frame cost of the extra height reads per vertex.
+2026-12-03 17:44:24  round finished; HEAD is 6eab9f01 Round 455: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 37895 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-03 17:54:24  round starting
+  starting the :8149 server
+───────────────────────────────────────────────────────────────────────────
+2026-12-05 18:25:36  round starting
+  starting the :8149 server
