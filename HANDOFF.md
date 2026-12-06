@@ -35969,7 +35969,11 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
 - the strait narrows to a neck between two headlands, with low islands and inlets on both sides and higher hills behind;
 - a fleet of small ships is in the neck in a loose crescent, and the card names it the Japanese vanguard coming through on the flood.
 
-**FRAMES** (`r465/capA`, `capB`, two streams on :8149, scored by `r465/score.py` against the committed baselines, `r465/scores.txt`). Fifteen frames were captured: every frame the Metal A/B moved by a mean over 0.1. IN PROGRESS at the time of this commit; the close-out below replaces this line.
+**FRAMES** (`r465/capA`, `capB`, two streams on :8149, scored by `r465/score.py` against the committed baselines, `r465/scores.txt`). Fifteen frames were captured: every frame the Metal A/B moved by a mean over 0.1, plus `action-lepanto-south`. The SwiftShader scores match the Metal A/B to within a few hundredths, so the baselines were current. 12 were over the gate and are **accepted**, each with its reason in FRAME-LOG.md:
+- by the share changed: `action-beachy` 8.844% (mean 1.590), `action-night` 1.072% (0.385), `action-neck` 1.059% (1.184), `action-myeongnyang` 0.905% (0.743), `action-ebb` 0.282% (1.672), `action-fireships` 0.152% (0.050), `action-portland` 0.094% (0.084), `action-lepanto` 0.013% (0.207), `action-salamis` 0.007% (0.207);
+- over the gate's mean only: `action-gravelines` (0.542), `coast-desert` (0.303), `map-floor` (0.157).
+- Under the gate and not accepted: `action-corfu` (mean 0.122), `descent-coast` (0.132), `action-lepanto-south` (0.012%, 0.032).
+- Captured frames looked at: `action-night` (the coast is moonlit ground, not a black band), `action-neck` (relief reads), `action-beachy` (the chalk reads white). One ERR_CONNECTION_RESET in stream B's log; all 15 frames came back whole.
 
 **Build:** first paint 8.56 of 8.6 MB, 42,311 bytes under. Stamp 1796563312 (`e4e54361`), built after the code commit (`4b179d43`).
 
