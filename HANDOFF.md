@@ -35603,3 +35603,5 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 3. r456's items 2–4 and r455's items 2–5 stand.
 
 **Build:** first paint 8.53 of 8.6 MB, 72,558 bytes under. The first push (`8c665a17`, the 80 m polder width) went live as stamp 1796530703 at 20:25 and the live `shaders.js` carried `btCoastM`. This close-out's build is stamp 1796532589; its live check is below if it landed.
+
+**Live check:** stamp **1796532589** read at 20:52 on 5 December at https://augustg97.github.io/ships/index.html, and the live `shaders.js` carries the `by` gate.
