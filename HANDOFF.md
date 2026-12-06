@@ -35724,8 +35724,9 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 
 **FRAMES** (`r460/capA`, the 14 Action frames, scored by `score.py` against the committed baselines). The capture ran at about 3.3 minutes a frame, against about 1.5 before this round, because SwiftShader runs the vertex walk on the CPU. That is a second reason for item 1.
 - **Accepted:** `action-salamis` 0.181%. Near the strait's shores the long waves are lower and the water's grain finer (`r460/wit-action-salamis-ab.png`, baseline over new).
-- **Under the gate:** `action` 0.028%, `action-lizard` 0.020%.
-- The other 11 frames were still being captured when this section was committed; the close-out below records them.
+- **Accepted after the first push:** `action-night` 0.130%: on 7 August off Calais, the water under the French coast carries fewer whitecaps and lower long waves (`r460/wit-action-night-ab.png`). `action-neck` 0.064%, mean 0.226, and `action-ebb` 0.030%, mean 0.154: Myeongnyang's water grain changes where the walk meets the banks, and no ship, coast or card moves (`wit-action-neck-full.png`, `wit-action-ebb-ab.png`). A second capture stream (`capB`) took the three Myeongnyang frames.
+- **Under the gate:** `action` 0.028%, `action-lizard` 0.020%, `action-corfu` 0.015%, `action-gravelines` 0.007%, `action-myeongnyang` 0.005%, `action-portland` 0.000%. The Fleet is too small to show at 6 km.
+- **Not captured:** `action-fireships`, `action-lepanto`, `action-lepanto-south`, `action-beachy`. Stream A sat on `action-fireships` for 14 minutes, and both streams were stopped at 00:36 to close the round inside its 80 minutes. **r461 item 0: capture these four and classify them.** Lepanto's 6 and 7 October days have ships below 95% of the day's sea in the probe, so expect `action-lepanto` to move. The 40-odd non-Action frames were not captured; nothing this round reaches them (SEA_VERT/SEA_FRAG change only under `BT_TIDE`, which only the Action defines, and `sea.js` adds functions without changing any existing one).
 
 **NOT DONE, FOR r461:**
 1. **Bake the walk.** The fetch is a property of the ground and the day's wind, not of the frame, but SEA_VERT walks it again at every vertex on every frame, and that costs 2.1–2.7 ms. Render it once a day into a texture over the patch: a full-screen pass running `btFetchM`, about 512² over the fine patch. SEA_VERT then reads one texel. The CPU walk can stay, or read the same texture back.
@@ -35736,4 +35737,4 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 
 **Build:** first paint 8.54 of 8.6 MB, 56,234 bytes under. Stamp 1796543736 (`56fed018`).
 
-**Live check:** pending.
+**Live check:** stamp **1796543736** read at 00:08 on 6 December at https://augustg97.github.io/ships/index.html, after the first push. This close-out commit adds three baselines, FRAME-LOG.md and this section, none of which is in docs/.
