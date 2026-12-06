@@ -35641,7 +35641,7 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 - **Accepted:** `action-beachy` 0.88% (the foot is fallen chalk where r456 drew a tan strip with olive steps; `wit-beachy-ab.png`). Its capture began just before the last two shader edits, the cliff reach on the face gate and `uFootC`; neither changes a chalk coast. `action-salamis` 0.199% (the near shore's tan rim is now a grey rock rim at the foot of its mapped cliffs; `wit-action-salamis-ab.png`). `action-portland` 0.056% (Chesil's strip and Portland's rim; `wit-action-portland-ab.png`).
 - **Under the gate:** `action-corfu` 0.015% (0.076% at r457), `action-night` 0.045%, `action-lizard` 0.019%, `aboard-coast` 0.002%, and `action`, `sea-sundown`, `coast-desert` at 0.0000%.
 - **⚠ NOT ACCEPTED: `action-gravelines` 0.10%.** OSM's mapped beach runs a little farther inland than the height band's sand. Where it meets the polders, the new sand has a stepped edge with a thin dark line under it (`wit-grav-ab.png`; Metal `wit/grav-ae.png`, `grav-af.png`). Gating the face test by the cliff reach did not remove it (`grav-ae`), and neither did the dune palette's sand foot (`grav-af`). The cause is not found.
-- **NOT CAPTURED:** `action-fireships`, `action-lepanto-south`, `action-neck`, `action-ebb`. The first run was killed after 10 frames to put `action-beachy` first; Action frames with a shore took 3–4 min each at load 10. `action-lepanto` and `action-myeongnyang` were started last; their result, if it landed, is below.
+- **NOT CAPTURED:** `action-fireships`, `action-lepanto-south`, `action-neck`, `action-ebb`. The first run was killed after 10 frames to put `action-beachy` first; Action frames with a shore took 3–4 min each at load 10. `action-lepanto` and `action-myeongnyang` were captured last, on the final code: 0.021% (0.054% at r457) and 0.0000%, both under the gate.
 
 **NOT DONE, FOR r459:**
 0. **First: find the stepped edge in `action-gravelines`** (see FRAMES). Two candidates. (a) The beach term is off on tidal cells (`btCoastUV` returns -1 there on a day with a tide), and those cells are marked cell by cell in the patch's B byte. (b) The height band's own `by` or height edge. Paint `bM` and the tidal mask into the debug channels (memory `debug-paint-a-shaders-tests`). Then capture the four frames above and accept or fix `action-gravelines`.
@@ -35652,4 +35652,4 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 
 **Build:** first paint 8.54 of 8.6 MB, 64,170 bytes under. The first push (`60cb28f7`) was the code before the Gravelines edits. This close-out's build is stamp 1796536660.
 
-**Live check:** pending at commit time; see below if it landed.
+**Live check:** stamp **1796536660** read at 22:00 on 5 December at https://augustg97.github.io/ships/index.html.
