@@ -195,13 +195,12 @@ void main(){
   /* underwater ground: wet dark rock, so the seabed seen through a wave trough is not beige */
   col = mix(vec3(0.10, 0.14, 0.13), col, smoothstep(-1.5, 0.8, e0));
 
-  /* lit by the Action's sun and its sky. r404: by the close-up's law (LAND_FRAG): the key's share falls with the sun's height and takes its
-     colour, the moon's comes from where the rig has it, and the air between is the sky toward that sun. At the old 48 degrees nothing moves. */
-  vec3 L = normalize(uSun), K = normalize(vec3(L.x, max(L.y, 0.06 + 0.04 * moonlit(L.y)), L.z));
-  float lam = clamp(dot(nrm, K), 0.0, 1.0) * min(1.0, 0.35 + 1.5 * max(L.y, 0.0));
-  col *= 0.46 + 0.72 * lam * mix(sunTint(L.y), vec3(1.0), moonlit(L.y));
+  /* lit by the Action's sun and its sky. r404: the key's share falls with the sun's height and takes its colour, the moon's comes from
+     where the rig has it, and the air between is the sky toward that sun. r465: by ATMO's groundLit, in linear light, with the sky's
+     share the water's and the ships'. Until r465 the light multiplied the colour before the gamma, a sky share of 0.18. */
+  vec3 L = normalize(uSun);
 
-  col = pow(mix(pow(col, vec3(2.2)) * atmoBright(uSun), skyLit(0.0, dot(normalize(vP - uCam), L), L) * atmoBright(uSun), haze(dist)), vec3(0.4545));
+  col = pow(mix(pow(col, vec3(2.2)) * groundLit(nrm, L) * atmoBright(uSun), skyLit(0.0, dot(normalize(vP - uCam), L), L) * atmoBright(uSun), haze(dist)), vec3(0.4545));
 
   gl_FragColor = vec4(col, 1.0);
 }

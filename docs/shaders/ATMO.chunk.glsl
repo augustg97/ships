@@ -43,10 +43,21 @@ float haze(float dist){ return 1.0 - exp(-dist / 38000.0); }
    moon's white once the moon is the key. vis is the ship's shadow. At 48 degrees it is mix(0.38, 1, vis), as before r463. */
 float btLevelLam(vec3 L){ vec3 K = normalize(vec3(L.x, max(L.y, 0.06 + 0.04 * moonlit(L.y)), L.z)); return K.y * min(1.0, 0.35 + 1.5 * max(L.y, 0.0)); }
 vec3 btWaterLit(vec3 L, float vis){ vec3 Ln = normalize(L); return vec3(0.38) + 0.62 * vis * btLevelLam(Ln) / 0.7431 * mix(sunTint(Ln.y), vec3(1.0), moonlit(Ln.y)); }
+/* r465: THE LIGHT ON THE GROUND BY THE HOUR. The ground is lit by the law the water (btWaterLit) and the ships (LIGHT's SKY_K
+   against SUN_K) are lit by. On level ground the sky gives ATMO_SKY of the light at 48 degrees, 0.38, and it gives the same amount
+   at every hour, because the sky over the ground is drawn the same at every hour; a slope sees the share of the dome above its
+   face (0.5 + 0.5 n.y). The sun gives the rest, 0.62 at 48 degrees, by the cosine of its face to the key, in the key's colour.
+   The sum is in linear light, and level ground at 48 degrees is 1. Until r465 the Action's ground was lit as (0.46 + 0.72 lam)
+   squared through the gamma, a sky share of 0.18, and the close-up's as 0.80 lam + 0.26 sky, a share of 0.30. So at five in the
+   morning the Action's level ground had a fifth of its noon light while the sea beside it kept 0.38 of its own and the ships 0.40,
+   and the coast read as a dark strip between a lit sea and a lit hull. */
+const float ATMO_SKY = 0.38;
+float groundLam(vec3 N, vec3 L){ vec3 K = normalize(vec3(L.x, max(L.y, 0.06 + 0.04 * moonlit(L.y)), L.z)); return clamp(dot(N, K), 0.0, 1.0) * min(1.0, 0.35 + 1.5 * max(L.y, 0.0)); }
+vec3 groundLit(vec3 N, vec3 L){ vec3 Ln = normalize(L); return vec3(ATMO_SKY * (0.5 + 0.5 * N.y)) + (1.0 - ATMO_SKY) * groundLam(N, Ln) / 0.7431 * mix(sunTint(Ln.y), vec3(1.0), moonlit(Ln.y)); }
 /* r406: the colour of the close-up's flat-ground light (LAND_FRAG's beam and sky) at a sun height h (its sine), over the same light under a white sun */
 vec3 groundSunC(float h){
   float m = moonlit(h);
-  float D = 0.80 * max(h, 0.06 + 0.04 * m) * min(1.0, 0.35 + 1.5 * max(h, 0.0));
-  vec3 W = D * vec3(1.06, 1.0, 0.90), A = 0.26 * vec3(0.80, 0.96, 1.22);
+  float D = 0.704 * max(h, 0.06 + 0.04 * m) * min(1.0, 0.35 + 1.5 * max(h, 0.0));
+  vec3 W = D * vec3(1.06, 1.0, 0.90), A = 0.334 * vec3(0.80, 0.96, 1.22);
   return (W * mix(sunTint(h), vec3(1.0), m) + A) / (W + A);
 }

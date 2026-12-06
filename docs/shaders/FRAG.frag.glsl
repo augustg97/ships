@@ -618,9 +618,9 @@ void main(){
   float day = smoothstep(-0.26, 0.20, hSun);
   /* 1.18 on the day side drove the lit hemisphere past white before the gamma even ran */
   /* r406: THE GROUND ON THE GLOBE IS LIT AS THE CLOSE-UP'S GROUND IS, AT THE SUN'S HEIGHT THERE. hSun is the sine
-     of the sun's height over the local horizon. LAND_FRAG lights flat ground with a direct beam, 0.80 lam (1.06, 1, 0.90)
+     of the sun's height over the local horizon. LAND_FRAG lights flat ground with a direct beam, 0.704 lam (1.06, 1, 0.90)
      in the sun's colour (ATMO's sunTint, reddened by the air it comes through; the moon's at night), and a sky of
-     0.26 (0.80, 0.96, 1.22). groundSunC is that light's colour at hSun, over the same light under a white sun, so it
+     0.334 (0.80, 0.96, 1.22) (0.80 and 0.26 until r465). groundSunC is that light's colour at hSun, over the same light under a white sun, so it
      changes the hue and not the brightness, and from 46 degrees up it is 1. Near the terminator the beam is red but
      weak against the sky, so the ground warms by about five per cent in red and cools as much in blue, over a
      band from about 3 to 30 degrees of sun. A first cut tinted the whole lit share by sunTint and drew an orange
