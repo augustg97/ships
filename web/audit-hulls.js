@@ -15230,9 +15230,15 @@
             const shallow = (G, T) => { let n = 0; for (let i = 0; i < G.length; i++) if (G[i] > -7.5 && G[i] <= 0 && !(T && T[i] > 0)) n++; return n; };
             const fl = { fine: shallow(B.shoreGrid, B.tideGrid), wide: B.wideGrid ? shallow(B.wideGrid, null) : 0 };
             (window.__FLOOR = window.__FLOOR || {})[b.id] = fl;
-            for (const k of ['fine', 'wide']) if (fl[k])
+            /* r462: the cut's bridge draws the water it joins at a stated depth (osm-coast-cut.py --joined-depth), and the patch records
+               how many cells that is (shore.bed.cells, with the depth and its source). The fine grid must hold exactly that many; the
+               wide grid none. A patch with no bed record is convicted for its silence. */
+            const bed = window.__bedPlant ? undefined : b.shore.bed;
+            if (!bed || bed.by !== 'default' || !(bed.joinedM > 0) || !(bed.cells >= 0) || typeof bed.note !== 'string')
+              say(bid, 'A-FLOOR a depth with no record', `${b.shore.src}: shore.bed must say what depth the joined water is drawn at, and how many cells (by "default", joinedM, cells, note)`);
+            for (const k of ['fine', 'wide']) if (fl[k] !== (k === 'fine' && bed ? bed.cells : 0))
               say(bid, 'A-FLOOR water above the floor that no record puts there',
-                  `${fl[k]} cells of the ${k} patch read between -7.5 and 0 m and are not marked intertidal; the patch has no bathymetry, so these are ground the DEM put at sea level (built work or void-fill edges), not depths. Floor them (Research/osm-coast-cut.py, Research/floor-sea-level.py)`);
+                  `${fl[k]} cells of the ${k} patch read between -7.5 and 0 m and are not marked intertidal, where the record (shore.bed) puts ${k === 'fine' && bed ? bed.cells : 0}; the patch has no bathymetry, so the rest are ground the DEM put at sea level (built work or void-fill edges), not depths. Floor them (Research/osm-coast-cut.py, Research/floor-sea-level.py)`);
           }
           /* r429 A-SEASHORE: each day's fetch and depth (which set the drawn sea, windSea) were measured on a shore and at a position,
              and the record says which (seaShore: the sea cells of the fine and wide grids as the page holds them, and a checksum of the
@@ -16060,8 +16066,23 @@
         const nb = SHIPS_BT.closeBasins(Float32Array.from(B.shoreGrid), B.shoreW, B.shoreH, b, sh, new Uint8Array(B.shoreGrid.length * 4));
         if (nb) say(bid, 'A-SHORES a polder drawn as sea', `${nm}: ${nb} cells at or under 0 that the sea does not reach`);
         const shallow = (G, T) => { let n = 0; for (let i = 0; i < G.length; i++) if (G[i] > -7.5 && G[i] <= 0 && !(T && T[i] > 0)) n++; return n; };
+        /* r462: the joined water's depth is recorded (shore.bed), as A-FLOOR asks of the battle's own patch */
+        const bedS = window.__bedPlant ? undefined : sh.bed;
+        if (!bedS || bedS.by !== 'default' || !(bedS.joinedM > 0) || !(bedS.cells >= 0) || typeof bedS.note !== 'string')
+          say(bid, 'A-SHORES a depth with no record', `${nm}: bed must say what depth the joined water is drawn at, and how many cells (by "default", joinedM, cells, note)`);
         for (const [k, n] of [['fine', shallow(B.shoreGrid, B.tideGrid)], ['wide', B.wideGrid ? shallow(B.wideGrid, null) : 0]])
-          if (n) say(bid, 'A-SHORES water above the floor that no record puts there', `${nm}: ${n} cells of the ${k} patch read between -7.5 and 0 m (Research/floor-sea-level.py)`);
+          if (n !== (k === 'fine' && bedS ? bedS.cells : 0)) say(bid, 'A-SHORES water above the floor that no record puts there', `${nm}: ${n} cells of the ${k} patch read between -7.5 and 0 m, where the record (bed) puts ${k === 'fine' && bedS ? bedS.cells : 0} (Research/floor-sea-level.py)`);
+        /* r462 A-SHORES SHALLOW WATER DRAWN AS DEEP. Until r462 the water's colour took no account of its depth, and the Fleet, a lagoon
+           2 m deep, was drawn as the same dark body as the open Channel. SEA_FRAG must read the bed's depth off the fine patch
+           (btBedDepth), take the -8 m floor as no depth (BT_DEEP), and let the bed show through what water there is (btBedShow); the
+           Action must hand it the patch's cells and the bed's colour (uShoreTx, uBedC). Once per run. */
+        if (window.__bedRuleFor !== say) {
+          window.__bedRuleFor = say;
+          const sf = SHADERS['SEA_FRAG.frag'] || '';
+          let bj = ''; try { bj = await (await fetch('js/battle.js', { cache: 'no-store' })).text(); } catch (e) { /* convicted below */ }
+          if (window.__bedShaderPlant || !/float btBedDepth\(/.test(sf) || !/h < -7\.4 \? BT_DEEP/.test(sf) || !/body = btBedShow\(body, btBedDepth\(/.test(sf) || !/US\.uShoreTx\.value\.set\(/.test(bj) || !/US\.uBedC\.value\.fromArray\(/.test(bj))
+            say(bid, 'A-SHORES shallow water drawn as deep', `${nm}: SEA_FRAG must show the bed through water above the patch's floor (btBedDepth, btBedShow), with the patch's cells and the bed's colour (uShoreTx, uBedC)`);
+        }
         const G = B.shoreGrid, W = B.shoreW, H = B.shoreH, seen = new Uint8Array(G.length), q = [];
         const put = i => { if (!seen[i] && G[i] <= 0) { seen[i] = 1; q.push(i); } };
         for (let x = 0; x < W; x++) { put(x); put((H - 1) * W + x); }

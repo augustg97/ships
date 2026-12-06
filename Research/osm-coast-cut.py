@@ -60,6 +60,8 @@ def main():
     ap.add_argument('--cliff-reach', type=float, default=120.0)
     ap.add_argument('--bridge', type=int, default=6, help="r459: join a held-back cut to the water through at most this many of "
                                                          "the coastline's own cells; 0 = off (r412's rule)")
+    ap.add_argument('--joined-depth', type=float, default=2.0, help="r462: the depth, metres below mean sea level, the cells --bridge "
+                                                                     "joins are drawn at, in place of the bake's -8 m floor; 0 = the floor")
     ap.add_argument('--flats', help="r413: Overpass extract of the patch's intertidal ground (fetch_flats.py: natural=beach|sand|shoal, "
                                     "wetland=tidalflat); the water under those areas is drawn as a slope from high water to low water")
     ap.add_argument('--tide', help="r413: the tidal levels the slope runs between, as lon:MHWS:MLWS,... in metres about mean sea "
@@ -254,6 +256,16 @@ def main():
     print(f'  land the raster draws in OSM sea, cut to water: {int(cut.sum())} cells, {cut.sum() * ha:.0f} ha')
     print(f'  water the raster draws on OSM land, left as water: {int(newer.sum())} cells, {newer.sum() * ha:.0f} ha')
     out = e.copy(); out[cut] = -8.0
+    # r462: WATER THE BRIDGE JOINS IS A LAGOON OR A CREEK, AND IT IS SHALLOW. The -8 m every other cut cell takes is the bake's floor,
+    # which the Action reads as "deeper than the patch knows" (SEA_FRAG btBedDepth): it is not a depth. The water --bridge joins lies
+    # behind a mouth one or two cells wide, and the patches' DEM and GEBCO's 15" cells (about 460 m) resolve none of it. The Fleet,
+    # the largest (4,772 cells), is "no more than 2 metres" deep above the Narrows and up to 4-5 m in the lower Fleet
+    # (chesilbeach.org/fleet, the Chesil and Fleet Nature Reserve's account). --joined-depth draws all of it at one stated depth,
+    # 2 m by default: the upper Fleet's bound, a DEFAULT for every joined cell and not a survey of any of them.
+    if a.joined_depth > 0 and n_br + n_brc:
+        jd = joined | open_
+        out[jd] = -a.joined_depth
+        print(f'  r462 joined water drawn at {a.joined_depth:g} m, a stated default: {int(jd.sum())} cells')
     # The land behind a cut stood one source cell back from SRTM's coast, so its height is as mixed as the cut cells' were
     # (median 5.4 m one cell from the new shore at Myeongnyang, against 0.8 m on the raster's own coast). Within --grade metres
     # of a cut cell the ground is scaled down to 0.3 m at the shore: h' = 0.3 + (h - 0.3) * d / grade. Beyond it nothing moves.

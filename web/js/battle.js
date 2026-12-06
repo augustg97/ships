@@ -123,6 +123,7 @@ function btInit() {
                 uHasDepth: { value: 0 }, uShoreB: { value: new THREE.Vector4() },
                 uShoreW: { value: null }, uBW: { value: new THREE.Vector4() },   // r407: BTSHORE's wide patch; uBW all 0 is none
                 uCoast: { value: null }, uHasCoast: { value: 0 }, uHasBeach: { value: 0 },   // r456: BTSHORE's coast field
+                uShoreTx: { value: new THREE.Vector2() }, uBedC: { value: new THREE.Vector3() },   // r462: SEA_FRAG btBedDepth, btBedShow
                 /* r422: the stream's field (btStreamField): R is the rate over the day's, over 4; uStreamB the corner, the span and the
                    day's rate in m/s, its z 0 where there is no field; uStreamTo the day's set */
                 uStream: { value: (() => { const t = new THREE.DataTexture(new Uint8Array(STRM_N * STRM_N * 4), STRM_N, STRM_N);   // R the rate, GB the direction
@@ -1709,6 +1710,8 @@ function btShoreUse(battle, sh) {
   U.uDay.value.set(BT.dayLonR, BT.dayLatR);
   const US = BT.sea.material.uniforms;
   US.uDepth.value = tex; US.uShoreB.value.copy(U.uB.value); US.uAnchor.value.copy(U.uDay.value); US.uHasDepth.value = 2;
+  /* r462: the fine patch's cells, for the bed under shallow water; ?bed=0 draws the water without it, for the A/B */
+  US.uShoreTx.value.set(/[?&]bed=0\b/.test(location.search) ? 0 : cv.width, cv.height);
   /* r456: the coast field, if the patch has one; ?cf=0 draws the coast by the height's sign, for the A/B */
   if (E.cvC && !/[?&]cf=0\b/.test(location.search)) {
     const tc = E.texC || (E.texC = new THREE.CanvasTexture(E.cvC));
@@ -1730,6 +1733,11 @@ function btShoreUse(battle, sh) {
   const pal = SHORE_PALS[sh.veg] || SHORE_PALS.phrygana;
   U.uVegLo.value.fromArray(pal.vegLo); U.uVegHi.value.fromArray(pal.vegHi);
   U.uRock.value.fromArray(pal.rock);   U.uShoreC.value.fromArray(pal.shoreC);
+  /* r462: the bed under the water is the shore's sediment, wet. A grain under water sends back about half what it does dry: the
+     water in and over it lowers the index step at its surface, so less is scattered out (Lekner and Dorf 1988, "Why some things
+     are darker when wet"). One colour for a coast's whole bed, sand and mud alike: the patches record no sediment. The palette is
+     in display gamma (BT_LAND_FRAG lights it there) and the sea is linear, so the albedo is taken to linear first. */
+  US.uBedC.value.fromArray(pal.shoreC.map(c => 0.5 * Math.pow(c, 2.2)));
   /* r458: what lies at the foot of a mapped cliff where no beach is mapped: the face's rock, or on a dune coast (footSand), sand */
   U.uFootC.value.fromArray(pal.footSand ? pal.shoreC : pal.rock);
   U.uRockS.value.fromArray(pal.rockS); U.uBare.value.fromArray(pal.bare);
