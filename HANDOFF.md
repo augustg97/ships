@@ -35838,3 +35838,51 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 **Build:** first paint 8.56 of 8.6 MB, 43,067 bytes under. Stamp 1796552677 (`36a3a5d5`), built after the code and data commit (`9452cf7c`). This close-out commit adds the two baselines, FRAME-LOG.md and this section, none of which is in docs/.
 
 **Live check:** stamp **1796552677** read at 02:37 on 6 December at https://augustg97.github.io/ships/index.html.
+
+## Round 463 — 2026-12-06 — In the Action, the water is now lit by the hour's sun. Until this round the light the water sends back from under its surface was set for a sun 48 degrees up at every hour, and only the night dimmed it. That light is the water's own colour, the bed seen through it, its whitecaps and the white of the wakes. At five in the morning off Portland the sea was as blue and its whitecaps as white as at noon, while the Isle of Portland beside it was lit by the low sun. The sea at that hour is now grey-blue, and its whitecaps are fainter. At night the whitecaps are grey rather than white. The surface's reflection of the sky is unchanged, because the sky is drawn the same at every hour.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r462's item 3 (the water's body does not dim with the sun's height). It opened at 02:48 with a load of 2.7.
+
+**WHAT WAS WRONG.** `SEA_FRAG` multiplied the body, the foam and the wakes' white by `sunless = mix(0.38, 1, vis)`, a ship's shadow measured against the light at 48 degrees, and by nothing that depended on the hour. `BT_LAND_FRAG` has lit the ground by the hour's sun since r404, so the water and the shore beside it were lit for different times of day.
+
+**THE CHANGE** (`ATMO.chunk.glsl` `btWaterLit`, used in `SEA_FRAG` under `BT_TIDE`, so only in the Action).
+- The light on the water is split into the sky's share and the sun's share. The split is the one `sunless` already carried: 0.38 from the sky and 0.62 from the sun, at 48 degrees.
+- The sky's share stays 0.38 at every hour. The sky the surface reflects is drawn at the same brightness at every hour (only `atmoBright` dims it, at night), and the light from under the surface and the foam must be lit by that same sky.
+- The sun's share is 0.62 × the cosine on level water over its value at 48 degrees (0.7431), times the ship's shadow. The cosine is `btLevelLam`, the ground's law from `BT_LAND_FRAG`: the key's height floors at 0.06–0.10 and its share falls below 43 degrees. The colour is `sunTint`, or white once the moon is the key.
+- At 48 degrees the result is exactly `sunless`, as before.
+- The term multiplies the body (and the bed in it, r462), the foam and the wakes' white. The back-lit glow through a crest is lit by the sun alone and is unchanged.
+- `?wlit=0` draws r462's water, for the A/B.
+
+**ONE CORRECTION DURING THE ROUND.** The first form lit the water as `BT_LAND_FRAG` lights level ground: `(0.46 + 0.72 lam)^2.2`, normalised to 48 degrees. That law gives the sky a share of 0.18 in linear light. At dawn off Portland the whitecaps went from the frame (`wit1/action-portland-crop.png`; brightest 0.1% of foreground pixels 164 → 107). The foam was lit at a fifth of noon, while the sea surface beside it reflects a sky drawn at noon brightness, and it came out no brighter than that reflection. A white surface under a sky is about as bright as the sky, so the land's sky share of 0.18 is low against the sky the app draws. The water now takes its own split (above). With it, the dawn whitecaps hold at 120 and read as faint flecks (`wit/action-portland-crop.png`). The land's law is unchanged; see NOT DONE.
+
+**WITNESS** (`r463/ab.py`, Metal 1440×900, `?wlit=0` against the change, same freeze; `wit/`).
+- `action-portland` (5 a.m.): the foreground sea goes from slate blue (mean 84/96/108) to grey-blue (81/87/93). The whitecaps are fainter and still visible. The Isle, Chesil Beach and the fleets are unchanged.
+- `action-night` and `action-fireships` (moonlit): the whitecaps drop from white to grey. The fires' light on the water is unchanged, because it is added after the night factor.
+- `action-lepanto-south` (late afternoon): the sea is a little darker and less green.
+- Share of pixels moved by more than 8 levels: portland 42.9%, lepanto-south 39.3%, night 34.1%, fireships 33.4%, gravelines 0.55%, myeongnyang 0.30%, salamis 0.024%, ebb 0.014%, neck 0.008%, lepanto 0.001%, and 0.000% for action, lizard and corfu. Every one of these thirteen moved by a mean over 0.15 levels, the gate's other limit. `action-beachy` did not move (mean 0.081).
+- The non-Action frames cannot move: the term is inside `#ifdef BT_TIDE` and `BT_WLIT` is defined only on the Action's two seas.
+
+**AUDIT** (`r463/a1.out`, headed Metal on :8149): **33 hulls, 0 problems.**
+- A new rule, A-SHORES "water lit at one hour", checks `btWaterLit`'s form (the sky's 0.38, the sun's 0.62 by `btLevelLam` over 0.7431), that `sunless` is still `mix(0.38, 1.0, vis)` so the two meet at 48 degrees, that 0.7431 is the sine of 48 degrees, that `SEA_FRAG` applies `litW` to the body, the foam and the wakes' white under `BT_TIDE`/`BT_WLIT`, and that `battle.js` defines `BT_WLIT` on both seas.
+- Plant: `__litPlant` produces 1 conviction (`r463/p_lit.out`).
+
+**RULE 0** (`wit/action-portland-bed.png`, full frame). It reads as a rendered world: a sea under a pale dawn sky, a brown coast along the horizon and an island joined to it by a thin bar. Three facts a viewer can read off it:
+- the Isle of Portland stands off the coast, joined to the mainland by Chesil Beach, which runs away to the north-west;
+- two fleets stand a few hundred metres apart south of the Isle: one in a line of four, the other in a crescent;
+- it is early morning in a fresh wind: the sky is warm and brightest low on the right, the north-east, where the sun rises in August, and the sea is grey and carries scattered whitecaps.
+
+**FRAMES** (`r463/capA`, one stream on :8149 after the install, scored by `r461/score.py` against the committed baselines, `r463/s1`). The thirteen Action frames the Metal A/B found moving were captured; `action-beachy` was not (mean 0.081 on Metal). Every one was over the gate and is **accepted**, each with its reason in FRAME-LOG.md:
+- by the share of pixels changed: `action-portland` 30.578% (mean 3.311), `action-lepanto-south` 24.432% (3.639), `action-fireships` 21.416% (3.507), `action-night` 20.557% (3.139), `action-myeongnyang` 0.695% (1.507), `action-gravelines` 0.420% (0.687);
+- over the gate's mean only, under 0.05% changed: `action` 0.049% (0.522), `action-salamis` 0.045% (0.909), `action-ebb` 0.039% (0.685), `action-neck` 0.038% (0.829), `action-lepanto` 0.022% (0.820), `action-lizard` 0.020% (0.414), `action-corfu` 0.019% (0.665).
+- The diffs looked at (`vd_action-gravelines.png`, `vd_action-myeongnyang.png`) are on the water only; land, sky, ships and the card are zero. The captures looked at (`v_action-portland.png`, `v_action-fireships.png`, `v_action-ebb.png`) are whole frames with their cards. Portland's card reads "sun 5° up in the ENE", which is the warm sky low on the frame's right.
+- The capture log shows one ERR_CONNECTION_RESET; every frame came back whole.
+
+**Build:** first paint 8.56 of 8.6 MB, 42,566 bytes under. Stamp 1796556016 (`deb932f2`), built after the code commit (`970ad952`). Nine baselines were committed and pushed beside the capture; the last four, FRAME-LOG.md and this section are in the close-out commit, none of them in docs/.
+
+**Live check:** stamp **1796556016** read at 03:31 on 6 December at https://augustg97.github.io/ships/index.html (Pages run 47643282934, success).
+
+**NOT DONE, FOR r464:**
+1. The land's sky share is low against the sky the app draws. `BT_LAND_FRAG` lights level ground with a sky share of 0.18 in linear light, and `LAND_FRAG` with a similar one. A white surface under the drawn sky should be roughly as bright as that sky's mean (about 0.29/0.47/0.77 on `skyClear`'s cosine-weighted dome). At dawn the land is drawn at a fifth of its noon light while the sky over it stays at noon brightness. Raising the land's sky share moves every Action frame and the close-up's coasts, and needs its own A/B.
+2. The close-up Sea (`passage.js`, no `BT_TIDE`) still lights its water for 48 degrees at every hour. `sea-sundown` (3.4 degrees of sun) is the frame that shows it. Taking `btWaterLit` there moves every `aboard-*` and `sea-*` frame whose sun is not near 48 degrees, so it needs a round with time for those captures.
+3. r462's items 1 (one joined depth everywhere), 2 (one bed colour per coast) and 4 (Gravelines' 8 joined cells raised by `closeBasins`) are still open.
+4. r458's items 2, 3 and 4, r460's item 5 (swell) and r461's item 4 (hulls walking on the CPU) are still open.
