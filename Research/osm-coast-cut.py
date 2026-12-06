@@ -58,6 +58,8 @@ def main():
     ap.add_argument('--cliff', help="r412: Overpass extract of the patch's natural=cliff (fetch_cliff.py); the grade is not applied "
                                     "within --cliff-reach metres of a mapped cliff")
     ap.add_argument('--cliff-reach', type=float, default=120.0)
+    ap.add_argument('--bridge', type=int, default=6, help="r459: join a held-back cut to the water through at most this many of "
+                                                         "the coastline's own cells; 0 = off (r412's rule)")
     ap.add_argument('--flats', help="r413: Overpass extract of the patch's intertidal ground (fetch_flats.py: natural=beach|sand|shoal, "
                                     "wetland=tidalflat); the water under those areas is drawn as a slope from high water to low water")
     ap.add_argument('--tide', help="r413: the tidal levels the slope runs between, as lon:MHWS:MLWS,... in metres about mean sea "
@@ -184,7 +186,65 @@ def main():
     comp_wet = np.array(comp_wet, bool)
     iso = cut & ~comp_wet[np.maximum(rl, 0)]
     n_iso = int(iso.sum()); cut &= ~iso
+    # r459: A CHANNEL NARROWER THAN TWO CELLS IS CLOSED BY ITS OWN COASTLINE. The line is drawn into the grid as a 4-connected
+    # barrier, and barrier cells take the side of most of their neighbours, so where OSM's sea runs through a gap a cell or two
+    # wide the banks' barriers meet across it and give it to the land. Behind Chesil Beach the Fleet lagoon, 13 km long and
+    # mostly 65-900 m wide, joins Portland Harbour through Small Mouth, 60 m across, and narrows to two cells at the Narrows: both
+    # closed, and 4,772 cells of the Fleet were held back above as a pond and drawn as land (r459 wit/fleet-mouth.png). The pond
+    # rule is right for what it was written for, a dug channel whose mouth --dug excluded; a narrow natural channel is not that.
+    # A held-back component is joined when it reaches the water through at most --bridge barrier cells (4-connected, a 0-1
+    # search: a cut or water cell costs nothing, a barrier cell one). The barrier cells on that path are opened as water. Never
+    # through --dug water, which stays excluded.
+    n_br = n_brc = 0
+    if a.bridge > 0 and n_iso:
+        # The search starts from the water joined to the patch's edge, which is the sea the app's closeBasins keeps (a pocket of the
+        # raster's own water inside the Fleet is "wet" to the rule above, but the app raises it to 0.3 m). It may step through the
+        # coastline's cells and cells no vote reached (cost 1 each), never through --dug water or ground OSM calls land. A component
+        # of OSM sea within --bridge such cells is joined, its held-back cells cut and the path's cells opened; then the search
+        # runs again from the larger sea, so a lagoon behind two narrows is joined one narrows at a time.
+        lab1 = np.where(rl >= 0, rl, nr).reshape(-1)
+        border = np.zeros((H, W), bool); border[0, :] = border[-1, :] = border[:, 0] = border[:, -1] = True
+        sea_comp = np.zeros(nr + 1, bool); sea_comp[np.unique(rl[border & (rl >= 0)])] = True; sea_comp[nr] = False
+        osm_comp = np.zeros(nr + 1, bool); osm_comp[np.unique(rl[(rl >= 0) & sea & known])] = True; osm_comp[nr] = False
+        okb = (bar | ~known) & ~reach
+        if dug is not None: okb &= ~dug
+        rrf = reach.reshape(-1); obf = okb.reshape(-1); isof = iso.reshape(-1)
+        joined = np.zeros(H * W, bool); open_ = np.zeros(H * W, bool); INF = 1 << 30
+        while True:
+            seed = (sea_comp[lab1] & rrf) | open_
+            dist = np.full(H * W, INF, np.int32); par = np.full(H * W, -1, np.int64); dq = deque()
+            for i in np.flatnonzero(seed): dist[i] = 0; dq.append(i)
+            while dq:
+                i = dq.popleft(); d0 = dist[i]; y, x = divmod(int(i), W)
+                for j, ok2 in ((i - 1, x > 0), (i + 1, x < W - 1), (i - W, y > 0), (i + W, y < H - 1)):
+                    if not ok2: continue
+                    if rrf[j] and not sea_comp[lab1[j]] and osm_comp[lab1[j]]: c = None   # a target: stop here
+                    elif rrf[j]: c = 0
+                    elif obf[j]: c = 1
+                    else: continue
+                    if c is None:
+                        if d0 < dist[j]: dist[j] = d0; par[j] = i
+                        continue
+                    if d0 + c < dist[j] and d0 + c <= a.bridge:
+                        dist[j] = d0 + c; par[j] = i
+                        (dq.appendleft if c == 0 else dq.append)(j)
+            tgt = rrf & ~sea_comp[lab1] & osm_comp[lab1] & (dist < INF)
+            if not tgt.any(): break
+            for comp in np.unique(lab1[tgt]):
+                cells = np.flatnonzero(lab1 == comp); k = int(cells[np.argmin(dist[cells])])
+                i = int(par[k])
+                while i >= 0 and not seed[i]:
+                    if obf[i]: open_[i] = True
+                    i = int(par[i])
+                joined[cells] = True; sea_comp[comp] = True
+                print(f'  r459 joined: component {comp}, {len(cells)} cells, {int(isof[cells].sum())} of them held back, through {int(dist[k])} cells')
+        joined = joined.reshape(H, W) & iso; open_ = open_.reshape(H, W)
+        import os
+        if os.environ.get('CUTDBG'): np.savez(os.environ['CUTDBG'], bar=bar, known=known, sea=sea, reach=reach, rl=rl, iso=iso, e=e)
+        n_br = int(joined.sum()); n_brc = int(open_.sum())
+        cut |= joined | open_; iso &= ~joined; n_iso -= n_br
     print(f'  cut cells that reach none of the raster\'s water, not cut: {n_iso} cells')
+    print(f'  r459 held back but joined to the water through at most {a.bridge} coastline cells: {n_br} cells, {n_brc} coastline cells opened')
     newer = (~sea) & known & (e <= 0)
     mxm = (a.lon1 - a.lon0) * 111195 * math.cos(math.radians(0.5 * (a.lat0 + a.lat1))) / W
     mym = (a.lat1 - a.lat0) * 111195 / H
