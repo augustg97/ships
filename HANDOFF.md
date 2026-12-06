@@ -36091,3 +36091,5 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
 2. Today's marsh is not 1588's. The Lower Otter's valley floor, for one, is drawn as OSM maps it now. The record carries this as `contested`. A period map (an early estate or Admiralty survey) would be the evidence, and none is held.
 3. `BT_MARSH` is one colour for every marsh. A Mediterranean marsh (Messina's, Corfu's) is glasswort and rush, and in September it is redder and browner. It would need a colour per palette.
 4. r466's items 2 (turbidity per water body) and 3 (the Fleet's seagrass) stand, as do r465's items 1 and 2, r462's items 1 and 4, r458's items 2, 3 and 4, r460's item 5 and r461's item 4.
+
+**Live check:** stamp **1796573749** read at 08:24 on 6 December at https://augustg97.github.io/ships/index.html (Pages run 47672570632).
