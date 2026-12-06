@@ -487,7 +487,17 @@ void main(){
   body = mix(body, vec3(0.085, 0.205, 0.235), air);   // r400: water with bubbles in it sends light back
   float vis = shadowOn(vP, vec3(0.0, 1.0, 0.0));
   float sunless = mix(0.38, 1.0, vis);             // class: LIGHT's sky against its sun at 48 degrees
-  body *= sunless;
+  /* r463: in the Action, the body, the bed through it, the foam and the wakes' white are lit by the hour's sun (btWaterLit, ATMO).
+     Until r463 they were lit for a sun 48 degrees up at every hour and dimmed only at night, so at five in the morning the water
+     sent back as much light as at noon while the shore beside it took the hour's. What the surface reflects is the sky drawn over
+     it and is not touched here. */
+  vec3 litW = vec3(sunless);
+#ifdef BT_TIDE
+#if BT_WLIT
+  litW = btWaterLit(L, vis);
+#endif
+#endif
+  body *= litW;
 
   /* ── SUBSURFACE SCATTER ON THE BACK OF A WAVE ──────────────────────────────────────
      A wave lit from behind glows green through its crest, because the water there is thin
@@ -552,12 +562,12 @@ void main(){
   foam *= pow(clamp(fetchShare(uFetchTp, vFetch), 0.0, 1.0), 1.09);
 #endif
   if (foam > 2e-5) foam *= streakFade > 0.0 ? mix(0.485, smoothstep(0.36, 0.62, fbm(vP.xz * 0.9 + vec2(drift * 1.2, 0.0))), streakFade) : 0.485;
-  col = mix(col, vec3(0.86, 0.90, 0.92) * sunless, clamp(foam + raceFoam, 0.0, 0.9));   // r422: and the race's
+  col = mix(col, vec3(0.86, 0.90, 0.92) * litW, clamp(foam + raceFoam, 0.0, 0.9));   // r422: and the race's
 
   /* ── THE WHITE OF THEIR WAKES, summed above with their waves ── */
   w = clamp(w, 0.0, 0.85);
   /* aerated water is brighter, and it scatters instead of reflecting */
-  col = mix(col, vec3(0.88, 0.92, 0.94) * sunless, w);
+  col = mix(col, vec3(0.88, 0.92, 0.94) * litW, w);
 
   /* ── ONE ATMOSPHERE — the same law and the same colour the near ground uses ─────────
      uScale is the eye height, so this used to extinguish over a few hundred metres from a
