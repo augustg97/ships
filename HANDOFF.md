@@ -36054,3 +36054,5 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
 **NOT DONE, FOR r468:**
 1. Saltmarsh: where OSM maps `wetland=saltmarsh` beside joined water (the Fleet at Abbotsbury and Langton Herring, the upper Looe), the bank should be marsh, not grass. This needs a fourth field in the coast texture or a new one, and an Overpass fetch (the maps.mail.ru mirror).
 2. r466's items 2 (turbidity per water body) and 3 (the Fleet's seagrass) stand, as do r465's items 1 and 2, r462's items 1 and 4, r458's items 2, 3 and 4, r460's item 5 and r461's item 4.
+
+**Live check:** stamp **1796570975** read at 07:32 on 6 December at https://augustg97.github.io/ships/index.html (Pages run 47667248637, success).
