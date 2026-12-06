@@ -35605,3 +35605,51 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 **Build:** first paint 8.53 of 8.6 MB, 72,558 bytes under. The first push (`8c665a17`, the 80 m polder width) went live as stamp 1796530703 at 20:25 and the live `shaders.js` carried `btCoastM`. This close-out's build is stamp 1796532589; its live check is below if it landed.
 
 **Live check:** stamp **1796532589** read at 20:52 on 5 December at https://augustg97.github.io/ships/index.html, and the live `shaders.js` carries the `by` gate.
+
+## Round 458 — 2026-12-05 — Inside a cut shore patch the Action now lays sand where OpenStreetMap maps a beach or shingle area. Until this round each coast had one drawn width of sand above OSM's coastline (r457's `beachM`), so the Isle of Portland wore a 30 m rim of sand round its limestone and Chesil Beach got 30 m of its 150–200 m. Chesil now runs its mapped width from Portland to Abbotsbury, and Portland has sand only in the coves OSM maps. Under most of Beachy Head and the Seven Sisters OSM maps no beach, and the low ground between the cliff and the water had worn grass. That ground is now drawn in the face's rock, as fallen chalk. The audit has a new rule, A-SHORES a beach drawn where none is mapped.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r457's items 0 (capture `action-gravelines` and `action-night`) and 1 (OSM's beach areas). It opened at 21:02 with 25 GB free and a load of 1.7.
+
+**ITEM 0.** `action-gravelines` on HEAD, with r457's `by` gate, scores **0.0000%** against its r456 baseline, so the slivers of sand r457 laid in the polders are gone. `action-night` scored 0.061%. The change is a continuous strip of sand along the waterline where r456 drew a broken one (`r458/wit-night-ab.png`, brightened). This round's change moves both frames again, so they are scored below with the rest.
+
+**WHAT CHANGED.**
+- `Research/osm-coast/fetch_beach.py` (new) fetches `natural=beach` and `natural=shingle` from Overpass for each patch's box. The results are in `beach-<patch>.json.gz`, 11 files.
+- `Research/coast-field.py --beach` writes a G byte into each `<patch>-coast.png`: 128 plus the signed distance in metres from each cell's centre to the edge of the nearest mapped beach or shingle area, positive inside one, clamped to 127. Closed ways are areas. A multipolygon relation's member ways are joined end to end into rings, and inner rings are cut out. Unclosed ways and nodes have no extent and are left out (6 at Gravelines, 8 at Lepanto, 0–10 elsewhere). Across the 11 patches that is 1,208 areas. The commit message says 863, which is wrong.
+- `--cliff` writes a B byte: the distance in metres to the nearest `natural=cliff` line, clamped to 127. The lines come from the `cliff-<patch>.json.gz` files the cut already reads.
+- The R byte (the waterline field) is unchanged in all 11 files, and the script checks that. `recut.sh` passes both new flags.
+- `BTSHORE.chunk.glsl`: `btCoastUV` holds the conditions under which the field is valid. `btCoastM`, the new `btBeachM` (G) and the new `btCliffM` (B) all read through it. `uHasBeach` is set from the record (`coast.beach`). `?bf=0` turns it off, which draws r457's drawn width, for the A/B.
+- `BT_LAND_FRAG`, beach: where the patch has the record, the ground is sand inside a mapped area and up to about 5 m past its edge (`smoothstep(-8, -2, bM)`), except on a steep face within reach of a mapped cliff (`wF` gated by `btCliffM`; a dune's front is steep and is sand). The 5 m is there because a strip narrower than a 30 m cell reads a few metres negative at the cell centres on both sides of it. This replaces only r457's width term. The height band (low ground with the sea beside it) holds as before. `beachM` is now used only by a patch with no beach record, and no patch lacks one.
+- `BT_LAND_FRAG`, cliff foot: within about 110 m of a mapped cliff line (OSM draws the cliff's top edge), within about 75 m of the waterline, and less than 2–6 m above the shore band, where no beach is mapped, the ground is `uFootC`: the palette's rock, or its sand where the palette says `footSand`. Only `polder` says so. The 73 lines OSM maps as cliffs at Gravelines are dune scarps, 16 m high at the median.
+- `battles.json`: each of the 11 coast records has `coast.beach` (`by: "osm"`, the cell count inside a mapped area, the ways counted by tag, and a note).
+
+**AUDIT.**
+- New rule: **A-SHORES a beach drawn where none is mapped**. A cut patch must carry `coast.beach` with `by: "osm"` and its cell count. The loaded field's G byte must hold exactly that many cells inside a mapped area. `BT_LAND_FRAG` must lay sand by `btBeachM` and the cliff's foot by `btCliffM`.
+  - The planted run (`window.__beachMapPlant`, which reads each patch as though it had no record) convicts each of the 7 cut patches exactly once (`r458/p2.out`).
+  - The real run passes. The counts match, so the G byte survives the canvas decode intact.
+- Result (`r458/a2.out`): **33 hulls, 0 problems.**
+
+**MEASURED** (`r458/wit/`; headed Metal shots taken with `shot.py`. `-a` is the same tree with `?bf=0`, which is r457's drawn width. `-d` is this round).
+- `bhq-ad.png`, Beachy Head from 900 m: the foot under the face, olive with a tan band at `-a`, is now pale chalk with a mottled grain. The pocket beach OSM maps at 0.241–0.246° E keeps its sand. With the reach at 40–70 m (`bhq-ac.png`) an olive band remained toward the water, so the reach was widened to the 127 m the byte holds.
+- `pe-ad.png`, the east side of Portland: the shore keeps a rock rim, which is right for its boulder undercliff. One cove at the left now reads as rock.
+- `ss-ad.png`, the Seven Sisters from the sea at 1.5 km: the thin pale strip at the cliffs' foot is mostly gone.
+- `portland-beach-map.png`: the G byte over Portland and Chesil, read straight off the file. Chesil is a continuous strip from Portland to the NW corner of the crop, Weymouth's sands are in the bay, and Portland itself has only a few coves.
+- **⚠ NOT WITNESSED IN THE RENDER: Chesil itself.** The one shot aimed at it (`ch`) put the camera inland and shows only grass. The record shows the strip, but no frame has been looked at for it.
+
+**RULE 0** (`action-beachy`, full frame and crop looked at). It reads as a rendered world: a white chalk wall standing over the sea with downland on top. Three facts a viewer can read off it: the coast ends in a vertical chalk face; at its foot a strip of pale fallen chalk runs to the water, with no sand beach; the face is bedded in level layers.
+
+**FRAMES** (`r458/capB`, `capC`; scored by `score.py` against the committed baselines).
+- **Accepted:** `action-beachy` 0.88% (the foot is fallen chalk where r456 drew a tan strip with olive steps; `wit-beachy-ab.png`). Its capture began just before the last two shader edits, the cliff reach on the face gate and `uFootC`; neither changes a chalk coast. `action-salamis` 0.199% (the near shore's tan rim is now a grey rock rim at the foot of its mapped cliffs; `wit-action-salamis-ab.png`). `action-portland` 0.056% (Chesil's strip and Portland's rim; `wit-action-portland-ab.png`).
+- **Under the gate:** `action-corfu` 0.015% (0.076% at r457), `action-night` 0.045%, `action-lizard` 0.019%, `aboard-coast` 0.002%, and `action`, `sea-sundown`, `coast-desert` at 0.0000%.
+- **⚠ NOT ACCEPTED: `action-gravelines` 0.10%.** OSM's mapped beach runs a little farther inland than the height band's sand. Where it meets the polders, the new sand has a stepped edge with a thin dark line under it (`wit-grav-ab.png`; Metal `wit/grav-ae.png`, `grav-af.png`). Gating the face test by the cliff reach did not remove it (`grav-ae`), and neither did the dune palette's sand foot (`grav-af`). The cause is not found.
+- **NOT CAPTURED:** `action-fireships`, `action-lepanto-south`, `action-neck`, `action-ebb`. The first run was killed after 10 frames to put `action-beachy` first; Action frames with a shore took 3–4 min each at load 10. `action-lepanto` and `action-myeongnyang` were started last; their result, if it landed, is below.
+
+**NOT DONE, FOR r459:**
+0. **First: find the stepped edge in `action-gravelines`** (see FRAMES). Two candidates. (a) The beach term is off on tidal cells (`btCoastUV` returns -1 there on a day with a tide), and those cells are marked cell by cell in the patch's B byte. (b) The height band's own `by` or height edge. Paint `bM` and the tidal mask into the debug channels (memory `debug-paint-a-shaders-tests`). Then capture the four frames above and accept or fix `action-gravelines`.
+1. Witness Chesil Beach in the render, from the sea side. The bearing convention is `cb=90` → the camera stands WEST of the target (memory `action-frame-bearing-geometry`). Try `ct=-2.52,50.615&cb=180&cd=1500&ch=40`, then other bearings.
+2. The cliff's foot and its face are one colour now (`uRock`), so at Beachy Head the foot runs into the face with only the grain to separate them. A fallen-chalk colour or a wave-cut platform (darker, wet, weed-covered below mean high water) would be a separate material. Rock fall is drawn wherever the ground is within 110 m of a mapped cliff line, so a long unmapped stretch of cliff gets none.
+3. OSM maps natural=sand and natural=dune separately from beach. The Flemish dune belt is still drawn by the height band; reading it from those areas is the same change as this one.
+4. r457's item 2 (the darker strip where `wF` is partly on) and r456's items 2–4 and r455's items 2–5 stand.
+
+**Build:** first paint 8.54 of 8.6 MB, 64,170 bytes under. The first push (`60cb28f7`) was the code before the Gravelines edits. This close-out's build is stamp 1796536660.
+
+**Live check:** pending at commit time; see below if it landed.

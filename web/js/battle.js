@@ -1380,7 +1380,8 @@ function btShoreElev(lonDeg, latDeg) {
    30 m Chesil keeps the height band), 30 m for the Messina beaches, 10-20 m for the coves and rocky shores. A cliff's face and ground 4-10 m
    above the band's height end the beach sooner.
    r458: every cut patch now carries OpenStreetMap's mapped beach and shingle areas in its coast field (coast.beach), and the
-   Action lays sand where they are (btBeachM), so beachM is now used only by a patch with no such record. None has one now. */
+   Action lays sand where they are (btBeachM), so beachM is now used only by a patch with no such record. None has one now.
+   footSand: the cliffs OSM maps on this coast are dune scarps, so the ground at their foot is sand, not the face's rock. */
 const SHORE_PALS = {
   /* dry limestone Greece, late September: phrygana scrub, grey-buff rock going bare above
      ~220 m (upper Aigaleo), a narrow pale-rock waterline */
@@ -1392,7 +1393,7 @@ const SHORE_PALS = {
      band on a coast whose highest point grazes 150 m */
   polder:   { vegLo: [0.238, 0.318, 0.186], vegHi: [0.330, 0.402, 0.226],
               rock: [0.760, 0.755, 0.700], shoreC: [0.695, 0.655, 0.545],
-              rockS: [0.18, 0.45], bare: [1e5, 2e5, 0.0], shoreHi: 9.0, beachM: 25 },
+              rockS: [0.18, 0.45], bare: [1e5, 2e5, 0.0], shoreHi: 9.0, beachM: 25, footSand: true },
   /* the south-west Korean coast in late October: pine over autumn scrub on granite hills
      wooded to their crests (Jindo's massif tops 480 m — no bare-summit band), grey rock
      where the ground steepens, and the great tidal flats as a wide mud waterline */
@@ -1595,7 +1596,7 @@ function btShoreUse(battle, sh) {
           uCam: { value: new THREE.Vector3() },
           
           uVegLo: { value: new THREE.Vector3() }, uVegHi: { value: new THREE.Vector3() },
-          uRock: { value: new THREE.Vector3() }, uShoreC: { value: new THREE.Vector3() },
+          uRock: { value: new THREE.Vector3() }, uShoreC: { value: new THREE.Vector3() }, uFootC: { value: new THREE.Vector3() },
           uRockS: { value: new THREE.Vector2() }, uBare: { value: new THREE.Vector3() },
           uShoreHi: { value: 4.0 }, uBeachM: { value: 20.0 },
           uShoreW: { value: null }, uBW: { value: new THREE.Vector4() },   // r407: BTSHORE's wide patch
@@ -1643,6 +1644,8 @@ function btShoreUse(battle, sh) {
   const pal = SHORE_PALS[sh.veg] || SHORE_PALS.phrygana;
   U.uVegLo.value.fromArray(pal.vegLo); U.uVegHi.value.fromArray(pal.vegHi);
   U.uRock.value.fromArray(pal.rock);   U.uShoreC.value.fromArray(pal.shoreC);
+  /* r458: what lies at the foot of a mapped cliff where no beach is mapped: the face's rock, or on a dune coast (footSand), sand */
+  U.uFootC.value.fromArray(pal.footSand ? pal.shoreC : pal.rock);
   U.uRockS.value.fromArray(pal.rockS); U.uBare.value.fromArray(pal.bare);
   U.uShoreHi.value = pal.shoreHi; U.uBeachM.value = pal.beachM;
   BT.land.visible = true;

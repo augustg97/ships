@@ -28,6 +28,7 @@ uniform vec3  uShoreC;  /* the waterline band — beach sand, wet shingle   */
 uniform vec2  uRockS;   /* slope where rock takes over: smoothstep lo/hi  */
 uniform vec3  uBare;    /* bare-summit band: lo m, hi m, strength         */
 uniform float uShoreHi; /* the waterline band's upper edge, metres        */
+uniform vec3 uFootC;    /* r458: the ground at a mapped cliff's foot: the palette's rock, or its sand on a dune coast */
 uniform float uBeachM;  /* r457: the beach's width from OSM's line, metres */
 
 #include "BTSHORE.chunk.glsl"
@@ -150,11 +151,15 @@ void main(){
   /* r458: WHERE THE PATCH CARRIES OSM'S MAPPED BEACHES, THE BEACH IS WHERE THEY ARE. One width per coast was a constant: at 30 m
      it laid a rim round all of Portland's limestone, and it could not give Chesil its 150-200 m. btBeachM is the distance to the
      edge of the nearest natural=beach or natural=shingle area, positive inside one; sand is laid inside it and 5 m past its edge
-     (a strip narrower than a 30 m cell reads a few metres negative at both cell centres beside it), except on a cliff's face.
+     (a strip narrower than a 30 m cell reads a few metres negative at both cell centres beside it), except on a face within
+     reach of a mapped cliff.
      The height band above still holds everywhere; this replaces only r457's width. */
   float bM = btBeachM(uShore, uB, vLL * 57.29577951);
+  float clM = btCliffM(uShore, uB, vLL * 57.29577951);
+  /* a steep face ends the beach only near a mapped cliff: a dune's front is steep and is sand (at Gravelines the face test left
+     an olive seam in cell steps between the mapped beach and the dune top, r458 wit-grav-ab.png) */
   if (bM < 0.5 * BT_NO_COAST)
-    keep = min(keep, 1.0 - smoothstep(-8.0, -2.0, bM) * (1.0 - wF));
+    keep = min(keep, 1.0 - smoothstep(-8.0, -2.0, bM) * (1.0 - wF * (1.0 - smoothstep(95.0, 125.0, clM))));
   else if (cM < 0.5 * BT_NO_COAST)
     keep = min(keep, 1.0 - (1.0 - smoothstep(0.6 * uBeachM, uBeachM, cM)) * (1.0 - smoothstep(uShoreHi + 4.0, uShoreHi + 10.0, e0)) * (1.0 - wF) * smoothstep(0.0, 2.0, by));
   col = mix(uShoreC, col, keep);
@@ -163,9 +168,9 @@ void main(){
      and 75 m of the waterline, on ground less than a few metres above the shore band, where no beach is mapped, the ground is the
      face's rock: fallen chalk and the platform the sea cuts. */
   if (bM < 0.5 * BT_NO_COAST) {
-    float rockFoot = (1.0 - smoothstep(95.0, 125.0, btCliffM(uShore, uB, vLL * 57.29577951))) * (1.0 - smoothstep(60.0, 90.0, cM))
+    float rockFoot = (1.0 - smoothstep(95.0, 125.0, clM)) * (1.0 - smoothstep(60.0, 90.0, cM))
                * (1.0 - smoothstep(uShoreHi + 2.0, uShoreHi + 6.0, e0)) * (1.0 - smoothstep(-8.0, -2.0, bM));
-    col = mix(col, uRock, rockFoot);
+    col = mix(col, uFootC, rockFoot);
   }
   /* r413: the ground the tide uncovers is sand or mud however far the water has fallen below it. By height above the water the
      band went to grass more than 4 m up, and at low water the Platier d'Oye's flats read as fields (r413 wit/grav-base-vs-final.png). */
