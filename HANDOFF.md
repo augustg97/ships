@@ -35927,3 +35927,55 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 1. r463's item 1 stands: the land's sky share (0.18 in linear light in `BT_LAND_FRAG`, similar in `LAND_FRAG`) is low against the sky the app draws, so at dawn the land is lit at a fifth of its noon light under a sky drawn at noon brightness. The close-up's coasts now sit beside water lit by `btWaterLit`'s 0.38 sky share, so the mismatch is the same in both views. Raising it moves every Action frame and the close-up's coasts, and needs its own A/B.
 2. Two close-up frames are frozen at night by `?frozen=1`: `aboard-off` (sun −9.2°) and `aboard-yamato` (−19.2°). Their notes in frames.json say they watch each hull and its fittings, which a frame at night shows mostly as a dark shape. Whether to re-freeze them at a daytime instant is a question for August; re-freezing moves both baselines.
 3. r462's items 1, 2 and 4, r458's items 2, 3 and 4, r460's item 5 and r461's item 4 are still open.
+
+## Round 465 — 2026-12-06 — In the Action and on the close-up's coasts, the ground is now lit by the same split of sky and sun as the water and the ships. Until this round the Action's ground took 0.18 of its light at 48 degrees from the sky, through a law that multiplied the colour before the gamma. The water has taken 0.38 since r463 and the ships take 0.40. So at five in the morning, and at night, the Action's level ground had a fifth of its noon light while the sea beside it kept 0.38 of its own, and the coast was a dark band between a lit sea and a lit hull. The sky now gives the ground 0.38 at every hour, in linear light, and the sun gives the rest by its cosine. At night the Calais coast behind the fireships is a moonlit grey-green where it was a near-black band. At noon level ground is as bright as before, and slopes turned away from the sun are lighter.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r464's item 1 (the land's sky share). It opened at 04:47 with 23 GB free and a load of 2.0.
+
+**THE CHANGE.**
+- `ATMO.chunk.glsl` has `ATMO_SKY = 0.38`, `groundLam(N, L)` (the cosine to the key, times the height factor the key already had) and `groundLit(N, L)`: `ATMO_SKY × (0.5 + 0.5 n.y)` from the sky, plus `0.62 × groundLam / 0.7431` from the sun in its colour (the moon's white once the moon is the key). Level ground at 48 degrees is 1. A slope sees the share of the sky above its face, as LIGHT's `skyOn` gives a ship.
+- `BT_LAND_FRAG` takes the palette to linear and multiplies it by `groundLit`. Until r465 it computed `(col × (0.46 + 0.72 lam))^2.2`, which gives the sky 0.18 and inflates sun-facing slopes at a high sun: level ground at 65 degrees came to 1.26 of its 48-degree light, where the cosine gives 1.14.
+- `LAND_FRAG` (the close-up's coasts) keeps its colours and its noon total (0.844 in green on level ground at 48 degrees) and re-splits it: beam 0.80 → 0.704, sky 0.26 → 0.334, a sky share of 0.30 → 0.38. `groundSunC` (the globe's terminator colour, which A-GLOBESUN ties to LAND_FRAG's numbers) moves with it, and the comment in `FRAG` says so.
+- `btWaterLit` is unchanged; its 0.38 is the same number, and the new rule ties them.
+
+**MEASURED** (`r465/light.out`, level ground, linear, green, before the night factor):
+
+| sun | Action old | Action new | close-up old | close-up new |
+|---|---|---|---|---|
+| night (−10°) | 0.204 | 0.409 | 0.278 | 0.345 |
+| 3.4° | 0.198 | 0.402 | 0.271 | 0.339 |
+| 15° | 0.322 | 0.539 | 0.402 | 0.455 |
+| 30° | 0.646 | 0.797 | 0.650 | 0.673 |
+| 48° | 0.989 | 1.000 | 0.844 | 0.844 |
+| 65° | 1.264 | 1.136 | 0.975 | 0.959 |
+
+A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output replaced by the two laws, `wit/dbg-portland.png`) reads the Isle's level ground at 0.416 under the new law and 0.21 under the old, at lam 0.043, as the table says.
+
+**WITNESS** (`r465/ab.py`, Metal 1440×900, :8150 serving HEAD's `shaders.js` against :8149, same freeze; `wit/`).
+- `action-portland` (sun 5°): the Isle of Portland's level ground moves only 161.6 → 163.6 in green. At 6 km and more the Action's land is mostly haze: the haze colour is the bright horizon sky, and the land's own share of the pixel is a few levels. The change shows in the near views.
+- `action-night` (sun 22° under): the coast behind the fireships goes from a near-black band to a dark grey-green. The water and the fires are unchanged.
+- `action-neck` (sun 31°): the hills are lighter (luminance mean 117.8 → 121.0, 10th percentile 80 → 85) and their shaded sides a little less dark. The relief still reads (`wit/action-neck-crop.png`).
+- `action-beachy` (sun 49°, the Seven Sisters face the sun): the chalk faces go 205/204/192 → 193/192/181. A vertical face sees half the sky, and the old law inflated a sun-facing face through the gamma; a vertical face turned square to that sun now takes 0.74 of level ground's noon light, and a white sail turned the same way takes 0.73 under LIGHT. The old law gave the face 0.86.
+- `coast-desert` and `descent-coast` (close-up): the coasts are a little lighter on their shaded slopes.
+- Moved on Metal, share over 8 levels / mean: beachy 8.857% / 1.529, night 1.085 / 0.384, neck 1.015 / 1.181, myeongnyang 0.874 / 0.740, ebb 0.341 / 1.671, fireships 0.154 / 0.050, portland 0.091 / 0.085, lepanto 0.022 / 0.209, salamis 0.008 / 0.207, gravelines 0.000 / 0.543, coast-desert 0.000 / 0.306, map-floor 0.000 / 0.157, descent-coast 0.000 / 0.125, corfu 0.000 / 0.122. The globe frames moved by a mean of 0.03 (the terminator's colour) and every other close-up frame by 0.01 or less.
+
+**AUDIT** (`r465/a1.out`, headed Metal on :8149): **33 hulls, 0 problems.**
+- New rule **A-GROUNDSKY**: `ATMO_SKY` must equal `btWaterLit`'s sky share; `groundLit` must have the stated form; `BT_LAND_FRAG` must multiply the linear colour by it and must not carry the old `0.46 + 0.72` law; `LAND_FRAG`'s beam and sky (read from its text) must give level ground at 48 degrees a sky share within 0.005 of `ATMO_SKY`; LIGHT's `SKY_K` against `SUN_K` must be within 0.03 of it (0.402).
+- A-BTSUN's check that `BT_LAND_FRAG` takes the close-up's key now reads `groundLam` and `groundLit`.
+- Plant: `__gskyPlant` (sets the share to 0.18) gives 3 convictions (`r465/p_gsky.out`). A Node proof (`r465/proof.out`) runs the rule on HEAD's `shaders.js`: it convicts it (no `ATMO_SKY`), and passes this round's.
+
+**RULE 0** (`wit/action-neck-on.png`, full frame). It reads as a rendered world: a narrow strait between green hills, seen from above, with a fleet in it and the sun on the water. Three facts a viewer can read off it:
+- the sun stands ahead of the camera and fairly high: a broad road of glitter runs down the strait toward the viewer;
+- the strait narrows to a neck between two headlands, with low islands and inlets on both sides and higher hills behind;
+- a fleet of small ships is in the neck in a loose crescent, and the card names it the Japanese vanguard coming through on the flood.
+
+**FRAMES** (`r465/capA`, `capB`, two streams on :8149, scored by `r465/score.py` against the committed baselines, `r465/scores.txt`). Fifteen frames were captured: every frame the Metal A/B moved by a mean over 0.1. IN PROGRESS at the time of this commit; the close-out below replaces this line.
+
+**Build:** first paint 8.56 of 8.6 MB, 42,311 bytes under. Stamp 1796563312 (`e4e54361`), built after the code commit (`4b179d43`).
+
+**Live check:** stamp **1796563312** read at 05:24 on 6 December at https://augustg97.github.io/ships/index.html (Pages run 47654569387, success).
+
+**NOT DONE, FOR r466:**
+1. The Action's land beyond a few kilometres is mostly haze: the haze colour is the horizon sky (0.76/0.85/0.93 linear), and over 38 km it takes a quarter of the pixel by 11 km. Whether 38 km is the right visibility for each day (the Armada's August haze, Lepanto's October) is a record question, not a lighting one.
+2. r464's item 2 stands: `aboard-off` and `aboard-yamato` are frozen at night; re-freezing them at a daytime instant is a question for August.
+3. r462's items 1, 2 and 4, r458's items 2, 3 and 4, r460's item 5 and r461's item 4 are still open.
