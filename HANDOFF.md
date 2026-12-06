@@ -36093,3 +36093,51 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
 4. r466's items 2 (turbidity per water body) and 3 (the Fleet's seagrass) stand, as do r465's items 1 and 2, r462's items 1 and 4, r458's items 2, 3 and 4, r460's item 5 and r461's item 4.
 
 **Live check:** stamp **1796573749** read at 08:24 on 6 December at https://augustg97.github.io/ships/index.html (Pages run 47672570632).
+
+## Round 469 — 2026-12-06 — In the Action, the saltmarsh OpenStreetMap maps seaward of its coastline is now drawn as marsh. Until this round it was drawn as open sea. OSM's coastline is mean high water springs, and saltmarsh grows below that line, so in the western Solent OSM maps the marshes outside the sea walls at Keyhaven and Lymington, and in the upper parts of Langstone and Portsmouth harbours. The cut made all of those cells sea at −8 m. That was 11,963 cells on the Wight patch and 2,117 at Corfu, most of them in the Kalamas delta. Those cells now stand 0.8 m above mean sea level on the Channel coasts and 0.3 m in the Ionian, and they are drawn with r468's marsh sward and creeks. The waterline there is the marsh's mapped edge. Wherever the lift would have shut a river or lagoon off from the sea, a channel one cell wide is kept open through the marsh.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r468's item 1 (the Solent's marsh drawn as open sea). It opened at 08:34 with 23 GB free and a load of 1.6.
+
+**THE CHANGE.**
+- `Research/marsh-raise.py` (new) rewrites a cut patch in place. It lifts every water cell whose centre lies inside a mapped `wetland=saltmarsh` area to `--level` metres above mean sea level. The inside test is the same one `marsh-field.py` uses. A saltmarsh surface stands between mean high water neaps and springs (Allen 2000). The level is a stated default per patch: 0.8 m on the English Channel coasts (encoded as 0.839 m) and 0.3 m in the Ionian (encoded as 0.229 m), where the tide is under 0.4 m. It is not a survey of any marsh. Land cells and the B byte are not touched.
+- **Water the lift shut off.** Where marsh is mapped on both banks of a channel narrower than a cell, the first version of the lift closed the channel. The page then raised the water behind it to land (`battle.js closeBasins`): the River Otter's mouth, the Chalikiopoulos lagoon at Corfu, the Christchurch rivers behind Stanpit Marsh and the upper channels of Langstone Harbour. `r469/basins.py` counted 643 such cells on the Wight patch, and the audit caught it because the page's count of joined water fell short of the PNG's. The script now runs a breadth-first search from the open sea through raised cells and shut-off water. For each water body the lift would close, it reopens the raised cells on the shortest 4-connected path to the sea. It asserts that no body stays shut. In total 206 bodies were reopened: 185 on the Wight patch through 932 cells, 18 at Corfu through 60, and 3 at Torbay through 4.
+- Cells lifted: Wight 11,031, Corfu 2,057, Portland 104 (Poole Harbour), Beachy 70, Torbay 10 and Lepanto 38.
+- `Research/coast-field.py --marsh`: the waterline byte (R) now measures to the nearer of OSM's coastline and a saltmarsh edge. A marsh edge counts only where it runs within one cell of drawn water. Edges are cut into quarter-cell pieces before that test. Tested whole at its midpoint, a 500 m edge along open water was dropped wherever its middle lay more than a cell from the water. Run on the six lifted patches only.
+- `Research/osm-coast/recut.sh` runs both steps after `cliff-steepen.py`.
+- `battles.json`: on each of the six patches, `marsh.cells` is recounted. `marsh.raised` gives `{by: "default", r: 469, cells, channels, level, note}`, and `coast.marshEdge` describes the change to the waterline. Lepanto's main patch now has marsh on land, so it carries `marsh.src` (`lepanto-marsh.png`, new). On Wight and Torbay, `bed.cells` now counts the joined cells left as water (196 and 53), because 148 and 6 joined cells lie inside a marsh.
+- **Fetch re-measured** (`r469/grids/`, `sea-fetch.py --write`): **0 of 42 days changed.** Only Lepanto's `seaShore` changed: 38 fewer sea cells, and its `zFine`.
+
+**WITNESS** (`r469/shot.py`, Metal 1440×900 on :8149, UI hidden, `wit/`). `keyhaven-*`, `lymington-*`, `kalamas-*` and `langstone-*` are before and after the first lift; `*-v4.png` show the final change.
+- `keyS-v4`: Hurst spit, the Keyhaven channel behind it, and the marsh in front of the sea wall from Keyhaven to Lymington with its islands. Before the change, that water was open sea up to the sea wall (`keyhaven-before`).
+- `christ-v4`: Christchurch Harbour with Stanpit Marsh, and the Stour and Avon still open to the harbour.
+- `chalk-v4`: the Chalikiopoulos lagoon at Corfu, open to the sea with its marsh beside it.
+- `otter-v4`: the Otter's channel still runs to the sea. Its lower lagoon is narrower, because OSM maps marsh over part of it.
+- `kalover-after2`: the Kalamas delta's spits, drawn as marsh sward and creeks.
+
+**AUDIT** (`r469/a2.out`, headed Metal on :8149): **33 hulls, 0 problems.**
+- New rule **A-SHORES a saltmarsh drawn as sea**. In the grid the page holds, every cell inside a mapped marsh must be land, except the channels `marsh.raised.channels` keeps open, and `cells.water` must equal that count. A patch with water inside a marsh and no marsh field is convicted. `marsh.raised` must be well formed.
+- Plant `__marshSeaPlant` reads every cell at or below 0.9 m as water: **8 convictions** (`p_sea2.out`), one for each patch whose marsh stands that low.
+- The first audit (`a1.out`) found the shut-off water described above. Its A-SHORES floor count fell from 59 to 33 at Torbay and from 152 to 29 at Wight.
+
+**FRAMES.** Seven Action frames on the six changed patches were checked one at a time (`r469/ratchet/`).
+- `action-fleet` and `action-beachy`: 0.000%, ok.
+- `action-otter`: 0.222%. The Otter's lagoon edges now follow the mapped marsh, and its east lobe is marsh. The channel to the sea is open (`r469/ratchet/otter-diff-crop.png`). Re-captured and accepted, with the reason in FRAME-LOG.md.
+- `action-corfu`, `action-portland`, `action-lepanto` and `action-lepanto-south` timed out in the harness's 150 s readiness wait on SwiftShader. On Metal each was ready in 12–13 s. They were A/B'd there against the pre-round files swapped into `web/` and restored from a copy (`r469/abF.py`, `abF.out`). Portland, Lepanto and Lepanto-south: 0.000%. `action-corfu`: 0.192%. The Chalikiopoulos lagoon now shows its mapped marsh as islands in the lagoon (`wit/corfu-crop-ba.png`). It was not accepted. The harness timed out on it twice, and a Metal capture is not a baseline. Its baseline is stale by that 0.192%, all of it in the lagoon.
+- No other frame can move: no other patch, shader or script changed. The Shipwright and Sea frames read none of these files.
+
+**RULE 0** (`r469/wit/keyS-v4.png`, full frame). It reads as a rendered world. It shows a shingle spit with a channel behind it, then a low marsh shore cut by creeks, with marsh islands off a river mouth and an island across the strait. Three facts a viewer can read off it:
+- Hurst Castle's shingle spit runs out across the mouth of the western Solent, with the Keyhaven channel behind it;
+- the shore from Keyhaven to Lymington is saltmarsh standing out from the land, with islands of marsh off the Lymington river;
+- the Isle of Wight lies across the Solent, under an evening sun.
+
+**Build:** first paint 8.58 of 8.6 MB, 15,782 bytes under. Stamp 1796577516.
+
+**NOT DONE, FOR r470:**
+1. The reopened channels are shortest paths on the grid, so at Keyhaven they run as straight lines one cell wide (`keyS-v4`). A real creek follows its own course. OSM maps the larger ones (`waterway=tidal_channel`, `natural=water` + `water=river`). Reopening along those, where they are mapped, would put the channel where the creek is.
+2. The marsh platform is one stated level per patch, and the tide is not taken off it. The Wight patch has no tide day. A patch with a tide (Gravelines) and mapped marsh on water would need the marsh marked as intertidal ground (the B byte), so that spring high water covers it.
+3. `coast-field.py --marsh` runs on the six lifted patches only. On the other five, the marsh edges on land beside rivers would also give a better waterline. Running it there moves those patches' coast fields, so it needs its own A/B (Gravelines first: the Platier d'Oye).
+4. **The harness cannot capture `action-corfu`, `action-portland`, `action-lepanto` or `action-lepanto-south` inside its 150 s readiness wait** on SwiftShader at load 8. This round's change did not cause it: on Metal all four are ready in 12–13 s, before and after, and three of them did not move. The cause was not looked for. Re-capture `action-corfu` and accept it with the 0.192% above, and find where those frames spend their time on SwiftShader (r461's per-texel fetch bake is the first suspect).
+5. The Kalamas delta runs past the Corfu fine patch's east edge (20.18°E), where the wide patch takes over, so the raised marsh ends there in 30 m steps (`kalamas-after2`).
+6. r468's items 2 (1588's marsh is not today's) and 3 (one marsh colour for every climate) stand, as do r466's items 2 and 3, r465's items 1 and 2, r462's items 1 and 4, r458's items 2, 3 and 4, r460's item 5 and r461's item 4.
+
+**Live check:** stamp **1796577516** read at 09:24 on 6 December at https://augustg97.github.io/ships/index.html (Pages run 47678390006).
