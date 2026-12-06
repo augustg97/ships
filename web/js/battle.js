@@ -1737,7 +1737,7 @@ function btShoreUse(battle, sh) {
   /* r462: the bed under the water is the shore's sediment, wet. A grain under water sends back about half what it does dry: the
      water in and over it lowers the index step at its surface, so less is scattered out (Lekner and Dorf 1988, "Why some things
      are darker when wet"). One colour for a coast's whole bed, sand and mud alike: the patches record no sediment. The palette is
-     in display gamma (BT_LAND_FRAG lights it there) and the sea is linear, so the albedo is taken to linear first. */
+     in display gamma (BT_LAND_FRAG takes it to linear before it lights it, since r465) and the sea is linear, so the albedo is taken to linear first. */
   US.uBedC.value.fromArray(pal.shoreC.map(c => 0.5 * Math.pow(c, 2.2)));
   /* r458: what lies at the foot of a mapped cliff where no beach is mapped: the face's rock, or on a dune coast (footSand), sand */
   U.uFootC.value.fromArray(pal.footSand ? pal.shoreC : pal.rock);

@@ -92,7 +92,9 @@ void main(){
      with a tone curve of its own on top. */
   vec3 L = normalize(uSun), K = normalize(vec3(L.x, max(L.y, 0.06 + 0.04 * moonlit(L.y)), L.z));
   float lam = max(dot(nrm, K), 0.0) * min(1.0, 0.35 + 1.5 * max(L.y, 0.0));
-  col *= 0.80 * lam * vec3(1.06, 1.0, 0.90) * mix(sunTint(L.y), vec3(1.0), moonlit(L.y)) + 0.26 * (0.5 + 0.5 * nrm.y) * vec3(0.80, 0.96, 1.22);
+  /* r465: the sky's share on level ground at 48 degrees is ATMO_SKY (0.38), as on the water, the ships and the Action's ground, and the
+     total there is unchanged at 0.844 in green: 0.704 x 0.7431 + 0.334 x 0.96. Until r465 it was 0.80 and 0.26, a share of 0.30. */
+  col *= 0.704 * lam * vec3(1.06, 1.0, 0.90) * mix(sunTint(L.y), vec3(1.0), moonlit(L.y)) + 0.334 * (0.5 + 0.5 * nrm.y) * vec3(0.80, 0.96, 1.22);
 
   /* ── ⚠ ONE ATMOSPHERE, OR THE HORIZON CAN NEVER JOIN ────────────────────────────────
      The ground hazed toward a pale blue-grey over 90 km while the water beside it hazed toward

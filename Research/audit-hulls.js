@@ -16678,6 +16678,27 @@
       for (let h = -0.3; h <= 1; h += 0.01) { const c = C(h); if (c.some(v => Math.abs(v - 1) > 0.1)) { bad('a terminator painted in a band', `${c.map(v => v.toFixed(3))} at ${h.toFixed(2)}`); break; } }
       { const c = C(-0.1); if (c.some(v => Math.abs(v - 1) > 1e-3)) bad('a sun under the horizon that colours the ground', `${c.map(v => v.toFixed(3))} at -0.1`); } } }
 
+  /* ── A-GROUNDSKY (round 465): THE GROUND TAKES THE SKY'S SHARE THE WATER AND THE SHIPS TAKE. ATMO's groundLit lights the Action's
+     ground in linear light with ATMO_SKY of the level light at 48 degrees from the sky, at every hour; that must be the 0.38 btWaterLit
+     gives the water; LAND_FRAG's flat-ground beam and sky (read out of its text) must split its light at 48 degrees the same way; and
+     LIGHT's SKY_K against SUN_K must give the ships a share within 0.03 of it. Until r465 the Action's ground had 0.18, through the
+     gamma, and the close-up's 0.30, so at dawn the coast was a dark strip between a lit sea and a lit hull. */
+  { const BL = SHADERS['BT_LAND_FRAG.frag'] || '', LF = SHADERS['LAND_FRAG.frag'] || '', SE = SHADERS['SEA_FRAG.frag'] || '', HF = SHADERS['HULL_FRAG.frag'] || '';
+    const bad = (k, d) => say('ATMO', 'A-GROUNDSKY ' + k, d), sk = /const float ATMO_SKY = ([\d.]+);/.exec(BL), ws = /vec3\(([\d.]+)\) \+ ([\d.]+) \* vis \* btLevelLam/.exec(SE);
+    const l = /col \*= ([\d.]+) \* lam \* vec3\(([^)]*)\) \* mix\(sunTint\(L\.y\), vec3\(1\.0\), moonlit\(L\.y\)\) \+ ([\d.]+) \* \(0\.5 \+ 0\.5 \* nrm\.y\) \* vec3\(([^)]*)\);/.exec(LF);
+    const K = /const float SUN_K = ([\d.]+), SKY_K = ([\d.]+);/.exec(HF);
+    const S = window.__gskyPlant ? 0.18 : (sk ? +sk[1] : NaN);
+    if (!sk) bad('ground with no sky share', 'no ATMO_SKY in the Action land shader');
+    else {
+      if (!/vec3 groundLit\(vec3 N, vec3 L\)\{ vec3 Ln = normalize\(L\); return vec3\(ATMO_SKY \* \(0\.5 \+ 0\.5 \* N\.y\)\) \+ \(1\.0 - ATMO_SKY\) \* groundLam\(N, Ln\) \/ 0\.7431 \* mix\(sunTint\(Ln\.y\), vec3\(1\.0\), moonlit\(Ln\.y\)\); \}/.test(BL)) bad('ground lit by another law', 'groundLit is not the sky share plus the sun by its cosine over 48 degrees');
+      if (!/pow\(col, vec3\(2\.2\)\) \* groundLit\(nrm, L\) \* atmoBright\(uSun\)/.test(BL) || /col \*= 0\.46 \+ 0\.72/.test(BL)) bad("the Action's ground lit through the gamma", 'BT_LAND_FRAG must multiply the linear colour by groundLit');
+      if (!ws || Math.abs(+ws[1] - S) > 1e-6 || Math.abs(+ws[1] + +ws[2] - 1) > 1e-6) bad('ground and water under two skies', `ATMO_SKY ${S}, the water's ${ws ? ws[1] + ' + ' + ws[2] : 'unread'}`);
+      if (!l) bad('close-up ground under another law', "LAND_FRAG's flat-ground light not found");
+      else { const sun = +l[1] * 0.7431 * +l[2].split(',')[1], sky = +l[3] * +l[4].split(',')[1], sh = sky / (sun + sky);
+        if (Math.abs(sh - S) > 0.005) bad('close-up ground under another sky share', `LAND_FRAG's sky gives ${sh.toFixed(3)} of level ground's green at 48 degrees, ATMO_SKY ${S}`); }
+      if (!K) bad('ships under an unread rig', 'no SUN_K, SKY_K in LIGHT');
+      else { const sh = +K[2] / (+K[2] + +K[1] * 0.7431); if (Math.abs(sh - S) > 0.03) bad('ground and ships under two skies', `the ships' sky gives ${sh.toFixed(3)} of level light at 48 degrees, ATMO_SKY ${S}`); } } }
+
   /* ── A-BTSUN (round 404): EVERY DAY OF A BATTLE HAS ITS OWN SUN, AT ITS HOUR. Each campaign day must carry a Gregorian date and a
      kind (recorded, read, inferred, fallback); a day that names an hour must say what words it read; every campaign states its calendar
      and its scale of words. The law is run against known suns: the declination at the solstices and the equinox, noon's height at
@@ -16708,7 +16729,7 @@
           const v = BTS.btSunOf(b, d).dir; if (!(Math.abs(Math.hypot(v.x, v.y, v.z) - 1) < 1e-6)) bad(b.id + ': a sun of the wrong length', `day ${i}`); }); } }
     const J = (typeof SHIPS_BT !== 'undefined' && SHIPS_BT.BT) || null;
     if (J && J.sky && J.sea) { if (J.sky.material.uniforms.uSun.value !== J.sunDir || J.sea.material.uniforms.uSun.value !== J.sunDir || (J.land && J.land.material.uniforms.uSun.value !== J.sunDir)) bad('a sky, a sea or a land under another sun', 'uSun is not BT.sunDir'); }
-    if (!/vec3 L = normalize\(uSun\), K = normalize\(vec3\(L\.x, max\(L\.y, 0\.06 \+ 0\.04 \* moonlit\(L\.y\)\), L\.z\)\);/.test(SHADERS['BT_LAND_FRAG.frag']) || !/skyLit\(0\.0, dot\(normalize\(vP - uCam\), L\), L\) \* atmoBright\(uSun\)/.test(SHADERS['BT_LAND_FRAG.frag'])) bad("the Action's land under another sun", 'BT_LAND_FRAG does not take the close-up law');
+    if (!/float groundLam\(vec3 N, vec3 L\)\{ vec3 K = normalize\(vec3\(L\.x, max\(L\.y, 0\.06 \+ 0\.04 \* moonlit\(L\.y\)\), L\.z\)\);/.test(SHADERS['BT_LAND_FRAG.frag']) || !/groundLit\(nrm, L\)/.test(SHADERS['BT_LAND_FRAG.frag']) || !/skyLit\(0\.0, dot\(normalize\(vP - uCam\), L\), L\) \* atmoBright\(uSun\)/.test(SHADERS['BT_LAND_FRAG.frag'])) bad("the Action's land under another sun", 'BT_LAND_FRAG does not take the close-up law');
   }
 
   /* ── A-GROUND (round 402): THE CLOSE-UP'S LAND IS ONE SURFACE, AND WHAT GROWS ON IT IS ITS CLIMATE'S. The interpolation is read out of the
