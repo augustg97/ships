@@ -35693,3 +35693,47 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 **Build:** first paint 8.54 of 8.6 MB, 62,451 bytes under. Stamp 1796540073 (`186241a1`), built after the code and data commits. This close-out commit adds the two baselines, FRAME-LOG.md and this section, none of which is in docs/.
 
 **Live check:** stamp **1796540073** read at 23:03 on 5 December at https://augustg97.github.io/ships/index.html.
+
+## Round 460 — 2026-12-05 — In the Action, water sheltered from the wind now carries only the waves its own fetch can raise. Until this round every pixel of water carried the day's sea, which is the wind blowing over the fetch the record measures at the day's anchor. So the Fleet, the lagoon behind Chesil Beach, ran the Channel's swell and whitecaps, and so did the water a few hundred metres off a lee shore. Each point of water now has its own fetch: the open water upwind of it, walked over the same ground the Action draws. Each wave is scaled to what a sea of that fetch holds at its frequency. On 2 August the wind was north-easterly, force 4. The Fleet is now flat, ruffled water with no whitecaps. Seaward of Chesil, the sea starts calm under the bar and builds toward the Channel's within about two kilometres. The ships ride the same sea the water under them is drawn with.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r459's item 1 (the Fleet's swell and whitecaps). It opened at 23:27 with 25 GB free and a load of 2.9.
+
+**WHAT THE MODEL IS.**
+- The day's sea was already a fetch-limited sea: `sea.js windSea(U, F, d, to)` is the Shore Protection Manual's height and period for wind U over fetch F, laid over four bands of a JONSWAP spectrum, two waves to a band. Shelter is the same law with a shorter F.
+- `sea.js fetchAmp(U, F, d)` (new) runs `windSea` at fetches of 125, 500, 2000 and 8000 m (no more than the day's F). For each of the day's four bands it takes the local sea's energy over that band's frequencies and returns its root over the day's band energy, capped at 1. A shorter fetch moves the peak to higher frequency, so the long bands empty first. On 2 August (force 4 from the north-east, F 34.5 km) the longest band keeps 0% at 2 km and 9% at 8 km; the shortest keeps 22% at 125 m and 97% at 2 km. `fetchAmp(...).tp` is the local peak period over the day's at the same four fetches.
+- `WAVE_MESH fetchShare` interpolates in log2 of the fetch through the four levels and reaches 1 at the day's own fetch. `sea.js fetchShare` is the same function line for line.
+- `BTSHORE btFetchM` walks one ray upwind until the first land after water, so a point on the shore looks past its own ground. Each step is the coast field's distance to OSM's line, which cannot cross a coast, and no less than a quarter of the distance already walked. A ray stops at the edge of the last patch, because nothing beyond it is drawn as land.
+- `SEA_VERT seaFetchAt` walks three rays: up the wind, and 30° either side. It weights them by cos², the weights `Research/sea-fetch.py` gives its fifteen rays (Saville 1954). The record's fetch is Saville's mean from the anchor and this walk has three rays, so a point's walk is read against the anchor's own: effective fetch = walk × F / walk(anchor), no more than F. At the anchor that is the record exactly. `uFetchTo.w` holds the anchor's walk, computed once each patch is in (`btFrame`). The walk runs at the vertex and passes `vFetch` (log2 metres) to SEA_FRAG, so the mesh's displacement and the per-pixel normals scale every wave by the same share.
+- Whitecaps: Monahan's share is for the sea the day's fetch raised. On a shorter fetch it is multiplied by (Tp_local / Tp_day)^1.09. Zhao and Toba (2001) fit whitecap cover to the breaking-wave Reynolds number u*²/(ν ω_p), W ∝ R_B^1.09, so at one wind the cover goes as Tp^1.09. The ripple and Cox–Munk's fine slope stay at the day's values, because the short waves are raised within the first hundred metres of any fetch.
+- Hulls: `battle.js btSeaHere(o, x, z)` runs the same three-ray walk on the CPU over `btShoreElev`'s sign, without the coast field, which is GPU-only. It returns the day's table scaled by `fetchTable`, cached until the hull has moved 25 m. Both `rideWater` calls (ships and fireships) take it.
+
+**WITNESS** (`r460/shot2.py`: each view shot with the shelter on, then with `uFetchTo.z = 0`, which gives every point the day's sea).
+- `wit/fl-ab.png` (left on, right off; top whole frame, bottom the Fleet at full scale; `ct=-2.53,50.61&cb=135&cd=1500&ch=40`, day 3). The Fleet has lost its swell and whitecaps and keeps its ripple and sun glitter. Off: the Fleet's surface looks like the Channel's.
+- `wit/chB-ab.png` (`ct=-2.52,50.60&cb=150&cd=4000&ch=400`): seen from 400 m, the Fleet and the first 1–2 km of sea off the bar are calm. The off shot has whitecaps up to the bar on both sides.
+- `wit/sal-ab.png`, `wit/myg-ab.png`: Salamis on day 5 changed 0.53% of the shot and Myeongnyang on day 3 1.0%. In both, the water's grain is smaller near the shores.
+
+**PROBE** (`r460/probe.py`, `probe-new.json`: every day of the four campaigns, the day's F, the anchor's walk, and each ship's rms amplitude over the day's).
+- At every anchor the share is 1.000 (the r460 bug found on the way: the interpolation reached 1 at the next table level above F rather than at F, so the anchor read 0.909 at Myeongnyang).
+- Ships riding below 95% of the day's sea: the Armada none on any day (lowest 0.961, 30 July). Salamis 0–36 of 56 a day (lowest 0.305, the dawn). Lepanto 0–31 of 58 (lowest 0.379, 6 October). Myeongnyang 34–39 of 44 on 25 and 26 October (lowest 0.461, 25 October), and 0–4 on the other days.
+
+**COST** (`r460/perf.py`, Metal, 1440×900, 20 renders × 3 after a warm-up). action-portland 12.3 → 15.0 ms a frame (+2.7). Myeongnyang 13.4 → 15.5 ms (+2.1). The first version stepped 12% of the distance walked and cost 4.6 ms; stopping a ray at the last patch's edge saved nothing; a quarter-distance step halved it.
+
+**AUDIT.** New rule **A-SHELTER**: both sea stages scale A by `fetchShare(uFetchAmp[i], vFetch)`; every `rideWater` call in battle.js takes `btSeaHere`; the law's shares lie in [0, 1], are 1 at F and continuous into it, and the longest band keeps under 5% on 500 m of a 34.5 km day at 8 m/s; the walk is three rays weighted 1, 0.75, 0.75 in both SEA_VERT and `btFetchM`; and `uFetchTo.w` is the anchor's walk. `r460/rulecheck.js` lifts the rule's own code and runs it on a shaders.js, battle.js and sea.js. On HEAD's three files it convicts four times (both stages, 0 of 2 rideWater calls, no fetch law); on this round's it passes. Full audit (`a1.out`): **33 hulls, 0 problems.**
+
+**RULE 0** (`action-portland`, the full frame on Metal, `r460/wit/port-on.png`). It reads as a rendered world: the Isle of Portland lies low and dark under a hazy dawn sky, with the Dorset coast behind it. Three facts a viewer can read off it: Portland is joined to the mainland by one long, pale bar; the Armada's crescent and a line of English ships stand on open water some kilometres south of the island; the sea in the foreground carries scattered whitecaps, and the water under the far coast does not.
+
+**FRAMES** (`r460/capA`, the 14 Action frames, scored by `score.py` against the committed baselines). The capture ran at about 3.3 minutes a frame, against about 1.5 before this round, because SwiftShader runs the vertex walk on the CPU. That is a second reason for item 1.
+- **Accepted:** `action-salamis` 0.181%. Near the strait's shores the long waves are lower and the water's grain finer (`r460/wit-action-salamis-ab.png`, baseline over new).
+- **Under the gate:** `action` 0.028%, `action-lizard` 0.020%.
+- The other 11 frames were still being captured when this section was committed; the close-out below records them.
+
+**NOT DONE, FOR r461:**
+1. **Bake the walk.** The fetch is a property of the ground and the day's wind, not of the frame, but SEA_VERT walks it again at every vertex on every frame, and that costs 2.1–2.7 ms. Render it once a day into a texture over the patch: a full-screen pass running `btFetchM`, about 512² over the fine patch. SEA_VERT then reads one texel. The CPU walk can stay, or read the same texture back.
+2. r459's item 2 stands: the joined water is −8 m everywhere. A shallow lagoon should show its bed through the water.
+3. r459's item 3 stands: Lepanto's 4 October fetch went stale before r459.
+4. r458's items 2 (the cliff foot and face one colour), 3 (OSM's sand and dune areas at Gravelines) and 4 stand.
+5. Swell. The Action's day is a wind sea alone (`windSea`), so a lee shore under an offshore wind is now drawn calm right up to the beach. Chesil Beach is famous for Atlantic swell, which comes round Portland whatever the local wind is doing. A day record with a swell (height, period, direction) would carry it, and shelter for swell is a different walk, along the swell's direction and much longer.
+
+**Build:** first paint 8.54 of 8.6 MB, 56,234 bytes under. Stamp 1796543736 (`56fed018`).
+
+**Live check:** pending.
