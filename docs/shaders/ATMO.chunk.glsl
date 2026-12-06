@@ -36,7 +36,7 @@ vec3 skyLit(float h, float cosA, vec3 L){
    horizon, on the water, on the near land and on the Action's shore. Until r401 that was a colour half as bright as the sky's
    horizon, so the far sea ended in a dark band under it, and the Action's shore and spars had another haze of 2.4 km. */
 float haze(float dist){ return 1.0 - exp(-dist / 38000.0); }
-/* r463: THE LIGHT ON THE ACTION'S WATER BY THE HOUR. What the water sends back from under its surface, and its white water, are
+/* r463: THE LIGHT ON THE WATER BY THE HOUR (the Action's since r463, the close-up Sea's since r464). What the water sends back from under its surface, and its white water, are
    lit by the sky and the sun. The sky's share is 0.38 of the light at 48 degrees (SEA_FRAG's sunless, LIGHT's sky against its sun)
    and it stays at 0.38 at every hour, because the sky the surface reflects is drawn the same at every hour. The sun's share, 0.62
    at 48 degrees, goes as its cosine on level water (btLevelLam, by BT_LAND_FRAG's law for the ground) and takes its colour, or the

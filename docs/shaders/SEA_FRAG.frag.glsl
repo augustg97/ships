@@ -146,9 +146,8 @@ float btBedDepth(vec2 d){
    bed and back up along the view ray refracted into the water (n 1.34), and each colour is lost at its own rate: K is coastal
    water's diffuse attenuation, red lost fastest, blue faster than green (coastal water's dissolved organic matter takes the blue;
    Jerlov's coastal types 3 to 5 give 0.1-0.3 per metre in the green). uBedC is a linear albedo, and the bed is lit as the water's
-   body is: the body is drawn for one sun, 48 degrees up, at every hour, and dimmed only at night (atmoBright, below). Lit by the
-   hour's sun under a body that is not, the bed made the Fleet darker than the open Channel at five in the morning (r462
-   wit/flh-ab-small.png), and a bed sends back more than deep water does at any height of the sun. */
+   body is, by litW below (the hour's sun since r463). r462 first lit the bed by the hour's sun under a body that was lit for 48
+   degrees, and that made the Fleet darker than the open Channel at five in the morning (r462 wit/flh-ab-small.png). */
 vec3 btBedShow(vec3 body, float z, vec3 V){
   if (z >= BT_DEEP) return body;
   float cv = sqrt(max(1.0 - (1.0 - V.y * V.y) / 1.7956, 0.05));
@@ -490,10 +489,12 @@ void main(){
   /* r463: in the Action, the body, the bed through it, the foam and the wakes' white are lit by the hour's sun (btWaterLit, ATMO).
      Until r463 they were lit for a sun 48 degrees up at every hour and dimmed only at night, so at five in the morning the water
      sent back as much light as at noon while the shore beside it took the hour's. What the surface reflects is the sky drawn over
-     it and is not touched here. */
+     it and is not touched here. r464: the close-up Sea's water takes the same law (passage.js defines WLIT), so at 3 degrees of
+     sun its body and whitecaps are no longer lit as at noon. The Shipwright's and the yard's water define no WLIT and keep
+     sunless: their sun is a studio light, not an hour. */
   vec3 litW = vec3(sunless);
-#ifdef BT_TIDE
-#if BT_WLIT
+#ifdef WLIT
+#if WLIT
   litW = btWaterLit(L, vis);
 #endif
 #endif
