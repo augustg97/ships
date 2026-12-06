@@ -109,6 +109,53 @@ float seaLandAt(vec3 p){
   vec2 uv = seaUV(p, cl);
   return btLandAt(uDepth, uShoreB, vec2((uv.x - 0.5) * 360.0, (0.5 - uv.y) * 180.0), e);
 }
+#ifdef BT_TIDE
+/* r462: THE BED UNDER SHALLOW WATER. Until r462 the water's colour took no account of how deep it was, so the Fleet, a lagoon 2 m
+   deep, was drawn as the same dark body as the open Channel. The fine patch floors every water cell at -8 m (osm-coast-cut.py,
+   r435): a cell at the floor says only that the water is deeper than the patch knows, and is read here as BT_DEEP, where no bed
+   shows. The cells above the floor carry a depth: the intertidal ground under the day's tide (--flats) and the water the cut's
+   bridge joins (--joined-depth, a stated 2 m). Each of the four cells round the point gives its depth; a land cell has none of
+   its own and takes the deepest of the water cells beside it, so a coast does not shoal toward its land cells, and the four are
+   interpolated. Outside the fine patch, and fading across its 1.5 km hand-over to the wide one, the water is BT_DEEP. */
+uniform vec2 uShoreTx;   // the fine patch's size in cells; 0 where the Action has no patch
+uniform vec3 uBedC;      // the bed's colour under water: the coast's shore colour, wetted (battle.js)
+const float BT_DEEP = 60.0;
+float btCellDepth(vec2 uv){
+  vec3 t = texture2D(uDepth, uv).rgb;
+  float h = btDec(t) - BT_TIDE_OF(t) - uSeaLevel;
+  return h > 0.0 ? -1.0 : (h < -7.4 ? BT_DEEP : -h);   // -1: land
+}
+float btBedDepth(vec2 d){
+  if (uShoreTx.x < 1.0) return BT_DEEP;
+  vec2 q = (d - uShoreB.xy) / (uShoreB.zw - uShoreB.xy);
+  if (q.x <= 0.0 || q.x >= 1.0 || q.y <= 0.0 || q.y >= 1.0) return BT_DEEP;
+  vec2 p = vec2(q.x, 1.0 - q.y) * uShoreTx - 0.5, i = floor(p), f = p - i;
+  float a = btCellDepth((i + vec2(0.5, 0.5)) / uShoreTx), b = btCellDepth((i + vec2(1.5, 0.5)) / uShoreTx);
+  float c = btCellDepth((i + vec2(0.5, 1.5)) / uShoreTx), e = btCellDepth((i + vec2(1.5, 1.5)) / uShoreTx);
+  float w = max(max(a, b), max(c, e));
+  if (w < 0.0) return 0.0;                   // drawn as water among four land cells: the water's edge
+  a = a < 0.0 ? w : a; b = b < 0.0 ? w : b; c = c < 0.0 ? w : c; e = e < 0.0 ? w : e;
+  float z = mix(mix(a, b, f.x), mix(c, e, f.x), f.y);
+  if (uBW.z > uBW.x) {
+    vec2 m = min(d - uShoreB.xy, uShoreB.zw - d) * vec2(111195.0 * cos(d.y * 0.01745329), 111195.0);
+    z = mix(BT_DEEP, z, smoothstep(0.0, 1500.0, min(m.x, m.y)));
+  }
+  return z;
+}
+/* What comes back from the bed through z metres of water, over what the water's own body sends back. The light goes down to the
+   bed and back up along the view ray refracted into the water (n 1.34), and each colour is lost at its own rate: K is coastal
+   water's diffuse attenuation, red lost fastest, blue faster than green (coastal water's dissolved organic matter takes the blue;
+   Jerlov's coastal types 3 to 5 give 0.1-0.3 per metre in the green). uBedC is a linear albedo, and the bed is lit as the water's
+   body is: the body is drawn for one sun, 48 degrees up, at every hour, and dimmed only at night (atmoBright, below). Lit by the
+   hour's sun under a body that is not, the bed made the Fleet darker than the open Channel at five in the morning (r462
+   wit/flh-ab-small.png), and a bed sends back more than deep water does at any height of the sun. */
+vec3 btBedShow(vec3 body, float z, vec3 V){
+  if (z >= BT_DEEP) return body;
+  float cv = sqrt(max(1.0 - (1.0 - V.y * V.y) / 1.7956, 0.05));
+  vec3 T = exp(-vec3(0.42, 0.16, 0.20) * z * (1.0 + 1.0 / cv));
+  return mix(body, uBedC, T);
+}
+#endif
 float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 float noise(vec2 p){ vec2 i=floor(p),f=fract(p); vec2 u=f*f*(3.0-2.0*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),u.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),u.x),u.y); }
@@ -429,6 +476,12 @@ void main(){
   vec3 deep = vec3(0.014, 0.048, 0.086);
   vec3 shal = vec3(0.036, 0.116, 0.146);
   vec3 body = mix(shal, deep, clamp(dist / (uScale * 8.0), 0.0, 1.0));
+#ifdef BT_TIDE
+  if (uHasDepth > 1.5) {   // r462: the bed through shallow water
+    float clB; vec2 uvB = seaUV(vec3(vRest.x, 0.0, vRest.y), clB);
+    body = btBedShow(body, btBedDepth(vec2((uvB.x - 0.5) * 360.0, (0.5 - uvB.y) * 180.0)), V);
+  }
+#endif
   /* r396: a ship's shadow on the water. The light that comes back out of it, the glitter and the white water lose the sun
      and keep the sky's share; what the surface reflects of the sky is the same in the shadow as out of it. */
   body = mix(body, vec3(0.085, 0.205, 0.235), air);   // r400: water with bubbles in it sends light back
