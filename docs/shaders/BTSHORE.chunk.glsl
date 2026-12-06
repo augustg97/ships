@@ -88,6 +88,32 @@ float btLandAt(sampler2D sF, vec4 bF, vec2 d, float e){
   float c = btCoastM(sF, bF, d);
   return c > 0.5 * BT_NO_COAST ? e : c;
 }
+/* r460: THE OPEN WATER UPWIND OF A POINT, in metres: how far the wind has blown over water to reach it (WAVE_MESH fetchShare).
+   d is the point in degrees, up the way the wind comes FROM as degrees per metre (east, north), cap the farthest worth looking.
+   It walks upwind and stops on the first land after water: a point that stands on land itself looks past its own ground, so a
+   vertex on the shore does not becalm the water beside it. Each step is the coast field's distance to OSM's line, which cannot
+   step over a coast (Chesil Beach is 150 m across, the field's reach 127 m), and no less than a quarter of the way already walked:
+   land narrower than that, under 14 degrees as the point sees it, is stepped over. Its lee fills in from the sides within a few of
+   its own breadths, as the three rays' spread says (SEA_VERT), and the walk costs half as many steps. Off the field it steps on the height's sign alone, and past the last
+   patch (the wide one, or the fine where there is no wide) it stops: btShoreAt draws no land there, so the walk would run on to
+   the cap, and stopping says the same at a quarter of the cost. */
+float btFetchM(sampler2D sF, vec4 bF, vec2 d, vec2 up, float cap){
+  float t = 0.0;
+  bool wet = false;
+  vec4 o = uBW.z > uBW.x ? uBW : bF;
+  for (int i = 0; i < 48; i++) {
+    vec2 q = d + up * t;
+    if (q.x <= o.x || q.x >= o.z || q.y <= o.y || q.y >= o.w) return cap;
+    float c = btCoastM(sF, bF, q);
+    float e = c > 0.5 * BT_NO_COAST ? btShoreAt(sF, bF, q) : c;
+    if (e > 0.0) { if (wet) return t; }
+    else wet = true;
+    float st = c > 0.5 * BT_NO_COAST ? 30.0 : max(abs(c) * 0.85, 12.0);
+    t += max(st, 0.25 * t);
+    if (t > cap) return cap;
+  }
+  return cap;
+}
 #else
 #define BT_NO_COAST 1.0e4
 float btCoastM(sampler2D sF, vec4 bF, vec2 d){ return BT_NO_COAST; }

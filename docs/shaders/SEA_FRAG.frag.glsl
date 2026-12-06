@@ -1,5 +1,6 @@
 precision highp float;
 varying vec3 vP; varying vec2 vUv;
+varying float vFetch;   // r460: log2 of the open water upwind (SEA_VERT seaFetchAt)
 #include "WAVE_MESH.chunk.glsl"
 uniform vec4 uWave[8];        /* the same table the mesh was displaced by */
 uniform vec2 uDrift;         /* the ground under the patch, see SEA_VERT: a breaker stays where it broke */
@@ -309,6 +310,9 @@ void main(){
     if (uWave[i].w <= 0.0) continue;
     vec2  d = normalize(uWave[i].xy);
     float A = uWave[i].w;
+#ifdef BT_TIDE
+    A *= fetchShare(uFetchAmp[i], vFetch);   // r460: the waves this water's own fetch holds
+#endif
     float k = 6.2831853 / max(uWave[i].z, 0.1);
     float seen = 1.0 - smoothstep(0.9, 5.0, k * length(vec2(dot(d, hv) * fr, dot(d, vec2(-hv.y, hv.x)) * px)));
     float e = 0.5 * A * A;
@@ -487,6 +491,13 @@ void main(){
   float patchN = patchSeen > 0.0 ? (fbm((vRest + uDrift) * 0.055 + vec2(drift * 0.10, 0.0)) - 0.485) / 0.123 : 0.0;
   float streakFade = 1.0 - smoothstep(uRip * 0.35, uRip * 1.2, dist);
   float foam = capFoam(uWind, crest / max(sqrt(varAll), 0.02), varSeen / max(varAll, 1e-6), patchN, patchSeen);
+#ifdef BT_TIDE
+  /* r460: Monahan's share is for the sea the day's fetch has raised. On a shorter fetch the sea is younger, and the share falls
+     with its peak period: Zhao and Toba (2001) fit whitecap cover to the breaking-wave Reynolds number u*^2 / (nu omega_p),
+     W ~ R_B^1.09, so at one wind it goes as Tp^1.09 (uFetchTp, sea.js fetchAmp). Crest and patch are this water's own (varAll).
+     The ripple and the fine slope (s2) stay as the day's: they are raised in the first hundred metres of any fetch. */
+  foam *= pow(clamp(fetchShare(uFetchTp, vFetch), 0.0, 1.0), 1.09);
+#endif
   if (foam > 2e-5) foam *= streakFade > 0.0 ? mix(0.485, smoothstep(0.36, 0.62, fbm(vP.xz * 0.9 + vec2(drift * 1.2, 0.0))), streakFade) : 0.485;
   col = mix(col, vec3(0.86, 0.90, 0.92) * sunless, clamp(foam + raceFoam, 0.0, 0.9));   // r422: and the race's
 

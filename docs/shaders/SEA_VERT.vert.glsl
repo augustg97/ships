@@ -7,6 +7,30 @@ varying vec3 vP; varying vec2 vUv;
 varying vec2 vRest;
 uniform float uTime, uWind;
 #include "WAVE_MESH.chunk.glsl"
+varying float vFetch;   // r460: log2 of the open water upwind, metres (WAVE_MESH fetchShare); 20 where the view has none
+#ifdef BT_TIDE
+uniform sampler2D uDepth;
+uniform vec4 uShoreB;
+uniform vec2 uAnchor;
+uniform float uHasDepth;
+#include "BTSHORE.chunk.glsl"
+/* r460: the rest point's own fetch. Walked at the vertex, which on the Action's disc stands 2.8% of its distance from the next: a
+   lagoon 300 m across 2 km off holds six of them. The walk at every pixel would cost forty reads of the ground a pixel.
+   Three rays, up the wind and 30 degrees either side, weighted by the square of the cosine as Saville's (1954) fifteen are
+   (Research/sea-fetch.py): a wind sea spreads either side of the wind, so the lee of a headland fades out sideways and does not
+   end on a line drawn downwind from its point. battle.js btFetchM is the same walk on the CPU. */
+float seaFetchAt(vec2 P){
+  if (uHasDepth < 1.5 || uFetchTo.z <= 0.0 || uFetchTo.w <= 0.0) return 20.0;
+  float lat = uAnchor.y + P.y / 6371000.0, cl = max(0.05, cos(lat));   // SEA_FRAG seaUV
+  vec2 d = vec2(uAnchor.x - P.x / (6371000.0 * cl), lat) * 57.29578;
+  vec2 m = vec2(1.0 / (111195.0 * cos(d.y * 0.01745329)), -1.0 / 111195.0);   // the scene's metres to degrees east and north
+  vec2 w = uFetchTo.xy, s = vec2(-w.y, w.x) * 0.5;
+  float f = (btFetchM(uDepth, uShoreB, d, w * m, uFetchTo.z)
+           + 0.75 * btFetchM(uDepth, uShoreB, d, (w * 0.8660254 + s) * m, uFetchTo.z)
+           + 0.75 * btFetchM(uDepth, uShoreB, d, (w * 0.8660254 - s) * m, uFetchTo.z)) / 2.5;
+  return log2(max(min(f * uFetchTo.z / uFetchTo.w, uFetchTo.z), 1.0));
+}
+#endif
 /* ── ⚠ AND THE WATER WAS FIXED TO THE SHIP ──────────────────────────────────────────────
    The near-field sea is one mesh at the origin of its own scene, and the scene is anchored
    under the ship. So a given vertex's world position never changes, the only thing moving the
@@ -45,6 +69,11 @@ void main() {
      normal, which SEA_FRAG takes wave by wave at every pixel. Read at a vertex, a 13 m wave on rings 30 m apart came out
      as level bars across the far water. */
   float ring = length(position.xy);
+#ifdef BT_TIDE
+  vFetch = seaFetchAt(P.xz);   // the ground under the rest point, as SEA_FRAG tests land at vRest
+#else
+  vFetch = 20.0;
+#endif
   for (int i = 0; i < 8; i++) {
     if (uWave[i].w <= 0.0) continue;
     vec2  d = normalize(uWave[i].xy);
@@ -54,6 +83,9 @@ void main() {
        this whole arrangement exists to prevent. seaAmp() in sea.js now folds the wind into the
        uniform before upload, so this shader has no opinion about sea state at all. */
     float A = uWave[i].w;
+#ifdef BT_TIDE
+    A *= fetchShare(uFetchAmp[i], vFetch);
+#endif
     float k = 6.2831853 / L;
     float c = sqrt(9.81 / k);                       // deep-water phase speed
     float ph = k * dot(d, P.xz + uDrift) - c * k * uTime + crestPhase(P.xz + uDrift, d, k, c * k, uTime);
