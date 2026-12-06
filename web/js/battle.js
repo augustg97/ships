@@ -1373,8 +1373,9 @@ function btShoreElev(lonDeg, latDeg) {
    as constants. An unknown or missing name warns here and CONVICTS in the audit; the render
    falls back to phrygana and says so, rather than drawing nothing. */
 /* r457: beachM is the width of beach drawn above OSM's coastline (mean high water) inside a cut patch, in metres (BT_LAND_FRAG,
-   btCoastM). These are DRAWN widths, one per coast, read off the descriptions below and not measured: 80 m for the Flemish
-   beach to the dune foot, 50 m for Pevensey's shingle, 30 m on the Dorset coast (at 110 m, for Chesil Beach's 150-200 m,
+   btCoastM). These are DRAWN widths, one per coast, read off the descriptions below and not measured: 25 m on the Flemish
+   coast, whose dune belt the height band already draws (at 80 m the band ran sand into the polders behind it in cell steps,
+   r457 wit/action-gravelines-ab.png), 50 m for Pevensey's shingle, 30 m on the Dorset coast (at 110 m, for Chesil Beach's 150-200 m,
    the Isle of Portland wore a pale rim round its limestone, which has almost no beach: r457 wit/action-portland-ab.png; past
    30 m Chesil keeps the height band), 30 m for the Messina beaches, 10-20 m for the coves and rocky shores. A cliff's face and ground 4-10 m
    above the band's height end the beach sooner. OpenStreetMap maps beaches as polygons (natural=beach, natural=shingle), which
@@ -1390,7 +1391,7 @@ const SHORE_PALS = {
      band on a coast whose highest point grazes 150 m */
   polder:   { vegLo: [0.238, 0.318, 0.186], vegHi: [0.330, 0.402, 0.226],
               rock: [0.760, 0.755, 0.700], shoreC: [0.695, 0.655, 0.545],
-              rockS: [0.18, 0.45], bare: [1e5, 2e5, 0.0], shoreHi: 9.0, beachM: 80 },
+              rockS: [0.18, 0.45], bare: [1e5, 2e5, 0.0], shoreHi: 9.0, beachM: 25 },
   /* the south-west Korean coast in late October: pine over autumn scrub on granite hills
      wooded to their crests (Jindo's massif tops 480 m — no bare-summit band), grey rock
      where the ground steepens, and the great tidal flats as a wide mud waterline */
@@ -1521,7 +1522,9 @@ function btShoreDecode(battle, sh) {
         const ccx = cc.getContext('2d', { willReadFrequently: true }); ccx.drawImage(imgC, 0, 0);
         const ic = ccx.getImageData(0, 0, cc.width, cc.height), pc = ic.data;
         let flipped = 0;
-        for (let i = 0; i < G.length; i++) if (G0[i] <= 0 && G[i] > 0 && pc[i * 4] < 128) { pc[i * 4] = 256 - pc[i * 4]; flipped++; }
+        /* r457: and it is no coast, so it reads as far from the line as the field holds (127 m): the beach (BT_LAND_FRAG btCoastM)
+           is laid out from the sea's line, and a raised basin's own rim read as a beach in the polders. */
+        for (let i = 0; i < G.length; i++) if (G0[i] <= 0 && G[i] > 0 && pc[i * 4] < 128) { pc[i * 4] = 255; flipped++; }
         if (flipped) ccx.putImageData(ic, 0, 0);
         E.cvC = cc; E.coastFlipped = flipped;
       } else if (imgC) console.warn('coast field ' + sh.coast.src + ' is not the size of its patch; the height\'s sign draws the coast');

@@ -144,9 +144,11 @@ void main(){
      in a staircase (r456 wit/bhq-cab.png). OSM's coastline is the line of mean high water, and the beach is the ground above it
      to the backshore. Where the coast field holds, the ground within the palette's beach width of the line is beach, ending at
      a cliff's face (wF) and where the ground stands 4-10 m above the band's own height, which is a rocky shore or a backshore
-     and not beach. Farther than that width, the height band holds as it did (dunes, the polders' edge). */
+     and not beach. Farther than that width, the height band holds as it did (dunes, the polders' edge). The width needs the sea
+     beside it as the height band does (by): OSM's line also runs up channels and docks the cut kept as land, and at Gravelines
+     the band laid slivers of sand along them in the polders (r457 wit/action-gravelines-ab25.png). */
   if (cM < 0.5 * BT_NO_COAST)
-    keep = min(keep, 1.0 - (1.0 - smoothstep(0.6 * uBeachM, uBeachM, cM)) * (1.0 - smoothstep(uShoreHi + 4.0, uShoreHi + 10.0, e0)) * (1.0 - wF));
+    keep = min(keep, 1.0 - (1.0 - smoothstep(0.6 * uBeachM, uBeachM, cM)) * (1.0 - smoothstep(uShoreHi + 4.0, uShoreHi + 10.0, e0)) * (1.0 - wF) * smoothstep(0.0, 2.0, by));
   col = mix(uShoreC, col, keep);
   /* r413: the ground the tide uncovers is sand or mud however far the water has fallen below it. By height above the water the
      band went to grass more than 4 m up, and at low water the Platier d'Oye's flats read as fields (r413 wit/grav-base-vs-final.png). */

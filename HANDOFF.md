@@ -35566,3 +35566,40 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 5. r455's items 2–5 stand.
 
 **Build:** first paint 8.53 of 8.6 MB, 73,557 bytes under. The live stamp read **1796524436** at 19:00 on 5 December at https://augustg97.github.io/ships/index.html, and the live `shaders.js` carries `btLandAt`. This close-out adds only the baselines and this note.
+
+## Round 457 — 2026-12-05 — Inside a cut shore patch the Action now draws the beach as a strip of a set width above OpenStreetMap's coastline. Until this round the beach's colour was keyed on the raster's height, which changes only from one 30 m cell to the next, so on Beachy Head's foreshore the sand ran in square steps inside the smooth waterline r456 drew: sand toward the water, olive behind it. Each coast's palette now gives its beach a width in metres (`beachM`), and the sand runs that far from OSM's line. It ends sooner at a cliff's face, or where the ground stands 4–10 m above the band's own height, which is a rocky shore or a backshore and not beach, and it needs the raster's sea beside it, as the height band does. Past that width the height band works as before, so the Flemish dunes and the polders' edge are unchanged. The widths are drawn, not measured, and the palette's comment says so.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r456's item 1 (the beach band keyed on the coast field). It opened at 19:35 with 25 GB free and a load of 1.2.
+
+**WHAT CHANGED.**
+- `web/shaders/BTSHORE.chunk.glsl`: new `btCoastM`, which returns the coast field's distance in metres (land positive), or `BT_NO_COAST` wherever `btLandAt` hands back the height (no field, outside the patch, the 1.5 km hand-over band, tidal ground on a day with a tide). `btLandAt` is now written on it and returns the same values as before.
+- `web/shaders/BT_LAND_FRAG.frag.glsl`: the shore band is now `keep`, the old height-and-sea test. Where the field holds, `keep` is narrowed by `(1 − smoothstep(0.6·uBeachM, uBeachM, cM)) · (1 − smoothstep(uShoreHi+4, uShoreHi+10, e0)) · (1 − wF)`, so the ground within the beach width of OSM's line is sand unless it is a cliff's face or stands well above the band.
+- `web/js/battle.js` `SHORE_PALS`: every palette has a `beachM`. Sussex 50 (Pevensey's shingle), polder 25, Calabria 30, Dorset 30, Devon 20, Cornish 15, phrygana 12, Corfu 12, mudflat 10. The comment says these are drawn widths, not measured. `uBeachM` is bound in `btShoreUse`.
+- Dorset was first set at 110 m for Chesil Beach, which is 150–200 m across at Portland. In `action-portland` that drew a pale rim 110 m wide round the whole Isle of Portland, whose limestone has almost no beach (`wit/action-portland-ab.png`). It is now 30 m. Past 30 m Chesil keeps the height band it had.
+
+**AUDIT.**
+- New rule: **A-SHORES a beach laid out by cell**. Each cut patch with an OSM coast field needs a palette that gives its beach a width between 0 and 127 m (the field holds 127 m). Once per run, the rule also requires `BT_LAND_FRAG` to lay the beach out by `btCoastM` and `uBeachM`.
+  - A Node check of the shader requirement (`r457/rulecheck.js`) convicts HEAD's `shaders.js` and passes the new one.
+  - The planted run (`window.__beachPlant`, which reads each palette as though it had no width) convicted each of the 7 cut patches it loaded exactly once (`r457/p1.out`).
+- The r401 rule "sand with no sea beside it" read the literal line `col = mix(uShoreC, col, …by…)`. It also accepts `float keep = max(…by…)` followed by `col = mix(uShoreC, col, keep)`. The test it makes is unchanged.
+- Result (`r457/a2.out`): **33 hulls, 0 problems.**
+
+**MEASURED** (`r457/wit/`; headed Metal shots taken with `shot.py`. "Before" is r456's `-c1` shot at the same view, which is HEAD).
+- `bhq-crop-ab.png`, Beachy Head from 900 m and 40° down: the stepped boundary between sand and olive on the beach is gone, and the beach is sand from the waterline to the cliff's foot. 2.33% of pixels changed.
+- `nq-ab.png`, the Myeongnyang strait: 0.04% changed. Most of that shore is tidal ground, where the field is not used.
+- `pq-ab.png`, Portland at 110 m: 0.37% changed. The cove's beach widened.
+
+- Flanders took three tries. At 80 m (capA) `action-gravelines` moved 1.54%: a sand patch in the polders and slivers in cell steps along the dune belt's inland edge (`wit/action-gravelines-ab.png`). Two causes. (1) A basin `closeBasins` raises to land had its field value flipped to the distance to its own rim, so it read as coast; it now reads 127 m, as far as the field holds (`btShoreDecode`). (2) OSM's line runs up channels and docks the cut kept as land. At 25 m with fix (1) (capC) the frame moved 0.44%, and the slivers were thinner but still there (`wit/action-gravelines-ab25.png`). The width band now also needs `by`, the raster's sea within 150–450 m, as the height band does.
+- **⚠ THAT LAST STEP IS NOT VERIFIED BY A FRAME.** The `by` gate compiled, passes the new rule's Node check, and can only take sand away. Its `action-gravelines` capture did not finish before the round's 80 minutes ran out. `action-night` with it reads 0.061% (mean 0.024), down from 0.51% at 80 m and 0.18% at 25 m; not looked at.
+
+**RULE 0** (`action-beachy`, full frame looked at at capA). It reads as a rendered world: a white chalk wall over a narrow beach and the sea. Three facts a viewer can read off it: the coast ends in a vertical chalk face; a strip of shingle runs along its foot, uniform in colour from the water to the face; the face is bedded in level layers.
+
+**FRAMES** (`r457/capA`, and `capB`/`capE`/`capG` after the Dorset and Flanders changes; scored by `score.py`). **No baseline was accepted this round.** Over the gate at the last capture of each: `action-beachy` 0.32% (the beach strip one colour to the foot; one green wedge at the foot is gone, `wit/action-beachy-ab.png`), `action-corfu` 0.076% (a thin beach rim along the near shore, `wit/action-corfu-ab.png`), `action-lepanto` 0.054% (the rim a little more continuous, and one small grainy spot at a headland's foot, `wit/action-lepanto-ab.png`), `action-gravelines` 0.44% at 25 m without the `by` gate, and `action-night` (see above). Under the gate: `action-portland` 0.035% at 30 m, `action-fireships` 0.033%, `action-lizard` 0.041%, `action-neck` 0.034%, `action-myeongnyang` 0.027%, `action-salamis` 0.020%, `action-ebb` 0.008%, `action-lepanto-south` 0.005%, `aboard-coast` 0.002%; `action`, `sea-sundown` and `coast-desert` 0.0000%.
+
+**NOT DONE, FOR r458:**
+0. **First: capture `action-gravelines` and `action-night` on HEAD and LOOK at them.** If the polders' slivers are gone, accept those two with `action-beachy`, `action-corfu` and `action-lepanto` (reasons above). If not, the cause is the OSM line inside the cut's land (r456 item 2), and the field should read 127 m there the way a raised basin now does.
+1. One beach width per coast is a constant, not a record. OpenStreetMap maps beaches and shingle as polygons (`natural=beach`, `natural=shingle`). A distance to those polygons, baked into the coast field's second channel by `Research/coast-field.py`, would give each beach its own extent: Chesil's 200 m, none on Portland's limestone, Pevensey's shingle ridge. This is the next item.
+2. A darker grey-olive strip remains along the cliff's foot at Beachy Head (`bhq-crop-ab.png`, bottom right). It is where the face tests (`wF`) are partly on, and the same as r455's item 2.
+3. r456's items 2–4 and r455's items 2–5 stand.
+
+**Build:** first paint 8.53 of 8.6 MB, 72,558 bytes under. The first push (`8c665a17`, the 80 m polder width) went live as stamp 1796530703 at 20:25 and the live `shaders.js` carried `btCoastM`. This close-out's build is stamp 1796532589; its live check is below if it landed.
