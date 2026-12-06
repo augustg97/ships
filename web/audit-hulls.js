@@ -16004,6 +16004,20 @@
               if (!/float cF = btLandAt\(/.test(lf) || !/if \(cF <= 0\.0 && vE < 2\.0\) discard/.test(lf) || !/float e = seaLandAt\(/.test(sf) || !/float btLandAt\(/.test(sf))
                 say(bid, 'A-SHORES a waterline drawn cell by cell', `${nm}: the Action's land and sea shaders must draw the waterline at the coast field's zero (btLandAt, seaLandAt)`);
             }
+            /* r457 A-SHORES A BEACH LAID OUT BY CELL. Inside a cut patch the waterline is OSM's line (r456), but the beach's colour was
+               keyed on the raster's height, which the cut sets cell by cell, so the sand ran in a staircase inside a smooth waterline
+               (r456 wit/bhq-cab.png). The palette must give the beach a width in metres from the line (beachM, inside the 127 m the
+               field holds), and BT_LAND_FRAG must lay the band out by the field's distance (btCoastM). The planted fault
+               (window.__beachPlant) reads the palette as though it had no width. */
+            const bm = window.__beachPlant ? undefined : (SHIPS_BT.SHORE_PALS[sh.veg] || {}).beachM;
+            if (!(typeof bm === 'number' && bm > 0 && bm <= 127))
+              say(bid, 'A-SHORES a beach laid out by cell', `${nm}: palette "${sh.veg}" must give its beach a width from OSM's line (beachM, 0-127 m), not ${bm}`);
+            if (window.__beachRuleFor !== say) {
+              window.__beachRuleFor = say;
+              const lf = SHADERS['BT_LAND_FRAG.frag'] || '';
+              if (!/float cM = btCoastM\(/.test(lf) || !/smoothstep\(0\.6 \* uBeachM, uBeachM, cM\)/.test(lf) || !/float btCoastM\(/.test(lf))
+                say(bid, 'A-SHORES a beach laid out by cell', `${nm}: BT_LAND_FRAG must lay the beach out by the coast field's distance (btCoastM, uBeachM) where the field holds`);
+            }
           }
         }
         const nb = SHIPS_BT.closeBasins(Float32Array.from(B.shoreGrid), B.shoreW, B.shoreH, b, sh, new Uint8Array(B.shoreGrid.length * 4));
@@ -16528,7 +16542,8 @@
       if (!/mix\([^;]*sky(Clear\(0\.0\)|Lit\(0\.0,)[^;]*haze\(dist\)\)/.test(q) || /exp\(-\s*dist|uFogD|HORIZON_C/.test(q)) say(k, 'a surface with an atmosphere of its own', "not the sky's horizon by haze()"); }
     const hz = +(/haze\(float dist\)\s*\{\s*return 1\.0\s*-\s*exp\(-dist\s*\/\s*([\d.]+)\)/.exec(S) || [])[1], Q = SHIPS_BT.BT && SHIPS_BT.BT.scene && SHIPS_BT.BT.scene.fog;
     if (Q && !(Math.abs(Math.exp(-((5000 * Q.density) ** 2)) - Math.exp(-5000 / hz)) < 0.01)) say('the Action', 'spars that fade by another air than the sea', `at 5 km ${Math.exp(-((5000 * Q.density) ** 2)).toFixed(2)} is left of them, and ${Math.exp(-5000 / hz).toFixed(2)} of the water`);
-    if (!/col\s*=\s*mix\(uShoreC,\s*col,[^;]*\bby\b/.test(SHADERS['BT_LAND_FRAG.frag'])) say('BT_LAND_FRAG', 'sand with no sea beside it', 'the beach is laid by height alone'); }
+    /* r457: or by a keep that reads by, which the beach's width from OSM's line then narrows (A-SHORES a beach laid out by cell) */
+    if (!(/col\s*=\s*mix\(uShoreC,\s*col,[^;]*\bby\b/.test(SHADERS['BT_LAND_FRAG.frag']) || (/float keep\s*=\s*max\([^;]*\bby\b/.test(SHADERS['BT_LAND_FRAG.frag']) && /col\s*=\s*mix\(uShoreC,\s*col,\s*keep\)/.test(SHADERS['BT_LAND_FRAG.frag'])))) say('BT_LAND_FRAG', 'sand with no sea beside it', 'the beach is laid by height alone'); }
   /* ── A-SUNTINT (round 403): THE SUN'S COLOUR IS ITS HEIGHT'S, AND ONE LAW GIVES IT EVERYWHERE. The air mass is read out of the shaders'
      text and run against Kasten and Young's table (1989), within a hundredth. The lamps' colour in passage.js is the shaders' at six heights,
      white from 46 degrees up, and red low down. Every shader of the ship colours its sun by uSunC, the sky, the water and the land take the

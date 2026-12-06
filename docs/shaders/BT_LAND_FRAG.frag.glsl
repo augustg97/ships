@@ -28,6 +28,7 @@ uniform vec3  uShoreC;  /* the waterline band — beach sand, wet shingle   */
 uniform vec2  uRockS;   /* slope where rock takes over: smoothstep lo/hi  */
 uniform vec3  uBare;    /* bare-summit band: lo m, hi m, strength         */
 uniform float uShoreHi; /* the waterline band's upper edge, metres        */
+uniform float uBeachM;  /* r457: the beach's width from OSM's line, metres */
 
 #include "BTSHORE.chunk.glsl"
 
@@ -55,6 +56,7 @@ void main(){
   /* r456: land is where the coast field says so (BTSHORE btLandAt): OSM's line inside the cell, where the height's sign stepped
      from cell to cell. eF stays the height everything below is coloured and lit by. */
   float cF = btLandAt(uShore, uB, vLL * 57.29577951, eF);
+  float cM = btCoastM(uShore, uB, vLL * 57.29577951);   /* r457: metres from OSM's line, or BT_NO_COAST */
   if (cF <= 0.0 && vE < 2.0) discard;
   float dist = length(vP - uCam);
   /* r408: A CHORD OVER THE WATER IS A FACE ONLY IF THE VIEW RAY MEETS THE GROUND BEHIND IT. The disc's cells are 4.5 per cent
@@ -135,7 +137,17 @@ void main(){
     float a = 0.7853982 * float(i), r = mod(float(i), 2.0) < 0.5 ? 150.0 : 450.0;
     by += 1.0 - step(0.0, shoreElevF(vLL + vec2(cos(a) / cl, sin(a)) * r / BTL_R) - 0.001);
   }
-  col = mix(uShoreC, col, max(smoothstep(0.8, uShoreHi, e0), 1.0 - smoothstep(0.0, 2.0, by)));
+  float keep = max(smoothstep(0.8, uShoreHi, e0), 1.0 - smoothstep(0.0, 2.0, by));
+  /* r457: INSIDE A CUT PATCH THE BEACH IS A WIDTH FROM OSM'S LINE. The band above is keyed on the raster's height, interpolated
+     between 30 m cells, and a patch's cut sets each cell to land or water: so the 0.8 m to uShoreHi contour ran in steps a cell
+     long inside the smooth waterline r456 drew, and the beach at Beachy Head's foot was sand toward the water and olive behind it
+     in a staircase (r456 wit/bhq-cab.png). OSM's coastline is the line of mean high water, and the beach is the ground above it
+     to the backshore. Where the coast field holds, the ground within the palette's beach width of the line is beach, ending at
+     a cliff's face (wF) and where the ground stands 4-10 m above the band's own height, which is a rocky shore or a backshore
+     and not beach. Farther than that width, the height band holds as it did (dunes, the polders' edge). */
+  if (cM < 0.5 * BT_NO_COAST)
+    keep = min(keep, 1.0 - (1.0 - smoothstep(0.6 * uBeachM, uBeachM, cM)) * (1.0 - smoothstep(uShoreHi + 4.0, uShoreHi + 10.0, e0)) * (1.0 - wF));
+  col = mix(uShoreC, col, keep);
   /* r413: the ground the tide uncovers is sand or mud however far the water has fallen below it. By height above the water the
      band went to grass more than 4 m up, and at low water the Platier d'Oye's flats read as fields (r413 wit/grav-base-vs-final.png). */
   col = mix(col, uShoreC, btTidalAt(uShore, uB, vLL * 57.29577951));

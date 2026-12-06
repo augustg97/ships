@@ -45,16 +45,25 @@ float btShoreAt(sampler2D sF, vec4 bF, vec2 d){
 #ifdef BT_TIDE
 uniform sampler2D uCoast;
 uniform float uHasCoast;
-float btLandAt(sampler2D sF, vec4 bF, vec2 d, float e){
-  if (uHasCoast < 0.5) return e;
+/* r457: btCoastM is the field itself, in metres from OSM's line (land positive), or BT_NO_COAST wherever btLandAt hands back
+ * the height. BT_LAND_FRAG lays the beach out by it. */
+#define BT_NO_COAST 1.0e4
+float btCoastM(sampler2D sF, vec4 bF, vec2 d){
+  if (uHasCoast < 0.5) return BT_NO_COAST;
   vec2 q = (d - bF.xy) / (bF.zw - bF.xy);
-  if (q.x <= 0.0 || q.x >= 1.0 || q.y <= 0.0 || q.y >= 1.0) return e;
+  if (q.x <= 0.0 || q.x >= 1.0 || q.y <= 0.0 || q.y >= 1.0) return BT_NO_COAST;
   vec2 m = min(d - bF.xy, bF.zw - d) * vec2(111195.0 * cos(d.y * 0.01745329), 111195.0);
-  if (uBW.z > uBW.x && min(m.x, m.y) < 1500.0) return e;
+  if (uBW.z > uBW.x && min(m.x, m.y) < 1500.0) return BT_NO_COAST;
   vec2 uv = vec2(q.x, 1.0 - q.y);
-  if (uTide != 0.0 && texture2D(sF, uv).b > 0.002) return e;
+  if (uTide != 0.0 && texture2D(sF, uv).b > 0.002) return BT_NO_COAST;
   return texture2D(uCoast, uv).r * 255.0 - 128.0;
 }
+float btLandAt(sampler2D sF, vec4 bF, vec2 d, float e){
+  float c = btCoastM(sF, bF, d);
+  return c > 0.5 * BT_NO_COAST ? e : c;
+}
 #else
+#define BT_NO_COAST 1.0e4
+float btCoastM(sampler2D sF, vec4 bF, vec2 d){ return BT_NO_COAST; }
 float btLandAt(sampler2D sF, vec4 bF, vec2 d, float e){ return e; }
 #endif

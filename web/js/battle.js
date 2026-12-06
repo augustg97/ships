@@ -1372,44 +1372,51 @@ function btShoreElev(lonDeg, latDeg) {
    and limestone on Flemish chalk, dune and polder — because the palette lived in the shader
    as constants. An unknown or missing name warns here and CONVICTS in the audit; the render
    falls back to phrygana and says so, rather than drawing nothing. */
+/* r457: beachM is the width of beach drawn above OSM's coastline (mean high water) inside a cut patch, in metres (BT_LAND_FRAG,
+   btCoastM). These are DRAWN widths, one per coast, read off the descriptions below and not measured: 80 m for the Flemish
+   beach to the dune foot, 50 m for Pevensey's shingle, 30 m on the Dorset coast (at 110 m, for Chesil Beach's 150-200 m,
+   the Isle of Portland wore a pale rim round its limestone, which has almost no beach: r457 wit/action-portland-ab.png; past
+   30 m Chesil keeps the height band), 30 m for the Messina beaches, 10-20 m for the coves and rocky shores. A cliff's face and ground 4-10 m
+   above the band's height end the beach sooner. OpenStreetMap maps beaches as polygons (natural=beach, natural=shingle), which
+   would give each beach its own extent; that is r458's item 1. */
 const SHORE_PALS = {
   /* dry limestone Greece, late September: phrygana scrub, grey-buff rock going bare above
      ~220 m (upper Aigaleo), a narrow pale-rock waterline */
   phrygana: { vegLo: [0.335, 0.330, 0.230], vegHi: [0.420, 0.385, 0.270],
               rock: [0.520, 0.480, 0.415], shoreC: [0.560, 0.520, 0.450],
-              rockS: [0.10, 0.38], bare: [220, 420, 0.4], shoreHi: 4.0 },
+              rockS: [0.10, 0.38], bare: [220, 420, 0.4], shoreHi: 4.0, beachM: 12 },
   /* the Flemish coast in August: green polder pasture, chalk where the ground cliffs (Cap
      Blanc-Nez), a wide dune-sand waterline — the dune belt runs to ~10 m — and no bare-summit
      band on a coast whose highest point grazes 150 m */
   polder:   { vegLo: [0.238, 0.318, 0.186], vegHi: [0.330, 0.402, 0.226],
               rock: [0.760, 0.755, 0.700], shoreC: [0.695, 0.655, 0.545],
-              rockS: [0.18, 0.45], bare: [1e5, 2e5, 0.0], shoreHi: 9.0 },
+              rockS: [0.18, 0.45], bare: [1e5, 2e5, 0.0], shoreHi: 9.0, beachM: 80 },
   /* the south-west Korean coast in late October: pine over autumn scrub on granite hills
      wooded to their crests (Jindo's massif tops 480 m — no bare-summit band), grey rock
      where the ground steepens, and the great tidal flats as a wide mud waterline */
   mudflat:  { vegLo: [0.242, 0.286, 0.178], vegHi: [0.372, 0.352, 0.226],
               rock: [0.560, 0.545, 0.500], shoreC: [0.470, 0.430, 0.360],
-              rockS: [0.14, 0.42], bare: [1e5, 2e5, 0.0], shoreHi: 5.0 },
+              rockS: [0.14, 0.42], bare: [1e5, 2e5, 0.0], shoreHi: 5.0, beachM: 10 },
   /* r450: the south Cornish coast at the end of July: small hedged fields and rough grazing to the cliff tops, dark slate and
      killas where the ground steepens (the cliffs from the Dodman to Rame Head are grey-brown, not chalk), and a narrow waterline
      of shingle and coves. The ground tops 360 m at Hensbarrow, moorland grazed to the summit, so no bare band. */
   cornish:  { vegLo: [0.226, 0.300, 0.172], vegHi: [0.310, 0.350, 0.205],
               rock: [0.430, 0.410, 0.370], shoreC: [0.560, 0.520, 0.440],
-              rockS: [0.16, 0.44], bare: [1e5, 2e5, 0.0], shoreHi: 3.0 },
+              rockS: [0.16, 0.44], bare: [1e5, 2e5, 0.0], shoreHi: 3.0, beachM: 15 },
   /* r452: south Devon from Start Point to Sidmouth, 1 August. The cliffs from Torbay north to Sidmouth are the red Permian and
      Triassic sandstones and breccias, and the ploughland on them is red; Start Point and the coast to Dartmouth are grey-green
      schist and slate, which this one palette also draws red-brown. Hedged pasture and ploughland to the cliff tops, the eastern
      fringe of Dartmoor (to 460 m) grazed moor with no bare band, and a narrow red-brown beach and shingle waterline. */
   devon:    { vegLo: [0.236, 0.300, 0.170], vegHi: [0.330, 0.345, 0.205],
               rock: [0.560, 0.360, 0.290], shoreC: [0.600, 0.450, 0.360],
-              rockS: [0.16, 0.44], bare: [1e5, 2e5, 0.0], shoreHi: 3.0 },
+              rockS: [0.16, 0.44], bare: [1e5, 2e5, 0.0], shoreHi: 3.0, beachM: 20 },
   /* r452: Dorset round Portland, 2 August. The Isle of Portland and the cliffs east to St Alban's Head are pale Portland and
      Purbeck limestone, with chalk at White Nothe and Lulworth; downland pasture on the hills, no bare band (the ground tops
      about 270 m). The waterline is Chesil Beach's pale brown shingle, which stands up to about 13 m at Portland, so the shore
      colour reaches higher than on the Cornish coves. */
   dorset:   { vegLo: [0.250, 0.318, 0.180], vegHi: [0.345, 0.372, 0.218],
               rock: [0.720, 0.700, 0.640], shoreC: [0.640, 0.600, 0.505],
-              rockS: [0.16, 0.44], bare: [1e5, 2e5, 0.0], shoreHi: 6.0 },
+              rockS: [0.16, 0.44], bare: [1e5, 2e5, 0.0], shoreHi: 6.0, beachM: 30 },
   /* r453: Sussex from Seaford to Fairlight, 5 August. The cliffs from Seaford Head through the Seven Sisters to Beachy Head are
      chalk, whiter than Portland's limestone; the South Downs above them are sheep down and, in August, stubble, paler and drier
      than the Dorset pasture. Pevensey Levels behind the bay are grazing marsh at a metre or two. East of Hastings the cliffs are
@@ -1418,21 +1425,21 @@ const SHORE_PALS = {
      grazing marsh as beach (build/staging/r453/cap2/w-lev.png). */
   sussex:   { vegLo: [0.300, 0.330, 0.200], vegHi: [0.370, 0.380, 0.235],
               rock: [0.820, 0.810, 0.760], shoreC: [0.600, 0.565, 0.480],
-              rockS: [0.16, 0.44], bare: [1e5, 2e5, 0.0], shoreHi: 1.6 },
+              rockS: [0.16, 0.44], bare: [1e5, 2e5, 0.0], shoreHi: 1.6, beachM: 50 },
   /* r453: the Strait of Messina in mid-September, 1571. Both shores are crystalline rock (gneiss, schist, granite of the
      Peloritani and Aspromonte), greyer than the limestone of the Greek patches. Dry maquis, olive and vine on the lower slopes,
      chestnut and oak higher; no bare summit band: the fine patch tops at 1,240 m and the ground there was wooded. Grey-buff sand
      and gravel at the waterline, as on the beaches either side of the strait. */
   calabria: { vegLo: [0.300, 0.305, 0.200], vegHi: [0.250, 0.290, 0.175],
               rock: [0.500, 0.470, 0.420], shoreC: [0.580, 0.530, 0.450],
-              rockS: [0.12, 0.40], bare: [1e5, 2e5, 0.0], shoreHi: 3.0 },
+              rockS: [0.12, 0.40], bare: [1e5, 2e5, 0.0], shoreHi: 3.0, beachM: 30 },
   /* r453: Corfu and the Epirus shore opposite it, late September. Corfu is greener than the Aegean: olive groves and cypress on
      the lower ground, pale
      limestone where the ground is steep, and bare grey limestone on Pantokrator above about 450 m and on the Epirus ranges. A
      narrow pale-rock waterline. */
   corfu:    { vegLo: [0.255, 0.290, 0.190], vegHi: [0.330, 0.350, 0.230],
               rock: [0.660, 0.630, 0.560], shoreC: [0.620, 0.580, 0.490],
-              rockS: [0.12, 0.40], bare: [450, 800, 0.45], shoreHi: 3.0 },
+              rockS: [0.12, 0.40], bare: [450, 800, 0.45], shoreHi: 3.0, beachM: 12 },
 };
 
 /* r396: GROUND BELOW SEA LEVEL IS NOT SEA UNLESS THE SEA REACHES IT. The elevation says nothing of water: the polders behind
@@ -1586,7 +1593,7 @@ function btShoreUse(battle, sh) {
           uVegLo: { value: new THREE.Vector3() }, uVegHi: { value: new THREE.Vector3() },
           uRock: { value: new THREE.Vector3() }, uShoreC: { value: new THREE.Vector3() },
           uRockS: { value: new THREE.Vector2() }, uBare: { value: new THREE.Vector3() },
-          uShoreHi: { value: 4.0 },
+          uShoreHi: { value: 4.0 }, uBeachM: { value: 20.0 },
           uShoreW: { value: null }, uBW: { value: new THREE.Vector4() },   // r407: BTSHORE's wide patch
           uCoast: { value: null }, uHasCoast: { value: 0 },                // r456: BTSHORE's coast field
         },
@@ -1631,7 +1638,7 @@ function btShoreUse(battle, sh) {
   U.uVegLo.value.fromArray(pal.vegLo); U.uVegHi.value.fromArray(pal.vegHi);
   U.uRock.value.fromArray(pal.rock);   U.uShoreC.value.fromArray(pal.shoreC);
   U.uRockS.value.fromArray(pal.rockS); U.uBare.value.fromArray(pal.bare);
-  U.uShoreHi.value = pal.shoreHi;
+  U.uShoreHi.value = pal.shoreHi; U.uBeachM.value = pal.beachM;
   BT.land.visible = true;
   return true;
 }
