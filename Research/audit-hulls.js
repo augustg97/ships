@@ -16082,6 +16082,17 @@
           let bj = ''; try { bj = await (await fetch('js/battle.js', { cache: 'no-store' })).text(); } catch (e) { /* convicted below */ }
           if (window.__bedShaderPlant || !/float btBedDepth\(/.test(sf) || !/h < -7\.4 \? BT_DEEP/.test(sf) || !/body = btBedShow\(body, btBedDepth\(/.test(sf) || !/US\.uShoreTx\.value\.set\(/.test(bj) || !/US\.uBedC\.value\.fromArray\(/.test(bj))
             say(bid, 'A-SHORES shallow water drawn as deep', `${nm}: SEA_FRAG must show the bed through water above the patch's floor (btBedDepth, btBedShow), with the patch's cells and the bed's colour (uShoreTx, uBedC)`);
+          /* r463 A-SHORES WATER LIT AT ONE HOUR. Until r463 the water's body, its bed, its foam and its wakes' white were lit for a sun
+             48 degrees up at every hour, while the land beside them took the hour's sun, so at dawn the water sent back as much light
+             as at noon. SEA_FRAG must light them by btWaterLit under BT_TIDE (litW). btWaterLit must keep the sky's 0.38 and scale the
+             sun's 0.62 by the cosine on level water over its value at 48 degrees, by the ground's law for that cosine (btLevelLam), so
+             that at 48 degrees it is SEA_FRAG's sunless; and the Action must define BT_WLIT on both its seas. */
+          const wl = /vec3 btWaterLit\(vec3 L, float vis\)\{[^}]*vec3\(0\.38\) \+ 0\.62 \* vis \* btLevelLam\(Ln\) \/ 0\.7431 \* mix\(sunTint\(Ln\.y\)/.test(sf)
+            && /float btLevelLam\(vec3 L\)\{ vec3 K = normalize\(vec3\(L\.x, max\(L\.y, 0\.06 \+ 0\.04 \* moonlit\(L\.y\)\), L\.z\)\); return K\.y \* min\(1\.0, 0\.35 \+ 1\.5 \* max\(L\.y, 0\.0\)\); \}/.test(sf)
+            && /float sunless = mix\(0\.38, 1\.0, vis\);/.test(sf) && Math.abs(Math.sin(48 * Math.PI / 180) - 0.7431) < 5e-5;
+          if (window.__litPlant || !wl || !/#ifdef BT_TIDE\s*#if BT_WLIT\s*litW = btWaterLit\(L, vis\);/.test(sf) || !/body \*= litW;/.test(sf)
+              || (sf.match(/\) \* litW, /g) || []).length !== 2 || (bj.match(/BT_TIDE: 1, BT_WLIT: BT_WLIT/g) || []).length !== 2)
+            say(bid, 'A-SHORES water lit at one hour', `${nm}: SEA_FRAG must light the water's body, foam and white water by the hour's sun (btWaterLit: the sky's 0.38 and the sun's 0.62 by its cosine, sunless at 48 degrees), and both Action seas must define BT_WLIT`);
         }
         const G = B.shoreGrid, W = B.shoreW, H = B.shoreH, seen = new Uint8Array(G.length), q = [];
         const put = i => { if (!seen[i] && G[i] <= 0) { seen[i] = 1; q.push(i); } };
