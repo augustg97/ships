@@ -35786,3 +35786,55 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 **Build:** first paint 8.55 of 8.6 MB, 52,645 bytes under. Stamp 1796548202 (`0aecd7d4`), built after the code commit (`45c554b2`) and the A-SEASHORE commit (`b1bca0e4`). This close-out commit adds this section only.
 
 **Live check:** stamp **1796548202** read at 01:16 on 6 December at https://augustg97.github.io/ships/index.html.
+
+## Round 462 — 2026-12-06 — In the Action, shallow water now shows its bed. Until this round the water's colour did not depend on depth, so the Fleet, the lagoon behind Chesil Beach, was drawn the same dark blue as the open Channel. The Fleet is now pale green-grey water over a sediment bed, and the Channel beyond the bar stays deep blue. At Gravelines the intertidal sand under the day's tide now shows as a band of shallow water along the beach. The water the coast cut joins behind a narrow mouth (the Fleet, and creeks in Cornwall, the Isle of Wight, Torbay, Myeongnyang, Salamis and Corfu) is now drawn 2 m deep. That figure is a stated default taken from the Fleet's upper basin, and each patch records it. Until this round that water stood at the −8 m floor like all other cut water.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r461's item 1 (the joined water's depth, and a lagoon showing its bed). It opened at 01:54 with 24 GB free and a load of 2.7.
+
+**WHAT WAS WRONG.** `SEA_FRAG`'s water body was `mix(shal, deep, distance)` and nothing else. No depth reached the colour. The fine patches floor every water cell at −8 m (r435). Only two kinds of cell stand above the floor: the intertidal ground under the day's tide (`--flats`, Gravelines only) and, from this round, the joined water.
+
+**THE DATA** (`Research/osm-coast-cut.py --joined-depth`, default 2).
+- The cells `--bridge` joins (held back and opened) are drawn at −2 m, which the 16-bit encoding stores as −1.91 m. The source is chesilbeach.org/fleet: the upper Fleet above the Narrows is "no more than 2 metres" deep, and the lower Fleet is 4–5 m. 2 m is a default applied to every joined cell. It is not a survey of any of them, and the record says so.
+- Re-cut with `r459/recut-full.sh` on r459's inputs into `r462/cut/`. `r462/cmp.py` compares the result against the shipped patches. Only joined cells changed, all from −8.01 to −1.91 m: Portland 4,782, Cornwall 628, Wight 344, Myeongnyang 64, Torbay 59, Salamis 14, Gravelines 8, Corfu 2. Lepanto, Beachy and Messina are unchanged. No cell changed between land and water, and all 11 coast fields are byte-identical.
+- At Gravelines the page's `closeBasins` raises the 8 joined cells (columns 1303–1306, rows 547–551) to 0.3 m as land, because it does not find them joined to the sea. It did the same when they stood at −8 m (the battle's height sum is unchanged). So Gravelines draws none of them as water, and its record counts 0 and says why (`bed.raised`). Why the cut and `closeBasins` disagree about that channel was not looked into.
+- Every shore patch now carries `bed`: `{r, by: "default", joinedM: 2, cells, note}`. `cells` is the number of water cells above the floor that are not intertidal, as the page holds them.
+- Fetch re-measured (`r462/grids/` dumped by `sea-fetch-grids.py`, `GRIDS=r462/grids sea-fetch.py`): **0 of 42 days changed.** The only changes to the battles are `zFine` for Salamis and Myeongnyang, and one sentence of `seaProvenance`, which had said that every patch's water is 8 m deep.
+
+**THE SHADER** (`SEA_FRAG`, inside `#ifdef BT_TIDE`, so only the Action).
+- `btBedDepth` reads the four fine-patch cells round the point (`uShoreTx`, the patch's size in cells) and gives each one its depth after the tide. A cell at the floor (below −7.4 m) reads `BT_DEEP` (60 m), meaning deeper than the patch knows. A land cell takes the depth of the deepest water cell beside it. Without that, every coast would shoal toward its land cells and draw a pale fringe. The four depths are interpolated, and the result fades to `BT_DEEP` across the 1.5 km hand-over to the wide patch.
+- `btBedShow` mixes the body toward the bed by the light that survives the trip down to the bed and back up the refracted view (n 1.34). The attenuation is 0.42, 0.16 and 0.20 per metre for red, green and blue (Jerlov's coastal types).
+- The bed (`uBedC`) is the coast palette's `shoreC`, converted to linear light and halved. Wet sediment returns about half the light it does dry (Lekner and Dorf 1988). One colour covers a coast's whole bed, because the patches record no sediment.
+- **One correction during the round.** First I lit the bed by the hour's sun, using BT_LAND_FRAG's law for level ground. At five in the morning, the only hour the Fleet is drawn, the lagoon then came out darker than the open Channel (`wit/flh-ab-small-sunlit.png`). The water's body is drawn for one fixed sun at every hour and dimmed only at night, and a bed returns more light than deep water at any sun height. The bed is now lit as the body is.
+
+**WITNESS** (`r462/ab.py`, Metal 1440×900, `?bed=0` against the bed, same freeze).
+- The Fleet from 40° (`wit/fl-ab-small.png`): behind the bar the water is pale green where it was the Channel's blue. The Channel is unchanged.
+- Straight down on the Fleet (`wit/flh-ab-small.png`): pale green-grey water between the shingle bank and the shore.
+- `action-gravelines` (`wit/grav-crop.png`, at 2×, with the diff): a band of green shallows along the beach, over the intertidal sand.
+- No other Action frame's camera moved, measured on Metal at each frame's own URL: `action-gravelines` 2.194%, `action-night` 0.100%, `action-fireships` 0.003%, `action-portland` 0.000% (mean 0.001), and 0.000% for the other ten. The non-Action frames cannot move: the term is inside `#ifdef BT_TIDE`, and the uniforms are set only in `btShoreUse`.
+
+**AUDIT** (`r462/a2.out`, headed Metal on :8149): **33 hulls, 0 problems.**
+- A-FLOOR (each battle's own patch) and A-SHORES (the other patches) used to convict any water above the floor. They now require the patch's `bed` record ("a depth with no record") and an exact count of those cells.
+- A new rule, A-SHORES "shallow water drawn as deep", checks that SEA_FRAG reads the bed (`btBedDepth`, the floor as `BT_DEEP`, `btBedShow`) and that battle.js sets `uShoreTx` and `uBedC`.
+- Plants: `__bedPlant` produces 18 convictions (all 11 patches lack a record, and 7 hold shallow cells the record no longer accounts for). `__bedShaderPlant` produces 1.
+
+**RULE 0** (`wit/fl-bed.png`, the Fleet from 40° at the day's dawn, full frame). It reads as a rendered world, with olive downland, a brown shingle bar, and water on both sides of the bar. Three facts a viewer can read off it:
+- the bar runs the width of the frame and separates the open sea in the foreground from a lagoon behind it;
+- the lagoon is shallow, because it is pale green where the sea is deep blue;
+- the sun is low ahead of the camera, because its glitter lies on the far reach of the lagoon.
+
+**FRAMES** (`r462/capA`, one stream on :8149 after the install, scored by `r461/score.py` against the committed baselines, `r462/s1`). Only the three frames the Metal A/B found moving were captured. The other eleven Action frames read 0.000% on Metal at their own URLs, and the non-Action frames cannot be reached (see WITNESS).
+- `action-gravelines` 2.211%: **accepted**. Green shallows over the intertidal sand along the beach (`wit/action-gravelines-crop.png`). About 300 scattered pixels below the band are whitecap flap.
+- `action-night` 0.102%: **accepted**. The intertidal ground off Calais, at the frame's left, now reads paler than the deep water under the moon (`wit/action-night-crop.png`).
+- `action-fireships` 0.016%: under the gate.
+
+
+**NOT DONE, FOR r463:**
+1. The joined water is one depth everywhere. The lower Fleet is 4–5 m deep and the upper Fleet under 2 m. A depth that rises from the mouth to the head would need a source per lagoon: a chart, or the reserve's bathymetry, if it publishes one.
+2. The bed is one colour per coast. The Fleet's bed is "deep soft organic muds" with seagrass meadows (the UK Marine SACs project's account of the Fleet lagoon), darker and greener than the sand colour drawn there. A `bedC` in the palette, or a sediment record, would carry it.
+3. The water's body does not dim with the sun's height. It is drawn for 48° at every hour and darkened only at night by `atmoBright`. The bed now follows the body, so at dawn both are as bright as at noon, while the land beside them is lit by the hour's sun.
+4. At Gravelines the cut joins 8 cells that the page's `closeBasins` raises back to land. One of the two is wrong about that channel.
+5. r458's items 2, 3 and 4, r460's item 5 (swell) and r461's item 4 (hulls walking on the CPU) are still open.
+
+**Build:** first paint 8.56 of 8.6 MB, 43,067 bytes under. Stamp 1796552677 (`36a3a5d5`), built after the code and data commit (`9452cf7c`). This close-out commit adds the two baselines, FRAME-LOG.md and this section, none of which is in docs/.
+
+**Live check:** stamp **1796552677** read at 02:37 on 6 December at https://augustg97.github.io/ships/index.html.
