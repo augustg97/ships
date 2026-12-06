@@ -122,7 +122,7 @@ function btInit() {
                 uDepth: { value: null }, uAnchor: { value: new THREE.Vector2() }, uSeaLevel: { value: 0 }, uFire: { value: Array.from({ length: BT_FIRE }, () => new THREE.Vector4(0, 0, 0, 0)) },   // ⚠ a Vector4's w defaults to 1: a fire at the origin   // r396: the sea ends where the shore's raster is land
                 uHasDepth: { value: 0 }, uShoreB: { value: new THREE.Vector4() },
                 uShoreW: { value: null }, uBW: { value: new THREE.Vector4() },   // r407: BTSHORE's wide patch; uBW all 0 is none
-                uCoast: { value: null }, uHasCoast: { value: 0 },   // r456: BTSHORE's coast field
+                uCoast: { value: null }, uHasCoast: { value: 0 }, uHasBeach: { value: 0 },   // r456: BTSHORE's coast field
                 /* r422: the stream's field (btStreamField): R is the rate over the day's, over 4; uStreamB the corner, the span and the
                    day's rate in m/s, its z 0 where there is no field; uStreamTo the day's set */
                 uStream: { value: (() => { const t = new THREE.DataTexture(new Uint8Array(STRM_N * STRM_N * 4), STRM_N, STRM_N);   // R the rate, GB the direction
@@ -1378,8 +1378,9 @@ function btShoreElev(lonDeg, latDeg) {
    r457 wit/action-gravelines-ab.png), 50 m for Pevensey's shingle, 30 m on the Dorset coast (at 110 m, for Chesil Beach's 150-200 m,
    the Isle of Portland wore a pale rim round its limestone, which has almost no beach: r457 wit/action-portland-ab.png; past
    30 m Chesil keeps the height band), 30 m for the Messina beaches, 10-20 m for the coves and rocky shores. A cliff's face and ground 4-10 m
-   above the band's height end the beach sooner. OpenStreetMap maps beaches as polygons (natural=beach, natural=shingle), which
-   would give each beach its own extent; that is r458's item 1. */
+   above the band's height end the beach sooner.
+   r458: every cut patch now carries OpenStreetMap's mapped beach and shingle areas in its coast field (coast.beach), and the
+   Action lays sand where they are (btBeachM), so beachM is now used only by a patch with no such record. None has one now. */
 const SHORE_PALS = {
   /* dry limestone Greece, late September: phrygana scrub, grey-buff rock going bare above
      ~220 m (upper Aigaleo), a narrow pale-rock waterline */
@@ -1598,7 +1599,7 @@ function btShoreUse(battle, sh) {
           uRockS: { value: new THREE.Vector2() }, uBare: { value: new THREE.Vector3() },
           uShoreHi: { value: 4.0 }, uBeachM: { value: 20.0 },
           uShoreW: { value: null }, uBW: { value: new THREE.Vector4() },   // r407: BTSHORE's wide patch
-          uCoast: { value: null }, uHasCoast: { value: 0 },                // r456: BTSHORE's coast field
+          uCoast: { value: null }, uHasCoast: { value: 0 }, uHasBeach: { value: 0 },                // r456: BTSHORE's coast field
         },
       }));
     BT.land.rotation.x = -Math.PI / 2;
@@ -1627,7 +1628,9 @@ function btShoreUse(battle, sh) {
     tc.minFilter = tc.magFilter = THREE.LinearFilter; tc.wrapS = tc.wrapT = THREE.ClampToEdgeWrapping;
     tc.generateMipmaps = false; tc.colorSpace = THREE.NoColorSpace; tc.flipY = false;   // the same rows as uShore
     U.uCoast.value = US.uCoast.value = tc; U.uHasCoast.value = US.uHasCoast.value = 1;
-  } else { U.uHasCoast.value = US.uHasCoast.value = 0; }
+    /* r458: G holds OSM's mapped beaches where the record says so (coast.beach); ?bf=0 lays r457's drawn width, for the A/B */
+    U.uHasBeach.value = US.uHasBeach.value = sh.coast.beach && !/[?&]bf=0\b/.test(location.search) ? 1 : 0;
+  } else { U.uHasCoast.value = US.uHasCoast.value = 0; U.uHasBeach.value = US.uHasBeach.value = 0; }
   if (cvW) {
     const tw = E.texW || (E.texW = new THREE.CanvasTexture(cvW));
     tw.minFilter = tw.magFilter = THREE.LinearFilter; tw.wrapS = tw.wrapT = THREE.ClampToEdgeWrapping;

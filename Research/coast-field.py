@@ -15,6 +15,18 @@ as land), the zero falls half way, on the cell edge.
 
   python3 Research/coast-field.py PATCH.png COAST.json.gz OUT.png --lon0 .. --lat0 .. --lon1 .. --lat1 ..
 
+r458: --beach BEACH.json.gz (Research/osm-coast/fetch_beach.py: natural=beach and natural=shingle areas) adds a second byte, G:
+128 + the signed distance in metres from the cell's centre to the edge of the nearest mapped beach or shingle area, POSITIVE
+inside one, clamped to 127. The shader (BT_LAND_FRAG) lays sand where it is above zero, so each beach has its mapped extent:
+Chesil's ridge, Pevensey's shingle, and nothing on Portland's limestone, where one drawn width per coast laid a rim round all of
+it. Ways are closed rings; a multipolygon relation's member ways are joined end to end into rings, inner rings cut out.
+Unclosed ways and nodes carry no extent and are counted and left out.
+
+--cliff CLIFF.json.gz (Research/osm-coast/fetch_cliff.py: natural=cliff, mapped at the cliff's top edge) adds a third byte, B:
+the distance in metres from the cell's centre to the nearest mapped cliff line, clamped to 127. The shader draws low ground
+between a mapped cliff and the waterline as the face's rock (fallen chalk, a wave-cut platform) where OSM maps no beach, since
+under most of Beachy Head and the Seven Sisters it maps none and that ground was drawn as grass.
+
 The shader (BTSHORE btLandAt) uses it in place of the height's sign inside the fine patch, except on the intertidal ground,
 where the day's tide decides, and in the 1.5 km where the fine patch hands over to the wide one.
 """
@@ -52,10 +64,63 @@ def field(e, ways, lon0, lat0, lon1, lat1):
     return f, (mx, my), nseg
 
 
+def rings_of(els):
+    """closed rings per area: [(outer rings, inner rings)], plus a count of what has no extent"""
+    areas, skipped = [], 0
+    def key(p): return (round(p['lon'], 7), round(p['lat'], 7))
+    def join(parts):
+        parts = [list(g) for g in parts if len(g) > 1]; out = []
+        while parts:
+            r = parts.pop(0)
+            while key(r[0]) != key(r[-1]):
+                for i, g in enumerate(parts):
+                    if key(g[0]) == key(r[-1]): r += g[1:]; break
+                    if key(g[-1]) == key(r[-1]): r += g[::-1][1:]; break
+                else: break
+                parts.pop(i)
+            if key(r[0]) == key(r[-1]) and len(r) > 3: out.append(r)
+        return out
+    for el in els:
+        if el.get('type') == 'way' and el.get('geometry'):
+            g = el['geometry']
+            if len(g) > 3 and key(g[0]) == key(g[-1]): areas.append(([g], []))
+            else: skipped += 1
+        elif el.get('type') == 'relation':
+            ms = [m for m in el.get('members', []) if m.get('type') == 'way' and m.get('geometry')]
+            o = join([m['geometry'] for m in ms if m.get('role', 'outer') in ('outer', '')])
+            i = join([m['geometry'] for m in ms if m.get('role') == 'inner'])
+            if o: areas.append((o, i))
+            else: skipped += 1
+        else: skipped += 1
+    return areas, skipped
+
+
+def beach_field(shape, areas, lon0, lat0, lon1, lat1):
+    """signed distance (m) from each cell centre to the nearest mapped beach's edge, positive inside one"""
+    from PIL import ImageDraw
+    H, W = shape
+    cl = math.cos(math.radians(0.5 * (lat0 + lat1)))
+    mx = (lon1 - lon0) / W * 111195.0 * cl; my = (lat1 - lat0) / H * 111195.0
+    SS = 4                                             # inside test at 4x, read at each cell's centre
+    inside = np.zeros((H, W), bool)
+    ways = []
+    for outer, inner in areas:
+        im = Image.new('1', (W * SS, H * SS), 0); dr = ImageDraw.Draw(im)
+        for ring, v in [(r, 1) for r in outer] + [(r, 0) for r in inner]:
+            dr.polygon([((p['lon'] - lon0) / (lon1 - lon0) * W * SS, (lat1 - p['lat']) / (lat1 - lat0) * H * SS) for p in ring], fill=v)
+            ways.append(ring)
+        a = np.asarray(im, dtype=bool)[SS // 2::SS, SS // 2::SS]
+        inside |= a
+    d, _, _ = field(np.ones(shape), ways, lon0, lat0, lon1, lat1)   # unsigned distance to every ring's edge (all 'land')
+    return np.where(inside, d, -d)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('patch'); ap.add_argument('coast'); ap.add_argument('out')
     for k in ('lon0', 'lat0', 'lon1', 'lat1'): ap.add_argument('--' + k, type=float, required=True)
+    ap.add_argument('--beach', help='r458: OSM beach/shingle areas; writes the G byte')
+    ap.add_argument('--cliff', help='r458: OSM cliff lines; writes the B byte (needs --beach)')
     a = ap.parse_args()
     px = np.asarray(Image.open(a.patch).convert('RGB')).astype(np.int64)
     e = (px[..., 0] * 256 + px[..., 1]) / 65535 * 20000 - 11000
@@ -64,7 +129,26 @@ def main():
     f, (mx, my), nseg = field(e, ways, a.lon0, a.lat0, a.lon1, a.lat1)
     b = np.clip(np.round(128 + f), 1, 255).astype(np.uint8)
     assert ((b > 128) == (e > 0)).all(), 'a cell changed sides'
-    Image.fromarray(b, 'L').save(a.out, optimize=True)
+    if a.beach:
+        bs = gzip.open(a.beach, 'rt') if a.beach.endswith('.gz') else open(a.beach)
+        areas, skipped = rings_of(json.load(bs)['elements'])
+        bf = beach_field(e.shape, areas, a.lon0, a.lat0, a.lon1, a.lat1)
+        g = np.clip(np.round(128 + bf), 1, 255).astype(np.uint8)
+        bb = np.full_like(b, 127)
+        if a.cliff:
+            cs = gzip.open(a.cliff, 'rt') if a.cliff.endswith('.gz') else open(a.cliff)
+            cw = []
+            for el in json.load(cs)['elements']:
+                if el.get('type') == 'way' and el.get('geometry'): cw.append(el['geometry'])
+                elif el.get('type') == 'relation': cw += [m['geometry'] for m in el.get('members', []) if m.get('geometry')]
+            cd, _, _ = field(np.ones(e.shape), cw, a.lon0, a.lat0, a.lon1, a.lat1)
+            bb = np.clip(np.round(cd), 0, 127).astype(np.uint8)
+            print(f'  cliffs: {len(cw)} lines, {int((cd < 60).sum())} cells within 60 m of one')
+        Image.fromarray(np.dstack([b, g, bb]), 'RGB').save(a.out, optimize=True)
+        print(f'  beaches: {len(areas)} areas, {skipped} without extent left out, {int((bf > 0).sum())} cells inside, '
+              f'{int(((bf > 0) & (e > 0)).sum())} of them land')
+    else:
+        Image.fromarray(b, 'L').save(a.out, optimize=True)
     near = (np.abs(f) < D)
     print(f'{a.out}: {e.shape[1]}x{e.shape[0]} cells of {mx:.1f} x {my:.1f} m, {nseg} segments, '
           f'{int(near.sum())} cells within {D:.0f} m of the line')

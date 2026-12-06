@@ -147,9 +147,26 @@ void main(){
      and not beach. Farther than that width, the height band holds as it did (dunes, the polders' edge). The width needs the sea
      beside it as the height band does (by): OSM's line also runs up channels and docks the cut kept as land, and at Gravelines
      the band laid slivers of sand along them in the polders (r457 wit/action-gravelines-ab25.png). */
-  if (cM < 0.5 * BT_NO_COAST)
+  /* r458: WHERE THE PATCH CARRIES OSM'S MAPPED BEACHES, THE BEACH IS WHERE THEY ARE. One width per coast was a constant: at 30 m
+     it laid a rim round all of Portland's limestone, and it could not give Chesil its 150-200 m. btBeachM is the distance to the
+     edge of the nearest natural=beach or natural=shingle area, positive inside one; sand is laid inside it and 5 m past its edge
+     (a strip narrower than a 30 m cell reads a few metres negative at both cell centres beside it), except on a cliff's face.
+     The height band above still holds everywhere; this replaces only r457's width. */
+  float bM = btBeachM(uShore, uB, vLL * 57.29577951);
+  if (bM < 0.5 * BT_NO_COAST)
+    keep = min(keep, 1.0 - smoothstep(-8.0, -2.0, bM) * (1.0 - wF));
+  else if (cM < 0.5 * BT_NO_COAST)
     keep = min(keep, 1.0 - (1.0 - smoothstep(0.6 * uBeachM, uBeachM, cM)) * (1.0 - smoothstep(uShoreHi + 4.0, uShoreHi + 10.0, e0)) * (1.0 - wF) * smoothstep(0.0, 2.0, by));
   col = mix(uShoreC, col, keep);
+  /* r458: THE FOOT OF A MAPPED CLIFF IS ITS FALLEN ROCK. OSM maps no beach under most of Beachy Head and the Seven Sisters, and
+     the low ground r454 laid between the face and the water then wore grass. Within 110 m of a mapped cliff line (its top edge)
+     and 75 m of the waterline, on ground less than a few metres above the shore band, where no beach is mapped, the ground is the
+     face's rock: fallen chalk and the platform the sea cuts. */
+  if (bM < 0.5 * BT_NO_COAST) {
+    float rockFoot = (1.0 - smoothstep(95.0, 125.0, btCliffM(uShore, uB, vLL * 57.29577951))) * (1.0 - smoothstep(60.0, 90.0, cM))
+               * (1.0 - smoothstep(uShoreHi + 2.0, uShoreHi + 6.0, e0)) * (1.0 - smoothstep(-8.0, -2.0, bM));
+    col = mix(col, uRock, rockFoot);
+  }
   /* r413: the ground the tide uncovers is sand or mud however far the water has fallen below it. By height above the water the
      band went to grass more than 4 m up, and at low water the Platier d'Oye's flats read as fields (r413 wit/grav-base-vs-final.png). */
   col = mix(col, uShoreC, btTidalAt(uShore, uB, vLL * 57.29577951));

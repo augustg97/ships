@@ -16018,6 +16018,25 @@
               if (!/float cM = btCoastM\(/.test(lf) || !/smoothstep\(0\.6 \* uBeachM, uBeachM, cM\)/.test(lf) || !/float btCoastM\(/.test(lf))
                 say(bid, 'A-SHORES a beach laid out by cell', `${nm}: BT_LAND_FRAG must lay the beach out by the coast field's distance (btCoastM, uBeachM) where the field holds`);
             }
+            /* r458 A-SHORES A BEACH DRAWN WHERE NONE IS MAPPED. One drawn width per coast laid a 30 m rim of sand round all of
+               Portland's limestone and gave Chesil Beach 30 m of its 150-200 m. OpenStreetMap maps beaches and shingle as areas; a cut
+               patch's coast field carries their signed distance in its G byte (Research/coast-field.py --beach), the record
+               (coast.beach) says how many cells lie inside one, and the loaded field must hold exactly that many. BT_LAND_FRAG must lay
+               the sand by it (btBeachM). The planted fault (window.__beachMapPlant) reads each patch as though it had no record. */
+            const br = window.__beachMapPlant ? undefined : cf.beach;
+            if (!br || br.by !== 'osm' || !(br.cells >= 0))
+              say(bid, 'A-SHORES a beach drawn where none is mapped', `${nm}: a cut patch must carry OSM's mapped beaches in its coast field (coast.beach, by "osm", with its cell count)`);
+            else if (E && E.cvC) {
+              const pc = E.cvC.getContext('2d').getImageData(0, 0, E.W, E.H).data;
+              let nin = 0; for (let i = 0; i < E.W * E.H; i++) if (pc[i * 4 + 1] > 128) nin++;
+              if (nin !== br.cells) say(bid, 'A-SHORES a beach drawn where none is mapped', `${nm}: the coast field holds ${nin} cells inside a mapped beach, the record says ${br.cells}`);
+            }
+            if (window.__beachMapRuleFor !== say) {
+              window.__beachMapRuleFor = say;
+              const lf = SHADERS['BT_LAND_FRAG.frag'] || '';
+              if (!/float bM = btBeachM\(/.test(lf) || !/float btBeachM\(/.test(lf) || !/smoothstep\(-8\.0, -2\.0, bM\)/.test(lf) || !/btCliffM\(uShore/.test(lf))
+                say(bid, 'A-SHORES a beach drawn where none is mapped', `${nm}: BT_LAND_FRAG must lay the sand where OSM maps a beach (btBeachM), and a mapped cliff's foot as its rock (btCliffM), where the patch carries the record`);
+            }
           }
         }
         const nb = SHIPS_BT.closeBasins(Float32Array.from(B.shoreGrid), B.shoreW, B.shoreH, b, sh, new Uint8Array(B.shoreGrid.length * 4));

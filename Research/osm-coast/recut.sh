@@ -41,11 +41,14 @@ python3 "$S" "$OUT/corfu.png"      "$OUT/corfu.png"      "$D/cliff-corfu.json.gz
 # r456: then each cut patch gets its coast field, <patch>-coast.png: the distance from each cell's centre to OSM's coastline,
 # signed by the cut raster's land and water (Research/coast-field.py). The shader draws the waterline at its zero, so the coast
 # lies on OSM's line inside a cell where it stepped from cell to cell. No cell changes sides.
+# r458: --beach adds the G byte, the signed distance to OSM's mapped beach and shingle areas (fetch_beach.py s w n e), which the
+# Action lays as sand in place of one drawn width per coast.
 F="$D/../coast-field.py"
 for P in "gravelines 1.55 50.85 2.55 51.15" "salamis 23.4 37.84 23.8 38.08" "lepanto 20.95 38.05 21.65 38.48" \
          "myeongnyang 126.1 34.38 126.6 34.72" "cornwall -4.95 50.08 -4.1 50.42" "torbay -3.80 50.18 -2.95 50.72" \
          "portland -2.95 50.30 -2.05 50.74" "wight -1.95 50.40 -0.95 50.85" "beachy -0.10 50.62 0.78 50.90" \
          "messina 15.38 37.93 15.78 38.32" "corfu 19.72 39.42 20.18 39.82"; do
   set -- $P
-  python3 -W ignore "$F" "$OUT/$1.png" "$D/coast-$1.json.gz" "$OUT/$1-coast.png" --lon0 "$2" --lat0 "$3" --lon1 "$4" --lat1 "$5"
+  python3 -W ignore "$F" "$OUT/$1.png" "$D/coast-$1.json.gz" "$OUT/$1-coast.png" --lon0 "$2" --lat0 "$3" --lon1 "$4" --lat1 "$5" \
+      --beach "$D/beach-$1.json.gz" --cliff "$D/cliff-$1.json.gz"
 done
