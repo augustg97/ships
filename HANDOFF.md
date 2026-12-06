@@ -35921,9 +35921,9 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 
 **Build:** first paint 8.56 of 8.6 MB, 42,522 bytes under. Stamp 1796560437 (`1123271f`), built after the code commit (`ce0b16e3`).
 
-**Live check:** __STAMP__
+**Live check:** stamp **1796560437** read at 04:36 on 6 December at https://augustg97.github.io/ships/index.html (Pages run 47650067123, success).
 
 **NOT DONE, FOR r465:**
 1. r463's item 1 stands: the land's sky share (0.18 in linear light in `BT_LAND_FRAG`, similar in `LAND_FRAG`) is low against the sky the app draws, so at dawn the land is lit at a fifth of its noon light under a sky drawn at noon brightness. The close-up's coasts now sit beside water lit by `btWaterLit`'s 0.38 sky share, so the mismatch is the same in both views. Raising it moves every Action frame and the close-up's coasts, and needs its own A/B.
-2. Two close-up frames are frozen at night by `?frozen=1`: `aboard-off` (sun −9.2°) and `aboard-yamato` (−19.2°). Their notes in frames.json describe daytime views (the container ship's deck, Yamato's silhouette). Whether to re-freeze them at a daytime instant is a question for August; re-freezing moves both baselines.
+2. Two close-up frames are frozen at night by `?frozen=1`: `aboard-off` (sun −9.2°) and `aboard-yamato` (−19.2°). Their notes in frames.json say they watch each hull and its fittings, which a frame at night shows mostly as a dark shape. Whether to re-freeze them at a daytime instant is a question for August; re-freezing moves both baselines.
 3. r462's items 1, 2 and 4, r458's items 2, 3 and 4, r460's item 5 and r461's item 4 are still open.
