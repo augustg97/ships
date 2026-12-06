@@ -87,6 +87,41 @@ function windSea(U, F, d, to) {
   return Object.assign(out, { Hs, Tp });
 }
 
+/* r460: WAVE i'S SHARE OF ITS OWN AMPLITUDE ON WATER WHOSE OWN FETCH IS SHORTER THAN THE DAY'S, at 125, 500, 2000 and 8000 m
+   (WAVE_MESH fetchShare). The local sea is windSea's, the same wind over min(f, F); its spectrum is read over the frequencies of
+   the day's band that wave i stands in, and the share is the root of the energy there over the day's. A shorter fetch puts the
+   peak higher, so the long bands empty first. Capped at 1: no water is drawn rougher than the day's open sea. */
+function fetchAmp(U, F, d) {
+  const g = 9.81, day = windSea(U, F, d, 0), lv = [125, 500, 2000, 8000];
+  const J = f => f <= 0 ? 0 : Math.pow(f, -5) * Math.exp(-1.25 * Math.pow(f, -4)) * Math.pow(3.3, Math.exp(-(f - 1) * (f - 1) / (2 * (f < 1 ? 0.0049 : 0.0081))));
+  const I = (p, q) => { let e = 0; for (let n = 0; n < 60; n++) e += J(p + (q - p) * (n + 0.5) / 60) * (q - p) / 60; return e; };
+  const E = I(0.6, 3.5), BANDS = [[0.6, 0.92], [0.92, 1.12], [1.12, 1.7], [1.7, 3.5]];
+  const share = lv.map(f => {
+    if (!(f < F)) return BANDS.map(() => 1);
+    const loc = windSea(U, f, d, 0), r = loc.Tp / day.Tp;   // the day's band, in the local sea's own frequencies
+    return BANDS.map(([p, q]) => Math.min(1, Math.sqrt((loc.Hs * loc.Hs * I(p * r, q * r)) / Math.max(1e-12, day.Hs * day.Hs * I(p, q)))));
+  });
+  const out = [0, 1, 2, 3, 4, 5, 6, 7].map(i => share.map(s => s[i >> 1]));
+  out.tp = lv.map(f => f < F ? Math.min(1, windSea(U, f, d, 0).Tp / day.Tp) : 1);   // the local peak period over the day's
+  return out;
+}
+
+/* r460: WAVE_MESH.chunk.glsl's fetchShare, line for line: a's four shares at 125, 500, 2000 and 8000 m, lf log2 of the fetch, F the day's */
+function fetchShare(a, lf, F) {
+  if (!(F > 0)) return 1;
+  const lF = Math.log2(F);
+  if (lf >= lF) return 1;
+  const L = [6.9658, 8.9658, 10.9658, 12.9658].map(l => Math.min(l, lF));
+  const seg = (l0, l1, v0, v1) => v0 + (v1 - v0) * Math.min(1, Math.max(0, (lf - l0) / Math.max(l1 - l0, 1e-3)));
+  if (lf < L[0]) return a[0] * Math.sqrt(Math.pow(2, lf) / 125);
+  if (lf < L[1]) return seg(L[0], L[1], a[0], a[1]);
+  if (lf < L[2]) return seg(L[1], L[2], a[1], a[2]);
+  if (lf < L[3]) return seg(L[2], L[3], a[2], a[3]);
+  return seg(L[3], lF, a[3], 1);
+}
+/* r460: the day's table as the water at fetch 2^lf carries it (SEA_VERT draws the same) */
+function fetchTable(sea, FA, lf, F) { return seaTable(sea).map((w, i) => [w[0], w[1], w[2], w[3] * fetchShare(FA[i], lf, F)]); }
+
 /* WAVE_MESH.chunk.glsl's crestPhase, line for line. */
 function crestPhase(x, z, dx, dz, k, w, t) {
   const nx = -dz, nz = dx, v = 0.5 * w / k * t, a = x - dx * v, b = z - dz * v;
@@ -416,5 +451,5 @@ function animateWheels(root, t, speedKn) {
   });
 }
 
-window.SHIPS_SEA = { crestPhase, seaTable, windSea, meshVis, seaDrawn, rideWater, wakeReach2, restAt, rippleRange, SEA_WAVES, seaWaveUniform, updateWaveUniform, seaAmp, seaAt, floatShip,
+window.SHIPS_SEA = { fetchAmp, fetchShare, fetchTable, crestPhase, seaTable, windSea, meshVis, seaDrawn, rideWater, wakeReach2, restAt, rippleRange, SEA_WAVES, seaWaveUniform, updateWaveUniform, seaAmp, seaAt, floatShip,
                      animateOars, animateWheels };

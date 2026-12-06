@@ -127,7 +127,9 @@ function btInit() {
                    day's rate in m/s, its z 0 where there is no field; uStreamTo the day's set */
                 uStream: { value: (() => { const t = new THREE.DataTexture(new Uint8Array(STRM_N * STRM_N * 4), STRM_N, STRM_N);   // R the rate, GB the direction
                   t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })() },
-                uStreamB: { value: new THREE.Vector4() }, uStreamTo: { value: new THREE.Vector2(0, 1) } },
+                uStreamB: { value: new THREE.Vector4() }, uStreamTo: { value: new THREE.Vector2(0, 1) },
+                /* r460: the day's wind and fetch, and each wave's share of itself on shorter fetches (WAVE_MESH fetchShare) */
+                uFetchTo: { value: new THREE.Vector4() }, uFetchAmp: { value: Array.from({ length: 8 }, () => new THREE.Vector4(1, 1, 1, 1)) }, uFetchTp: { value: new THREE.Vector4(1, 1, 1, 1) } },
   }));
   BT.sea.rotation.x = -Math.PI / 2; BT.sea.frustumCulled = false; BT.sea.receiveShadow = true;
   /* after the open-hull depth plug (renderOrder 1), so the sea cannot render inside an
@@ -445,6 +447,16 @@ function btSetDay() {
   /* r397: the day's own sea: its wind over the fetch and the depth the record gives it (battles.json, seaProvenance) */
   BT.waves = SHIPS_SEA.windSea(BT.tws, d.fetch * 1000, d.depth, (d.w + 180) * Math.PI / 180);
   SHIPS_SEA.updateWaveUniform(BT.sea.material.uniforms.uWave.value, BT.waves);
+  /* r460: sheltered water carries the sea its own fetch raises: SEA_VERT walks upwind from each point (BTSHORE btFetchM) */
+  { const U = BT.sea.material.uniforms, h = (d.w + 180) * Math.PI / 180, F = d.fetch * 1000;
+    if (isFinite(F) && F > 0) {
+      U.uFetchTo.value.set(-Math.sin(h), Math.cos(h), F, 0); BT.fetchRefGrid = null;   // w: read once the patch is in (btFrame)
+      const FA = SHIPS_SEA.fetchAmp(BT.tws, F, d.depth);
+      FA.forEach((a, i) => U.uFetchAmp.value[i].set(a[0], a[1], a[2], a[3]));
+      U.uFetchTp.value.set(FA.tp[0], FA.tp[1], FA.tp[2], FA.tp[3]);
+      BT.fetchAmp = FA; BT.fetchSeq = (BT.fetchSeq || 0) + 1;
+    } else { U.uFetchTo.value.set(0, 1, 0, 0); BT.fetchAmp = null; BT.fetchSeq = (BT.fetchSeq || 0) + 1; }
+  }
   const CARD = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
   document.getElementById('btDate').textContent = d.d + ' ' + btYear(BT.spec.year);
   /* r420: the day's stream record. Off Calais it rides on the height (tide.s, r415); at Myeongnyang the record is a dated hindcast
@@ -1352,6 +1364,38 @@ function btStreamOf(d) {
   const s = d && (d.stream || (d.tide && d.tide.s));
   return Array.isArray(s) && s.length === 3 ? s : null;
 }
+/* r460: BTSHORE btFetchM on the CPU, on the height's sign (the coast field is the GPU's alone): log2 of the open water upwind of
+   (x, z) in the scene, in metres, or 20 where the day has no shelter record. SEA_VERT walks the same way from the same ground. */
+function btFetchRay(lon, lat, ux, uy, cap) {
+  let t = 0, wet = false;
+  for (let i = 0; i < 48; i++) {
+    if (btShoreElev(lon + ux * t, lat + uy * t) > 0) { if (wet) return t; } else wet = true;
+    t += Math.max(30, 0.25 * t);   // BTSHORE btFetchM
+    if (t > cap) return cap;
+  }
+  return cap;
+}
+/* three rays, up the wind and 30 degrees either side, weighted by cos^2 (SEA_VERT seaFetchAt), each no farther than the day's fetch */
+function btFetchM(x, z) {
+  const U = BT.sea.material.uniforms, FT = U.uFetchTo.value;
+  if (!(FT.z > 0) || U.uHasDepth.value < 1.5 || !BT.shoreGrid) return Infinity;
+  const A = U.uAnchor.value, R = 6371000, la = A.y + z / R, cl = Math.max(0.05, Math.cos(la));
+  const lon = (A.x - x / (R * cl)) * 180 / Math.PI, lat = la * 180 / Math.PI;
+  const mx = 1 / (111195 * Math.cos(lat * Math.PI / 180)), my = -1 / 111195, c = 0.8660254;
+  const ray = (wx, wz) => btFetchRay(lon, lat, wx * mx, wz * my, FT.z);
+  return (ray(FT.x, FT.y) + 0.75 * ray(FT.x * c - FT.y * 0.5, FT.y * c + FT.x * 0.5) + 0.75 * ray(FT.x * c + FT.y * 0.5, FT.y * c - FT.x * 0.5)) / 2.5;
+}
+/* r460: the sea a hull at (x, z) rides: the day's, as the water there carries it. o caches the walk until she has moved 25 m. */
+function btSeaHere(o, x, z) {
+  const FT = BT.sea.material.uniforms.uFetchTo.value;
+  if (!BT.fetchAmp || !(FT.w > 0)) return BT.waves;
+  if (o._fSeq !== BT.fetchSeq || Math.hypot(x - o._fx, z - o._fz) > 25) {
+    o._fSeq = BT.fetchSeq; o._fx = x; o._fz = z;
+    const lf = Math.log2(Math.max(Math.min(btFetchM(x, z) * FT.z / FT.w, FT.z), 1));   // SEA_VERT seaFetchAt
+    o._fT = SHIPS_SEA.fetchTable(BT.waves, BT.fetchAmp, lf, FT.z);
+  }
+  return o._fT;
+}
 function btShoreElev(lonDeg, latDeg) {
   const B = BT.shoreB;
   if (!B || !BT.shoreGrid) return -30;
@@ -1819,7 +1863,7 @@ function btFrame(now, dt) {
     o.rotation.set(0, -s.hd, 0);           // compass to yaw: the frame's one sign, again
     /* r397: on the water that is drawn under her, and as far down as the Earth has fallen away there */
     const off = Math.hypot(s.x - BT.cam.position.x, s.z - BT.cam.position.z);
-    const ride = SHIPS_SEA.rideWater(o, s.x, s.z, -s.hd, 'z', s.loa, BT.t, BT.waves, s.beam, s.draught, BT.over, off, BT.mesh);
+    const ride = SHIPS_SEA.rideWater(o, s.x, s.z, -s.hd, 'z', s.loa, BT.t, btSeaHere(s, s.x, s.z), s.beam, s.draught, BT.over, off, BT.mesh);
     o.position.y = ride.y - off * off / (2 * 6371000);
     /* she heels away from the wind by the sine of its angle off the bow, and lifts on the
        swell — scaled down to windage alone when her canvas is stowed, because most of the
@@ -1881,6 +1925,11 @@ function btFrame(now, dt) {
   /* the tessellated patch rides with the camera; the wave field is a function of world
      position, so sliding the mesh beneath it does not move a single crest */
   BT.sea.position.set(BT.cam.position.x, 0, BT.cam.position.z);
+  /* r460: the walk from the day's anchor (the scene's origin), once its patch is in: what the record's fetch is read against */
+  if (BT.fetchAmp && BT.shoreGrid && BT.sea.material.uniforms.uHasDepth.value > 1.5 && BT.fetchRefGrid !== BT.shoreGrid) {
+    const FT = BT.sea.material.uniforms.uFetchTo.value;
+    BT.fetchRefGrid = BT.shoreGrid; FT.w = 0; FT.w = Math.min(FT.z, btFetchM(0, 0)); BT.fetchSeq++;
+  }
   BT.seaBack.position.copy(BT.sea.position); BT.seaBack.visible = BT.sea.material.uniforms.uHasDepth.value > 1.5;
 
   if (BT.playing) {
@@ -1961,7 +2010,7 @@ function btStepFire(dt, strX, strZ, windTo) {
     f.x += ((sv ? sv[0] : strX) + wx * KN - BT.wayX) * dt; f.z += ((sv ? sv[1] : strZ) + wz * KN - BT.wayZ) * dt;
     const o = f.obj, off = Math.hypot(f.x - BT.cam.position.x, f.z - BT.cam.position.z);
     o.position.set(f.x, 0, f.z); o.rotation.set(0, -f.hd, 0);
-    o.position.y = SHIPS_SEA.rideWater(o, f.x, f.z, -f.hd, 'z', L, BT.t, BT.waves, Bm, ves.hull.draught, BT.over, off, BT.mesh).y;
+    o.position.y = SHIPS_SEA.rideWater(o, f.x, f.z, -f.hd, 'z', L, BT.t, btSeaHere(f, f.x, f.z), Bm, ves.hull.draught, BT.over, off, BT.mesh).y;
     const ax = -Math.sin(f.hd), az = Math.cos(f.hd), y0 = o.position.y + f.deck + 1;
     const at = (u, v) => [f.x + ax * u * L - az * v * Bm, f.z + az * u * L + ax * v * Bm];
     U[i].set(f.x + ax * L * (.5 - f.reach / 2), y0 + 6, f.z + az * L * (.5 - f.reach / 2), 1);

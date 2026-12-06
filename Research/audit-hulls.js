@@ -16805,6 +16805,30 @@
     const V = SHADERS['SEA_VERT.vert'], G = SHADERS['SEA_FRAG.frag'];
     if (!/smoothstep\(L \/ 5\.0, L \/ 2\.5, r \* uMesh\)/.test(V) || Math.abs(SHIPS_SEA.meshVis(100, 13, 0.02) - 1) > 1 || Math.abs(SHIPS_SEA.meshVis(100, 6, 0.02) - (() => { const k = Math.min(1, Math.max(0, (2 - 1.2) / 1.2)); return 1 - k * k * (3 - 2 * k); })()) > 1e-6) say('sea.js', 'a hull and a mesh that lose a wave by two laws', 'meshVis');
     if (/varying\s+vec3\s+vN|vCrest/.test(V + G)) say('SEA_FRAG', 'a wave read at a vertex', 'the swell’s normal or crest is a varying');
+    /* r460 A-SHELTER: SHELTERED WATER CARRIES THE SEA ITS OWN FETCH RAISES. Until r460 every pixel of the Action's water carried the day's
+       sea, so the Fleet, a lagoon a few hundred metres across behind Chesil Beach, ran the Channel's waves and whitecaps. (1) Both stages
+       scale each wave by its share at the point's own fetch: a mesh that heaves where the light is flat, or the reverse, is a lagoon
+       drawn twice. (2) Every hull the Action floats rides btSeaHere, the same sea the water under her is drawn with. (3) The law:
+       shares lie in [0, 1], are 1 at the day's fetch and continuous into it, and the longest band is gone (under 5%) on 500 m of a
+       35 km day at 8 m/s. (4) The walk is Saville's three rays in the shader and on the CPU, and the anchor's walk is what the
+       record's fetch is read against. Proven on r459's shaders.js and battle.js, which it convicts (r460/rulecheck.js). */
+    const shelterRule = (V, G, bt, SEA, say) => {
+      for (const [n, t] of [['SEA_VERT', V], ['SEA_FRAG', G]])
+        if (!/A \*= fetchShare\(uFetchAmp\[i\], vFetch\)/.test(t || '')) say(n, 'A-SHELTER sheltered water drawn in one stage', 'the wave loop does not scale A by fetchShare(uFetchAmp[i], vFetch)');
+      const rides = (bt.match(/SHIPS_SEA\.rideWater\(/g) || []).length, here = (bt.match(/SHIPS_SEA\.rideWater\([^;]*btSeaHere\(/g) || []).length;
+      if (!rides || here !== rides) say('battle.js', 'A-SHELTER a hull riding a sea the water under her does not carry', `${here} of ${rides} rideWater calls take btSeaHere`);
+      if (!SEA || !SEA.fetchAmp || !SEA.fetchShare) { say('sea.js', 'A-SHELTER no fetch law', 'SHIPS_SEA.fetchAmp / fetchShare missing'); return; }
+      for (const U of [4, 8, 12]) for (const F of [500, 5000, 34500, 120000]) {
+        const A = SEA.fetchAmp(U, F, 40), lF = Math.log2(F);
+        const bad = A.some(a => a.some(v => !(v >= 0 && v <= 1)) || SEA.fetchShare(a, lF, F) !== 1 || SEA.fetchShare(a, lF - 1e-4, F) < 0.99);
+        if (bad) say('sea.js', 'A-SHELTER a share outside [0, 1], or not 1 at the day\'s fetch', `U ${U}, F ${F}`);
+        if (F === 34500 && U === 8 && !(SEA.fetchShare(A[0], Math.log2(500), F) < 0.05)) say('sea.js', 'A-SHELTER a lagoon that keeps the open sea\'s swell', `band 0 keeps ${SEA.fetchShare(A[0], Math.log2(500), F).toFixed(3)} on 500 m`);
+      }
+      const walk = /function btFetchM\(x, z\)[\s\S]*?\n\}/.exec(bt);
+      if (!walk || !/0\.8660254/.test(walk[0]) || !/\/ 2\.5/.test(walk[0]) || !/0\.8660254/.test(V) || !/\/ 2\.5;/.test(V)) say('battle.js', 'A-SHELTER a walk the two sides take differently', 'btFetchM and SEA_VERT seaFetchAt must both be three rays weighted 1, 0.75, 0.75');
+      if (!/FT\.w = Math\.min\(FT\.z, btFetchM\(0, 0\)\)/.test(bt)) say('battle.js', 'A-SHELTER an anchor that does not read the record', 'uFetchTo.w must be the walk from the day\'s anchor');
+    };
+    shelterRule(V, G, await (await fetch('js/battle.js', { cache: 'no-store' })).text(), SHIPS_SEA, say);
   }
   /* ── A-SKY (round 394): THE GLOBE'S PASS LEAVES THE SKY OF THE CLOSE-UP STANDING. A scene.background that is a colour makes
      three.js clear the colour buffer even with autoClear off, so the page's paper stood over the sea in every close-up. The
