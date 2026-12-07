@@ -36341,4 +36341,4 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
 2. **The wide patch's edge is now where the ground stops.** A-BTWIDE guarantees it is at least 42 km from the anchor in every direction. Past it the ground ends along a straight line of latitude or longitude. None of the 16 frames shows that line, and no witness this round looked for it from a high camera aimed at a corner of a wide patch.
 3. r472's items 2–4 stand: the five pale chevrons near Lymington, the pale-red patch east of the Otter's mouth, Myeongnyang's mud band on inland valley floors, and the joined water's single stated 2 m depth.
 
-**Live check:** __LIVE__
+**Live check:** stamp **1796674077** read at 12:12 on 7 December at https://augustg97.github.io/ships/index.html (Pages run 47907925996, started by the push). The live `shaders.js` carries `uLandR`.
