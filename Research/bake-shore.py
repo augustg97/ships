@@ -72,6 +72,9 @@ def main():
     ap.add_argument("--cols", type=int, default=0,
                     help="r475: the output's width in cells, overriding the --mpp rule. A patch extended along longitude at its old "
                          "step (lon0 moved by k * old span / old width) keeps its old columns' sample points only with width old + k")
+    ap.add_argument("--rows", type=int, default=0,
+                    help="r476: the output's height in cells, overriding the --mpp rule. A patch extended along latitude at its old "
+                         "step (lat1 moved by k * old span / old height) keeps its old rows' sample points only with height old + k")
     a = ap.parse_args()
 
     z = a.zoom
@@ -97,7 +100,7 @@ def main():
     # output grid: equirectangular at ~mpp, bilinear from the Mercator mosaic
     lat_mid = (a.lat0 + a.lat1) / 2
     W = a.cols or round((a.lon1 - a.lon0) * 111320 * math.cos(math.radians(lat_mid)) / a.mpp)
-    H = round((a.lat1 - a.lat0) * 111132 / a.mpp)
+    H = a.rows or round((a.lat1 - a.lat0) * 111132 / a.mpp)
     print(f"output {W}x{H} ({(a.lon1-a.lon0):.2f} x {(a.lat1-a.lat0):.2f} deg)")
 
     lons = a.lon0 + (np.arange(W) + 0.5) / W * (a.lon1 - a.lon0)
