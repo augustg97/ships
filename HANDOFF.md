@@ -36383,3 +36383,5 @@ The frame also shows NOT DONE item 2: pale bands on the low ground along the sho
 2. **Selsey's low east shore is laid pale for about 300 m.** OSM maps a beach a cell or two wide there (the G byte). The pale band is the palette's height band on ground under about 4 m beside open water. It is the same rule the rest of the patch uses, and the same class as r472's pale chevrons near Lymington.
 3. The `--fine-only` list for the other days (`r474/reach-fine-new.out`): the nearest land off the fine patch is 8–29 km away on every other day except 1, 10 and 12 August, where none is within 30 km. Most of it is inland behind a patch's north or south edge. Which of it a camera can see has not been checked.
 4. r473's items 2–3 stand: the wide patch's straight edge, unseen from a high camera; Myeongnyang's mud band on inland valley floors; the joined water's single stated 2 m depth.
+
+**Live check:** stamp **1796675922** read at 12:51 on 7 December at https://augustg97.github.io/ships/index.html (Pages run 47915934663, started by the push). The live `battles.json` carries the Wight shore's new east edge, −0.6997876.
