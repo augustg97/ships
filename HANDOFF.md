@@ -36159,7 +36159,11 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
   - The Wight patch's `bed.cells` is now 198 (was 196): two joined cells lie on a mapped creek and stay water.
 - Grid crops (`r470/key2.png`, `lang2.png`, r469 left, r470 right): Keyhaven's ruled lines are gone and the Keyhaven creek follows its mapped course. Langstone's rectangle of ruled lines is now a branching set of creeks.
 
-**THE CHANGE — four Action frames the harness could not capture (r469 item 4).** The cause was measured with `r470/probe_ready.py`, which opens a frame the way the harness does (SwiftShader, 1440×900) and polls the readiness gates every 5 s. action-corfu took 165 s to become ready, past the harness's 150 s. The battle, its shore and its day were all in place at 41 s. On SwiftShader an Action frame takes about 4.4 s to render, and the frozen `markReady` gate also waited for the globe's terrain upgrades (`upgradesDone`). Those advance between frames: level 1 landed at 67 s and level 2 at 116 s. The Action draws its own scene, and `frame()` returns before the globe is rendered. Nothing in battle.js reads the globe's levels or its route mask. So those upgrades cannot change an Action capture. `app.js markReady` now applies that gate only when the Action is not open. action-corfu is now ready at 50 s on SwiftShader. Every Action frame was re-checked to show the change moves none of them (FRAMES below).
+**THE CHANGE — four Action frames the harness could not capture (r469 item 4).** The cause was measured with `r470/probe_ready.py`, which opens a frame the way the harness does (SwiftShader, 1440×900) and polls the readiness gates every 5 s. action-corfu took 165 s to become ready, past the harness's 150 s. The battle, its shore and its day were all in place at 41 s. On SwiftShader an Action frame takes about 4.4 s to render, and the frozen `markReady` gate also waited for the globe's terrain upgrades (`upgradesDone`). Those advance between frames: level 1 landed at 67 s and level 2 at 116 s. The Action draws its own scene, and `frame()` returns before the globe is rendered. Nothing in battle.js reads the globe's levels or its route mask. So those upgrades cannot change an Action capture. Three changes, all in capture mode (`?frozen`) only. A visitor's page is unchanged.
+- `app.js markReady` applies the `upgradesDone` gate only when the Action is not open. action-corfu became ready at 50 s, but the harness's screenshot then timed out at Playwright's 30 s (`af-action-corfu.out` of the first run). The upgrade was now running during the capture.
+- `upgradeTerrain` waits before each level while a frozen Action is open, and resumes if it closes. The screenshot still took 41 s. The harness renders at device scale 2 (2880×1800), where an Action frame takes about 5 s, and the screenshot waited through several redraws.
+- `frame()` stops redrawing the Action once `__FRAME_READY` is set in a frozen capture. Frozen, every later frame is the same picture: dt is 0 and there is one clock. `markReady` fires at the end of the frame that drew the final state, and the compositor keeps that frame on screen. The screenshot now takes 0.8 s. The probe's shot matches the action-corfu baseline everywhere except the Chalikiopoulos lagoon, 0.207% of pixels (`r470/corfu-base-vs-probe.png`).
+- Every Action frame was re-checked to show these changes move none of them (FRAMES below).
 
 **WITNESS** (`r470/shot.py`, Metal 1440×900 on :8149, UI hidden, `wit/`; before = the pre-round patches swapped into web/ and restored with `swap.sh`).
 - `keyT-ba.png` (top-down over Keyhaven): before, ruled channels across the marsh; after, the creek winding along its mapped line, and no ruled lines.
@@ -36180,9 +36184,13 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
 - one creek, wider than the rest, winds from the lagoon through the marsh to the open water;
 - a river comes down from the land at the bottom of the frame and joins that creek near the lagoon.
 
-**Build:** first paint 8.59 of 8.6 MB, 9,506 bytes under. Stamp __STAMP__.
+**Build:** first paint 8.59 of 8.6 MB, 9,378 bytes under. Stamp 1796665568.
 
-FRAMES_PLACEHOLDER
+**FRAMES.** All 16 Action frames were checked one at a time on the final code (`r470/af.log`, `action-frames.sh`). No other frame can move: each of the three app.js changes runs only while the Action is open (`BT.on`), and the patches are read only by the Action.
+- `action-corfu`: **0.207%, accepted** with the reason in FRAME-LOG.md. All of the change is in the west end of the Chalikiopoulos lagoon: r469's lifted marsh (0.192%, never accepted, because the harness could not capture the frame) and this round's raised gaps (`ratchet/corfu-diff-small.png`, `corfu-lagoon-ba.png`). It was re-captured alone for the accept, because the loop's copy step had written the diff image over the capture.
+- `action-portland` 0.011%, `action-lepanto-south` 0.012%, `action-gravelines` 0.008%, `action-salamis` 0.001%: under the gate. Portland, Lepanto and Lepanto-south were last captured before r469. Gravelines and Salamis read no file this round changed, so this is drift that was already in the baselines.
+- The other 11, `action-otter` included: 0.000%.
+- action-portland, action-lepanto and action-lepanto-south were captured for the first time since r469, and none of them moved past the gate.
 
 **NOT DONE, FOR r471:**
 1. **Pale patches with stepped, hexagonal outlines** lie on the land at the left of `keyT-after` and across `keyA-after`. Their edges follow the 30 m cell grid. Which field draws them was not checked. A Metal shot with `?sm=0` against the same camera would tell whether they are marsh or the mapped beach (the coast field's G byte).
