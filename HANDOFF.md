@@ -36253,3 +36253,43 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
 5. r470's items 2–5 stand: straight runs left at Langstone and in the Kalamas delta (`waterway=drain|ditch` not fetched), the Wight patch's east end not drawn from a day-4 camera, the Action's 4.4 s SwiftShader render time, and r469's carried items.
 
 **Live check:** stamp **1796668121** read at 10:45 on 7 December at https://augustg97.github.io/ships/index.html (Pages run 47893982735). The live `shaders.js` carries `uReach`, and the live `battle.js` carries `strand`.
+
+## Round 472 — 2026-12-07 — In the Action, the creeks through the raised saltmarsh are now still water over mud. r469 lifted the saltmarsh that OpenStreetMap maps seaward of its coastline, and r469/r470 kept a channel open through it wherever the lift would have cut water off from the sea. Those channels, and the water that reaches the sea only through them, were left at the cut's −8 m floor with no tide mark. The page reads exactly that as open sea. So the Keyhaven creek, a channel one cell wide between marsh banks, had the open sea's swell and bed, and it was as dark as the Solent. Those cells are now written at 2 m, the depth r462 gave the lagoons the cut joined to the sea. The page reads 2 m with no tide mark as joined water, which r466 floors in mud and the sea's swell does not reach. On the Wight patch that is 905 cells: the Keyhaven and Lymington creeks, and the upper channels of Langstone Harbour. On the Corfu patch it is 80 cells, in the Kalamas delta. At Keyhaven the creek is now a paler grey than the Solent beyond the marsh.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r471's item 1 (the creeks kept open through the marsh are open sea at −8 m). It opened at 10:55 with 21 GB free and a load of 1.4.
+
+**THE CHANGE — `Research/marsh-raise.py --joined-depth` (default 2 m).** After the lift, the pass floods the patch from its edge through water outside the marsh. Two kinds of water cell are written at the joined depth, with the B byte cleared: every water cell inside a mapped marsh, and every water cell that flood does not reach. Water already cut off before the lift is left alone, because the page raises it to land (`closeBasins`). No cell changes from land to water or from water to land, so the coast fields are byte-identical (checked on all six patches).
+- Run from r470's pre-lift patches (`r472/before/`) with `--joined-depth 0`, all six patches and coast fields came out byte-identical to the shipped ones (`r472/z0/`). The inputs are the right ones.
+- Wight: 565 water cells inside the marsh, and 509 more reached only through them. The largest bodies behind the marsh are 76, 69 and 65 cells, in upper Langstone Harbour. 169 of the 1,074 were already joined water from the cut's bridge, so 905 changed. Corfu: 36 + 44 = 80, all changed. Torbay: 20, already joined, so nothing changed. Portland, Beachy and Lepanto have no water left in their marsh.
+- `battles.json`: `shore.bed.cells` is 1,103 on the Wight patch (was 198) and 82 on Corfu's (was 2). The bed note and `marsh.raised.joined` (cells, fromFloor) record it. `recut.sh` carries the step.
+- Debug maps: `r472/dbg-keyhaven.png` and `dbg-langstone.png` (yellow = joined since r472, blue = open sea, red = joined before).
+
+**AUDIT** (`r472/a1.out`, headed Metal on :8149): **33 hulls, 0 problems.**
+- New rule **A-SHORES a creek through the marsh drawn as open sea**. It floods the page's grid from the patch's edge through water outside the marsh. No water cell inside a mapped marsh, and none the flood does not reach, may read at or below −7.4 m.
+- Planted fault `__creekSeaPlant`, which reads −1 m as the floor: **3 convictions** (Wight, Corfu, Torbay; `p_creek.out`).
+- Run against the old patches (`p_old.out`): it convicts the Wight patch with 508 + 397 cells and Corfu with 36 + 44. Those are the same counts the Python pass changed. A-FLOOR convicted the old patches as well, because the record's new counts no longer matched them.
+
+**WITNESS** (`r472/shot.py`, `views.sh`, Metal 1440×900 on :8149, UI hidden; before = the old patches swapped in from `z0/`, then restored and checked with `cmp`).
+- `wit/keyT-crop.png`, top-down over Keyhaven: the creek from the lagoon east through the marsh to the shore, and its side creeks, were the open sea's dark navy. They are now a paler, greyer blue. 1.43% of the frame changed.
+- `wit/keyL-zoom.png`, low over the marsh: the creek across the top of the frame is a duller grey than it was, and looks narrower, because its bed shows through at the edges. 0.56% of the frame changed.
+- `wit/keyA-zoom.png`, from the south-west: the creeks running down to the lagoon are greyer and less blue. 0.40% changed. `corfuK` (Kalamas delta from 3 km) 0.000%: the 80 cells are too small to show from there.
+- `wit/langT-crop.png`, top-down over Langstone: the frame is all sea, because the land is not drawn there from a day-4 camera (r470's item 3). Before, the patch's −8 m cells there could not be seen. The joined channels now show as faint pale shapes on that sea. They follow the patch, so the fault is that the land is not drawn.
+
+**RULE 0** (`wit/keyT-after.png`, full frame, UI hidden). It reads as a rendered world: low land along a grey sea, with a darker, mottled marsh between them. Three facts a viewer can read off it:
+- the creek that runs east through the marsh to the shore is a paler grey than the open Solent beyond;
+- a lagoon at the left drains south to the sea through a channel, and the creek joins that channel;
+- the marsh, with its dark winding mud creeks, lies between the fields and the sea along the whole shore.
+
+**Build:** first paint 8.59 of 8.6 MB, 7,203 bytes under. Stamp 1796670591.
+
+**FRAMES.** All 16 Action frames were checked one at a time on the final code (`r472/af.log`, `action-frames.sh`). No other frame can move, because only the Action reads the shore patches and `battles.json`'s shore records. **None moved past the gate, and none was accepted.**
+- `action-corfu` 0.007%. This round's change: the creeks in the Kalamas delta at the left edge are a little different (`wit/corfu-frame-zoom.png`).
+- `action-salamis` 0.037%, `action-fireships` 0.022%, `action-lepanto` 0.014%, `action-portland` 0.014%, `action-lepanto-south` 0.011%, `action-lizard` 0.002%. Each is the same figure r471 measured, so the residue was already in the baselines. Salamis and Lepanto use patches this round did not touch.
+- The other nine are 0.000%. None of the Wight patch's frames looks at Keyhaven or Langstone.
+- The copy step now puts the diff images in `r472/diff/`, so the captures in `r472/ratchet/` are not overwritten (r470 and r471 lost theirs that way).
+
+**NOT DONE, FOR r473:**
+1. **The land at the Wight patch's east end is not drawn from a day-4 camera** (r470's item 3). From above Langstone the frame is all sea. Now that the joined channels there have a bed, they show on that sea as faint pale shapes (`wit/langT-crop.png`). Find why the land drops out there. The patch reaches −0.95°, and Langstone is at −1.0°.
+2. Five small pale chevrons on the shore near Lymington (r471's item 2; still in `wit/keyT-after.png`, top centre).
+3. r471's items 3–5 stand: the pale-red patch east of the Otter's mouth, Myeongnyang's mud band on inland valley floors, and r470's carried items.
+4. The joined water's 2 m is one stated default for every creek and lagoon. A creek through a marsh is shallower than that at low water, and much of upper Langstone dries. Using the tide to set its depth would need a bathymetry, and the patches have none.
