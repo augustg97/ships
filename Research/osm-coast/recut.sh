@@ -11,7 +11,7 @@ IN="$1"; OUT="$2"; D="$(cd "$(dirname "$0")" && pwd)"; T="$D/../osm-coast-cut.py
 python3 "$T" "$IN/gravelines.png"  "$OUT/gravelines.png"  "$D/coast-gravelines.json.gz"  --lon0 1.55   --lat0 50.85 --lon1 2.55   --lat1 51.15 --dug "$D/dug-gravelines.json.gz" --cliff "$D/cliff-gravelines.json.gz" \
     --flats "$D/flats-gravelines.json.gz" --tide 1.867:3.27:-3.23,2.100:3.01:-2.84,2.367:2.81:-2.64
 python3 "$T" "$IN/salamis.png"     "$OUT/salamis.png"     "$D/coast-salamis.json.gz"     --lon0 23.4   --lat0 37.84 --lon1 23.8   --lat1 38.08 --cliff "$D/cliff-salamis.json.gz"
-python3 "$T" "$IN/lepanto.png"     "$OUT/lepanto.png"     "$D/coast-lepanto.json.gz"     --lon0 20.499926434526728 --lat0 38.05 --lon1 21.65  --lat1 38.520219711236656 --cliff "$D/cliff-lepanto.json.gz"
+python3 "$T" "$IN/lepanto.png"     "$OUT/lepanto.png"     "$D/coast-lepanto.json.gz"     --lon0 20.311108386463953 --lat0 38.05 --lon1 21.65  --lat1 38.520219711236656 --cliff "$D/cliff-lepanto.json.gz"
 python3 "$T" "$IN/myeongnyang.png" "$OUT/myeongnyang.png" "$D/coast-myeongnyang.json.gz" --lon0 126.1  --lat0 34.38 --lon1 126.6  --lat1 34.72 --cliff "$D/cliff-myeongnyang.json.gz"
 # r475: the Lepanto patch begins at 20.95 - 1311 x 0.7/2039 (20.499926434526728), taking in Ithaca and the east of Cephalonia; its old 2039 columns
 # keep their sample points. Its pre-cut raster is build/staging/r475/bake-new/lepanto-splice.png: r409's pre-cut raster in the old
@@ -19,6 +19,10 @@ python3 "$T" "$IN/myeongnyang.png" "$OUT/myeongnyang.png" "$D/coast-myeongnyang.
 # r476: the Lepanto patch runs north to 38.48 + 149 x 0.43/1593 (38.520219711236656), past Ithaca's north end; its old 1593 rows keep
 # their sample points. Its pre-cut raster is build/staging/r476/bake-new/lepanto-splice.png: r475's in the old rows (but 69 cells in the
 # 9 rows under the old edge, west of 20.95, from the fresh bake), a fresh bake-shore.py --cols 3350 --rows 1742 in the new.
+# r477: the Lepanto patch begins at 20.499926434526728 - 550 x 0.7/2039 (20.311108386463953), taking in the whole of Cephalonia's
+# west coast; its old 3350 columns keep their sample points. Its pre-cut raster is build/staging/r477/bake-new/lepanto-splice.png:
+# r476's in the old columns (but 5 cells in the 9 columns beside the old edge from the fresh bake), a fresh bake-shore.py --cols 3900
+# --rows 1742 in the new.
 # r452: the Armada's patches off the English coast (battles.json shores). Pre-cut rasters: cornwall.png from r450's bake
 # (build/staging/r450/cornwall.png), torbay.png and portland.png from r452's (build/staging/r452/).
 python3 "$T" "$IN/cornwall.png"    "$OUT/cornwall.png"    "$D/coast-cornwall.json.gz"    --lon0 -4.95  --lat0 50.08 --lon1 -4.1   --lat1 50.42 --cliff "$D/cliff-cornwall.json.gz"
@@ -38,7 +42,7 @@ python3 "$T" "$IN/corfu.png"       "$OUT/corfu.png"       "$D/coast-corfu.json.g
 S="$D/../cliff-steepen.py"
 python3 "$S" "$OUT/gravelines.png" "$OUT/gravelines.png" "$D/cliff-gravelines.json.gz" --lon0 1.55  --lat0 50.85 --lon1 2.55  --lat1 51.15
 python3 "$S" "$OUT/salamis.png"    "$OUT/salamis.png"    "$D/cliff-salamis.json.gz"    --lon0 23.4  --lat0 37.84 --lon1 23.8  --lat1 38.08
-python3 "$S" "$OUT/lepanto.png"    "$OUT/lepanto.png"    "$D/cliff-lepanto.json.gz"    --lon0 20.499926434526728 --lat0 38.05 --lon1 21.65 --lat1 38.520219711236656
+python3 "$S" "$OUT/lepanto.png"    "$OUT/lepanto.png"    "$D/cliff-lepanto.json.gz"    --lon0 20.311108386463953 --lat0 38.05 --lon1 21.65 --lat1 38.520219711236656
 python3 "$S" "$OUT/cornwall.png"   "$OUT/cornwall.png"   "$D/cliff-cornwall.json.gz"   --lon0 -4.95 --lat0 50.08 --lon1 -4.1  --lat1 50.42
 python3 "$S" "$OUT/torbay.png"     "$OUT/torbay.png"     "$D/cliff-torbay.json.gz"     --lon0 -3.80 --lat0 50.18 --lon1 -2.95 --lat1 50.72
 python3 "$S" "$OUT/portland.png"   "$OUT/portland.png"   "$D/cliff-portland.json.gz"   --lon0 -2.95 --lat0 50.30 --lon1 -2.05 --lat1 50.74
@@ -59,14 +63,14 @@ python3 "$R" "$OUT/corfu.png"    "$D/marsh-corfu.json.gz"    "$OUT/corfu.png"   
 python3 "$R" "$OUT/portland.png" "$D/marsh-portland.json.gz" "$OUT/portland.png" --channels "$D/chan-portland.json.gz" --level 0.8 --lon0 -2.95 --lat0 50.30 --lon1 -2.05 --lat1 50.74
 python3 "$R" "$OUT/beachy.png"   "$D/marsh-beachy.json.gz"   "$OUT/beachy.png"   --channels "$D/chan-beachy.json.gz" --level 0.8 --lon0 -0.10 --lat0 50.62 --lon1 0.78  --lat1 50.90
 python3 "$R" "$OUT/torbay.png"   "$D/marsh-torbay.json.gz"   "$OUT/torbay.png"   --channels "$D/chan-torbay.json.gz" --level 0.8 --lon0 -3.80 --lat0 50.18 --lon1 -2.95 --lat1 50.72
-python3 "$R" "$OUT/lepanto.png"  "$D/marsh-lepanto.json.gz"  "$OUT/lepanto.png"  --channels "$D/chan-lepanto.json.gz" --level 0.3 --lon0 20.499926434526728 --lat0 38.05 --lon1 21.65 --lat1 38.520219711236656
+python3 "$R" "$OUT/lepanto.png"  "$D/marsh-lepanto.json.gz"  "$OUT/lepanto.png"  --channels "$D/chan-lepanto.json.gz" --level 0.3 --lon0 20.311108386463953 --lat0 38.05 --lon1 21.65 --lat1 38.520219711236656
 # r456: then each cut patch gets its coast field, <patch>-coast.png: the distance from each cell's centre to OSM's coastline,
 # signed by the cut raster's land and water (Research/coast-field.py). The shader draws the waterline at its zero, so the coast
 # lies on OSM's line inside a cell where it stepped from cell to cell. No cell changes sides.
 # r458: --beach adds the G byte, the signed distance to OSM's mapped beach and shingle areas (fetch_beach.py s w n e), which the
 # Action lays as sand in place of one drawn width per coast.
 F="$D/../coast-field.py"
-for P in "gravelines 1.55 50.85 2.55 51.15" "salamis 23.4 37.84 23.8 38.08" "lepanto 20.499926434526728 38.05 21.65 38.520219711236656" \
+for P in "gravelines 1.55 50.85 2.55 51.15" "salamis 23.4 37.84 23.8 38.08" "lepanto 20.311108386463953 38.05 21.65 38.520219711236656" \
          "myeongnyang 126.1 34.38 126.6 34.72" "cornwall -4.95 50.08 -4.1 50.42" "torbay -3.80 50.18 -2.95 50.72" \
          "portland -2.95 50.30 -2.05 50.74" "wight -1.95 50.40 -0.6997875955819881 50.85" "beachy -0.10 50.62 0.78 50.90" \
          "messina 15.38 37.93 15.78 38.32" "corfu 19.72 39.42 20.18 39.82"; do
