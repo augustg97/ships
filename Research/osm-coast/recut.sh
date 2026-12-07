@@ -6,6 +6,10 @@
 # r413: --flats/--tide only at Gravelines: SHOM's MHWS and MLWS about mean level (RAM 2019) at Calais, Gravelines and
 # Dunkerque. Salamis and Lepanto have under 0.4 m of tide; Myeongnyang's flats are almost unmapped in OSM (one area).
 # --dug only at Gravelines, whose harbours were dug out of land; at Salamis OSM's harbours are natural bays (r411 HANDOFF).
+# r478: osm-coast-cut.py fills each closed island ring by the cell centres it holds (island_cells), where it used PIL's polygon fill
+# with its outline, which rounds a vertex down. 8 of the 11 patches changed (Gravelines, Beachy and Messina did not): every island
+# lost the extra cell on its north and west sides, and a rock smaller than a cell now stands in its own cell. With r478's code this
+# script, on build/staging/r478/in/ (r459's pre-cut rasters, r474's Wight, r477's Lepanto), gives the shipped files pixel for pixel.
 set -e
 IN="$1"; OUT="$2"; D="$(cd "$(dirname "$0")" && pwd)"; T="$D/../osm-coast-cut.py"
 python3 "$T" "$IN/gravelines.png"  "$OUT/gravelines.png"  "$D/coast-gravelines.json.gz"  --lon0 1.55   --lat0 50.85 --lon1 2.55   --lat1 51.15 --dug "$D/dug-gravelines.json.gz" --cliff "$D/cliff-gravelines.json.gz" \

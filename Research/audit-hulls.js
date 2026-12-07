@@ -15266,6 +15266,50 @@
         } else if (mr.cells.water > 0)
           say(b.id, 'A-SHORES a saltmarsh drawn as sea', `${nm}: ${mr.cells.water} cells inside a mapped saltmarsh are drawn as water, and the patch carries no marsh field; lift them (Research/marsh-raise.py) and write the field (Research/marsh-field.py)`);
       };
+        /* r478 A-SHORES A STRAY OF LAND IN THE SEA. The cut fills every closed island ring of OSM's coastline as land. Until r478
+           it went to PIL's polygon fill with its outline, which rounds a vertex down, so a rock smaller than a cell could be filled in
+           the next cell: on Cephalonia's west coast an 8 x 10 m rock filled two cells 30 m from where it stands, and the coast field
+           drew a 30-60 m blob there, the spikes r477 saw on action-cephalonia-west. Islands were also filled up to a cell wide on
+           their north and west sides. The fill is now by cell centres (Research/osm-coast-cut.py island_cells). Wherever a cell the
+           cut fills by OSM has water beside it, OSM's line passes between them, within one cell of its centre. A stray is a piece of
+           land of one to three cells in the sea (the sea round it within 127 m of the line), with a cell centre more than one cell
+           pitch from the line. The page's count of strays may not exceed the record's (coast.strays.n). The planted fault
+           (window.__strayPlant) turns one cell of open water 40-80 m off the line into land 60 m from it. */
+      const strayRec = (sh, nm, Es) => {
+        if (sh.coast && sh.coast.by === 'osm') {
+          const st = sh.coast.strays;
+          if (!st || !(st.n >= 0) || typeof st.note !== 'string')
+            say(bid, 'A-SHORES a stray of land in the sea', `${nm}: the coast field's record must count its strays (coast.strays: n, note)`);
+          else if (Es && Es.cvC) {
+            const W = Es.W, H = Es.H, pc = Es.cvC.getContext('2d').getImageData(0, 0, W, H).data, N = W * H, F = new Int16Array(N);
+            for (let i = 0; i < N; i++) F[i] = pc[i * 4] - 128;
+            if (window.__strayPlant) {
+              plant: for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) {
+                const k = y * W + x; if (F[k] > -40 || F[k] < -80) continue;
+                let ok = true; for (let dy = -1; dy <= 1 && ok; dy++) for (let dx = -1; dx <= 1; dx++) { const f = F[k + dy * W + dx]; if (f > 0 || f <= -127) { ok = false; break; } }
+                if (ok) { F[k] = 60; break plant; }
+              }
+            }
+            const pitch = Math.max((sh.lon1 - sh.lon0) / W * 111320 * Math.cos((sh.lat0 + sh.lat1) / 2 * Math.PI / 180), (sh.lat1 - sh.lat0) / H * 111320);
+            const seen = new Uint8Array(N), nb = k => { const y = (k / W) | 0, x = k % W, o = []; if (y > 0) o.push(k - W); if (y < H - 1) o.push(k + W); if (x > 0) o.push(k - 1); if (x < W - 1) o.push(k + 1); return o; };
+            let n = 0, first = -1;
+            for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+              const k0 = y * W + x;
+              if (F[k0] <= 0 || seen[k0]) continue;
+              let wn = 0; for (const j of [k0 - W, k0 + W, k0 - 1, k0 + 1]) if (F[j] <= 0) wn++;
+              if (wn < 2) continue;
+              const comp = [k0]; seen[k0] = 1; let big = false;
+              for (let qi = 0; qi < comp.length && !big; qi++) for (const j of nb(comp[qi])) if (F[j] > 0 && !seen[j]) { seen[j] = 1; comp.push(j); if (comp.length > 3) { big = true; break; } }
+              if (big) continue;
+              let lake = false, fm = 0;
+              for (const k of comp) { fm = Math.max(fm, F[k]); for (const j of nb(k)) if (F[j] <= 0 && F[j] <= -127) lake = true; }
+              if (!lake && fm > pitch) { n++; if (first < 0) first = k0; }
+            }
+            if (n > st.n)
+              say(bid, 'A-SHORES a stray of land in the sea', `${nm}: ${n} pieces of land of one to three cells stand in the sea more than a cell (${pitch.toFixed(1)} m) from OSM's coastline, where the record allows ${st.n} (the first at column ${first % W}, row ${(first / W) | 0}); fill OSM's islands by the cell centres they hold (Research/osm-coast-cut.py island_cells)`);
+          }
+        }
+      };
       if (b.shore) {
         const sh = b.shore;
         if (!sh.src || ![sh.lon0, sh.lat0, sh.lon1, sh.lat1].every(isFinite)
@@ -15332,6 +15376,7 @@
             if (bed && bed.cells > 0 && (!sedF || sedF.joined !== 'mud' || sedF.flats !== 'sand' || sedF.by !== 'default' || typeof sedF.note !== 'string'))
               say(bid, 'A-SHORES a lagoon floored in sand', `${b.shore.src}: shore.bed.sediment must say what the ${bed.cells} joined cells are floored in (joined "mud", flats "sand", by "default", note)`);
             if (b.shore.coast) marshRec(b.shore, b.shore.src, B.shoreCache && B.shoreCacheFor === b.id && B.shoreCache.get(b.shore));
+            strayRec(b.shore, b.shore.src, B.shoreCache && B.shoreCacheFor === b.id && B.shoreCache.get(b.shore));
             for (const k of ['fine', 'wide']) if (fl[k] !== (k === 'fine' && bed ? bed.cells : 0))
               say(bid, 'A-FLOOR water above the floor that no record puts there',
                   `${fl[k]} cells of the ${k} patch read between -7.5 and 0 m and are not marked intertidal, where the record (shore.bed) puts ${k === 'fine' && bed ? bed.cells : 0}; the patch has no bathymetry, so the rest are ground the DEM put at sea level (built work or void-fill edges), not depths. Floor them (Research/osm-coast-cut.py, Research/floor-sea-level.py)`);
@@ -16092,6 +16137,7 @@
            Research/coast-field.py: the distance to OSM's coastline, signed by the patch's land), the field must agree with the
            grid the CPU grounds ships on at every cell, and the Action's land and sea shaders must draw the waterline at its zero
            (btLandAt, seaLandAt). The planted fault (window.__coastPlant) turns one land cell of the field to water. */
+        strayRec(sh, nm, B.shoreCache && B.shoreCacheFor === b.id && B.shoreCache.get(sh));
         if (sh.coastCut && sh.coastCut.by === 'osm') {
           const cf = sh.coast;
           if (!cf || !((cf.by === 'osm' && typeof cf.src === 'string') || (typeof cf.reason === 'string' && cf.reason.length > 20)))

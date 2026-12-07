@@ -36533,3 +36533,65 @@ One thing in the frame is not right: near the headland at the top, the waterline
 8. `lepanto.png` is now 2.02 MB (was 1.79 MB). It loads only when the Action opens Lepanto.
 
 **Live check:** stamp **1796684094** read at 14:57 on 7 December at https://augustg97.github.io/ships/index.html (Pages run 47939107186, started by the push). The live `battles.json` carries the Lepanto shore's new west edge, 20.311108386464 (the docs build writes 15 significant figures).
+
+## Round 478 — 2026-12-07 — In the Action, OpenStreetMap's islands are now filled by the cells whose centres they hold, and the Action's shore records no longer load at first paint. Until this round the cut filled each island ring with PIL's polygon fill, outline included. That fill rounds a vertex down, so every island was drawn up to a cell (20–30 m) wider than OSM draws it on its north and west sides, and a rock smaller than a cell could be filled in the next cell. On Cephalonia's west coast an 8 × 10 m rock filled two cells 30 m from where it stands, and the coast field drew a 30–60 m blob there with a hook. These were the spikes r477 saw on `action-cephalonia-west`. A cell is now land when its centre lies inside the ring, and a ring that holds no cell centre takes the one cell under each point of its outline. Eight of the eleven patches changed. Separately, the shore records' notes, citations, extension accounts and probes, 60 KB of `battles.json`, now load with `provenance.json` when the audit asks for them. First paint had 772 bytes left under the budget, and now has 60,699.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r477's items 1 (the first-paint budget) and 2 (the spikes on the waterline). It opened at 15:07 with 20 GB free and a load of 1.7.
+
+**FIRST PAINT (r477 item 1).**
+- `build/build_site.py`: in any shore record (`battle.shore` or `battle.shores[i]`), the keys `note` and `cite` (when they hold strings), `extended` and `probes` move to `docs/data/provenance.json`, at any depth. r440 had moved a shore's `probes`, but its test was `path.endswith("shore")`, so the probes of every patch in `shores[i]` stayed in first paint. `check_shore_reads()` refuses the build if any app script reads one of those keys off a shore record. A planted `sh.note` in a scratch copy was refused, and `sh.src` passed.
+- Measured: first paint 8.54 MB, **60,699 bytes under** (r477 left 772). 589 strings move in all, 135 of them the new shore paths.
+- Verified on docs/ served on :8151 (`r478/verify.py`, Metal): `APP.loadProvenance()` merged 589, missed none. The merged `APP.battles` equals web/'s `battles.json` at every key (numbers to 1e-12, since docs/ publishes 15 significant figures). `action-cephalonia-west` from docs/ and from web/ are identical, 0 pixels different.
+
+**THE ISLAND FILL (r477 item 2).**
+- Traced at the frame's headland (`r478/plotspk.py`, `wit/spk1.png`): the land cells (620, 668) and (620, 669) stand outside OSM's line. The cut's debug dump (`CUTDBG`) shows them as land with no barrier, inside sea. Both are filled by way 544428081, a ring 0.27 × 0.35 of a cell whose centre is in cell (621, 669). That cell stayed sea. PIL tested directly: a ring at x 5.7–5.95 fills column 5, and a square whose cell centres run 3–6 fills 2–6.
+- `Research/osm-coast-cut.py` `island_cells()`: an even-odd crossing test along each row of cell centres. A ring that holds no centre marks the cells its outline passes through, each point in the cell that holds it. The script now prints how many rings hold no centre. 569 of Lepanto's 619 rings are rocks under 1,800 m².
+- **The chain reproduces the shipped patches.** Before the change, `r478/chain1.sh` (recut.sh's chain for one patch, plus `marsh-field.py`) on `r478/in/` (r459's pre-cut rasters, r474's Wight, r477's Lepanto) gave all 11 shipped patches with 0 cells different in every file. After the change, cells that changed between land and water, by patch:
+
+  | patch | land → water | water → land | rings | rings with no centre |
+  |---|---|---|---|---|
+  | myeongnyang | 2,574 | 25 | 137 | 0 |
+  | lepanto | 382 | 94 | 619 | 496 |
+  | wight | 139 | 62 | 103 | 56 |
+  | cornwall | 99 | 70 | 394 | 329 |
+  | torbay | 56 | 59 | 396 | 330 |
+  | corfu | 24 | 17 | 201 | 154 |
+  | portland | 11 | 0 | 27 | 16 |
+  | salamis | 7 | 8 | 68 | 52 |
+
+  Gravelines, Beachy and Messina did not change. At Myeongnyang the islands are large rings, and the change is the extra cell on their north and west shores (`wit/myo-strait.png`: every changed cell lies on an island's north or west side, outside OSM's line). Jindo and Haenam are not closed rings in the extract, so the strait's own shores did not change.
+- Knock-on changes the chain made, all recorded: the r459 bridge had joined pockets that the fattened islands pinched off, so the joined water changed. Lepanto's `bed.cells` went from 17 to 5. The lost pockets include the mud pocket behind the rock at 20.540°, 38.3525°. Salamis went from 14 to 29: 15 cells of Zea harbour in Piraeus (23.649°, 37.935°) are now held behind its mouth and joined at the stated 2 m, where they were open sea. Why the mouth now closes was not traced. Myeongnyang went from 64 to 50, Cornwall from 628 to 625, Torbay from 53 to 48, Wight from 4,447 to 4,455, Corfu from 82 to 80. Cliff faces moved by 1–7 cells on five patches. On Torbay the one marsh channel the lift had kept open is no longer shut off, and on Wight the lift's counts moved: 16,624 cells raised, 3,511 kept on mapped water, 191 reopened.
+- `battles.json`: every count is read off the chain's outputs by `r478/scripts/record.py`, which first proves that the same reads over HEAD's outputs give the record as it stands. They did, except Cornwall's `cliffFace.raisedCells`: the record said 550, and the shipped raster's chain gives 557. The record was stale before this round. It now says 557, then its r478 value. Each patch's shore record has an `islands` entry (rings, rings with no centre, cells changed each way, note).
+- `Research/osm-coast/recut.sh` carries a comment naming the change.
+
+**NEW AUDIT RULE: A-SHORES a stray of land in the sea.** Wherever a cell the cut fills by OSM has water beside it, OSM's line passes between them, within one cell of the land cell's centre. A stray is a piece of land of one to three cells standing in the sea, with the sea round it within 127 m of the line, and a cell centre more than one cell pitch from the line. The page counts them on every patch's coast field. The count may not exceed the record's `coast.strays.n`. `strayRec` runs on `battle.shore` and on each of `battle.shores`.
+- The counts on HEAD's files and on this round's (`r478/smallcomp.py`): Lepanto 22 → 18 and Myeongnyang 12 → 7; the other patches did not change. **66 strays remain on 9 patches**, from a cause this round did not trace (Wight 29, Lepanto 18, Gravelines 8, Myeongnyang 7, Corfu 5, Salamis 3, Cornwall 2, Portland 2). The record states them, so the rule stops the count growing. It does not yet hold it at zero.
+- Planted fault (`window.__strayPlant`, one open-water cell 40–80 m off the line turned to land 60 m from it): convicts 10 of the 11 patches. On Myeongnyang the plant found no cell that met its conditions.
+- Audit (`r478/a2.out`, headed Metal on :8149, after the fetch re-measure): **33 hulls, 0 problems.**
+
+**MEASURED.**
+- Placement (`r477/probe.py` against r477's `place-new.json`, which was taken on HEAD's files): 2,054 ship positions on 42 days. 2,035 are bit-identical. **19 moved, all of them Yi's ships at Myeongnyang**: 2 at dawn on 26 October (6 and 18 m), 4 at mid-morning (12–39 m) and all 13 toward noon (7–27 m). The line keeps its distance from land, so it moves when the islands beside it lose their extra cell. Every ship stands afloat (the audit's grounding rules pass).
+- **Fetch and depth re-measured** (`r478/grids/` from `sea-fetch-grids.py` for Lepanto, Salamis and Myeongnyang; Armada's grid copied from r477, since Gravelines did not change; then `sea-fetch.py --write`). One day changed: Myeongnyang, nightfall, fetch 2.26 → 2.7 km, depth 5.8 → 5.4 m.
+
+**WITNESS** (`r478/shot.py`, Metal 1440×900 on :8149, UI hidden; before = HEAD's files swapped in from `r478/keep/`, restored from `r478/newweb/` and checked). Pairs in `wit/*-ab.png`, before on top.
+- `rock` (the rock site, from 900 m west, 150 m up): before, a rounded blob 30–60 m across stood off the shore with a hook toward the land and a dark mud pocket behind it. After, the blob and the pocket are gone, and the rocks stand as small points on the shoreline.
+- `action-myeongnyang`: the two left-hand ships of Yi's line stand a few metres farther left, and the islands keep their outlines.
+- Over all 19 Action frame URLs, five move past the gate on Metal: `action-myeongnyang` (0.65% of pixels by more than 8 levels), `action-neck` (0.31%), `action-otter` (0.23%), `action-ebb` (0.14%) and `action-ithaca-north` (0.07%). `action-cephalonia-west` moves 0.03%.
+
+**FRAMES.** Only the Action draws the shore patches, so the 19 Action frames were checked one at a time (`r478/af.log`), the five the Metal A/B picked first. **Five moved, and they are the same five:** `action-myeongnyang` 0.633% (mean 0.301), `action-neck` 0.347% (0.143), `action-otter` 0.233%, `action-ebb` 0.138% and `action-ithaca-north` 0.073%. Each was looked at against its baseline (`wit/*-frame-ab.png`) and accepted with its reason in FRAME-LOG.md. In `action-ebb` the island beside the ships had a stepped west shore standing a cell outside OSM's line, and it is now smooth and set back. In `action-otter` lens-shaped land that pinched the Otter's mouth is gone. The other 14 are under the gate: 7 at 0.000%, and `action-cephalonia-west` 0.019%, `action-lepanto` 0.011%, `action-corfu` 0.018%, `action-ithaca` 0.015%, `action-night` 0.031%, `action-fireships` 0.022%, `action-chichester` 0.007% and `action-lizard` 0.003%. The 45 non-Action frames were not checked. This round changed nothing they draw: the build's split moves record text the app does not read, and the battles.json changes are shore records and one day's fetch and depth, which only the Action reads.
+
+**RULE 0** (`action-cephalonia-west`, full frame, after). It reads as a rendered world: a long island coast seen from the air over open sea, in afternoon light, under the card for 4 October. Three facts a viewer can read off it:
+- the coast runs north-west to south-east as a near-straight line, with a pale strip of bare rock along the waterline;
+- at the top of the frame it turns west into a headland with a bay behind it, and the bay's south shore is now smooth, without the hooked blob;
+- the land behind the coast rises into hills, and the sea to the west is open.
+
+**Build:** first paint 8.54 of 8.6 MB, 59,709 bytes under. Stamp 1796687040.
+
+**NOT DONE, FOR r479:**
+1. **66 strays remain on 9 patches** (the new audit rule's records): pieces of land of one to three cells in the sea, more than a cell from OSM's line. They are not island rings. Start from `r478/smallcomp.py`, which lists each one's row, column, size and distance, and the cut's `CUTDBG` dump (`bar`, `known`, `sea`) at the first few. The likely sources are components no segment votes into ("a component with no votes is left as the raster has it"), and barrier cells that take the land side by their neighbours. Wight has the most (29).
+2. **Zea harbour in Piraeus is now joined water at 2 m**, behind its mouth. It was open sea before this round. Zea was a naval harbour in 480 BC, so a 2 m stated depth is probably wrong for it. Find which coastline cells now close its mouth, and decide from the record what depth the joined-water default should give a harbour.
+3. **Where OSM has land and the raster water, the cut keeps the water** (its one-directional rule). On Cephalonia's west coast that loses headland tips 2–3 cells long (`wit/spk1.png`, the west end of the headland). Whether this coast has grown since 1571 is the question the rule was written for, and for a limestone cliff coast the answer is probably no.
+4. **The same PIL fill remains in `osm-coast-cut.py`'s `area_mask`** (the intertidal flats, `--flats`, which only Gravelines uses), with its outline. The flats are therefore probably a cell wide on their north and west sides, as the islands were. `dug_mask` also uses it, but its masks are closed across 120 m on purpose, so a cell's rounding does not matter there. `coast-field.py` tests beaches and marsh at 4× and reads near each cell's centre, so its error is under a quarter of a cell. Changing `area_mask` changes Gravelines, so it needs its own measure and witness.
+5. r477's items 3–7 stand: Arkoudi past the Lepanto patch's north edge; the chain's cell width set at the patch's middle latitude; which land off the fine patch the other battles' cameras see; Selsey's low east shore; the wide patch's straight edge, Myeongnyang's mud band and the single 2 m joined depth.
+
+**Live check:** __LIVE__

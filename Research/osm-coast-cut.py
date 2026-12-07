@@ -144,16 +144,21 @@ def main():
         if k: known[y, x] = True; sea[y, x] = s * 2 > k
     # An island narrower than the votes' offset has no interior the flood can label, so the barrier cells took the sea's side
     # and r409's dune at the mouth of the Aa, a 4.6 ha ring of OSM coastline, was cut. Every closed ring that runs anticlockwise
-    # (land on its left, inside) is filled as land outright, outline included.
-    from PIL import ImageDraw
-    isl = Image.new('L', (W, H), 0); dr = ImageDraw.Draw(isl); n_isl = 0
+    # (land on its left, inside) is filled as land outright.
+    # r478: BY THE CELL CENTRES IT HOLDS (island_cells). Until r478 the ring went to PIL's polygon fill, outline included, which
+    # rounds a vertex DOWN: a ring was filled up to a cell fat on its north and west sides, and a rock smaller than a cell could
+    # land in the next cell. On Cephalonia's west coast an 8 x 10 m rock (way 544428081) stood in cell (621, 669) and filled
+    # (620, 668) and (620, 669), and the cell it stands in stayed sea: the coast field then drew a 30-60 m blob a cell off the
+    # rock, the "spikes" r477 saw on action-cephalonia-west. A ring that holds no cell centre (569 of Lepanto's 619 rings are
+    # rocks under 1,800 m2) is given the cells its outline passes through, each the cell that holds the point.
+    isl = np.zeros((H, W), bool); n_isl = 0; n_small = 0
     for g in ways:
         if len(g) < 4 or (g[0]['lon'], g[0]['lat']) != (g[-1]['lon'], g[-1]['lat']): continue
         A2 = sum((p['lon'] * q['lat'] - q['lon'] * p['lat']) for p, q in zip(g[:-1], g[1:]))
         if A2 <= 0: continue
-        pts = [tuple(c - 0.5 for c in P(p['lon'], p['lat'])) for p in g]   # PIL's pixel i is centred on i
-        dr.polygon(pts, fill=1, outline=1); n_isl += 1
-    isl = np.asarray(isl).astype(bool)
+        pts = [tuple(c - 0.5 for c in P(p['lon'], p['lat'])) for p in g]   # cell (y, x) is centred on (x, y)
+        n_small += island_cells(pts, isl); n_isl += 1
+    print(f'  {n_small} of the island rings hold no cell centre and take the cells their outline runs through')
     sea[isl] = False; known[isl] = True
     print(f'  {n_isl} closed island rings filled as land')
     mixed = int(((sea_v > 0) & (land_v > 0)).sum())
@@ -348,6 +353,33 @@ def main():
         o[..., 2] = 0; o[ok, 2] = 255
     Image.fromarray(o).save(a.out, optimize=True)
     if a.mask: np.save(a.mask, np.stack([sea, known, cut, newer]))
+
+
+def island_cells(pts, out):
+    """r478: mark in out[H, W] every cell whose centre (x, y) lies inside the closed ring pts (cell coordinates, x east, y south;
+    cell (y, x) is centred on (x, y)), by even-odd crossings along each row of centres. A ring that holds no centre marks the
+    cells its outline passes through, sampled every tenth of a cell, each point in the cell that holds it. Returns 1 for such a
+    ring, else 0."""
+    H, W = out.shape
+    xy = np.array(pts, float)
+    x0, y0, x1, y1 = xy[:-1, 0], xy[:-1, 1], xy[1:, 0], xy[1:, 1]
+    ya = max(0, int(math.ceil(xy[:, 1].min()))); yb = min(H - 1, int(math.floor(xy[:, 1].max())))
+    hit = False
+    for yc in range(ya, yb + 1):
+        m = (y0 <= yc) != (y1 <= yc)
+        if not m.any(): continue
+        xs = np.sort(x0[m] + (yc - y0[m]) * (x1[m] - x0[m]) / (y1[m] - y0[m]))
+        for xa, xb in zip(xs[0::2], xs[1::2]):
+            ca = max(0, int(math.ceil(xa))); cb = min(W - 1, int(math.floor(xb)))
+            if cb >= ca:
+                out[yc, ca:cb + 1] = True; hit = True
+    if hit: return 0
+    for (ax, ay), (bx, by) in zip(xy[:-1], xy[1:]):
+        n = max(1, int(math.ceil(10 * max(abs(bx - ax), abs(by - ay)))))
+        for t in np.linspace(0, 1, n + 1):
+            cx = int(math.floor(ax + (bx - ax) * t + 0.5)); cy = int(math.floor(ay + (by - ay) * t + 0.5))
+            if 0 <= cx < W and 0 <= cy < H: out[cy, cx] = True
+    return 1
 
 
 def cliff_mask(path, W, H, P):

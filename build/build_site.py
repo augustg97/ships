@@ -270,7 +270,26 @@ PROV_KEY = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 # r442: a plate reading (topRead, capRead, stationRead: the rows, datum and scale a record was read off a plate with) is audit-only data
 # where no app script names its key; it moves whole, as r440's shore probes do. A key the app reads (sheerRead, hoistRead) stays.
 READ_KEY = re.compile(r"^[a-z][A-Za-z0-9]*Read$")
+# r478: an Action shore patch's record (battle.shore, battle.shores[i]) carries its account as prose: a `note` on the coast field,
+# the beach, the marsh, the bed and each pass; the patch's `cite`; `extended`, what each extension moved; and the `probes` the
+# audit tests. 60 KB of battles.json, all of it at first paint, and the app reads none of it: battle.js reads a shore's bounds,
+# its src files and the numbers its passes leave (check_shore_reads below refuses the build if that changes). Every extension
+# of a patch added to it, and r477 left first paint 772 bytes under. The audit is the reader; APP.loadProvenance merges them back.
+SHORE_AUDIT_KEYS = ("note", "cite", "extended", "probes")
+SHORE_PATH = re.compile(r"(?:^|\.)shores?(?:\[\d+\])?(?:\.|$)")
 _APP_WORDS = None
+
+
+def check_shore_reads():
+    """the app must not read what the build moves out of a shore record"""
+    pat = re.compile(r"\b(?:sh|shp|shore|shoreSpec|wide|coast|marsh|bed|sediment|raised|beach)\s*\.\s*(" + "|".join(SHORE_AUDIT_KEYS) + r")\b")
+    for f in glob.glob(os.path.join(HERE, "..", "web", "js", "*.js")):
+        if f.endswith("shaders.js"):
+            continue
+        for i, line in enumerate(open(f, encoding="utf-8"), 1):
+            m = pat.search(line)
+            if m:
+                fail(f"{os.path.basename(f)}:{i} reads a shore record's {m.group(1)!r}, which the build moves to provenance.json")
 
 
 def _app_reads(k):
@@ -292,7 +311,9 @@ def _prov_walk(o, path, out):
                     fail(f"provenance path through an ambiguous key {k!r} at {path}")
             if k == "contested" and isinstance(x, str):      # r390: the audit is its only reader too
                 out.append((f"{path}.{k}" if path else k, x))
-            elif k == "probes" and isinstance(x, list) and path.endswith("shore"):   # r440: a shore's probes whole; the audit is their only reader
+            elif k in SHORE_AUDIT_KEYS and SHORE_PATH.search(path) and (k != "note" and k != "cite" or isinstance(x, str)):
+                # r440 moved a shore's probes; r478 every shore record's prose (see SHORE_AUDIT_KEYS), at any depth, in
+                # battle.shore AND battle.shores[i] (r440's test ended on "shore", so the shores list kept its probes)
                 out.append((f"{path}.{k}", x))
                 continue
             elif READ_KEY.match(k) and not isinstance(x, str) and not _app_reads(k):   # r442
@@ -580,6 +601,7 @@ def stamp_and_copy():
     # the build refuses. The path grammar is the audit's own (hull.masts[2].shroudsProvenance),
     # and APP.loadProvenance() in app.js parses the same grammar, so a key that would be
     # ambiguous in it (a dot, a bracket, a purely numeric dict key) refuses the build too.
+    check_shore_reads()
     moved = split_provenance(os.path.join(DOCS, "data"))
     log(f"   provenance split: {moved['n']} strings, {moved['bytes']/1e6:.2f} MB, "
         f"out of vessels.json into provenance.json; merged back, equal to the source")
