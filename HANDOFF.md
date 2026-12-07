@@ -36200,3 +36200,56 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
 5. r469's items 2 (a tide on the marsh), 3 (`coast-field.py --marsh` on the other five patches) and 5 (the Kalamas delta at the patch edge) stand. So do r468's items 2 and 3, r466's items 2 and 3, r465's items 1 and 2, r462's items 1 and 4, r458's items 2, 3 and 4, r460's item 5 and r461's item 4.
 
 **Live check:** stamp **1796665568** read at 09:49 on 7 December at https://augustg97.github.io/ships/index.html (Pages run 47882757432).
+
+## Round 471 — 2026-12-07 — In the Action, the shore band now lays sand only on ground the sea's waves can reach. Until this round each of the band's eight looks counted whatever water it landed on 150 m or 450 m away, whatever lay between. So low ground behind a mapped saltmarsh, or beside a creek one cell wide, was laid with half the band's sand. At Keyhaven the valley floors of the streams that run down into the marsh lie at 0.5–0.9 m, lower than r469's marsh platform at 0.8 m. They were pale patches with stepped outlines, which r470 found in its witness and left as item 1. A look now counts its water only if the water is open, and only if nothing between stops the waves. Those patches are now grass. The beaches on the open coast keep their sand. On Myeongnyang's coast the band is the palette's mud, which the tide lays in still water, so the new test does not apply there.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r470's item 1 (the pale patches with stepped outlines). It opened at 09:59 with 22 GB free and a load of 1.7.
+
+**WHAT DREW THE PATCHES.** A debug paint (`r471/wit/keyT-dbg.png`) put the beach band in red, the tidal term in green and the marsh in blue. The patches were the beach band at about half strength. They were not the marsh and not the mapped beach (OSM's beach field). A grid model of the band on the Wight patch (`r471/band.py`, `crop-key2.png`) placed them on cells at 0.5–0.9 m in the valleys north of the Keyhaven marsh. Each was within 150–450 m of water: the creeks r469/r470 kept open through the marsh (one cell wide, at the cut's −8 m floor), a slot of water at the marsh's north edge, and the Solent beyond the marsh. One look out of eight that lands on water makes the band 0.5, so the ground was half sand.
+
+**THE CHANGE — `BT_LAND_FRAG`, the band's looks.** Sand on a shore is sorted and carried up the beach by waves. Waves need open water to grow on and an open path to the ground. A look now counts its water only if both of these hold:
+- **(1) the water is open.** It is still water 120 m farther along the look, and 120 m to either side of that farther point. A creek or channel one or two cells wide fails this test whichever way the look runs along it. Open water just past a straight shore seen at a slant passes. The first version took the sideways samples from the hit point itself, and it thinned the back of the Calais beach in `action-night`.
+- **(2) nothing between stops the waves.** Every 75 m along the look, the ground must be water, or land below the band's top (`uShoreHi`) that no mapped saltmarsh covers. A marsh, a ridge or a bank above the band's top stops the look. A first version read only one or two points along each look, and it stepped over narrow marsh strips near Lymington, leaving straight-edged pale stripes (`wit/keyT-after.png`). Reading every 75 m removed them (`after2`, `after3`).
+- **Joined water is read first.** It is read off the raw water seen, before tests (1) and (2). A lagoon in the near look still stops the far look, as r467 meant. The first version zeroed a joined look before it was counted as joined. The far looks across Chesil to the open sea then counted again, and the Fleet's landward bank got sand back (`ab/action-fleet-trip.png`). Reading joined water first fixed that, and `action-fleet` is now 0.000% against `?bw=0`.
+- The tests run only on a look that has landed on water, so ground away from the shore pays for none of the extra reads.
+- `battle.js`: `uReach` is 1 except under `?bw=0`, and except on a palette whose `strand` is `'mud'`. Only `mudflat` (Myeongnyang) carries that field. A mud waterline is laid by the tide in sheltered water, which is the opposite of a beach built by waves. With the test on, Myeongnyang's mud lost its sheltered inlets: 3.26% of `action-ebb` and 1.30% of `action-neck`. With it off for mud, those frames are 0.000%.
+
+**WITNESS** (`r471/shot.py`, Metal 1440×900 on :8149, UI hidden; before = `?bw=0`).
+- `wit/keyT-before.png` / `ab/keyT-on.png`, top-down over Keyhaven: the pale finger patches in the valleys behind the marsh are gone, and so is the pale ground beside the slot of water at the marsh's north edge. 8.68% of the frame changed.
+- `wit/keyA-ba.png`, from the south-west: the pale shapes inland of the Lymington marsh are gone.
+- Remaining: five small pale chevrons near Lymington at about (850, 170) in `keyT-on`. A pale patch remains on the low ground east of the Otter's mouth in `action-otter`.
+
+**METAL A/B, every Action frame, `?bw=0` against the round** (`r471/ab.out` and the later partial runs; `ab/<frame>-trip.png` = off / on / diff ×8):
+- `action-otter` 0.263%: the half-sand on the marsh edge inside the shingle bank, and west of the marsh, is now marsh and grass.
+- `action-corfu` 0.289%: the band along the Chalikiopoulos lagoon's shores is gone, and so are a few strips on the north coast.
+- `action-night` 0.154%: thin strips on the far Calais coast, not visible at the frame's scale.
+- `action-gravelines` 0.065%: a thin strip at the back of the dune band, where the ground behind it stands above the band's top (9 m).
+- `action-salamis` 0.038%, `action-fireships` 0.021%, `action-lepanto` 0.013%, `action-lizard` 0.002%, `action-portland` 0.002%.
+- `action-fleet`, `action-myeongnyang`, `action-neck`, `action-ebb`, `action-beachy`, `action-lepanto-south` and `action` are 0.000%.
+
+**AUDIT** (`r471/a1.out`, headed Metal on :8149): **33 hulls, 0 problems.**
+- New rule **A-SHORES beach where the waves do not reach**. BT_LAND_FRAG must carry the open-water test, the path test every 75 m, and joined water read before both. battle.js must set `uReach` off for a mud waterline and under `?bw=0`, and `mudflat` must carry `strand: 'mud'`.
+- Plant `__reachPlant`: **1 conviction** (`p_reach.out`).
+- r467's rule *a lagoon's bank drawn as beach* read the old line `by += w - j`. It now reads the new form (`w -= j; … by += w`).
+
+**RULE 0** (`ab/keyT-on.png`, full frame, UI hidden). It reads as a rendered world: low land along a grey sea, with a creek winding through a darker, mottled marsh to the shore. Three facts a viewer can read off it:
+- the marsh lies between the fields and the sea along the whole shore, and there is no sand on the land behind it;
+- one creek, wider than the rest, runs from a lagoon at the left through the marsh to the sea;
+- a river comes down from the bottom of the frame and joins that creek near the lagoon.
+
+**Build:** first paint 8.59 of 8.6 MB, 8,695 bytes under. Stamp 1796668121.
+
+**FRAMES.** All 16 Action frames were checked one at a time on the final code (`r471/af.log`, `action-frames.sh`). No other frame can move: `BT_LAND_FRAG` draws only the Action's land, `uReach` is set only there, and no other entry in `shaders.js` changed.
+- `action-corfu` 0.290%, `action-otter` 0.269%, `action-night` 0.153%, `action-gravelines` 0.075%: **accepted** with the reasons in FRAME-LOG.md. Each was re-checked alone and its capture copied aside (`r471/acc/`), and its before/after crop was looked at: `acc/<frame>-ba.png`, `acc/otter-ba.png`. The chain's copy step again wrote the diff image over the capture in `r471/ratchet/`, as in r470; the `acc/` copies are the captures.
+- Under the gate: `action-salamis` 0.037%, `action-fireships` 0.022%, `action-portland` 0.014%, `action-lepanto` 0.014%, `action-lepanto-south` 0.011%, `action-lizard` 0.002%. The other six are 0.000%.
+- The harness and the Metal A/B agree to within 0.01 points on every frame that moved.
+- Each frame took about 40 s, as in r470. The extra reads cost nothing measurable in the harness.
+
+**NOT DONE, FOR r472:**
+1. **The creeks r469/r470 kept open through the marsh are open sea at −8 m.** `marsh-raise.py` leaves them, and any water reached only through them, at the cut's floor, and does not mark them as joined. The Action therefore draws the Keyhaven creek as open sea, with the open sea's swell and bed. This round's open-water test keeps sand off their banks, but the water itself is still wrong. Writing them at the joined depth, with the B byte clear, would make them joined water as r466/r467 define it. That means a recut of the six lifted patches (`recut.sh`).
+2. Five small pale chevrons on the shore near Lymington (`ab/keyT-on.png`, about 850, 170). They are the band's looks landing on and off a straight run of water. Not looked into.
+3. The pale-red patch on the low ground east of the Otter's mouth (`ab/action-otter-trip.png`) survived the test. Whether OSM maps a beach there (the G byte) was not checked.
+4. Myeongnyang's mud band still covers inland valley floors in the foreground of `action-ebb` (`ab/action-ebb-trip.png`, top). The mud palette is exempt from the reach test. A tide-reach test (ground the tide floods through low ground from open water) would be the matching model for mud.
+5. r470's items 2–5 stand: straight runs left at Langstone and in the Kalamas delta (`waterway=drain|ditch` not fetched), the Wight patch's east end not drawn from a day-4 camera, the Action's 4.4 s SwiftShader render time, and r469's carried items.
+
+**Live check:** __LIVE__
