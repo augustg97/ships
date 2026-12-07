@@ -36532,4 +36532,4 @@ One thing in the frame is not right: near the headland at the top, the waterline
 7. r473's items 2–3 stand: the wide patch's straight edge, unseen from a high camera; Myeongnyang's mud band on inland valley floors; the joined water's single stated 2 m depth.
 8. `lepanto.png` is now 2.02 MB (was 1.79 MB). It loads only when the Action opens Lepanto.
 
-**Live check:** __LIVE__
+**Live check:** stamp **1796684094** read at 14:57 on 7 December at https://augustg97.github.io/ships/index.html (Pages run 47939107186, started by the push). The live `battles.json` carries the Lepanto shore's new west edge, 20.311108386464 (the docs build writes 15 significant figures).
