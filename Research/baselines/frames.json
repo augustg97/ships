@@ -421,6 +421,11 @@
    "name": "action-ithaca",
    "path": "/?frozen=1#v=action&bt=lepanto&day=2&cb=200&cd=1500&ch=12",
    "note": "r475: 4 October 1571, the League fleet in the channel between Cephalonia (left) and Ithaca (right), looking north-north-east. Watches the Lepanto patch's extension west to 20.50: until r475 both islands were the wide patch's 150 m cells. No other frame shows 4 October."
+  },
+  {
+   "name": "action-ithaca-north",
+   "path": "/?frozen=1#v=action&bt=lepanto&day=2&ct=20.665,38.495&cb=0&cd=5000&ch=400",
+   "note": "r476: 4 October 1571, Ithaca's north end from 5 km north and 400 m up, looking south down the island; the orbit centre is the north tip, so the tip stands mid-frame above the card. Watches the Lepanto patch's extension north to 38.5202: until r476 the island north of 38.48 was the wide patch's 150 m cells, with a stepped coast."
   }
  ]
 }
