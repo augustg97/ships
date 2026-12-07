@@ -426,6 +426,11 @@
    "name": "action-ithaca-north",
    "path": "/?frozen=1#v=action&bt=lepanto&day=2&ct=20.665,38.495&cb=0&cd=5000&ch=400",
    "note": "r476: 4 October 1571, Ithaca's north end from 5 km north and 400 m up, looking south down the island; the orbit centre is the north tip, so the tip stands mid-frame above the card. Watches the Lepanto patch's extension north to 38.5202: until r476 the island north of 38.48 was the wide patch's 150 m cells, with a stepped coast."
+  },
+  {
+   "name": "action-cephalonia-west",
+   "path": "/?frozen=1#v=action&bt=lepanto&day=2&ct=20.50,38.33&cb=90&cd=5000&ch=400",
+   "note": "r477: 4 October 1571, Cephalonia's west coast at Agia Kyriaki from 5 km out at sea and 400 m up, looking east. Watches the Lepanto patch's extension west to 20.3111: until r477 the island west of 20.50 was the wide patch's 150 m cells, with a coast in square notches."
   }
  ]
 }

@@ -36484,3 +36484,52 @@ The frame also shows NOT DONE item 2: pale bands on the low ground along the sho
 6. `lepanto.png` is now 1.79 MB (was 1.57 MB), and `lepanto-coast.png` 300 KB (was 276 KB). Both load only when the Action opens Lepanto.
 
 **Live check:** stamp **1796681588** read at 14:17 on 7 December at https://augustg97.github.io/ships/index.html (Pages run 47931690496, started by the push). The live `battles.json` carries the Lepanto shore's new north edge, 38.5202197112367 (the docs build writes 15 significant figures).
+
+## Round 477 — 2026-12-07 — In the Action, the Lepanto patch now runs west to 20.31°E and takes in the whole of Cephalonia. Until this round it began at 20.50°, a line through the middle of the island. West of that line the island's outer coast was drawn from the wide patch: 150 m cells, not cut by OpenStreetMap's coastline, with coasts in 150 m steps. That was the outer side of the Erisos peninsula, the Gulf of Myrtos, the west shore of the Gulf of Argostoli and the Paliki peninsula. On 4 October the fleet lay 14.5 km from that ground. It is now drawn at 30 m and run through the same chain as the rest of the patch: cut, cliff faces, marsh lift, coast field and marsh field. The new west edge lies 2 km west of the island's westernmost coast, so it crosses no land. Every ship on all 42 battle days stands where she stood, to the bit.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r476's item 1. It opened at 14:28 with 20 GB free and a load of 3.6.
+
+**THE CHANGE.**
+- `web/data/terrain/lepanto.png`, `lepanto-coast.png` and `lepanto-marsh.png` are now 3900×1742 (were 3350×1742). The west edge is 20.499926 − 550 × 0.7/2039 = 20.311108°, which keeps the grid's step, so the old 3350 columns sample the DEM at the same longitudes as before. The first land in the new columns is at column 76 (20.337°).
+- **The old columns were not re-baked.** The new pre-cut raster (`build/staging/r477/bake-new/lepanto-splice.png`, built by `r477/scripts/splice.py`) is a fresh bake (`bake-shore.py --cols 3900 --rows 1742`) in the 550 new columns, and r476's pre-cut raster in the old ones. The exception is the 9 columns beside the old edge (3 × the 90 m smoothing sigma), where r475's bake had smoothed the coast against that edge: there the fresh bake is used, and it differs in 5 cells. Unlike r475's seam, this one crosses land, since the old edge runs through Cephalonia. In the 20 old columns beyond those 9, the fresh bake and the kept raster differ in 1 cell, so no seam is drawn in the ground.
+- OpenStreetMap layers (`Research/osm-coast/{coast,cliff,beach,marsh,chan}-lepanto.json.gz`): the shipped layers, plus every element of a fetch over 20.29…20.52, 38.03…38.53 (7 December) whose type and id they did not hold. Added: 233 coastline ways, 27 cliffs, 43 beach elements, 29 water courses and areas, and no saltmarsh (Overpass returned none in the strip).
+- `recut.sh` carries the new west edge on all four Lepanto lines, plus a comment naming the new pre-cut raster.
+- `battles.json`: the Lepanto shore's `lon0`, and `extended.west2`, which records the old edge and what moved in the old region. The counts are recomputed over the whole patch. `cliffFace` is now 910 cells raised and 464 cells (42 ha) lowered (was 390 and 186, 17 ha): the island's west coast is mostly sea cliff, and the cells that sea cliffs touch went from 1,660 to 3,750. `coast.beach` is now 8,107 cells, 219 beach areas and 7 shingle (was 7,761, 177 and 7). `bed.cells` is now 17 (was 12); where the 5 new joined cells lie was not read. Three probes were added: the west coast at Agia Kyriaki (land), the Paliki peninsula (land), and the sea west of Cephalonia (water).
+
+**THE OLD REGION.** After the chain, 2 cells of the old region changed, both in the old edge column (rows 1309 and 1503, about 38.17° and 38.11°), and both between land and water. They are the 5 re-baked cells working through the cut. Every other cell of the old region is identical in all three files. This matches r476's item 2: a patch extended along longitude keeps its middle latitude, so the chain's cell width did not move and nothing shifted by one step.
+
+**MEASURED.**
+- Placement (`r477/probe.py`, the r453 probe, against r476's `place-new.json`, taken on HEAD's files): on all 42 days of the four battles, every ship's `tx, tz` is bit-identical, and every day reads the same patch.
+- **Fetch and depth re-measured** (`r477/grids/grid_lepanto.json` from `sea-fetch-grids.py`; the other three battles' grids copied from r476; then `sea-fetch.py --write`). **No day changed.** Lepanto's `seaShore` now records 4,581,350 fine-patch sea cells (was 3,827,685).
+- `day-reach.py`: as before, no day has undrawn land within 42 km. `--fine-only --max-km 30` (`r477/reach-fine-new.out`) changed on one day only. On 4 October the nearest land off the fine patch moved from 14.5 km (20.498°, 38.321°, Cephalonia's west coast) to 17.5 km (20.701°, 38.546°), the island of Arkoudi, north of the patch's north edge. The samples that land off the fine patch fell from 625 to 267.
+- Audit (`r477/a1.out`, headed Metal on :8149, after the fetch re-measure): **33 hulls, 0 problems.**
+
+**WITNESS** (`r477/views.sh`, `views2.sh`, `shot.py`, Metal 1440×900 on :8149, UI hidden; before = HEAD's files swapped in). Pairs in `wit/*-ab.png`, before on top.
+- `my2` (Cephalonia's west coast at Agia Kyriaki, from 5 km out at sea, 400 m up): 3.5% changed. Before, the waterline ran in square 150 m notches. After, it follows the coast, with a pale strip of rock along it.
+- `wa` (Paliki's south-west coast): 13.0% changed. Before, the coast ran in steps with thin pale lines along them. After, one smooth outline with a pale strip along the shore.
+- `pali` (across Paliki to the Gulf of Argostoli): 6.1% changed. The gulf's west shore, at the top of the frame, had notched steps before and follows its outline after.
+- `seam` (looking north along the old edge at 20.50°, 38.30°): 13.6% changed. No line shows in the ground where the old edge ran, before or after; the change is in the coast on the left of the frame.
+- `day` (the default 4 October camera) 0.00% and `chan` (the `action-ithaca` camera) 0.01%. Cephalonia's own ridge hides its west coast from both. `oxeia` (the old region, 7 October dawn) 0.09%.
+
+**FRAMES.** Only the Action draws the shore patches, and this round changes no app code, only data the Action reads. So the Action frames were checked one at a time (`r477/af.log`). All 19 are under the gate: 14 at 0.000%, and `action-corfu` 0.017%, `action-night` 0.031%, `action-fireships` 0.022%, `action-lepanto` 0.009%, `action-ithaca` 0.015% and `action-ithaca-north` 0.008%, the residue r473–r476 measured. None was accepted. `action-lepanto-south`, which r476 accepted, is at 0.000%.
+- New frame **`action-cephalonia-west`**: 4 October, Cephalonia's west coast at Agia Kyriaki from 5 km out at sea, 400 m up, looking east (the `my2` camera). It is the first frame that shows the patch's extension west. Accepted with its reason in FRAME-LOG.md.
+
+**RULE 0** (`action-cephalonia-west`, full frame). It reads as a rendered world: a long island coast seen from the air over open sea, in afternoon light, under the card for 4 October. Three facts a viewer can read off it:
+- the coast runs north-west to south-east as a near-straight line, with a pale strip of bare rock along the waterline all the way;
+- at the top of the frame it turns west into a headland with a bay behind it, and a second, lower point lies beyond;
+- the land behind the coast rises into hills, and the sea to the west is open, with no other land in sight.
+One thing in the frame is not right: near the headland at the top, the waterline carries a few short spikes, about one cell long, pointing into the sea. Their cause was not traced (item 2 below).
+
+**Build:** first paint 8.60 of 8.6 MB, 772 bytes under (r476 left 2,246). The new record text in `battles.json` took the difference. Stamp 1796684094.
+
+**NOT DONE, FOR r478:**
+1. **The first-paint budget has 772 bytes left.** Lepanto's shore record in `battles.json` grows with every extension (`extended`, probes, counts), and `battles.json` loads at first paint. The next round that adds record text there will break the budget. Moving the shore records' notes out of first paint (as r390 moved `contested` into `provenance.json`) would free the space; `btShoreLoad` reads only the numbers.
+2. **Short spikes on the waterline** near the headland at the top of `action-cephalonia-west`: a few points about one cell long, into the sea. Where they lie on the patch was not read off the frame. Read the cut and coast field there before changing anything.
+3. On 4 October the nearest land off the fine patch is now Arkoudi, 17.5 km away at 20.701°, 38.546°, past the north edge. Which of it the day's camera can see has not been checked; the 4 October camera frames show none of it.
+4. **The chain's cell width is set at the patch's middle latitude** (r476's item 2): per-row widths would make each cell's distances right where it lies, and would move nearly every coast-field cell once. It should be its own round, measured on its own.
+5. r475's item 2 stands for the other battles: which of the land off the fine patch a camera can see has not been checked.
+6. r474's item 2 stands: Selsey's low east shore is laid pale for about 300 m by the height band.
+7. r473's items 2–3 stand: the wide patch's straight edge, unseen from a high camera; Myeongnyang's mud band on inland valley floors; the joined water's single stated 2 m depth.
+8. `lepanto.png` is now 2.02 MB (was 1.79 MB). It loads only when the Action opens Lepanto.
+
+**Live check:** __LIVE__
