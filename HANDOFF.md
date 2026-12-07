@@ -36483,4 +36483,4 @@ The frame also shows NOT DONE item 2: pale bands on the low ground along the sho
 5. r473's items 2–3 stand: the wide patch's straight edge, unseen from a high camera; Myeongnyang's mud band on inland valley floors; the joined water's single stated 2 m depth.
 6. `lepanto.png` is now 1.79 MB (was 1.57 MB), and `lepanto-coast.png` 300 KB (was 276 KB). Both load only when the Action opens Lepanto.
 
-**Live check:** see the next commit; the stamp is verified after the push.
+**Live check:** stamp **1796681588** read at 14:17 on 7 December at https://augustg97.github.io/ships/index.html (Pages run 47931690496, started by the push). The live `battles.json` carries the Lepanto shore's new north edge, 38.520219711236656.
