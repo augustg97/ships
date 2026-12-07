@@ -36199,4 +36199,4 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
 4. On SwiftShader an Action frame takes about 4.4 s to render (`probe_ready.py`, the `lastDt` column), so each Action frame in the harness costs about a minute. Where that render time goes was not measured.
 5. r469's items 2 (a tide on the marsh), 3 (`coast-field.py --marsh` on the other five patches) and 5 (the Kalamas delta at the patch edge) stand. So do r468's items 2 and 3, r466's items 2 and 3, r465's items 1 and 2, r462's items 1 and 4, r458's items 2, 3 and 4, r460's item 5 and r461's item 4.
 
-**Live check:** LIVE_PLACEHOLDER
+**Live check:** stamp **1796665568** read at 09:49 on 7 December at https://augustg97.github.io/ships/index.html (Pages run 47882757432).
