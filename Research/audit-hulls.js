@@ -16199,9 +16199,24 @@
           const lfB = SHADERS['BT_LAND_FRAG.frag'] || '';
           if (window.__bankPlant || !/float btJoinedCell\(sampler2D sF, vec2 uv\)\{\s*vec3 t = texture2D\(sF, uv\)\.rgb;\s*float h = btDec\(t\);\s*return \(h <= 0\.0 && h > -7\.4 && t\.b < 0\.5\) \? 1\.0 : 0\.0;/.test(lfB) || !/float btJoinedAt\(sampler2D sF, vec4 bF, vec2 d, vec2 tx\)\{[\s\S]{0,200}?vec2 i = floor\(vec2\(q\.x, 1\.0 - q\.y\) \* tx - 0\.5\);[\s\S]{0,140}?btJoinedCell\(sF, \(i \+ vec2\(0\.5, 0\.5\)\) \/ tx\)/.test(lfB)
               || !/float j = w \* uJoinBank \* btJoinedAt\(uShore, uB, llL \* 57\.29577951, uLandTx\);/.test(lfB) || !/U\.uLandTx\.value\.set\(cv\.width, cv\.height\);/.test(bj)
-              || !/if \(nearL\) \{ by \+= w - j; nearJ \+= j; \} else byF \+= w - j;/.test(lfB) || !/by \+= nearJ > 0\.0 \? 0\.0 : byF;/.test(lfB)
+              || !/w -= j;[\s\S]{0,1400}?if \(nearL\) \{ by \+= w; nearJ \+= j; \} else byF \+= w;/.test(lfB) || !/by \+= nearJ > 0\.0 \? 0\.0 : byF;/.test(lfB)
               || !/uJoinBank: \{ value: \/\[\?&\]jb=0\\b\/\.test\(location\.search\) \? 0 : 1 \}/.test(bj))
             say(bid, 'A-SHORES a lagoon\'s bank drawn as beach', `${nm}: BT_LAND_FRAG's shore band must count only open water (btJoinedAt, uJoinBank), read at cell centres (uLandTx), so a lagoon's or a creek's bank is not laid in beach sand`);
+          /* r471 A-SHORES BEACH WHERE THE WAVES DO NOT REACH. Until r471 each of the band's eight looks counted whatever water it
+             landed on, across whatever lay between, so low ground behind a mapped saltmarsh or beside a creek one cell wide wore half
+             the band's sand: at Keyhaven the stream valleys behind the marsh were pale patches in the cells' steps (r470
+             wit/keyT-after.png). A look must count its water only where it is still water 120 m on and 120 m either side of that
+             point (fetch), and only where every 75 m between is water or land below uShoreHi that no mapped marsh covers (path);
+             joined water must be read before that test, so a lagoon in the near look still stops the far look; battle.js must switch
+             it on (uReach) for every waterline but the tide's mud, and off under ?bw=0. */
+          if (window.__reachPlant || !/uniform float uReach;/.test(lfB)
+              || !/float j = w \* uJoinBank \* btJoinedAt\(uShore, uB, llL \* 57\.29577951, uLandTx\);\s*w -= j;\s*if \(w > 0\.0 && uReach > 0\.5\) \{/.test(lfB)
+              || !/vec2 llB = llL \+ dL \* 120\.0;\s*if \(max\(shoreElevF\(llB\), max\(shoreElevF\(llB \+ dS \* 120\.0\), shoreElevF\(llB - dS \* 120\.0\)\)\) > 0\.001\) w = 0\.0;/.test(lfB)
+              || !/if \(75\.0 \* float\(k\) >= rL\) break;\s*vec2 llP = vLL \+ dL \* 75\.0 \* float\(k\);/.test(lfB)
+              || !/if \(hP > 0\.001 && \(hP >= uShoreHi \|\| \(mP > 0\.0 && mP < 0\.5 \* BT_NO_COAST\)\)\) w = 0\.0;/.test(lfB)
+              || !/U\.uReach\.value = \(\/\[\?&\]bw=0\\b\/\.test\(location\.search\) \|\| pal\.strand === 'mud'\) \? 0 : 1;/.test(bj)
+              || !/mudflat:[^}]*strand: 'mud' \}/.test(bj))
+            say(bid, 'A-SHORES beach where the waves do not reach', `${nm}: BT_LAND_FRAG's shore band must count a look's water only where it is open (still water 120 m on and either side) and the way to it crosses no mapped marsh and no ground above uShoreHi (uReach, off for a mud waterline and under ?bw=0)`);
           /* r463 A-SHORES WATER LIT AT ONE HOUR. Until r463 the water's body, its bed, its foam and its wakes' white were lit for a sun
              48 degrees up at every hour, while the land beside them took the hour's sun, so at dawn the water sent back as much light
              as at noon. SEA_FRAG must light them by btWaterLit under BT_TIDE (litW). btWaterLit must keep the sky's 0.38 and scale the

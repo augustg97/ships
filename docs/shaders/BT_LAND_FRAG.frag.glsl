@@ -32,6 +32,7 @@ uniform vec3 uFootC;    /* r458: the ground at a mapped cliff's foot: the palett
 uniform float uBeachM;  /* r457: the beach's width from OSM's line, metres */
 uniform vec2  uLandTx;   /* r467: the fine patch's size in cells, for btJoinedAt's cell-centre read */
 uniform float uJoinBank; /* r467: 1 = joined water (a lagoon, a creek) lays no beach on its bank; 0 (?jb=0) = every water does */
+uniform float uReach;    /* r471: 1 = a look counts water only where waves reach this ground from it; 0 (?bw=0) = any water seen */
 uniform sampler2D uMarsh; /* r468: the patch's saltmarsh field (Research/marsh-field.py): 128 + metres from a mapped marsh's edge, inside positive */
 uniform float uHasMarsh;  /* r468: 1 where the patch carries one (shore.marsh.src); 0 off, or under ?sm=0 */
 uniform vec3  uMarshC;    /* r468: the marsh's sward, display gamma (battle.js BT_MARSH) */
@@ -159,14 +160,39 @@ void main(){
      the water in front of this ground is the lagoon, and open sea the far look (450 m) finds beyond it, across a bar such as
      Chesil, does not count either. Chesil's own shingle is OSM's mapped beach (btBeachM below) and keeps its sand. The mud
      the lagoon is floored in shows through its shallow edge (SEA_FRAG btBedShow). ?jb=0 counts every water, for the A/B. */
+  /* r471: A BEACH IS GROUND THE SEA'S WAVES REACH. The looks counted any water they landed on, over whatever lay between, so low
+     ground 150-450 m behind a saltmarsh, or beside a creek one cell wide, was laid with half the band's sand. At Keyhaven the
+     valley floors of the streams that run down into the marsh (0.5-0.9 m, below the marsh's own 0.8 m) wore pale patches in the
+     30 m cells' steps (r470 wit/keyT-after.png). Waves that build a beach need open water to grow on and an open path up the
+     shore. So a look counts its water only where (1) the water is still there 120 m farther on, and 120 m to either side of that
+     point, so a creek, a channel or a slot of water a few cells wide does not count whichever way the look runs along it,
+     while open water just past a straight shore seen at a slant does, and (2) the ground between is water, or land below the band's top that no mapped marsh
+     covers, read every 75 m along the look, so a marsh strip or a bank two or three cells wide is not stepped over. A marsh,
+     a ridge or a bank above uShoreHi between the ground and the sea stops the waves. ?bw=0 counts any water seen, for the A/B. */
   float by = 0.0, byF = 0.0, nearJ = 0.0;
   for (int i = 0; i < 8; i++) {
     float a = 0.7853982 * float(i);
     bool nearL = mod(float(i), 2.0) < 0.5;
-    vec2 llL = vLL + vec2(cos(a) / cl, sin(a)) * (nearL ? 150.0 : 450.0) / BTL_R;
+    float rL = nearL ? 150.0 : 450.0;
+    vec2 dL = vec2(cos(a) / cl, sin(a)) / BTL_R;
+    vec2 llL = vLL + dL * rL;
     float w = 1.0 - step(0.0, shoreElevF(llL) - 0.001);
+    /* joined water is read off the water seen, before the reach test: a lagoon in the near look still stops the far look */
     float j = w * uJoinBank * btJoinedAt(uShore, uB, llL * 57.29577951, uLandTx);
-    if (nearL) { by += w - j; nearJ += j; } else byF += w - j;
+    w -= j;
+    if (w > 0.0 && uReach > 0.5) {
+      vec2 dS = vec2(-sin(a) / cl, cos(a)) / BTL_R;
+      vec2 llB = llL + dL * 120.0;
+      if (max(shoreElevF(llB), max(shoreElevF(llB + dS * 120.0), shoreElevF(llB - dS * 120.0))) > 0.001) w = 0.0;
+      for (int k = 1; k <= 5; k++) {
+        if (75.0 * float(k) >= rL) break;
+        vec2 llP = vLL + dL * 75.0 * float(k);
+        float hP = shoreElevF(llP);
+        float mP = btMarshM(llP * 57.29577951);
+        if (hP > 0.001 && (hP >= uShoreHi || (mP > 0.0 && mP < 0.5 * BT_NO_COAST))) w = 0.0;
+      }
+    }
+    if (nearL) { by += w; nearJ += j; } else byF += w;
   }
   by += nearJ > 0.0 ? 0.0 : byF;
   float keep = max(smoothstep(0.8, uShoreHi, e0), 1.0 - smoothstep(0.0, 2.0, by));

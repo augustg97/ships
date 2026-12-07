@@ -1489,10 +1489,11 @@ const SHORE_PALS = {
               rockS: [0.18, 0.45], bare: [1e5, 2e5, 0.0], shoreHi: 9.0, beachM: 25, footSand: true },
   /* the south-west Korean coast in late October: pine over autumn scrub on granite hills
      wooded to their crests (Jindo's massif tops 480 m — no bare-summit band), grey rock
-     where the ground steepens, and the great tidal flats as a wide mud waterline */
+     where the ground steepens, and the great tidal flats as a wide mud waterline. strand 'mud' (r471): the tide lays that
+     waterline in still water, so it is not held to the ground the sea's waves reach (BT_LAND_FRAG uReach) */
   mudflat:  { vegLo: [0.242, 0.286, 0.178], vegHi: [0.372, 0.352, 0.226],
               rock: [0.560, 0.545, 0.500], shoreC: [0.470, 0.430, 0.360],
-              rockS: [0.14, 0.42], bare: [1e5, 2e5, 0.0], shoreHi: 5.0, beachM: 10 },
+              rockS: [0.14, 0.42], bare: [1e5, 2e5, 0.0], shoreHi: 5.0, beachM: 10, strand: 'mud' },
   /* r450: the south Cornish coast at the end of July: small hedged fields and rough grazing to the cliff tops, dark slate and
      killas where the ground steepens (the cliffs from the Dodman to Rame Head are grey-brown, not chalk), and a narrow waterline
      of shingle and coves. The ground tops 360 m at Hensbarrow, moorland grazed to the summit, so no bare band. */
@@ -1698,7 +1699,7 @@ function btShoreUse(battle, sh) {
           uVegLo: { value: new THREE.Vector3() }, uVegHi: { value: new THREE.Vector3() },
           uRock: { value: new THREE.Vector3() }, uShoreC: { value: new THREE.Vector3() }, uFootC: { value: new THREE.Vector3() },
           uRockS: { value: new THREE.Vector2() }, uBare: { value: new THREE.Vector3() },
-          uShoreHi: { value: 4.0 }, uBeachM: { value: 20.0 }, uJoinBank: { value: /[?&]jb=0\b/.test(location.search) ? 0 : 1 }, uLandTx: { value: new THREE.Vector2() },   // r467: BT_LAND_FRAG, a lagoon's bank is no beach
+          uShoreHi: { value: 4.0 }, uBeachM: { value: 20.0 }, uJoinBank: { value: /[?&]jb=0\b/.test(location.search) ? 0 : 1 }, uReach: { value: /[?&]bw=0\b/.test(location.search) ? 0 : 1 }, uLandTx: { value: new THREE.Vector2() },   // r467: BT_LAND_FRAG, a lagoon's bank is no beach
           uShoreW: { value: null }, uBW: { value: new THREE.Vector4() },   // r407: BTSHORE's wide patch
           uCoast: { value: null }, uHasCoast: { value: 0 }, uHasBeach: { value: 0 },                // r456: BTSHORE's coast field
           uMarsh: { value: null }, uHasMarsh: { value: 0 }, uMarshC: { value: new THREE.Vector3() }, uCreekC: { value: new THREE.Vector3() },   // r468: the saltmarsh field
@@ -1772,6 +1773,9 @@ function btShoreUse(battle, sh) {
   U.uFootC.value.fromArray(pal.footSand ? pal.shoreC : pal.rock);
   U.uRockS.value.fromArray(pal.rockS); U.uBare.value.fromArray(pal.bare);
   U.uShoreHi.value = pal.shoreHi; U.uBeachM.value = pal.beachM;
+  /* r471: a waterline of mud is laid by the tide in still water, not built by waves, so the reach test (BT_LAND_FRAG) is off
+     for it; ?bw=0 turns it off on every coast */
+  U.uReach.value = (/[?&]bw=0\b/.test(location.search) || pal.strand === 'mud') ? 0 : 1;
   BT.land.visible = true;
   return true;
 }
