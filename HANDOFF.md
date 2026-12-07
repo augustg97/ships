@@ -36295,3 +36295,50 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
 4. The joined water's 2 m is one stated default for every creek and lagoon. A creek through a marsh is shallower than that at low water, and much of upper Langstone dries. Using the tide to set its depth would need a bathymetry, and the patches have none.
 
 **Live check:** stamp **1796670591** read at 11:36 on 7 December at https://augustg97.github.io/ships/index.html. The live `battles.json` carries `marsh.raised.joined` (1,074 Wight cells, 80 Corfu cells). **The push started no Pages run**: neither eb4cf326 nor 2429c8b2 showed up in `gh run list` 10 minutes after the push, though `origin/main` was at 2429c8b2. `gh workflow run pages.yml --ref main` (run 47901047637) deployed it. If a push shows no run within a few minutes, dispatch the workflow by hand.
+
+## Round 473 — 2026-12-07 — In the Action, the ground now reaches as far as the shore patch's data. Until this round `BT_LAND_FRAG` discarded every ground fragment more than 42 km from the day's anchor. Each wide patch is audited to hold at least 42 km round every day's anchor, and most hold more: the Wight patch reaches 49 km west of 4 August's anchor and 85 km east. Haze at 42 km removes only two thirds of the ground's light (`ATMO haze`, 1 − e^(−42/38)). So the land stopped at a visible skyline, with the sea drawn behind it, wherever higher ground stood past 42 km. Eight of the sixteen Action frames had that skyline: off the Lizard, Portland, Salamis, Gravelines, Lepanto (both frames) and Myeongnyang (both frames). The cut also explains r472's item 1. A camera aimed at Langstone Harbour on 4 August stands 52 km from the anchor, so it saw no land at all. Now the ground is drawn wherever the wide patch has data. Past the wide patch the raster reads −30 m, and the ground drops out there as water.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r472's item 1 (no land at the Wight patch's east end from a day-4 camera). It opened at 11:48 with 21 GB free and a load of 2.3.
+
+**THE CAUSE.** 4 August's anchor is (−1.6°, 50.55°). Langstone, at (−1.01°, 50.825°), is 42 km east and 31 km north of it, which is 52 km. The land disc rides with the camera and reaches 60 km from it (r454), but the fragment stage dropped everything past 42 km from the anchor. The sea drew there instead.
+
+**THE CHANGE.**
+- `BT_LAND_FRAG`: the 42 km test is now `if (uLandR > 0.0 && dot(vP.xz, vP.xz) > uLandR * uLandR) discard;`.
+- `battle.js`: `uLandR` is 0 by default, so there is no cut. Under `?lr=0` it is 42000, which restores the old cut for the A/B.
+- The comments in `shoreDisc` and the shader say what was there and why it went.
+
+**WITNESS** (`r473/shot.py`, `views.sh`, Metal 1440×900 on :8149, UI hidden; before = `?lr=0`).
+- `wit/langT-before.png` / `langT-after.png`, from above Langstone: before, the frame was all sea. Now it is land and water: the creek network r472 joined (matching `r472/dbg-langstone.png`), the harbour water to its east, and Hayling Island at the right. 47.8% of the frame changed.
+- `east`, `north`, `wide`: three cameras on 4 August's own fleet, 1.5–9 km off. All 0.000% changed, because no ground past 42 km was in those views.
+
+**FRAMES** (`r473/af.log`, all 16 Action frames checked one at a time). Only the Action draws `BT_LAND_FRAG`, so no other frame can move. Each moved frame was compared against r472's capture of the same frame (`r472/ratchet/`). That comparison separates this round's change from residue already in the baselines. In every frame the round's change lies only in a band at the horizon.
+- **Accepted** with reasons in FRAME-LOG.md:
+  - `action-lizard` 0.821%, rows 304–347: the hills behind the Cornish coast rise above what was a flat skyline (`wit/action-lizard-tripR.png`).
+  - `action-lepanto-south` 0.503%: a mountain range now stands behind the coastal hills, where the cut left sky (`tripL`).
+  - `action-portland` 0.420%: the far downs' skyline is higher.
+  - `action-lepanto` 0.265%: far mountains.
+  - `action-neck` 0.218% and `action-myeongnyang` 0.129%: a far ridge at the centre rises above the old skyline (`wit/neck-L.png`).
+  - `action-salamis` 0.113%: 0.076% is the far crest. The other 0.037% is the shoreline speckle r471 and r472 measured, which was already in the baseline and is now accepted with the frame.
+  - `action-gravelines` 0.076%: a thin strip of far land along the whole skyline.
+- **Under the gate:** `action-night` 0.031% (a thin far strip), `action-fireships` 0.022% (old residue; 0.000% against r472's capture), `action-corfu` 0.017% (0.010% of it is this round's far band).
+- The other five are 0.000%.
+- The witness and the frames agree. Ground past 42 km shows only where it stands above the nearer land, so a camera low over a fleet sees it only as a higher skyline.
+
+**AUDIT** (`r473/a1.out`, headed Metal on :8149): **33 hulls, 0 problems.**
+- New rule **A-SHORES ground cut short of the patch's data**. `BT_LAND_FRAG` must carry no fixed `42000.0 * 42000.0` cut, and its only distance cut must be `uLandR`. `battle.js` must set that to 0 except under `?lr=0`.
+- Planted fault `__landRPlant`: **1 conviction** (`p_landR.out`).
+- A-BTWIDE stands unchanged. Every wide patch must still hold 42 km round every day's anchor. That is now the least reach of the drawn ground, where before it was the most.
+
+**RULE 0** (`wit/lizard-full.png`, the accepted `action-lizard`, full frame). It reads as a rendered world: a coast under haze across the top, open sea under a force-6 wind below. Three facts a viewer can read off it:
+- the Cornish coast runs the whole width of the frame to the north, and the land on the right rises into higher hills inland;
+- the Armada's line is strung across the sea in the middle distance, ships spaced out over several kilometres;
+- the sea is covered in whitecaps, as the card's force 6 says.
+
+**Build:** first paint 8.59 of 8.6 MB, 7,108 bytes under. Stamp 1796674077.
+
+**NOT DONE, FOR r474:**
+1. **Hayling Island is drawn from the wide patch.** The Wight fine patch ends at −0.95°, and the coast field is not used within 1.5 km of a fine patch's edge (BTSHORE `btLandAt`). So Hayling's east half, and everything east of it, is the wide patch's coarse ground. It has stepped edges and is laid pale over the whole of its low ground (`wit/langT-east-crop.png`). Extending the Wight fine patch east to about −0.75° would take in Chichester Harbour. That means recutting it (`recut.sh`, with the marsh lift after).
+2. **The wide patch's edge is now where the ground stops.** A-BTWIDE guarantees it is at least 42 km from the anchor in every direction. Past it the ground ends along a straight line of latitude or longitude. None of the 16 frames shows that line, and no witness this round looked for it from a high camera aimed at a corner of a wide patch.
+3. r472's items 2–4 stand: the five pale chevrons near Lymington, the pale-red patch east of the Otter's mouth, Myeongnyang's mud band on inland valley floors, and the joined water's single stated 2 m depth.
+
+**Live check:** __LIVE__

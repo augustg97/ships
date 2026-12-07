@@ -16236,6 +16236,14 @@
               || !/U\.uReach\.value = \(\/\[\?&\]bw=0\\b\/\.test\(location\.search\) \|\| pal\.strand === 'mud'\) \? 0 : 1;/.test(bj)
               || !/mudflat:[^}]*strand: 'mud' \}/.test(bj))
             say(bid, 'A-SHORES beach where the waves do not reach', `${nm}: BT_LAND_FRAG's shore band must count a look's water only where it is open (still water 120 m on and either side) and the way to it crosses no mapped marsh and no ground above uShoreHi (uReach, off for a mud waterline and under ?bw=0)`);
+          /* r473 A-SHORES GROUND CUT SHORT OF THE PATCH'S DATA. Until r473 BT_LAND_FRAG discarded every fragment past 42 km from the
+             day's anchor, a circle drawn over ground the wide patch holds. Haze at 42 km takes two thirds of the light, so from the
+             anchor the land stopped in a visible ring with sea beyond it, and a camera aimed at Langstone Harbour on 4 August (52 km
+             off) saw no land at all (r472 wit/langT-after.png). The ground must reach as far as the data does: the only distance cut
+             is uLandR, which battle.js sets to 0 except under ?lr=0, the A/B. */
+          if (window.__landRPlant || /42000\.0 \* 42000\.0/.test(lfB) || !/if \(uLandR > 0\.0 && dot\(vP\.xz, vP\.xz\) > uLandR \* uLandR\) discard;/.test(lfB)
+              || !/uLandR: \{ value: \/\[\?&\]lr=0\\b\/\.test\(location\.search\) \? 42000 : 0 \}/.test(bj))
+            say(bid, 'A-SHORES ground cut short of the patch\'s data', `${nm}: BT_LAND_FRAG must draw the ground as far as the wide patch's data reaches; its only distance cut is uLandR, 0 in battle.js except under ?lr=0`);
           /* r463 A-SHORES WATER LIT AT ONE HOUR. Until r463 the water's body, its bed, its foam and its wakes' white were lit for a sun
              48 degrees up at every hour, while the land beside them took the hour's sun, so at dawn the water sent back as much light
              as at noon. SEA_FRAG must light them by btWaterLit under BT_TIDE (litW). btWaterLit must keep the sky's 0.38 and scale the

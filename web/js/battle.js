@@ -1646,9 +1646,9 @@ function btShoreDecode(battle, sh) {
    across 31 m cells. The vertex stage samples the raster at the vertex's WORLD position, so sliding the mesh moves no ground;
    what slides is where the samples fall, as it does for the sea's crests. The Earth's drop is built in from the disc's middle,
    which is now the camera, the same middle the sea's drop is measured from. The disc reaches 60 km so that it covers 42 km
-   round the day's anchor from wherever the camera stands (6 km off it, 14.9 km on 30 July); BT_LAND_FRAG discards ground past
-   42 km from the anchor, the reach every wide patch is audited to hold. Past a wide patch the raster reads -30 m and the
-   land would stop in a straight line. */
+   round the day's anchor from wherever the camera stands (6 km off it, 14.9 km on 30 July). Until r473 BT_LAND_FRAG discarded
+   ground past 42 km from the anchor, the reach every wide patch is audited to hold; it now draws the ground as far as the wide
+   patch's data reaches, and past that the raster reads -30 m and the ground drops out as water (?lr=0 restores the cut). */
 function shoreDisc(cmin, k, r1, seg, curveR) {
   const rs = [];
   for (let r = cmin; r < r1; r += Math.max(cmin, k * r)) rs.push(r);
@@ -1699,7 +1699,7 @@ function btShoreUse(battle, sh) {
           uVegLo: { value: new THREE.Vector3() }, uVegHi: { value: new THREE.Vector3() },
           uRock: { value: new THREE.Vector3() }, uShoreC: { value: new THREE.Vector3() }, uFootC: { value: new THREE.Vector3() },
           uRockS: { value: new THREE.Vector2() }, uBare: { value: new THREE.Vector3() },
-          uShoreHi: { value: 4.0 }, uBeachM: { value: 20.0 }, uJoinBank: { value: /[?&]jb=0\b/.test(location.search) ? 0 : 1 }, uReach: { value: /[?&]bw=0\b/.test(location.search) ? 0 : 1 }, uLandTx: { value: new THREE.Vector2() },   // r467: BT_LAND_FRAG, a lagoon's bank is no beach
+          uShoreHi: { value: 4.0 }, uBeachM: { value: 20.0 }, uJoinBank: { value: /[?&]jb=0\b/.test(location.search) ? 0 : 1 }, uReach: { value: /[?&]bw=0\b/.test(location.search) ? 0 : 1 }, uLandR: { value: /[?&]lr=0\b/.test(location.search) ? 42000 : 0 }, uLandTx: { value: new THREE.Vector2() },   // r467: BT_LAND_FRAG, a lagoon's bank is no beach
           uShoreW: { value: null }, uBW: { value: new THREE.Vector4() },   // r407: BTSHORE's wide patch
           uCoast: { value: null }, uHasCoast: { value: 0 }, uHasBeach: { value: 0 },                // r456: BTSHORE's coast field
           uMarsh: { value: null }, uHasMarsh: { value: 0 }, uMarshC: { value: new THREE.Vector3() }, uCreekC: { value: new THREE.Vector3() },   // r468: the saltmarsh field

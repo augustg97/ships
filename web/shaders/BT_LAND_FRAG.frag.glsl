@@ -33,6 +33,7 @@ uniform float uBeachM;  /* r457: the beach's width from OSM's line, metres */
 uniform vec2  uLandTx;   /* r467: the fine patch's size in cells, for btJoinedAt's cell-centre read */
 uniform float uJoinBank; /* r467: 1 = joined water (a lagoon, a creek) lays no beach on its bank; 0 (?jb=0) = every water does */
 uniform float uReach;    /* r471: 1 = a look counts water only where waves reach this ground from it; 0 (?bw=0) = any water seen */
+uniform float uLandR;    /* r473: the r454 cut, 42 km round the day's anchor, under ?lr=0 for the A/B; 0 = the ground reaches as far as the patch's data */
 uniform sampler2D uMarsh; /* r468: the patch's saltmarsh field (Research/marsh-field.py): 128 + metres from a mapped marsh's edge, inside positive */
 uniform float uHasMarsh;  /* r468: 1 where the patch carries one (shore.marsh.src); 0 off, or under ?sm=0 */
 uniform vec3  uMarshC;    /* r468: the marsh's sward, display gamma (battle.js BT_MARSH) */
@@ -69,9 +70,14 @@ void main(){
      not match, so beyond 2 km their chords cross wherever low land is within a swell of the sea, and the depth test drew
      streaks of water over Flanders. The sea leaves every pixel whose ground is land (SEA_FRAG, uHasDepth 2); the land
      leaves the rest, but for what its own chord stands over the water there (a headland's front wall). */
-  /* r454: the land's mesh rides with the camera (battle.js shoreDisc) and reaches 60 km from it; the ground it draws stops where
-     it always has, 42 km from the day's anchor (the world origin), the reach every wide patch is audited to hold. */
-  if (dot(vP.xz, vP.xz) > 42000.0 * 42000.0) discard;
+  /* r454: the land's mesh rides with the camera (battle.js shoreDisc) and reaches 60 km from it. Until r473 the ground it drew
+     stopped 42 km from the day's anchor (the world origin), the reach every wide patch is audited to hold. That cut was a circle
+     drawn over data the patch holds: the Wight patch reaches 49 km west of 4 August's anchor and 85 km east, and haze at 42 km
+     takes only two thirds of the ground's light (ATMO haze), so the land stopped in a visible ring with the sea drawn beyond it.
+     A camera aimed at Langstone Harbour on 4 August, 52 km from the anchor, saw no land at all (r472 wit/langT-after.png). The
+     ground now reaches as far as the data does: past the wide patch the raster reads -30 m, and the test below drops it there.
+     ?lr=0 restores the cut. */
+  if (uLandR > 0.0 && dot(vP.xz, vP.xz) > uLandR * uLandR) discard;
   float eF = shoreElevF(vLL);
   /* r456: land is where the coast field says so (BTSHORE btLandAt): OSM's line inside the cell, where the height's sign stepped
      from cell to cell. eF stays the height everything below is coloured and lit by. */
