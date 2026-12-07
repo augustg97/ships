@@ -36141,3 +36141,54 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
 6. r468's items 2 (1588's marsh is not today's) and 3 (one marsh colour for every climate) stand, as do r466's items 2 and 3, r465's items 1 and 2, r462's items 1 and 4, r458's items 2, 3 and 4, r460's item 5 and r461's item 4.
 
 **Live check:** stamp **1796577516** read at 09:24 on 6 December at https://augustg97.github.io/ships/index.html (Pages run 47678390006).
+
+## Round 470 — 2026-12-07 — In the Action, the channels kept open through the raised saltmarsh now follow the creeks OpenStreetMap maps. r469 lifted the marsh OSM maps seaward of its coastline to a marsh platform. Wherever that lift shut a lagoon or creek off from the sea, r469 reopened the shortest path on the grid, one cell wide. At Keyhaven and in Langstone Harbour those paths ran as ruled straight lines across the marsh: 25 runs of 6 cells (180 m) or more on the Wight patch, the longest 26 cells (780 m). Now a marsh cell that a mapped tidal channel, river, stream or canal runs through stays water, wherever that course reaches the sea. The Keyhaven creek now winds along its mapped line, and Langstone's grid of lines is now the harbour's mapped creeks. 4 straight runs are left on the Wight patch, the longest 11 cells. The round also found why four Action frames could not be captured, and fixed it.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r469's items 1 (the reopened channels run as straight lines) and 4 (the harness cannot capture four Action frames). It opened at 09:00 with 22 GB free and a load of 1.9. A round started at 09:34 on 6 December had fetched the channel data and begun the change before it stopped six minutes in (`build/staging/r470/`, `fetch2.out`, `fetch3.out`). This round took that work up.
+
+**THE CHANGE — the marsh's channels.**
+- `Research/osm-coast/fetch_channels.py` (new) fetches `waterway=tidal_channel|river|stream|canal` lines and `natural=water` / `waterway=riverbank` areas over a patch. Kept as `Research/osm-coast/chan-<patch>.json.gz` for the six lifted patches. Corfu's and Torbay's were fetched over their marsh's extent only (`r470/marsh-bbox.txt`), because the whole-patch queries timed out.
+- `Research/marsh-raise.py --channels`:
+  - (1) **Mapped courses.** A marsh cell a mapped line passes through is marked, 4-connected, and so is a cell inside a mapped running or tidal water area. Ponds and basins are left out. Marked cells stay water where they reach the sea through water that is not raised: 448 cells on the Wight patch, 14 at Corfu.
+  - (2) **Gaps in the marsh.** A shut body that OSM maps no water on, and whose every cell centre lies within one cell (30 m) of a mapped marsh, is a gap between marsh polygons or a hole in one. Such gaps are narrower than the grid can draw as water, and they are raised with the marsh. On the Wight patch 86 of the 122 shut bodies were single cells 1–27 m outside a marsh edge, and each had been given a ruled channel of its own. Gaps raised: Wight 92 bodies (140 cells), Corfu 15 (18), Torbay 2 (2).
+  - (3) **The other shut bodies.** The search for their channels is weighted. A raised cell on mapped water costs 1, any other raised cell costs 3, and shut water costs nothing. A channel therefore runs along a mapped course wherever one leads toward the sea. Reopened: Wight 30 bodies through 123 cells (r469: 932), Corfu 3 through 22 (60), Torbay 1 through 1 (4).
+  - `recut.sh` passes `--channels` on all six patches. The output is unchanged on Portland, Beachy and Lepanto.
+- `battles.json` on the six lifted patches:
+  - `marsh.cells` is recounted. Wight: land 14,065, water 565. Corfu: 2,137 and 36. Torbay: 779 and 1.
+  - `marsh.raised` carries `r: 470`, `mappedChannels`, `gaps {bodies, cells}`, `straight {runs, longest, note}` and a rewritten note.
+  - The Wight patch's `bed.cells` is now 198 (was 196): two joined cells lie on a mapped creek and stay water.
+- Grid crops (`r470/key2.png`, `lang2.png`, r469 left, r470 right): Keyhaven's ruled lines are gone and the Keyhaven creek follows its mapped course. Langstone's rectangle of ruled lines is now a branching set of creeks.
+
+**THE CHANGE — four Action frames the harness could not capture (r469 item 4).** The cause was measured with `r470/probe_ready.py`, which opens a frame the way the harness does (SwiftShader, 1440×900) and polls the readiness gates every 5 s. action-corfu took 165 s to become ready, past the harness's 150 s. The battle, its shore and its day were all in place at 41 s. On SwiftShader an Action frame takes about 4.4 s to render, and the frozen `markReady` gate also waited for the globe's terrain upgrades (`upgradesDone`). Those advance between frames: level 1 landed at 67 s and level 2 at 116 s. The Action draws its own scene, and `frame()` returns before the globe is rendered. Nothing in battle.js reads the globe's levels or its route mask. So those upgrades cannot change an Action capture. `app.js markReady` now applies that gate only when the Action is not open. action-corfu is now ready at 50 s on SwiftShader. Every Action frame was re-checked to show the change moves none of them (FRAMES below).
+
+**WITNESS** (`r470/shot.py`, Metal 1440×900 on :8149, UI hidden, `wit/`; before = the pre-round patches swapped into web/ and restored with `swap.sh`).
+- `keyT-ba.png` (top-down over Keyhaven): before, ruled channels across the marsh; after, the creek winding along its mapped line, and no ruled lines.
+- `keyA-before/after.png` (from the south-west): the striped channels in front of the Lymington marsh are gone.
+- `chalk-ba.png`: the Chalikiopoulos lagoon at Corfu. Its marsh islands at the west end now join where gaps were raised.
+- Langstone Harbour cannot be witnessed in the Action. From every day-4 camera tried, the Action draws open sea with one distant land shape there, and r469's `langstone` shots show the same. The grid crop is that area's witness. Why the Wight patch draws nothing east of about −1.1° from that camera was not looked into.
+
+**AUDIT** (`r470/a2.out`, headed Metal on :8149): **33 hulls, 0 problems.**
+- The first run (`a1.out`) convicted the Wight patch's `bed.cells` (198 read against 196 recorded), which the record now carries.
+- New rule **A-SHORES a straight channel across the marsh**. It counts runs of 6 or more channel cells (water inside a marsh) in one row or column with land on both sides. The page's count must not exceed `marsh.raised.straight.runs`, and every lifted patch must carry that record. The page's count matches the Python count exactly: 25 runs, longest 26, on the old Wight patch.
+- Proofs:
+  - With the pre-round patches swapped in (`p_old.out`), the rule convicts Wight (25 runs against 4). The r469 rules convict the old channel counts on Wight, Corfu and Torbay.
+  - Plant `__marshStraightPlant` cuts a 20-cell straight channel through the first stretch of marsh land wide enough to hold it: **4 convictions** (`p_str.out`: Portland, Wight, Beachy, Corfu). Torbay and Lepanto have no stretch of marsh land wide enough.
+- **Fetch not re-measured.** `sea-fetch.py` reads only each battle's own patch (Gravelines, Lepanto), and neither changed.
+
+**RULE 0** (`r470/wit/keyT-after.png`, full frame, UI hidden). It reads as a rendered world: low ground along the sea, darker than the fields behind it and threaded with small creeks, with a river and a lagoon running into it from the land. Three facts a viewer can read off it:
+- the shore is low marsh with no cliff, and the sea meets the marsh directly;
+- one creek, wider than the rest, winds from the lagoon through the marsh to the open water;
+- a river comes down from the land at the bottom of the frame and joins that creek near the lagoon.
+
+**Build:** first paint 8.59 of 8.6 MB, 9,506 bytes under. Stamp __STAMP__.
+
+FRAMES_PLACEHOLDER
+
+**NOT DONE, FOR r471:**
+1. **Pale patches with stepped, hexagonal outlines** lie on the land at the left of `keyT-after` and across `keyA-after`. Their edges follow the 30 m cell grid. Which field draws them was not checked. A Metal shot with `?sm=0` against the same camera would tell whether they are marsh or the mapped beach (the coast field's G byte).
+2. 4 straight runs remain on the Wight patch, the longest 11 cells, at Langstone (−1.020, 50.836). Corfu has 1 run of 13 cells in the Kalamas delta (20.166, 39.577). OSM maps no water on any of them. `chan-*.json` does not fetch `waterway=drain|ditch`, and in English marshes many creeks are tagged that way. Fetching those would likely route these runs too.
+3. The Action does not draw the Wight patch's east end (Langstone, Chichester Harbour) from a day-4 camera aimed there.
+4. On SwiftShader an Action frame takes about 4.4 s to render (`probe_ready.py`, the `lastDt` column), so each Action frame in the harness costs about a minute. Where that render time goes was not measured.
+5. r469's items 2 (a tide on the marsh), 3 (`coast-field.py --marsh` on the other five patches) and 5 (the Kalamas delta at the patch edge) stand. So do r468's items 2 and 3, r466's items 2 and 3, r465's items 1 and 2, r462's items 1 and 4, r458's items 2, 3 and 4, r460's item 5 and r461's item 4.
+
+**Live check:** LIVE_PLACEHOLDER

@@ -372,7 +372,8 @@ function markReady() {
      its route mask, so levels 1 and 2 cannot reach an Action capture. On SwiftShader an Action frame takes about 4.4 s, the
      upgrades advance between frames, and action-corfu waited 165 s for them, past the harness's 150 s: level 1 landed at
      67 s and level 2 at 116 s, while the battle, its shore and its day were all in place at 41 s (r470 probe_ready.py).
-     action-corfu, action-portland, action-lepanto and action-lepanto-south could not be captured from r469 on. */
+     action-corfu, action-portland, action-lepanto and action-lepanto-south could not be captured from r469 on. The upgrade
+     itself also waits while a frozen Action is open (upgradeTerrain). */
   if (FROZEN && !upgradesDone && !(window.SHIPS_BT && window.SHIPS_BT.BT.on)) return;
   /* and not on a world built from part of its data (fetchRetry, r374) */
   if (FROZEN && fetchFaults.length) return;
@@ -1079,6 +1080,11 @@ async function boot() {
     try { mat.uniforms.uClim.value = await loadTex('fields/climate.png'); }
     catch (e) { console.warn('climate', e); if (FROZEN) fetchFaults.push('climate'); }
     for (const lv of [1, 2]) {
+      /* r470: and in a capture of the Action, not while the Action is open. The Action does not draw the globe (markReady), and
+         on SwiftShader a level's decode, upload, mask and fleet rebuild running beside a 4.4 s Action frame held the screenshot
+         past Playwright's 30 s: action-corfu became ready at 50 s and then could not be photographed. It resumes if the Action
+         closes. A visitor's page (not FROZEN) is unchanged. */
+      while (FROZEN && window.SHIPS_BT && window.SHIPS_BT.BT.on) await new Promise(r => setTimeout(r, 500));
       try {
         APP.phase && APP.phase('  lv' + lv + ' fetch in');
         const z = await loadLevel(lv, manifest, null);
@@ -2254,7 +2260,11 @@ function frame(now) {
   pumpFleetQueue(FROZEN ? 250 : 4);
 
   if (window.SHIPS_BT && window.SHIPS_BT.BT.on) {
-    window.SHIPS_BT.btFrame(t, dt);
+    /* r470: in a capture, once the frame is ready the Action stops redrawing. Frozen, every later frame is the same picture
+       (dt = 0, one clock), and markReady fires at the end of the frame that drew the final state, which the compositor keeps
+       on screen. On SwiftShader at the harness's scale 2 an Action frame takes about 5 s, and the screenshot waited through
+       redraws past Playwright's 30 s (action-corfu, 41 s in r470's probe_ready.py). */
+    if (!(FROZEN && window.__FRAME_READY)) window.SHIPS_BT.btFrame(t, dt);
     armNext();
     return;
   }
