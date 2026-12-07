@@ -416,6 +416,11 @@
    "name": "action-chichester",
    "path": "/?frozen=1#v=action&bt=armada&day=5&ct=-0.88,50.80&cb=180&cd=4000&ch=700",
    "note": "r474: Chichester Harbour and Thorney Island from 4 km south and 700 m up, 4 Aug 1588. Watches the Wight patch's extension east to -0.70: until r474 this ground was the wide patch's 150 m cells with stepped edges. No other frame shows the Wight patch."
+  },
+  {
+   "name": "action-ithaca",
+   "path": "/?frozen=1#v=action&bt=lepanto&day=2&cb=200&cd=1500&ch=12",
+   "note": "r475: 4 October 1571, the League fleet in the channel between Cephalonia (left) and Ithaca (right), looking north-north-east. Watches the Lepanto patch's extension west to 20.50: until r475 both islands were the wide patch's 150 m cells. No other frame shows 4 October."
   }
  ]
 }

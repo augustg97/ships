@@ -69,6 +69,9 @@ def main():
     ap.add_argument("--osm-cliff", help="r412: OSM natural=cliff; the grade behind a cut is not applied at a mapped cliff (Research/osm-coast/cliff-<patch>.json.gz)")
     ap.add_argument("--osm-dug", help="r411: OSM harbours, docks and canals whose sea is not cut (Research/osm-coast/dug-<patch>.json.gz)")
     ap.add_argument("--cache", default="build/staging/tiles")
+    ap.add_argument("--cols", type=int, default=0,
+                    help="r475: the output's width in cells, overriding the --mpp rule. A patch extended along longitude at its old "
+                         "step (lon0 moved by k * old span / old width) keeps its old columns' sample points only with width old + k")
     a = ap.parse_args()
 
     z = a.zoom
@@ -93,7 +96,7 @@ def main():
 
     # output grid: equirectangular at ~mpp, bilinear from the Mercator mosaic
     lat_mid = (a.lat0 + a.lat1) / 2
-    W = round((a.lon1 - a.lon0) * 111320 * math.cos(math.radians(lat_mid)) / a.mpp)
+    W = a.cols or round((a.lon1 - a.lon0) * 111320 * math.cos(math.radians(lat_mid)) / a.mpp)
     H = round((a.lat1 - a.lat0) * 111132 / a.mpp)
     print(f"output {W}x{H} ({(a.lon1-a.lon0):.2f} x {(a.lat1-a.lat0):.2f} deg)")
 
