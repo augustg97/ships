@@ -36293,3 +36293,5 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
 2. Five small pale chevrons on the shore near Lymington (r471's item 2; still in `wit/keyT-after.png`, top centre).
 3. r471's items 3–5 stand: the pale-red patch east of the Otter's mouth, Myeongnyang's mud band on inland valley floors, and r470's carried items.
 4. The joined water's 2 m is one stated default for every creek and lagoon. A creek through a marsh is shallower than that at low water, and much of upper Langstone dries. Using the tide to set its depth would need a bathymetry, and the patches have none.
+
+**Live check:** stamp **1796670591** read at 11:36 on 7 December at https://augustg97.github.io/ships/index.html. The live `battles.json` carries `marsh.raised.joined` (1,074 Wight cells, 80 Corfu cells). **The push started no Pages run**: neither eb4cf326 nor 2429c8b2 showed up in `gh run list` 10 minutes after the push, though `origin/main` was at 2429c8b2. `gh workflow run pages.yml --ref main` (run 47901047637) deployed it. If a push shows no run within a few minutes, dispatch the workflow by hand.
