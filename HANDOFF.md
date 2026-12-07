@@ -36385,3 +36385,47 @@ The frame also shows NOT DONE item 2: pale bands on the low ground along the sho
 4. r473's items 2–3 stand: the wide patch's straight edge, unseen from a high camera; Myeongnyang's mud band on inland valley floors; the joined water's single stated 2 m depth.
 
 **Live check:** stamp **1796675922** read at 12:51 on 7 December at https://augustg97.github.io/ships/index.html (Pages run 47915934663, started by the push). The live `battles.json` carries the Wight shore's new east edge, −0.6997876.
+
+## Round 475 — 2026-12-07 — In the Action, the Lepanto patch now runs west to 20.50°E, over Ithaca and the east of Cephalonia. Until this round it began at 20.95°. On 4 October the League fleet lay in the channel between Ithaca and Cephalonia, at 20.632°, 38.398°, 28 km west of that edge. The day was still drawn on the Lepanto patch, because `btShoreOf` falls back to the battle's own shore when no patch holds the anchor, but every piece of ground near the fleet came from the wide patch: 150 m cells, not cut by OpenStreetMap's coastline, with coasts in 150 m steps. Both islands are now drawn at 30 m and run through the same chain as the rest of the patch: cut, cliff faces, marsh lift, coast field and marsh field. Ithaca's coast and the Erisos peninsula of Cephalonia now have their real outlines, with no steps. Every ship on all 42 battle days stands where she stood, to the bit.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r474's item 1. It opened at 13:02 with 21 GB free and a load of 2.1.
+
+**THE CHANGE.**
+- `web/data/terrain/lepanto.png`, `lepanto-coast.png` and `lepanto-marsh.png` are now 3350×1593 (were 2039×1593). The west edge is 20.95 − 1311 × 0.7/2039 = 20.499926°, which keeps the grid's step, so the old 2039 columns sample the DEM at the same points as before.
+- `Research/bake-shore.py` has a new `--cols` flag that sets the output width. Without it the width comes from `--mpp`, which rounds to 3351 for the new bbox and would have moved every old column's sample point.
+- **The old region was not re-baked.** Today's bake of the old bbox differs from r409's pre-cut raster, the one the shipped patch was built from, in 21,010 cells. After the chain that is still 3,813 cells of the shipped patch. So the new pre-cut raster (`build/staging/r475/bake-new/lepanto-splice.png`) is r409's raster in the old columns and a fresh bake in the 1,311 new ones. The seam is open sea: there is no land within 11 columns of it on either side. The fresh bake's old columns equal today's bake of the old bbox in every cell, so `--cols` keeps the sample points.
+- The chain (`r475/chain.sh`, the Lepanto lines of `recut.sh`) was first run on r409's raster with the old inputs, and it reproduced all three shipped files byte for byte. Run on the splice with the merged inputs, **the old region of all three new files is identical to the shipped patch in every cell.**
+- OpenStreetMap layers (`Research/osm-coast/{coast,cliff,beach,marsh,chan}-lepanto.json.gz`): the earlier fetches, plus every element of a fetch over 20.48…20.97, 38.05…38.48 (7 December) whose type and id they did not hold. Added: 422 coastline ways, 30 cliffs, 144 beach and shingle elements, 206 water courses and areas, and no saltmarsh (Overpass returned none in the strip).
+- `recut.sh` carries the new west edge on all four Lepanto lines, plus a comment naming the new pre-cut raster.
+- `battles.json`: the Lepanto shore's `lon0`, and a new `extended` record that says what was there before and how the old region was kept. The counts are recomputed over the whole patch: `cliffFace` 390 cells raised and 186 cells (17 ha) lowered (were 110 and 65, 6 ha); `coast.beach` 7,730 cells, 169 beach areas and 7 shingle (were 6,901, 28 and 6); `bed.cells` 3 (was 0), a cove on Cephalonia's west coast at 20.54°, 38.35° that the cut joined to the sea. The marsh is unchanged: 38 cells, all in the old region. Three probes added: Mount Neritos on Ithaca (659 m), Mount Ainos on Cephalonia (1,175 m), and the fleet's water in the Ithaca channel (−8 m).
+- **Fetch and depth re-measured** (`r475/grids/` from `sea-fetch-grids.py`, then `sea-fetch.py --write`). The audit's A-SEASHORE rule convicted the old measurement: it had been taken on a grid with 2,250,509 sea cells, and the new one has 3,576,200. 4 of 42 days changed, all of them Lepanto's. On 4 October the fetch is 2.2 km, where it was 2.13, and the depth 96 m, where it was 99. The wind is westerly, so most of the fifteen rays end on Cephalonia's Erisos shore across the channel, and the walk now reads that shore off the fine patch. The depth also moved on three other days: 7 October early afternoon 400 → 390 m, 7 October afternoon 290 → 280 m. On the evening of the 7th the fetch went from 32.4 to 32.5 km. Lepanto's `seaShore` carries the new counts and height sums.
+
+**MEASURED.**
+- Placement (`r475/probe.py`, the r453 probe, HEAD's files swapped into web/ for the before run): all 42 days of the four battles have every ship's `tx, tz` bit-identical, and every day reads the same patch.
+- `day-reach.py`: 0 days with undrawn land within 42 km, as before. With `--fine-only --max-km 30`, the nearest land off the fine patch on 4 October moved from 1.5 km (20.646°, 38.406°, Ithaca's west coast) to 9.5 km (20.647°, 38.483°, the north end of Ithaca, past the patch's north edge at 38.48°). No other day moved.
+- Audit (`r475/a2.out`, headed Metal on :8149, after the fetch re-measure): **33 hulls, 0 problems.** The first run (`a1.out`, before it) had 2, both A-SEASHORE on Lepanto, and both were cleared by the re-measure.
+
+**WITNESS** (`r475/views.sh`, `shot.py`, Metal 1440×900 on :8149, UI hidden; before = HEAD's files). Pairs in `wit/*-ab.png`, before on top.
+- `ith` (Ithaca's west slope from 4 km west, 400 m up): 7.8% changed. Before, the coast ran in 150 m steps with sawtooth notches. After, it follows the island's outline.
+- `kef` (the Erisos coast of Cephalonia): 3.0% changed. The same: notched steps before, the real outline after.
+- `day` (the default 4 October camera): 0.43% changed. The islands stand 3–8 km off and the change is in their shore lines.
+- `ainos` 0.34%, and `oxeia` (the old region, 7 October dawn) 0.21%. Oxeia's change is faint (mean 0.09 a pixel channel, at most 52) and lies only on the island's ground, whose cells are identical in the old and new rasters, and 7 October dawn's fetch and depth did not change. So it comes from the lookup: every point's texture coordinate moved when the bounds and width changed. Not traced further.
+
+**FRAMES.** Only the Action draws the shore patches. All 17 existing Action frames were checked one at a time (`r475/af.log`): 14 at 0.000%, `action-lepanto` 0.008%, and `action-corfu` 0.017%, `action-night` 0.031% and `action-fireships` 0.022%, the same residue r473 and r474 measured. All are under the gate, and none was accepted. No existing frame shows 4 October.
+- New frame **`action-ithaca`**: 4 October, the default orbit turned to look north-north-east up the channel from 1.5 km south of the fleet (`cb=200&cd=1500&ch=12`). It is the first frame that shows the patch's extension. Accepted with its reason in FRAME-LOG.md.
+
+**RULE 0** (`action-ithaca`, full frame). It reads as a rendered world: two columns of galleys in a sound between two hilly islands, in afternoon light, under the card for 4 October. Three facts a viewer can read off it:
+- the fleet lies in a channel a few kilometres wide, with land on both sides;
+- the island on the right (Ithaca) rises to a rounded summit, higher and steeper than the long ridge on the left (Cephalonia's Erisos peninsula);
+- the channel opens to the north past both islands, and more land stands far off on the horizon there.
+
+**Build:** first paint 8.60 of 8.6 MB, 3,923 bytes under (r474 left 4,919). The new record text in `battles.json` took the difference. Stamp 1796678419.
+
+**NOT DONE, FOR r476:**
+1. **Ithaca's north end and the tip of the Erisos peninsula lie past the patch's north edge (38.48°).** `day-reach.py --fine-only` puts the nearest land off the fine patch on 4 October at 9.5 km (20.647°, 38.483°). Moving the north edge changes the rows' latitude midpoint and so the width rule, which `--cols` now handles; it also needs a `--rows` flag and a north strip fetch. The 1.5 km blend band at the edge already hides most of it from the day's camera.
+2. The `--fine-only` list for the other days is unchanged (`r475/reach-fine-new.out`): the nearest land off the fine patch is 8–29 km away on every other day except 1, 10 and 12 August. Which of it a camera can see has not been checked.
+3. r474's item 2 stands: Selsey's low east shore is laid pale for about 300 m by the height band.
+4. r473's items 2–3 stand: the wide patch's straight edge, unseen from a high camera; Myeongnyang's mud band on inland valley floors; the joined water's single stated 2 m depth.
+5. `lepanto.png` is now 1.57 MB (was 0.74 MB), and `lepanto-coast.png` 276 KB (was 146 KB). Both load only when the Action opens Lepanto, so first paint does not count them.
+
+**Live check:** __LIVE__
