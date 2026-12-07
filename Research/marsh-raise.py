@@ -94,6 +94,8 @@ def main():
     for k in ('lon0', 'lat0', 'lon1', 'lat1'): ap.add_argument('--' + k, type=float, required=True)
     ap.add_argument('--level', type=float, required=True, help='the marsh platform, metres above mean sea level (a stated default)')
     ap.add_argument('--channels', help='r470: OSM water courses and areas (osm-coast/fetch_channels.py); the marsh cells they cross stay water')
+    ap.add_argument('--joined-depth', type=float, default=2.0, help="r472: the depth, metres below mean sea level, of the water left open "
+                    "through the marsh and the water reached only through it (osm-coast-cut.py's --joined-depth, r462); 0 leaves it at the floor")
     a = ap.parse_args()
     assert 0 < a.level < 3, a.level
     im = Image.open(a.patch); mode = im.mode
@@ -181,9 +183,30 @@ def main():
     v = int(np.clip(np.round((a.level + 11000) / 20000 * 65535), 0, 65535))
     o = np.asarray(im.convert(mode if mode in ('RGB', 'RGBA') else 'RGB')).copy()
     o[up, 0] = v >> 8; o[up, 1] = v & 255
+    # r472: THE WATER LEFT OPEN THROUGH THE MARSH IS JOINED WATER. The channels kept above (a mapped creek, or the weighted path) were
+    # left at the cut's -8 m floor with no tide mark, which is how the page knows the open sea (BTSHORE btJoinedCell: above -7.4 m
+    # with the B byte clear is joined; SEA_FRAG btCellBed floors joined water in mud and the swell does not reach it). So the Action
+    # drew the Keyhaven creek, a channel a cell wide between marsh banks, as open sea with the sea's swell and bed. A creek through a
+    # marsh is still water behind the marsh, as the lagoons the cut's bridge joined (r459) are: no wave from the open sea reaches it.
+    # Every water cell inside a mapped marsh, and every water cell that reaches the patch's edge only through one, is written at
+    # --joined-depth (r462's stated default, 2 m) with the B byte clear. Water closed off before the raise is left (the page raises it).
+    jn = jb = 0; jbod = []
+    if a.joined_depth > 0:
+        wl = (e <= 0) & ~up
+        chan = wl & (mf > 0)
+        joined = wl & ~sea_of(wl & ~chan) & ~closed0
+        jb = int((joined & (px[..., 2] >= 128)).sum())
+        vj = int(np.clip(np.round((-a.joined_depth + 11000) / 20000 * 65535), 0, 65535))
+        o[joined, 0] = vj >> 8; o[joined, 1] = vj & 255; o[joined, 2] = 0
+        jn = int(joined.sum())
+        lj = label4(joined & ~chan)
+        jbod = sorted(np.bincount(lj.ravel())[1:].tolist(), reverse=True)[:8] if lj.max() else []
+        if os.environ.get('MR_DEBUG'): np.save(os.environ['MR_DEBUG'] + '-joined.npy', joined)
+        print(f'  r472 joined: {int(chan.sum())} water cells inside the marsh, {jn - int(chan.sum())} more reached only through them '
+              f'(largest bodies {jbod}); {jn} cells drawn at {a.joined_depth:g} m, {jb} had the B byte set')
     Image.fromarray(o).save(a.out, optimize=True)
     hv = (v / 65535 * 20000 - 11000)
-    print(a.out, json.dumps({'areas': len(areas), 'skipped': skipped, 'raised': int(up.sum()), 'kept': kept, 'gaps': gaps, 'gapCells': gapc, 'reopened': reopened, 'level': round(hv, 3),
+    print(a.out, json.dumps({'areas': len(areas), 'skipped': skipped, 'raised': int(up.sum()), 'kept': kept, 'gaps': gaps, 'gapCells': gapc, 'reopened': reopened, 'joined': jn, 'level': round(hv, 3),
                              'from': {'min': round(float(e[up].min()), 2), 'max': round(float(e[up].max()), 2)} if up.any() else None}))
 
 

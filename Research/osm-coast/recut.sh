@@ -43,6 +43,8 @@ python3 "$S" "$OUT/corfu.png"      "$OUT/corfu.png"      "$D/cliff-corfu.json.gz
 # r470: --channels keeps the marsh cells a creek OSM maps runs through as water (osm-coast/fetch_channels.py s w n e; Corfu's and
 # Torbay's fetched over their marsh's extent only), raises gaps in the mapped marsh with it, and routes any other channel along mapped water.
 # Only the six patches with marsh on water are lifted; their coast fields below take --marsh, so the waterline is the marsh's edge.
+# r472: the water left open through the marsh, and water reaching the sea only through it, is written at the joined depth (2 m, B byte
+# clear; --joined-depth), so the Action draws it as still water over mud and not as open sea. shore.bed.cells counts it.
 R="$D/../marsh-raise.py"
 python3 "$R" "$OUT/wight.png"    "$D/marsh-wight.json.gz"    "$OUT/wight.png"    --channels "$D/chan-wight.json.gz" --level 0.8 --lon0 -1.95 --lat0 50.40 --lon1 -0.95 --lat1 50.85
 python3 "$R" "$OUT/corfu.png"    "$D/marsh-corfu.json.gz"    "$OUT/corfu.png"    --channels "$D/chan-corfu.json.gz" --level 0.3 --lon0 19.72 --lat0 39.42 --lon1 20.18 --lat1 39.82

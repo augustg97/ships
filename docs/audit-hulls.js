@@ -2718,6 +2718,12 @@ for(let x=1;x<W-1;x++)for(let y=0,run=0;y<=H;y++){const k=y*W+x;if(y<H&&ch(k)&&G
 if(carved)for(const[k,v]of carved)G[k]=v;const st=mr.raised.straight;if(!st||!(st.runs>=0)||typeof st.note!=='string')
 say(b.id,'A-SHORES a straight channel across the marsh',`${nm}: marsh.raised must count the straight channels the lift leaves (straight: runs, longest, note)`);else if(nr>st.runs)
 say(b.id,'A-SHORES a straight channel across the marsh',`${nm}: ${nr} straight channels of 6 cells or more cross the marsh (the longest ${longest} cells), where the record allows ${st.runs}; keep the creeks OSM maps (marsh-raise.py --channels)`);}
+if(E.G&&E.G.length===E.W*E.H&&mr.raised){const G=E.G,W=E.W,H=E.H,deep=window.__creekSeaPlant?-1.0:-7.4,N=W*H;const seen=new Uint8Array(N),q=new Int32Array(N);let qh=0,qt=0;const push=k=>{if(!seen[k]&&G[k]<=0&&!(pm[k*4]>128)){seen[k]=1;q[qt++]=k;}};for(let x=0;x<W;x++){push(x);push((H-1)*W+x);}
+for(let y=0;y<H;y++){push(y*W);push(y*W+W-1);}
+while(qh<qt){const k=q[qh++],x=k%W;if(x>0)push(k-1);if(x<W-1)push(k+1);if(k>=W)push(k-W);if(k<N-W)push(k+W);}
+let nc=0,nb=0;for(let k=0;k<N;k++)if(G[k]<=deep&&!seen[k]){if(pm[k*4]>128)nc++;else nb++;}
+if(nc+nb)
+say(b.id,'A-SHORES a creek through the marsh drawn as open sea',`${nm}: ${nc} water cells inside a mapped saltmarsh, and ${nb} more that reach the sea only through them, stand at the open sea's floor (at or below -7.4 m); write them at the joined depth (Research/marsh-raise.py --joined-depth) and count them in shore.bed.cells`);}
 }else say(b.id,'A-SHORES a saltmarsh drawn as sea',`${nm}: the patch's heights did not load beside its marsh field`);const rz=mr.raised;if(rz&&(rz.by!=='default'||!(rz.cells>0)||!(rz.channels>=0)||!(rz.level>0&&rz.level<3)||typeof rz.note!=='string'))
 say(b.id,'A-SHORES a saltmarsh drawn as sea',`${nm}: marsh.raised must give by "default", the cells lifted, the channels kept open, the platform's level and a note`);}
 }else if(mr.cells.water>0)
