@@ -36252,4 +36252,4 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
 4. Myeongnyang's mud band still covers inland valley floors in the foreground of `action-ebb` (`ab/action-ebb-trip.png`, top). The mud palette is exempt from the reach test. A tide-reach test (ground the tide floods through low ground from open water) would be the matching model for mud.
 5. r470's items 2–5 stand: straight runs left at Langstone and in the Kalamas delta (`waterway=drain|ditch` not fetched), the Wight patch's east end not drawn from a day-4 camera, the Action's 4.4 s SwiftShader render time, and r469's carried items.
 
-**Live check:** __LIVE__
+**Live check:** stamp **1796668121** read at 10:45 on 7 December at https://augustg97.github.io/ships/index.html (Pages run 47893982735). The live `shaders.js` carries `uReach`, and the live `battle.js` carries `strand`.
