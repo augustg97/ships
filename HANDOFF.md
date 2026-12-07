@@ -36342,3 +36342,44 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
 3. r472's items 2–4 stand: the five pale chevrons near Lymington, the pale-red patch east of the Otter's mouth, Myeongnyang's mud band on inland valley floors, and the joined water's single stated 2 m depth.
 
 **Live check:** stamp **1796674077** read at 12:12 on 7 December at https://augustg97.github.io/ships/index.html (Pages run 47907925996, started by the push). The live `shaders.js` carries `uLandR`.
+
+## Round 474 — 2026-12-07 — In the Action, the Wight patch now runs east to Selsey Bill. Until this round it ended at −0.95°, on Hayling Island. East of that line the Action drew the ground from the wide patch: 150 m cells, not cut by OpenStreetMap's coastline, with stepped edges, and laid pale over all its low ground. That covered Chichester Harbour, Thorney Island, the Selsey peninsula and Pagham Harbour, all within 23–30 km of the Armada's position on 4 August. They are now drawn at 30 m and cut, steepened, lifted and fielded by the same chain as the rest of the patch. Chichester Harbour shows its four channels winding round Thorney Island, with mapped saltmarsh along their banks. Hayling's south shore and East Head at the harbour mouth have their real outlines. Every ship on all 42 battle days stands where she stood, to the bit.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r473's item 1 (Hayling Island drawn from the wide patch). It opened at 12:22 with 21 GB free and a load of 2.5.
+
+**THE CHANGE.**
+- `web/data/terrain/wight.png`, `wight-coast.png` and `wight-marsh.png` are now 2943×1667 (were 2354×1667). The east edge is −1.95 + 2943/2354 = −0.6997876°. That value keeps the grid's step at 1/2354° a column, so the old 2354 columns sample the DEM at the same points as before.
+- Re-baked (`Research/bake-shore.py`, cached Terrain Tiles). Over the old bbox the bake reproduces r452's pre-cut raster byte for byte. Over the new bbox, the old columns differ from it in 18 cells, all in the last six columns, where the coast smoothing now sees ground to the east.
+- OpenStreetMap layers (`Research/osm-coast/{coast,cliff,beach,marsh,chan}-wight.json.gz`): the earlier fetches over −1.95…−0.95, plus every element of a fetch over −0.97…−0.69 (7 December) whose type and id they did not hold. Added: 68 coastline ways, 53 beach areas, 58 marsh areas, 1,069 water courses and areas, no cliffs. Old elements are kept as they were fetched, so the old region was built from the same inputs as before (`r474/scripts/merge.py`).
+- The chain (`r474/chain.sh`, the Wight lines of `recut.sh`): cut, cliff faces, marsh lift with channels, coast field, marsh field. First it was run on r452's pre-cut raster with the old inputs, and it reproduced all three shipped files byte for byte. Then it was run on the new bake. Against the shipped patch, the old region of the new one differs in 7 cells of `wight.png` and 4 of `wight-coast.png`, all in the old last three columns; `wight-marsh.png` is identical there.
+- `recut.sh` carries the new east edge on all four Wight lines, and a comment naming the new pre-cut raster (`build/staging/r474/bake-new/wight.png`).
+- `battles.json`: the Wight shore's `lon1`, and a new `extended` record that says what was there before and how the old region was kept. The counts are recomputed over the whole patch: `coastCut` 11,558 ha cut and 279 ha left (were 10,220 and 198), 746 bridged cells with 67 opened; 13,733 beach cells (361 beach areas, 49 shingle); `bed.cells` 4,447; marsh 200 areas, 19,998 cells on land and 3,699 channel cells; the lift raises 16,453 cells, keeps 3,465 open on mapped courses, reopens 241 and writes 4,415 at the joined depth, 4,141 of them from the floor; 8 straight runs, the longest still 11 cells. Six probes added: Hayling Island 6.9 m, Thorney Island 5.4 m, Selsey Bill 6.0 m; Chichester Harbour's mouth, the Emsworth Channel and Bracklesham Bay −8 m.
+- `Research/day-reach.py --fine-only` (new flag): it reports, for each day, the nearest land the day's fine patch does not draw, whether or not the wide patch draws it.
+
+**MEASURED.**
+- Placement (`r474/probe.py`, the r453 probe, HEAD's files swapped into web/ for the before run): all 42 days of the four battles have every ship's `tx, tz` bit-identical, and every day reads the same patch.
+- `day-reach.py`: 0 days with undrawn land within 42 km, as before. With `--fine-only --max-km 30`, the nearest land off the fine patch on 4 August moved from 23.0 km (Hayling, −0.947, 50.783) to 28.0 km (inland Hampshire past the patch's north edge, −1.100, 50.85). 3 August is unchanged at 26.0 km, past the west edge.
+- Audit (`r474/a1.out`, headed Metal on :8149): **33 hulls, 0 problems.** The A-SHORES rules recount the marsh field, the channel cells, the straight runs, the joined water and the bed cells from the shipped rasters, and all agree with the new record.
+
+**WITNESS** (`r474/views.sh`, `shot.py`, Metal 1440×900 on :8149, UI hidden, 3 and 4 August; before = HEAD's files). Pairs in `wit/*-ab.png`, before on top.
+- `hay` (Hayling and the harbour mouth from 3 km south): 26.6% changed. Before, the wide patch's coast ran in 150 m steps, with a broad pale band over all low ground. After, Hayling's south shore, the harbour mouth and the spit of East Head have their real outlines.
+- `chi` (Chichester Harbour from 4 km south): 17.4% changed. Before, one blocky channel. After, the Emsworth, Thorney, Bosham and Chichester channels wind round Thorney Island and the harbour's islands, with marsh creeks along their banks.
+- `sel` (Selsey from 4 km south): 12.5% changed. The peninsula has its outline, and Pagham Harbour and the Medmerry breach show as still water.
+- `langT` 0.001% and `wide` 0.000%: views of the old region do not move.
+
+**FRAMES.** Only the Action draws the shore patches. None of the 16 Action frames shows the Wight patch (it serves only indices 4 and 5, 3 and 4 August), so no existing frame can move. All 16 were checked one at a time (`r474/af.log`): 13 at 0.000%, and `action-corfu` 0.017%, `action-night` 0.031% and `action-fireships` 0.022%, the same residue r473 measured, all under the gate. None was accepted.
+- New frame **`action-chichester`**: Chichester Harbour and Thorney Island from 4 km south and 700 m up, 4 August. It is the first frame that shows the Wight patch at all.
+
+**RULE 0** (`action-chichester`, full frame). It reads as a rendered world: a tidal harbour at dawn, its channels running inland between low green ground, under the card for 4 August. Three facts a viewer can read off it:
+- the harbour is several channels branching inland from one mouth, with islands between them;
+- the land round it is low and flat, with no hills in the frame;
+- the sun is low (the card says 05:00, 4 degrees up in the east-north-east), and the light is flat and grey.
+The frame also shows NOT DONE item 2: pale bands on the low ground along the shore at the centre right, which OSM does not map as beach.
+
+**Build:** first paint 8.60 of 8.6 MB, 4,919 bytes under (r473 left 7,108). The new record text in `battles.json` took the difference. Stamp 1796675922.
+
+**NOT DONE, FOR r475:**
+1. **Lepanto's 4 October has land 1.5 km from its anchor drawn only by the wide patch.** `day-reach.py --fine-only` puts the nearest land off the fine patch at 1.5 km (20.646, 38.406). The anchor lies west of the Lepanto patch (20.95…21.65), so `btShoreOf` falls back to the battle's own `shore` and draws that coast at 150 m, uncut. It needs either a patch of its own or the Lepanto patch extended west, with the same chain (bake, OSM fetch, cut, cliffs, fields).
+2. **Selsey's low east shore is laid pale for about 300 m.** OSM maps a beach a cell or two wide there (the G byte). The pale band is the palette's height band on ground under about 4 m beside open water. It is the same rule the rest of the patch uses, and the same class as r472's pale chevrons near Lymington.
+3. The `--fine-only` list for the other days (`r474/reach-fine-new.out`): the nearest land off the fine patch is 8–29 km away on every other day except 1, 10 and 12 August, where none is within 30 km. Most of it is inland behind a patch's north or south edge. Which of it a camera can see has not been checked.
+4. r473's items 2–3 stand: the wide patch's straight edge, unseen from a high camera; Myeongnyang's mud band on inland valley floors; the joined water's single stated 2 m depth.

@@ -18,7 +18,9 @@ python3 "$T" "$IN/myeongnyang.png" "$OUT/myeongnyang.png" "$D/coast-myeongnyang.
 python3 "$T" "$IN/cornwall.png"    "$OUT/cornwall.png"    "$D/coast-cornwall.json.gz"    --lon0 -4.95  --lat0 50.08 --lon1 -4.1   --lat1 50.42 --cliff "$D/cliff-cornwall.json.gz"
 python3 "$T" "$IN/torbay.png"      "$OUT/torbay.png"      "$D/coast-torbay.json.gz"      --lon0 -3.80  --lat0 50.18 --lon1 -2.95  --lat1 50.72 --cliff "$D/cliff-torbay.json.gz"
 python3 "$T" "$IN/portland.png"    "$OUT/portland.png"    "$D/coast-portland.json.gz"    --lon0 -2.95  --lat0 50.30 --lon1 -2.05  --lat1 50.74 --cliff "$D/cliff-portland.json.gz"
-python3 "$T" "$IN/wight.png"       "$OUT/wight.png"       "$D/coast-wight.json.gz"       --lon0 -1.95  --lat0 50.40 --lon1 -0.95  --lat1 50.85 --cliff "$D/cliff-wight.json.gz"
+# r474: the Wight patch runs east to -1.95 + 2943/2354 (-0.6998), past Selsey Bill, so its old 2354 columns keep their sample points.
+# Its pre-cut raster is build/staging/r474/bake-new/wight.png (bake-shore.py over the same bbox; r452's is the first 2354 columns but 18 cells).
+python3 "$T" "$IN/wight.png"       "$OUT/wight.png"       "$D/coast-wight.json.gz"       --lon0 -1.95  --lat0 50.40 --lon1 -0.6997875955819881 --lat1 50.85 --cliff "$D/cliff-wight.json.gz"
 # r453: 5 August 1588 (Sussex) and Lepanto's 16 and 27 September 1571 (Messina, Corfu). Pre-cut rasters in build/staging/r453/.
 python3 "$T" "$IN/beachy.png"      "$OUT/beachy.png"      "$D/coast-beachy.json.gz"      --lon0 -0.10  --lat0 50.62 --lon1 0.78   --lat1 50.90 --cliff "$D/cliff-beachy.json.gz"
 python3 "$T" "$IN/messina.png"     "$OUT/messina.png"     "$D/coast-messina.json.gz"     --lon0 15.38  --lat0 37.93 --lon1 15.78  --lat1 38.32 --cliff "$D/cliff-messina.json.gz"
@@ -34,7 +36,7 @@ python3 "$S" "$OUT/lepanto.png"    "$OUT/lepanto.png"    "$D/cliff-lepanto.json.
 python3 "$S" "$OUT/cornwall.png"   "$OUT/cornwall.png"   "$D/cliff-cornwall.json.gz"   --lon0 -4.95 --lat0 50.08 --lon1 -4.1  --lat1 50.42
 python3 "$S" "$OUT/torbay.png"     "$OUT/torbay.png"     "$D/cliff-torbay.json.gz"     --lon0 -3.80 --lat0 50.18 --lon1 -2.95 --lat1 50.72
 python3 "$S" "$OUT/portland.png"   "$OUT/portland.png"   "$D/cliff-portland.json.gz"   --lon0 -2.95 --lat0 50.30 --lon1 -2.05 --lat1 50.74
-python3 "$S" "$OUT/wight.png"      "$OUT/wight.png"      "$D/cliff-wight.json.gz"      --lon0 -1.95 --lat0 50.40 --lon1 -0.95 --lat1 50.85
+python3 "$S" "$OUT/wight.png"      "$OUT/wight.png"      "$D/cliff-wight.json.gz"      --lon0 -1.95 --lat0 50.40 --lon1 -0.6997875955819881 --lat1 50.85
 python3 "$S" "$OUT/beachy.png"     "$OUT/beachy.png"     "$D/cliff-beachy.json.gz"     --lon0 -0.10 --lat0 50.62 --lon1 0.78  --lat1 50.90
 python3 "$S" "$OUT/messina.png"    "$OUT/messina.png"    "$D/cliff-messina.json.gz"    --lon0 15.38 --lat0 37.93 --lon1 15.78 --lat1 38.32
 python3 "$S" "$OUT/corfu.png"      "$OUT/corfu.png"      "$D/cliff-corfu.json.gz"      --lon0 19.72 --lat0 39.42 --lon1 20.18 --lat1 39.82
@@ -46,7 +48,7 @@ python3 "$S" "$OUT/corfu.png"      "$OUT/corfu.png"      "$D/cliff-corfu.json.gz
 # r472: the water left open through the marsh, and water reaching the sea only through it, is written at the joined depth (2 m, B byte
 # clear; --joined-depth), so the Action draws it as still water over mud and not as open sea. shore.bed.cells counts it.
 R="$D/../marsh-raise.py"
-python3 "$R" "$OUT/wight.png"    "$D/marsh-wight.json.gz"    "$OUT/wight.png"    --channels "$D/chan-wight.json.gz" --level 0.8 --lon0 -1.95 --lat0 50.40 --lon1 -0.95 --lat1 50.85
+python3 "$R" "$OUT/wight.png"    "$D/marsh-wight.json.gz"    "$OUT/wight.png"    --channels "$D/chan-wight.json.gz" --level 0.8 --lon0 -1.95 --lat0 50.40 --lon1 -0.6997875955819881 --lat1 50.85
 python3 "$R" "$OUT/corfu.png"    "$D/marsh-corfu.json.gz"    "$OUT/corfu.png"    --channels "$D/chan-corfu.json.gz" --level 0.3 --lon0 19.72 --lat0 39.42 --lon1 20.18 --lat1 39.82
 python3 "$R" "$OUT/portland.png" "$D/marsh-portland.json.gz" "$OUT/portland.png" --channels "$D/chan-portland.json.gz" --level 0.8 --lon0 -2.95 --lat0 50.30 --lon1 -2.05 --lat1 50.74
 python3 "$R" "$OUT/beachy.png"   "$D/marsh-beachy.json.gz"   "$OUT/beachy.png"   --channels "$D/chan-beachy.json.gz" --level 0.8 --lon0 -0.10 --lat0 50.62 --lon1 0.78  --lat1 50.90
@@ -60,7 +62,7 @@ python3 "$R" "$OUT/lepanto.png"  "$D/marsh-lepanto.json.gz"  "$OUT/lepanto.png" 
 F="$D/../coast-field.py"
 for P in "gravelines 1.55 50.85 2.55 51.15" "salamis 23.4 37.84 23.8 38.08" "lepanto 20.95 38.05 21.65 38.48" \
          "myeongnyang 126.1 34.38 126.6 34.72" "cornwall -4.95 50.08 -4.1 50.42" "torbay -3.80 50.18 -2.95 50.72" \
-         "portland -2.95 50.30 -2.05 50.74" "wight -1.95 50.40 -0.95 50.85" "beachy -0.10 50.62 0.78 50.90" \
+         "portland -2.95 50.30 -2.05 50.74" "wight -1.95 50.40 -0.6997875955819881 50.85" "beachy -0.10 50.62 0.78 50.90" \
          "messina 15.38 37.93 15.78 38.32" "corfu 19.72 39.42 20.18 39.82"; do
   set -- $P
   M=""; case "$1" in wight|corfu|portland|beachy|torbay|lepanto) M="--marsh $D/marsh-$1.json.gz";; esac

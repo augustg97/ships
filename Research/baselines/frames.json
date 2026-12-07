@@ -411,6 +411,11 @@
    "name": "action-otter",
    "path": "/?frozen=1#v=action&bt=armada&day=2&ct=-3.307,50.632&cb=160&cd=2000&ch=60",
    "note": "r468: the mouth of the Otter at Budleigh Salterton from 2 km, 1 Aug 1588. Watches the saltmarsh OSM maps (shore.marsh, Research/marsh-field.py, BT_LAND_FRAG btMarshM): the sward, its creeks, and the edge against the fields."
+  },
+  {
+   "name": "action-chichester",
+   "path": "/?frozen=1#v=action&bt=armada&day=5&ct=-0.88,50.80&cb=180&cd=4000&ch=700",
+   "note": "r474: Chichester Harbour and Thorney Island from 4 km south and 700 m up, 4 Aug 1588. Watches the Wight patch's extension east to -0.70: until r474 this ground was the wide patch's 150 m cells with stepped edges. No other frame shows the Wight patch."
   }
  ]
 }
