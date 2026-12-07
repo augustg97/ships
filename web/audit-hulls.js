@@ -15203,6 +15203,42 @@
               const ch = (mr.raised && mr.raised.channels) || 0;
               if (nw !== ch || mr.cells.water !== ch)
                 say(b.id, 'A-SHORES a saltmarsh drawn as sea', `${nm}: ${nw} cells inside a mapped saltmarsh are drawn as water, where the record says ${mr.cells.water} and keeps ${ch} open as channels; lift the rest to the marsh platform (Research/marsh-raise.py) and record it (marsh.raised)`);
+              /* r470 A-SHORES A STRAIGHT CHANNEL ACROSS THE MARSH. r469 gave every water body the lift shut off the shortest grid path
+                 to the sea, and at Keyhaven and Langstone those ran as ruled lines a cell wide across the marsh: 25 runs of 6 cells
+                 or more on the Wight patch, the longest 26 (780 m). A creek runs where it is mapped. marsh-raise.py --channels now keeps
+                 the courses OSM maps and routes any other channel along mapped water, and the runs that remain are counted in the
+                 record (marsh.raised.straight). A run is channel cells (water inside a marsh) in one row or column with land on both
+                 sides; the page's count of runs of 6 or more must not exceed the record's. The planted fault (window.__marshStraightPlant)
+                 cuts a 20-cell straight channel through the first stretch of marsh wide enough to hold it. */
+              if (E.G && E.G.length === E.W * E.H && mr.raised) {
+                const G = E.G, W = E.W, H = E.H;
+                let carved = null;
+                if (window.__marshStraightPlant) {
+                  outer: for (let y = 1; y < H - 1; y++) for (let x = 0, run = 0; x < W; x++) {
+                    const ok = k => pm[k * 4] > 128 && G[k] > 0;
+                    run = ok(y * W + x) && ok((y - 1) * W + x) && ok((y + 1) * W + x) ? run + 1 : 0;
+                    if (run === 22) { carved = []; for (let k = x - 20; k < x; k++) { carved.push([y * W + k, G[y * W + k]]); G[y * W + k] = -1; } break outer; }
+                  }
+                }
+                const ch = k => pm[k * 4] > 128 && G[k] <= 0;
+                let nr = 0, longest = 0;
+                for (let y = 1; y < H - 1; y++) for (let x = 0, run = 0; x <= W; x++) {
+                  const k = y * W + x;
+                  if (x < W && ch(k) && G[k - W] > 0 && G[k + W] > 0) run++;
+                  else { if (run >= 6) nr++; longest = Math.max(longest, run); run = 0; }
+                }
+                for (let x = 1; x < W - 1; x++) for (let y = 0, run = 0; y <= H; y++) {
+                  const k = y * W + x;
+                  if (y < H && ch(k) && G[k - 1] > 0 && G[k + 1] > 0) run++;
+                  else { if (run >= 6) nr++; longest = Math.max(longest, run); run = 0; }
+                }
+                if (carved) for (const [k, v] of carved) G[k] = v;
+                const st = mr.raised.straight;
+                if (!st || !(st.runs >= 0) || typeof st.note !== 'string')
+                  say(b.id, 'A-SHORES a straight channel across the marsh', `${nm}: marsh.raised must count the straight channels the lift leaves (straight: runs, longest, note)`);
+                else if (nr > st.runs)
+                  say(b.id, 'A-SHORES a straight channel across the marsh', `${nm}: ${nr} straight channels of 6 cells or more cross the marsh (the longest ${longest} cells), where the record allows ${st.runs}; keep the creeks OSM maps (marsh-raise.py --channels)`);
+              }
             } else say(b.id, 'A-SHORES a saltmarsh drawn as sea', `${nm}: the patch's heights did not load beside its marsh field`);
             const rz = mr.raised;
             if (rz && (rz.by !== 'default' || !(rz.cells > 0) || !(rz.channels >= 0) || !(rz.level > 0 && rz.level < 3) || typeof rz.note !== 'string'))

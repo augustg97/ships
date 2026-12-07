@@ -40,14 +40,16 @@ python3 "$S" "$OUT/messina.png"    "$OUT/messina.png"    "$D/cliff-messina.json.
 python3 "$S" "$OUT/corfu.png"      "$OUT/corfu.png"      "$D/cliff-corfu.json.gz"      --lon0 19.72 --lat0 39.42 --lon1 20.18 --lat1 39.82
 # r469: then the saltmarsh OSM maps seaward of its coastline is lifted out of the sea to a stated marsh platform (Research/marsh-raise.py;
 # 0.8 m on the Channel coasts, 0.3 m in the Ionian), keeping a channel a cell wide open for every water body the lift would shut off.
+# r470: --channels keeps the marsh cells a creek OSM maps runs through as water (osm-coast/fetch_channels.py s w n e; Corfu's and
+# Torbay's fetched over their marsh's extent only), raises gaps in the mapped marsh with it, and routes any other channel along mapped water.
 # Only the six patches with marsh on water are lifted; their coast fields below take --marsh, so the waterline is the marsh's edge.
 R="$D/../marsh-raise.py"
-python3 "$R" "$OUT/wight.png"    "$D/marsh-wight.json.gz"    "$OUT/wight.png"    --level 0.8 --lon0 -1.95 --lat0 50.40 --lon1 -0.95 --lat1 50.85
-python3 "$R" "$OUT/corfu.png"    "$D/marsh-corfu.json.gz"    "$OUT/corfu.png"    --level 0.3 --lon0 19.72 --lat0 39.42 --lon1 20.18 --lat1 39.82
-python3 "$R" "$OUT/portland.png" "$D/marsh-portland.json.gz" "$OUT/portland.png" --level 0.8 --lon0 -2.95 --lat0 50.30 --lon1 -2.05 --lat1 50.74
-python3 "$R" "$OUT/beachy.png"   "$D/marsh-beachy.json.gz"   "$OUT/beachy.png"   --level 0.8 --lon0 -0.10 --lat0 50.62 --lon1 0.78  --lat1 50.90
-python3 "$R" "$OUT/torbay.png"   "$D/marsh-torbay.json.gz"   "$OUT/torbay.png"   --level 0.8 --lon0 -3.80 --lat0 50.18 --lon1 -2.95 --lat1 50.72
-python3 "$R" "$OUT/lepanto.png"  "$D/marsh-lepanto.json.gz"  "$OUT/lepanto.png"  --level 0.3 --lon0 20.95 --lat0 38.05 --lon1 21.65 --lat1 38.48
+python3 "$R" "$OUT/wight.png"    "$D/marsh-wight.json.gz"    "$OUT/wight.png"    --channels "$D/chan-wight.json.gz" --level 0.8 --lon0 -1.95 --lat0 50.40 --lon1 -0.95 --lat1 50.85
+python3 "$R" "$OUT/corfu.png"    "$D/marsh-corfu.json.gz"    "$OUT/corfu.png"    --channels "$D/chan-corfu.json.gz" --level 0.3 --lon0 19.72 --lat0 39.42 --lon1 20.18 --lat1 39.82
+python3 "$R" "$OUT/portland.png" "$D/marsh-portland.json.gz" "$OUT/portland.png" --channels "$D/chan-portland.json.gz" --level 0.8 --lon0 -2.95 --lat0 50.30 --lon1 -2.05 --lat1 50.74
+python3 "$R" "$OUT/beachy.png"   "$D/marsh-beachy.json.gz"   "$OUT/beachy.png"   --channels "$D/chan-beachy.json.gz" --level 0.8 --lon0 -0.10 --lat0 50.62 --lon1 0.78  --lat1 50.90
+python3 "$R" "$OUT/torbay.png"   "$D/marsh-torbay.json.gz"   "$OUT/torbay.png"   --channels "$D/chan-torbay.json.gz" --level 0.8 --lon0 -3.80 --lat0 50.18 --lon1 -2.95 --lat1 50.72
+python3 "$R" "$OUT/lepanto.png"  "$D/marsh-lepanto.json.gz"  "$OUT/lepanto.png"  --channels "$D/chan-lepanto.json.gz" --level 0.3 --lon0 20.95 --lat0 38.05 --lon1 21.65 --lat1 38.48
 # r456: then each cut patch gets its coast field, <patch>-coast.png: the distance from each cell's centre to OSM's coastline,
 # signed by the cut raster's land and water (Research/coast-field.py). The shader draws the waterline at its zero, so the coast
 # lies on OSM's line inside a cell where it stepped from cell to cell. No cell changes sides.

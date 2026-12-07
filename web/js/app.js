@@ -367,7 +367,13 @@ let fontsDone = false;
 document.fonts.ready.then(() => { fontsDone = true; markReady(); });
 function markReady() {
   if (FROZEN && !fontsDone) return;
-  if (FROZEN && !upgradesDone) return;
+  /* r470: AND NOT BEFORE THE GLOBE'S TERRAIN UPGRADES, IN A VIEW THAT DRAWS THE GLOBE. The Action draws its own scene and
+     returns before the globe is rendered (frame(), the BT.on branch), and nothing in battle.js reads the globe's levels or
+     its route mask, so levels 1 and 2 cannot reach an Action capture. On SwiftShader an Action frame takes about 4.4 s, the
+     upgrades advance between frames, and action-corfu waited 165 s for them, past the harness's 150 s: level 1 landed at
+     67 s and level 2 at 116 s, while the battle, its shore and its day were all in place at 41 s (r470 probe_ready.py).
+     action-corfu, action-portland, action-lepanto and action-lepanto-south could not be captured from r469 on. */
+  if (FROZEN && !upgradesDone && !(window.SHIPS_BT && window.SHIPS_BT.BT.on)) return;
   /* and not on a world built from part of its data (fetchRetry, r374) */
   if (FROZEN && fetchFaults.length) return;
   /* ⚠ AND NOT WHILE THE NAMED HULL IS STILL BEING FOUND. `#s=container` is applied by calling

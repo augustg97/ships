@@ -16,7 +16,7 @@ seaward edge.
 
   python3 Research/marsh-raise.py PATCH.png MARSH.json.gz OUT.png --level 0.8 --lon0 .. --lat0 .. --lon1 .. --lat1 ..
 """
-import argparse, gzip, json, importlib.util, os
+import argparse, gzip, heapq, json, importlib.util, math, os
 from collections import deque
 import numpy as np
 from PIL import Image
@@ -49,11 +49,51 @@ def label4(m):
     return lab
 
 
+AREA_WATER = {None, 'river', 'tidal', 'lagoon', 'canal', 'stream', 'oxbow', 'stream_pool'}
+
+
+def mapped_water(shape, els, lon0, lat0, lon1, lat1):
+    """r470: cells OSM maps as a water course or water area. A line (waterway=tidal_channel|river|stream|canal) marks every cell it
+    passes through, 4-connected: a diagonal step also marks the cell beside it, so the course is one channel the page's flood can
+    follow. An area (natural=water of a running or tidal kind, waterway=riverbank) marks the cells whose centre lies inside it.
+    Ponds, reservoirs, basins and the like are left out: in a marsh they are pans, and they do not reach the sea."""
+    H, W = shape
+    m = np.zeros(shape, bool); nl = na = 0
+    def C(p): return ((p['lon'] - lon0) / (lon1 - lon0) * W, (lat1 - p['lat']) / (lat1 - lat0) * H)
+    areas = []
+    for el in els:
+        t = el.get('tags', {})
+        if el.get('type') == 'way' and t.get('waterway') in ('tidal_channel', 'river', 'stream', 'canal') and el.get('geometry'):
+            g = [C(p) for p in el['geometry']]; nl += 1
+            for (x0, y0), (x1, y1) in zip(g[:-1], g[1:]):
+                n = max(1, int(math.ceil(4 * max(abs(x1 - x0), abs(y1 - y0)))))
+                pi = pj = None
+                for k in range(n + 1):
+                    x = x0 + (x1 - x0) * k / n; y = y0 + (y1 - y0) * k / n
+                    i, j = int(math.floor(x)), int(math.floor(y))
+                    if pi is not None and i != pi and j != pj and 0 <= pj < H and 0 <= i < W: m[pj, i] = True
+                    if 0 <= j < H and 0 <= i < W: m[j, i] = True
+                    pi, pj = i, j
+        elif (t.get('natural') == 'water' and t.get('water') in AREA_WATER) or t.get('waterway') == 'riverbank':
+            areas.append(el)
+    if areas:
+        rings, _ = cf.rings_of(areas); na = len(rings)
+        m |= cf.beach_field(shape, rings, lon0, lat0, lon1, lat1) > 0
+    return m, nl, na
+
+
+def cell_m(shape, a):
+    """the grid's cell size in metres (the shorter side), at the patch's middle latitude"""
+    H, W = shape; la = math.radians((a.lat0 + a.lat1) / 2)
+    return min((a.lon1 - a.lon0) / W * 111320 * math.cos(la), (a.lat1 - a.lat0) / H * 110574)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('patch'); ap.add_argument('marsh'); ap.add_argument('out')
     for k in ('lon0', 'lat0', 'lon1', 'lat1'): ap.add_argument('--' + k, type=float, required=True)
     ap.add_argument('--level', type=float, required=True, help='the marsh platform, metres above mean sea level (a stated default)')
+    ap.add_argument('--channels', help='r470: OSM water courses and areas (osm-coast/fetch_channels.py); the marsh cells they cross stay water')
     a = ap.parse_args()
     assert 0 < a.level < 3, a.level
     im = Image.open(a.patch); mode = im.mode
@@ -70,28 +110,65 @@ def main():
     # sea, a cell wide: a creek through the marsh.
     H, W = e.shape
     closed0 = ~sea_of(e <= 0)
+    # r470: a creek OSM maps through the marsh stays water, where it reaches the sea through the water that is left. Until r470 the
+    # only channels kept were the shortest grid paths below, which at Keyhaven ran as straight lines a cell wide across the marsh.
+    # A mapped course that reaches the sea only through raised marsh is not kept (the path search below then finds the sea along it
+    # if it is the nearest way), and neither is a mapped pond or pan.
+    kept = 0; nl = na = 0; mw = np.zeros(e.shape, bool)
+    if a.channels:
+        cs = gzip.open(a.channels, 'rt') if a.channels.endswith('.gz') else open(a.channels)
+        mw, nl, na = mapped_water(e.shape, json.load(cs)['elements'], a.lon0, a.lat0, a.lon1, a.lat1)
+        cand = up & mw
+        keep = cand & sea_of(((e <= 0) & ~up) | cand)
+        kept = int(keep.sum()); up &= ~keep
+        if os.environ.get('MR_DEBUG'): np.save(os.environ['MR_DEBUG'] + '-mw.npy', mw)
+        print(f'  mapped water: {nl} courses, {na} areas; {int(cand.sum())} marsh cells on them, {kept} kept open (they reach the sea)')
     wet = (e <= 0) & ~up
     sea1 = sea_of(wet)
     shut = wet & ~sea1 & ~closed0
-    reopened = 0
+    reopened = 0; gaps = gapc = 0
+    if shut.any() and a.channels:
+        # r470: a shut body that OSM maps no water on, and whose every cell centre lies within one cell (30 m) of a mapped marsh,
+        # is a gap between marsh polygons or a hole in one, narrower than the grid can draw as water: 86 of the Wight patch's 122
+        # shut bodies were single cells 1-27 m outside a marsh edge. Until r470 each got a straight channel a cell wide to the sea.
+        # It is raised with the marsh. A larger body (the upper channels of Langstone Harbour) keeps its channel below.
+        comp0 = label4(shut); nb = int(comp0.max())
+        far = shut & (mf < -cell_m(e.shape, a))
+        bad = np.zeros(nb + 1, bool)
+        np.logical_or.at(bad, comp0[far], True); np.logical_or.at(bad, comp0[shut & mw], True)
+        gap = shut & ~bad[comp0]
+        gaps = int(len(np.unique(comp0[gap]))); gapc = int(gap.sum())
+        up |= gap; shut &= ~gap
+        print(f'  {gaps} shut bodies are gaps in the mapped marsh ({gapc} cells), raised with it')
     if shut.any():
         # breadth-first from the open sea through raised cells and shut water (a body may reach the sea only through another);
         # each body's channel runs back from its own cell nearest the sea, and only raised cells on it are reopened
-        dist = np.full(H * W, -1, np.int64); par = np.full(H * W, -1, np.int64); q = deque()
-        pas = (up | shut).ravel(); upf = up.ravel(); s1 = sea1.ravel()
+        # r470: the search is weighted. A raised cell OSM maps water on costs 1, any other raised cell 3, and shut water nothing,
+        # so a channel follows a mapped creek wherever one runs toward the sea, and crosses unmapped marsh only where none does.
+        dist = np.full(H * W, -1, np.int64); par = np.full(H * W, -1, np.int64); hq = []
+        pas = (up | shut).ravel(); s1 = sea1.ravel()
+        cost = np.where(shut.ravel(), 0, np.where(mw.ravel(), 1, 3)).astype(np.int64)
+        best_d = {}
         for i in np.flatnonzero(s1):
             y, x = divmod(int(i), W)
             for j in ((i - W) if y > 0 else -1, (i + W) if y < H - 1 else -1, (i - 1) if x > 0 else -1, (i + 1) if x < W - 1 else -1):
-                if j >= 0 and pas[j] and dist[j] < 0: dist[j] = 1; par[j] = -1; q.append(j)
-        while q:
-            i = q.popleft(); y, x = divmod(i, W)
+                if j >= 0 and pas[j]:
+                    d = int(cost[j]) + 1
+                    if d < best_d.get(j, 1 << 60): best_d[j] = d; par[j] = -1; heapq.heappush(hq, (d, j))
+        while hq:
+            d, i = heapq.heappop(hq)
+            if dist[i] >= 0: continue
+            dist[i] = d; y, x = divmod(i, W)
             for j in ((i - W) if y > 0 else -1, (i + W) if y < H - 1 else -1, (i - 1) if x > 0 else -1, (i + 1) if x < W - 1 else -1):
-                if j >= 0 and pas[j] and dist[j] < 0: dist[j] = dist[i] + 1; par[j] = i; q.append(j)
+                if j >= 0 and pas[j] and dist[j] < 0:
+                    dj = d + int(cost[j])
+                    if dj < best_d.get(j, 1 << 60): best_d[j] = dj; par[j] = i; heapq.heappush(hq, (dj, j))
         comp = label4(shut)
+        if os.environ.get('MR_DEBUG'): np.save(os.environ['MR_DEBUG'] + '-shut.npy', comp)
         cf_ = comp.ravel(); best = {}
         for i in np.flatnonzero(shut.ravel()):
             c = cf_[i]
-            if dist[i] > 0 and (c not in best or dist[i] < dist[best[c]]): best[c] = int(i)
+            if dist[i] >= 0 and (c not in best or dist[i] < dist[best[c]]): best[c] = int(i)
         upr = up.ravel()
         for c, j in best.items():
             while j >= 0:
@@ -106,7 +183,7 @@ def main():
     o[up, 0] = v >> 8; o[up, 1] = v & 255
     Image.fromarray(o).save(a.out, optimize=True)
     hv = (v / 65535 * 20000 - 11000)
-    print(a.out, json.dumps({'areas': len(areas), 'skipped': skipped, 'raised': int(up.sum()), 'reopened': reopened, 'level': round(hv, 3),
+    print(a.out, json.dumps({'areas': len(areas), 'skipped': skipped, 'raised': int(up.sum()), 'kept': kept, 'gaps': gaps, 'gapCells': gapc, 'reopened': reopened, 'level': round(hv, 3),
                              'from': {'min': round(float(e[up].min()), 2), 'max': round(float(e[up].max()), 2)} if up.any() else None}))
 
 
