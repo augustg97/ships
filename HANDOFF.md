@@ -37282,7 +37282,10 @@ After the change no lateen yard on any hull, set or furled, comes within 1 m of 
 
 **WITNESS** (`r492/wit/`, a = HEAD on :8150, c = after on :8149; Metal 1440×900, UI hidden). `broad-ac.png` (port beam, furled): before, the hatch box and the companion stand over the side's top line; after, the side hides them, and the tolda's front shows the mizzen tack coming down past it. `front-ac.png` (from the port bow, high, 3×): before, a closed wall from the waist to the tolda's deck; after, the open front under its beam, a ladder each side, the companion forward of it and the stanchions along the inside of the bulwark. `low-c.png` (low from ahead): both ladders, the beam and the dark space under the tolda, with the mizzen's foot inside it.
 
-**FRAMES:** __FRAMES__
+**FRAMES** (`r492/af.log`, checked one at a time: the caravel, her berth neighbours, the Shipwright overview, globe-crossing, and every Armada Action frame, because the fleet build changed.)
+- `ship-caravel` **0.639% / 0.334, moved, accepted.** The side now hides the waist, the hatch box and the companion; class stanchions stand inside the far bulwark; the outlicker stands 0.41 m further aft (`wit/frame-caravel-ac.png`, baseline over new). It reproduced at the same figure on the re-check (`acc-check-ship-caravel.out`).
+- `ship-treasure` **0.051% / 0.027, accepted**: the diff is the caravel at the frame's right edge (`wit/ship-treasure-ac.png`). `ship-carrack` **0.051% / 0.020, accepted**: the diff is the caravel at the left (`diff/ship-carrack.png`), plus two specks on the carrack, the 0.050% that r490 and r491 measured too. The hash proof shows both hulls' builds unchanged.
+- Under the gate: `ship-galley` 0.000%, `ship-galleass` 0.011%, `shipwright` 0.000%, `globe-crossing` 0.000%, `action-gravelines` 0.029%, `action-beachy` 0.001%, `action-night` 0.026%, `action-fireships` 0.038%, `action-otter` 0.021%, `action-fleet` 0.000%, `action-chichester` 0.007%, `action-portland` 0.008%, `action-lizard` 0.008%, `action` 0.012%.
 
 **RULE 0** (`ship-caravel`, full frame, from the starboard bow): it reads as a rendered ship on the sea, a small wooden ship under two lateen sails with a hill coast behind. Three facts a viewer can read off it:
 - her side stands as a bulwark over her waist, and the hatch box and the companion are below its top;
@@ -37301,4 +37304,4 @@ After the change no lateen yard on any hull, set or furled, comes within 1 m of 
 
 **Build:** first paint 8.56 of 8.6 MB, 40,195 bytes under. data-version 1796730491.
 
-**Live check:** __LIVE__
+**Live check:** stamp **1796730491** read at 03:50 on 8 December at https://augustg97.github.io/ships/index.html (Pages run 48053423903, success). The live `data/vessels.json` carries the caravel's `ladders`, and the live `js/hull.js` carries `castleLadder`. The baselines were committed after it; they are not served.
