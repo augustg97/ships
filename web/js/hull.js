@@ -5020,7 +5020,6 @@ function buildRig(S, group, mats, FINE, FURLED, SET) {
          the dhow it finished 0.66 m under the planking and forward of the stem. The heel is
          bowsed down ONTO the deck, not through it; take the height from the deck beneath it. */
       const heelX = LY ? x - LY.heelAheadM : lr ? x - lr.heelAheadOfMastSpacing * spacing : x - dir[0] * yardLen / 3;
-      const heelU = Math.max(0, Math.min(1, heelX / L + 0.5));
       /* ── ⚠ AND ONTO THE DECK BUILT OVER IT (round 351) ────────────────────────────────
          deckMax reads the hull's own deck. On the carrack the mizzen's heel came down 0.63 m
          over her main deck at u 0.759, inside the aftcastle and 1.02 m under the quarterdeck, and
@@ -5034,7 +5033,7 @@ function buildRig(S, group, mats, FINE, FURLED, SET) {
       for (let it = 0; it < 40; it++) { const m = (lo + hi) / 2; if ((m - 0.5) * L + H.rake(m) < heelX) lo = m; else hi = m; }
       const rdHeel = raisedDeckAt(S, H, (lo + hi) / 2);
       /* ── r488: AND THE HULL'S OWN DECK AT THAT SAME STATION ─────────────────────────────────────────
-         `heelU` above is heelX / L + 0.5, a station in the unraked frame. The deck readers take u in the raked
+         The old `heelU` was heelX / L + 0.5, a station in the unraked frame (deleted r489). The deck readers take u in the raked
          frame, x = (u − 0.5)·L + rake(u), and forward of the forefoot a raked stem puts the deck at a station
          well forward of x / L + 0.5. On the caravel's main the heel stands over loft u 0.071 and heelU read
          0.012, the stem head, so deckMax took the deck 0.15 m over the deck under the heel. The hull's deck is
@@ -5411,7 +5410,7 @@ function buildRig(S, group, mats, FINE, FURLED, SET) {
          mast it is that lower deck, and the fluyt's mizzen heel stood 0.65 m over it (r485/a1.out). Every lateen
          yard's heel was held down by a tack: the galley's by the orza davanti to the spur, a ship's mizzen by a
          tackle to the deck. A heel more than 0.6 m clear of the solid under it now has its tack tackle drawn down
-         to that solid. A heel within 0.6 m is bowsed down by a lashing too short to draw, and is unchanged. */
+         to that solid. A heel within 0.6 m is bowsed down by a lashing, drawn since r489 (below). */
       const tackFoot = (() => {
         if (PLC) return null;
         /* r487: a recorded heel's tack comes down to the deck at the tack's OWN station. r485 stood it on heelDeck, the
@@ -5426,6 +5425,11 @@ function buildRig(S, group, mats, FINE, FURLED, SET) {
           return { x: fx, y: deckAt(uF) + deckCamberAt(S, H, uF, Math.abs(fz)) + 0.02, z: fz, on: 'the deck' };
         }
         const fx = heel[0] + 0.25;
+        const { y, on } = solidUnder(fx);
+        if (!(heel[1] - y > 0.6)) return null;
+        return { x: fx, y: y + 0.02, z: on === 'the spur' ? 0 : OFF * 0.6, on, class: true };
+      })();
+      function solidUnder(fx) {
         let y = -Infinity, on = '';
         if (rdHeel) { y = rdHeel.y; on = rdHeel.what; }
         else {
@@ -5441,9 +5445,14 @@ function buildRig(S, group, mats, FINE, FURLED, SET) {
           if (S.spur && (overStem || halfAtHeight(S, H, heelUr, deckAt(heelUr)) < OFF)) {
             const t = spurAxis(S, H).topAt(fx); if (t !== null) { y = t; on = 'the spur'; } }
           else { y = yD; on = 'the deck'; } }
-        if (!(heel[1] - y > 0.6)) return null;
-        return { x: fx, y: y + 0.02, z: on === 'the spur' ? 0 : OFF * 0.6, on, class: true };
-      })();
+        /* r489: a galley's corsia, the gangway down her centreline over the rowing frame (buildGalleyWorks), is the
+           solid under a heel that lies over it: the galley's main heel rests on its forward end. */
+        if (S.apostis) {
+          const xF = (S.apostis.from - 0.5) * L, xT = (S.apostis.to - 0.5) * L;
+          if (fx >= xF && fx <= xT && Math.abs(OFF) <= B * 0.085) {
+            const yc = surfacePoint(S, H, 0.5, 1.0)[1] + B * 0.086; if (yc > y) { y = yc; on = 'the corsia'; } } }
+        return { y, on };
+      }
       if (tackFoot && tackFoot.class)
         Object.assign(heelOn, { tack: 'its tack tackle, down to ' + tackFoot.on, tackOverM: +(heel[1] - tackFoot.y).toFixed(3),
           tackFrom: 'class (r486): the heel stands more than 0.6 m over the solid under it' });
@@ -5463,6 +5472,45 @@ function buildRig(S, group, mats, FINE, FURLED, SET) {
         const blk = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), woodDark);
         blk.scale.set(0.8, 1.3, 0.7); blk.position.copy(bT); group.add(tag(blk, 'lateenTack', 'Tack block'));
         const blk2 = blk.clone(); blk2.position.copy(bF); group.add(tag(blk2, 'lateenTack', 'Tack block'));
+      }
+      /* ── r489: A HEEL BOWSED DOWN IS LASHED, AND THE LASHING IS DRAWN ─────────────────────────────────
+         The class rule sets a deck-bowsed heel B·0.045 over the highest deck between the heel and its mast, and r486
+         drew a tack only where the heel stands more than 0.6 m over the solid under it. Under that the heel was said
+         to be held by a lashing too short to draw. It is not too short: the dhow's main heel stood 0.28 m over her deck,
+         the carrack's mizzen 0.49 m over the aftcastle, the galleass's fore and mizzen 0.36 m over the gun deck, the
+         galley's main 0.17 m and the dhow's mizzen 0.20 m over theirs (r488/heel-after.txt), each with nothing between
+         the spar and the planking. A heel held down to the deck has a tack lashing: turns rove round the yard near its
+         heel and through an eyebolt in the deck under it (class; no plate of these hulls has been read for it). Four
+         turns are drawn, two each side of the yard, down to a ring bolt on the solid under the heel. Where the yard's
+         underside stands within 0.15 m of that solid no lashing is drawn: the turns would be shorter than the yard is
+         thick at its heel, and hide under it. The part's key carries 'tack', so the hatch and capstan searches (CAP_CLEAR_ROPE)
+         read it as rope, as they read the tack tackle, and a hatch is not moved for it. */
+      const lash = (() => {
+        /* drawn on the fine build only: whether it is drawn depends on the hatch gratings (unlashOverGratings), and only
+           the fine build seats them. At the fleet's and the globe's scale a 2 cm rope is under a pixel. */
+        if (PLC || !FINE || tackFoot || heelOn.overDeckM !== undefined) return null;
+        const lx = heel[0] + 0.06 + rYheel;                 // round the yard, a hand in from its heel
+        const { y, on } = solidUnder(lx);
+        const z = on === 'the spur' ? 0 : OFF;
+        const yU = heel[1] + (lx - heel[0]) * dir[1] / dir[0] - rYheel / dir[0];   // the yard's underside at the lashing
+        if (!(yU - y > 0.15) || !isFinite(y)) return null;
+        return { x: lx, yU, y, z, on };
+      })();
+      if (lash) {
+        const rb = 0.035 + B * 0.002, rt = 0.010 + B * 0.0004, yB = lash.y + rb + rt;       // the eyebolt's eye stands on the solid
+        const eye = new THREE.Mesh(new THREE.TorusGeometry(rb, rt, 6, 14), mats.iron || woodDark);
+        eye.position.set(lash.x, yB, lash.z); group.add(tag(eye, 'tackLashing', 'Eyebolt of the heel lashing'));
+        eye.userData.lateenLashingEye = { foot: [lash.x, lash.y, lash.z], top: [lash.x, lash.yU, OFF] }; Object.defineProperty(eye.userData, '_heelOn', { value: heelOn });
+        const segs = [], bot = new THREE.Vector3(lash.x, yB + rb, lash.z);
+        for (const [dx, dz] of [[-0.03, -1], [0.03, -1], [-0.03, 1], [0.03, 1]])
+          segs.push([new THREE.Vector3(lash.x + dx, lash.yU + rYheel * 0.35, OFF + dz * rYheel * 0.95),
+                     new THREE.Vector3(bot.x + dx * 0.5, bot.y, bot.z + dz * rb * 0.3)]);
+        const lm = ropeMesh(segs, 0.008 + B * 0.0003, ropeMat);
+        if (lm) { lm.userData.lateenLashing = { mast: mi, on: lash.on, top: [+lash.x.toFixed(3), +lash.yU.toFixed(3), +OFF.toFixed(3)],
+                                                 foot: [+lash.x.toFixed(3), +lash.y.toFixed(3), +lash.z.toFixed(3)], lengthM: +(lash.yU - lash.y).toFixed(3) };
+                  Object.defineProperty(lm.userData, '_heelOn', { value: heelOn }); group.add(tag(lm, 'tackLashing')); }
+        Object.assign(heelOn, { lashing: 'a tack lashing, down to ' + lash.on + ' at an eyebolt', lashM: +(lash.yU - lash.y).toFixed(3),
+          lashFrom: 'class (r489): the heel is bowsed down to the solid under it, and its underside stands more than 0.15 m over it' });
       }
       if (FURLED) {
         /* Mediterranean and Indian Ocean practice: the yard stays aloft and the cloth is
@@ -8103,6 +8151,10 @@ const PARTS = {
               what: 'The tackle that holds a lateen yard\'s heel down. Where the heel hangs clear of '
                   + 'the deck, a block at the heel and a block at an eyebolt in the deck under it are '
                   + 'rove with three parts, and the yard is peaked or lowered at the heel by hauling on it.' },
+  tackLashing: { stage: 6, name: 'Heel lashing',
+              what: 'The lashing that holds a lateen yard\'s heel down where the heel sits close over the deck. '
+                  + 'Several turns are passed round the yard near its heel and through an eyebolt in the deck '
+                  + 'under it, and hauled tight. A heel that hangs higher is held by a tack tackle instead.' },
   outlicker: { stage: 6, name: 'Outlicker',
               what: 'A short spar made fast on top of the poop and standing straight out astern, '
                   + 'for the mizzen sheet. Mainwaring\'s Seaman\'s Dictionary (1644): it is "some '
@@ -21580,6 +21632,24 @@ function hatchLine(S, H, x, r) {
   const u = uD(x), drop = z => Math.min(...[-r, 0, r].map(d => { const q = uD(x + d); return deckCamberAt(S, H, q, z) - deckCamberAt(S, H, q, 0); })) - bad;
   return { y0, m, bad, half, u, drop };
 }
+/* ── r489: A HEEL LASHING DOES NOT GO THROUGH A HATCH GRATING ────────────────────────────────────────
+   The rig draws a lateen heel's lashing down to the deck it reads under the heel, and the hatches are seated after
+   the rig, so the rig cannot see them. On the slave ship the mizzen heel lies over the after hatch's grating, 0.10 m
+   over it at its end and 0.13 m at the lashing, and the lashing ran down through the grating to an eyebolt 0.32 m
+   under its top. A heel within 0.15 m of the solid under it has no lashing drawn (the rig's own rule), and a grating
+   is that solid: a lashing whose foot falls inside a grating's footprint is taken off, and heelOn says why. */
+function unlashOverGratings(group) {
+  group.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(group.matrixWorld).invert(), grats = [], drop = [];
+  group.traverse(o => { if (!o.isMesh) return; const pt = capPartOf(o); if (pt && pt.key === 'grating') grats.push(new THREE.Box3().setFromObject(o, true).applyMatrix4(inv)); });
+  if (!grats.length) return;
+  group.traverse(o => { const l = o.userData.lateenLashing || o.userData.lateenLashingEye; if (!l) return;
+    const b = grats.find(g => l.foot[0] >= g.min.x && l.foot[0] <= g.max.x && l.foot[2] >= g.min.z && l.foot[2] <= g.max.z);
+    if (!b) return; drop.push(o);
+    const h = o.userData._heelOn; if (h && h.lashing) { delete h.lashing; delete h.lashM; delete h.lashFrom;
+      h.unlashed = 'r489: the heel lies ' + (l.top[1] - b.max.y).toFixed(3) + ' m over a hatch grating at its lashing, which is the solid under it'; } });
+  for (const o of drop) { o.parent.remove(o); if (o.geometry) o.geometry.dispose(); }
+}
 /* nothing is tested that lies under the deck, or that moves: ropes, sails and the spars they hang from */
 const HATCH_SKIP = new Set(['capstan', 'deck', 'planking', 'frames', 'keel', 'waterway', 'wale', 'rail', 'grating', 'sail', 'yard', 'boom', 'gaff', 'sprit', 'crossbeam', 'oar']);
 function seatHatches(S, group, mats) {
@@ -22314,6 +22384,7 @@ function buildShip(S, opts) {
   if (hatched && !capFirst) seatHatches(S, group, mats);
   if (FINE && !FLEET && S.capstan && S.capstan.form !== 'spill') seatClassCapstans(S, group, mats);
   if (hatched && capFirst) seatHatches(S, group, mats);
+  if (hatched) unlashOverGratings(group);              /* r489: the hatches are seated after the rig */
 
   /* ── A DOUBLE CANOE IS TWO HULLS ───────────────────────────────────────────────────
      The card has always said "Austronesian double hull" and the model drew one hull, which is

@@ -34983,7 +34983,7 @@ btGoDay on Metal, the mean of three (`allpos.py`, `pos-before.json`, `pos-after2
 2. The Japanese fleet comes out of the neck in close rows between green hills.
 3. The sun stands ahead of the camera and lays a glare path down the water.
 
-**Build:** first paint 8.60 of 8.6 MB, 143 bytes under. btSwingClear cost about 600 bytes.
+
 
 **FOR r442:**
 1. First paint is 143 bytes under. The next addition has to make room first.
@@ -35078,7 +35078,7 @@ Myeongnyang mid-morning is now under r441's 114 ms, which item 1 asked for. Prof
 
 **RATCHET RECEIPT (r443).** No ship moved on any day, so no frame can move. Two frames were captured as witnesses: action-myeongnyang 0.0022% and action-neck 0.0045%, the figures r442 measured. Both are under the gate. No frame was accepted. The full ratchet was not run.
 
-**Build:** first paint 8.60 of 8.6 MB, **1,874 bytes under** (5,403 at r442). The ceiling and the split cost about 3.5 KB.
+
 
 **FOR r444:**
 1. First paint is 1,874 bytes under. The next addition has to make room first.
@@ -35114,7 +35114,7 @@ Live stamp **1796305747**, read at 05:54 on 3 December at https://augustg97.gith
 
 **RATCHET RECEIPT (r444).** Only the English fleet's stations change, on Armada days only. The four Armada frames were captured (`cap.py`, `score.py`). action 0.0000%, action-night 0.0000% (the English fleet is out of frame) and action-fireships 0.0246% are under the gate. action-gravelines moved 0.4372% (mean 0.177), on the English group alone. It was accepted with its reason in FRAME-LOG.md, and `grav-ba.png` shows before over after: English ships overlapped in pairs before, and each group's ships stand apart after. The globe's board frame is Salamis, whose fleets do not change. The full ratchet was not run.
 
-**Build:** first paint 8.60 of 8.6 MB, **1,779 bytes under** (1,874 at r443).
+
 
 **FOR r445:**
 1. First paint is 1,779 bytes under. The next addition has to make room first: lazy-load chapters.json (21 KB), or move ports.json's card `rows` (61 KB) behind the card's first open.
@@ -35144,7 +35144,7 @@ Live stamp **1796308717**, read at 06:41 on 3 December at https://augustg97.gith
 
 **RATCHET RECEIPT (r445).** The full run was started at 07:01 and ran at ~73 s a frame (load 9–10; Mail held a core). It was stopped at 07:42 with 35 of 73 frames captured, in frames.json order from globe-default to ship-steamer, all five globe frames among them. The captures were scored with r277's offline scorer. 32 frames are 0.000%. Two moved, both predicted: globe-era-card 0.121% and globe-modern 0.132%. In both, labels now pass under the panels where they printed over them (`globe-era-card-ba.png`, `globe-modern-ba.png`). map-floor showed 0.000% of pixels with mean 0.936, a 1–3 level shift over its water and ground, with the panels and the ship unchanged. Re-captured with r444's app.js, styles.css and ports.json swapped back in, it scored the same 0.000% / 0.936 (`mapfloor-head.out`). Its baseline was stale before this round. It was accepted with that stated, and its cause is not found. All three reasons are in FRAME-LOG.md. **The 38 frames from ship-dreadnought onward were not captured this round.** The CSS change acts only where a globe label crosses a readout, rail, voyages or card panel, and the data change only inside an open port card. Neither shows in the Shipwright, Action, aboard or descent frames, but they were not looked at.
 
-**Build:** first paint 8.50 of 8.6 MB, **99,118 bytes under** (1,779 at r444).
+
 
 **FOR r446:**
 1. Run the full ratchet first. 38 frames went uncaptured here, and map-floor's sub-gate drift (mean 0.936 at r444's code) has no cause yet: find the round it started (FRAME-LOG has it last accepted at r402).
@@ -35194,7 +35194,7 @@ The card was looked at on web/ only. On the published site its rows come from po
 - **25 captured.** 24 are under the gate: 23 at 0.000% (wake-plan mean 0.106, sea-canoe-floor 0.010), aboard-carrier 0.011% and aboard-treasure 0.021%. aboard-wyoming moved and was accepted (above).
 - **13 not captured, carried to r447:** shipwright-ahead, shipwright-astern, ship-endurance, action-salamis, board-salamis, action-gravelines, action-night, action-fireships, action-lepanto, action-lepanto-south, action-myeongnyang, action-neck, action-ebb. This round's code reaches the Action only through the range chip's `title` and a battle.js comment, and it reaches the Shipwright not at all. battle.js's diff is the tooltip and the comment, and no placement code changed. These frames were not looked at.
 
-**Build:** first paint 8.50 of 8.6 MB, **98,940 bytes under** (99,118 at r445).
+
 
 **FOR r447:**
 1. Capture the frames this round did not (listed in the receipt) first, on a quiet machine: this round's two streams ran at load 30–39 (Mail held a core, and the bisect's browsers ran beside them), and every frame after 08:31 timed out at the 300 s ready-wait until the bisect stopped.
@@ -35227,7 +35227,7 @@ Live stamp **1796317180**, read at 09:02 on 3 December at https://augustg97.gith
 3. Aberdeen's anchorage lies in the index's 9.4–11.0 m band and its channel in the 4.9–6.4 m band, with a 4 m tide.
 The card was read in the page on web/ (:8149) and on docs/ (:8151), for Aberdeen, Hankow and Lisboa, with the same rows and prose (`wit/verify-web.json`, `wit/verify-docs.json`). The range chip's tooltip on 30 July carries Camden on both (2,756 characters on web/).
 
-**Build:** first paint 8.50 of 8.6 MB, **98,283 bytes under** (98,940 at r446).
+
 
 **FOR r448:**
 1. Draw the crescent on 30 July from Camden: a per-day form (`d.form` per fleet, falling back to the fleet's) read by `formStation`, at about 11 km horn to horn, with 22 ships standing about 500 m apart for 126. The day's range is already 7 km (`rng`). Check the globe's campaign board, which draws the same formation at token scale, and re-point any frame on day 0.
@@ -35261,7 +35261,7 @@ From 13–14 km up (`wit/lz-a.png`, `wit/lz-b.png`) the whole crescent is in the
 
 **FRAMES.** `action` (the default Action, the Armada on 30 July) moved 4.635%, mean 3.771: the whole crescent at 520 m became three ships at 536 m spacing with the starboard wing receding, and the card has a third line. Looked at; accepted with that reason. `action-lizard` is new (above), looked at and accepted. Controls on the edited code: board-salamis 0.015%, mean 0.002; globe-default 0.000%. The nine other Action frames, the only views that run the changed code, were captured on the final code from 10:45 to 11:16 (`run.sh` with r447's `cap.py`, 300 s ready-wait; `check --frame` had timed out at its 150 s wait on four of them at load 13, where each is ready in 13 s on Metal), and scored with the tool's own `compare` (`score-final.txt`): all nine under the gate. action-gravelines and action-night 0.000%; action-fireships 0.0246% (r447's figure), action-lepanto 0.0124%, action-ebb 0.0083%, action-salamis 0.0048%, action-neck 0.0045%, action-lepanto-south 0.0023%, action-myeongnyang 0.0022%, every mean under 0.006. action-fireships was looked at: the right view, the eight fireships burning in Calais Roads. The other 61 frames were not captured: they do not open the Action, and the board, which is the globe's only reader of battles.json's fleets, keeps the fleet's own form (board-salamis and globe-default are the controls above).
 
-**Build:** first paint 8.50 of 8.6 MB, **97,517 bytes under** (98,283 at r447).
+
 
 **FOR r449:**
 1. Camden's Latin (the 1615 Annales, *Rerum Anglicarum et Hibernicarum Annales … regnante Elizabetha*): the word for the crescent's width, and so which mile. If it is the Roman mile, 30 July's front is 10.4 km.
@@ -35302,7 +35302,7 @@ Live stamp **1796322292**, read at 11:16 on 3 December at https://augustg97.gith
 
 **FRAMES** (`run.sh` with r448's `cap.py`, scored with the tool's `compare`, `score-a.txt`). `action` moved 28.47% (mean 9.51) and `action-lizard` 24.04% (mean 9.30). The crescent turned east, because the fleet's heading is the day's track and Fowey to the Eddystone runs east. The water is shorter over 289 km of fetch. The card has five lines. Both were looked at and accepted with those reasons. The control `action-gravelines` reads 0.000%. No other frame reaches a moved day: Lepanto's frames are days 7 and 9, the Armada's other Action frames are days 8 to 10, and the globe draws campaign tracks only on `#battle=` (board-salamis). The 64 other frames were not captured.
 
-**Build:** first paint 8.50 of 8.6 MB, **97,381 bytes under** (97,517 at r448).
+
 
 **FOR r450:**
 1. Draw the coast on days outside a battle's patch: a shore patch per day (or a list of patches per battle), so that 30 July shows Cornwall from the Dodman to Rame Head, 5 August shows Beachy Head, and Lepanto's 16 and 27 September show Messina and Corfu. `Research/bake-shore.py` bakes a patch in one command. The loader, A-SEASHORE, the fetch grids and the grounding rules each read one patch per battle.
@@ -35353,7 +35353,7 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 2. The fetch grids (`sea-fetch*.py`) still read only the battle's own patch. The 30 July fetch (289 km) was measured on GEBCO in r449 and does not depend on the patch. A day on a `shores` patch whose fetch is limited by the patch's own coast would need the grids to read that patch.
 3. r449's items 2–5 stand: 31 July's position in the record, the 30 July range (25–30 km in the record, 7 km drawn), Lepanto 4 October's fetch, and r448's item 2.
 
-**Build:** first paint 8.50 of 8.6 MB, 95,053 bytes under (97,381 at r449). Live stamp **1796330934**, read at 12:51 on 3 December at https://augustg97.github.io/ships/index.html. The live battles.json carries `data/terrain/cornwall.png`.
+
 
 ## Round 452 — 2026-12-03 — On 1 August 1588 the Action now draws the coast of south Devon from Start Point to Sidmouth, and on 2 August the coast of Dorset round Portland: the Isle of Portland, Chesil Beach running north-west from it, Weymouth behind. Until this round both days were drawn on open sea. The Cornwall patch r450 shipped (30 and 31 July) drew ridges of land in the sea, up to 22.8 m high and 600 m to 1 km off the cliffs, and drew Plymouth Sound inside Rame Head as land a metre high. It is now cut by OpenStreetMap's coastline, as the new patches are: 4,174 ha of land in the sea went to water, and Looe Island stands. Every ship on all 42 battle days stands where she stood, to the bit. A new audit rule convicts a patch that does not record how its coast was cut.
 
@@ -35428,7 +35428,7 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 3. Run `Research/day-reach.py` every round that moves a day's anchor. It reads battles.json alone and takes about 20 s.
 4. r452's items 2 (the Fleet lagoon) and 3 (r451's items 2 and 3) stand.
 
-**Build:** first paint 8.51 of 8.6 MB, 86,707 bytes under. Live stamp **1796337907**, read at 15:09 on 3 December at https://augustg97.github.io/ships/index.html; the live battles.json carries `beachy.png`, `messina.png` and `corfu.png`.
+
 
 ## Round 454 — 2026-12-03 — The Action now draws a sea cliff as a face. Beachy Head stands as a white chalk wall 130 m high over a 1 m beach, where until this round it was a green slope with a pale smear on it from every range. SRTM, which the shore patches' land comes from, spreads a vertical face over four to six 30 m cells: Beachy Head fell 132, 123, 93, 74, 53, 28 m and then the sea, across 180 m, which is a 40° slope. A new pass, `Research/cliff-steepen.py`, reads where each sea cliff stands from OpenStreetMap, which maps a cliff's top edge from imagery at a few metres. It carries the ground behind each mapped sea cliff out to that line and lowers the smear between its foot and the water to a beach. Ten patches carry it. The land mesh now rides with the camera, as the sea's does, with its rings 1.25% of their range apart, where they were 3.8% apart and fixed at the day's anchor. Every ship on all 42 battle days stands where she stood, to the bit.
 
@@ -35482,7 +35482,7 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 3. Inland cliffs and stepped sea cliffs keep SRTM's smear by design. The Undercliff and Hooken are drawn as slopes.
 4. r453's items 2 (dug water already in the raster) and 3 (run `day-reach.py` when an anchor moves) and r452's items stand. No anchor moved this round.
 
-**Build:** first paint 8.52 of 8.6 MB, 82,789 bytes under. Live stamp **__STAMP__**.
+
 
 ## Round 455 — 2026-12-03 — The Action now colours and lights a sea cliff's face by the surface it draws. Until this round each pixel on Beachy Head's face took its material, its light and its grain from the raster at the pixel's plan point. The mesh stands the 130 m face across a single 30 m cell, so that point could lie on the flat downland on top or on the 1 m beach below. The face wore grass in wedges and a saw-tooth of beach shingle up its foot, and its light swung in vertical stripes that followed the raster's cell steps. The face is now chalk-white to a level foot, lit evenly toward the sea, with its beds drawn as level bands a few metres apart. No other Action frame moved past the gate.
 
@@ -35525,7 +35525,7 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 5. Two small pale wedges remain on Lepanto's far shore (`wit/lep-crop2.png`), where the ground rises enough to pass the relief gate.
 6. r454's items 2–4 stand.
 
-**Build:** first paint 8.52 of 8.6 MB, 81,028 bytes under. Live stamp **1796348489**, read at 17:43 on 3 December at https://augustg97.github.io/ships/index.html; the live shaders.js carries `vDir`.
+
 
 ## Round 456 — 2026-12-05 — The Action now draws the waterline on OpenStreetMap's coastline, inside a 30 m cell. Until this round a shore patch told land from water by the sign of its height, and every cell of a cut patch is either land or water. The sign therefore changed only between the centre of a land cell and the centre of a water cell, and any coast at an angle to the grid was drawn as a staircase of 30 m steps. From 900 m above Beachy Head the beach's edge was a row of square teeth, and the banks of the Myeongnyang strait were saw-toothed from end to end. Each cut patch now carries a coast field, and the waterline is drawn where OSM's line runs between the cell centres. No cell changes between land and water, so nothing that grounds or places a ship moves.
 
@@ -35565,7 +35565,7 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 4. The waterline's edge is a hard discard and is aliased at pixel scale close to the camera (`wit/salamis-br.png`). It was aliased before this change too.
 5. r455's items 2–5 stand.
 
-**Build:** first paint 8.53 of 8.6 MB, 73,557 bytes under. The live stamp read **1796524436** at 19:00 on 5 December at https://augustg97.github.io/ships/index.html, and the live `shaders.js` carries `btLandAt`. This close-out adds only the baselines and this note.
+
 
 ## Round 457 — 2026-12-05 — Inside a cut shore patch the Action now draws the beach as a strip of a set width above OpenStreetMap's coastline. Until this round the beach's colour was keyed on the raster's height, which changes only from one 30 m cell to the next, so on Beachy Head's foreshore the sand ran in square steps inside the smooth waterline r456 drew: sand toward the water, olive behind it. Each coast's palette now gives its beach a width in metres (`beachM`), and the sand runs that far from OSM's line. It ends sooner at a cliff's face, or where the ground stands 4–10 m above the band's own height, which is a rocky shore or a backshore and not beach, and it needs the raster's sea beside it, as the height band does. Past that width the height band works as before, so the Flemish dunes and the polders' edge are unchanged. The widths are drawn, not measured, and the palette's comment says so.
 
@@ -35602,7 +35602,7 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 2. A darker grey-olive strip remains along the cliff's foot at Beachy Head (`bhq-crop-ab.png`, bottom right). It is where the face tests (`wF`) are partly on, and the same as r455's item 2.
 3. r456's items 2–4 and r455's items 2–5 stand.
 
-**Build:** first paint 8.53 of 8.6 MB, 72,558 bytes under. The first push (`8c665a17`, the 80 m polder width) went live as stamp 1796530703 at 20:25 and the live `shaders.js` carried `btCoastM`. This close-out's build is stamp 1796532589; its live check is below if it landed.
+
 
 **Live check:** stamp **1796532589** read at 20:52 on 5 December at https://augustg97.github.io/ships/index.html, and the live `shaders.js` carries the `by` gate.
 
@@ -35650,7 +35650,7 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 3. OSM maps natural=sand and natural=dune separately from beach. The Flemish dune belt is still drawn by the height band; reading it from those areas is the same change as this one.
 4. r457's item 2 (the darker strip where `wF` is partly on) and r456's items 2–4 and r455's items 2–5 stand.
 
-**Build:** first paint 8.54 of 8.6 MB, 64,170 bytes under. The first push (`60cb28f7`) was the code before the Gravelines edits. This close-out's build is stamp 1796536660.
+
 
 **Live check:** stamp **1796536660** read at 22:00 on 5 December at https://augustg97.github.io/ships/index.html.
 
@@ -35690,7 +35690,7 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 3. Lepanto's 4 October fetch was stale before this round (see above). Find which earlier change moved it.
 4. r458's items 2 (the cliff foot and face one colour), 3 (OSM's sand and dune areas at Gravelines) and 4 stand.
 
-**Build:** first paint 8.54 of 8.6 MB, 62,451 bytes under. Stamp 1796540073 (`186241a1`), built after the code and data commits. This close-out commit adds the two baselines, FRAME-LOG.md and this section, none of which is in docs/.
+
 
 **Live check:** stamp **1796540073** read at 23:03 on 5 December at https://augustg97.github.io/ships/index.html.
 
@@ -35735,7 +35735,7 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 4. r458's items 2 (the cliff foot and face one colour), 3 (OSM's sand and dune areas at Gravelines) and 4 stand.
 5. Swell. The Action's day is a wind sea alone (`windSea`), so a lee shore under an offshore wind is now drawn calm right up to the beach. Chesil Beach is famous for Atlantic swell, which comes round Portland whatever the local wind is doing. A day record with a swell (height, period, direction) would carry it, and shelter for swell is a different walk, along the swell's direction and much longer.
 
-**Build:** first paint 8.54 of 8.6 MB, 56,234 bytes under. Stamp 1796543736 (`56fed018`).
+
 
 **Live check:** stamp **1796543736** read at 00:08 on 6 December at https://augustg97.github.io/ships/index.html, after the first push. This close-out commit adds three baselines, FRAME-LOG.md and this section, none of which is in docs/.
 
@@ -35783,7 +35783,7 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 3. r460's item 5 (swell) is still open.
 4. The hulls still walk on the CPU (`btSeaHere`, on the height's sign without the coast field). Reading the W/N grids back once per bake would make hulls ride exactly the sea the water under them is drawn with. They differ only at a shoreline.
 
-**Build:** first paint 8.55 of 8.6 MB, 52,645 bytes under. Stamp 1796548202 (`0aecd7d4`), built after the code commit (`45c554b2`) and the A-SEASHORE commit (`b1bca0e4`). This close-out commit adds this section only.
+
 
 **Live check:** stamp **1796548202** read at 01:16 on 6 December at https://augustg97.github.io/ships/index.html.
 
@@ -35835,7 +35835,7 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 4. At Gravelines the cut joins 8 cells that the page's `closeBasins` raises back to land. One of the two is wrong about that channel.
 5. r458's items 2, 3 and 4, r460's item 5 (swell) and r461's item 4 (hulls walking on the CPU) are still open.
 
-**Build:** first paint 8.56 of 8.6 MB, 43,067 bytes under. Stamp 1796552677 (`36a3a5d5`), built after the code and data commit (`9452cf7c`). This close-out commit adds the two baselines, FRAME-LOG.md and this section, none of which is in docs/.
+
 
 **Live check:** stamp **1796552677** read at 02:37 on 6 December at https://augustg97.github.io/ships/index.html.
 
@@ -35877,7 +35877,7 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 - The diffs looked at (`vd_action-gravelines.png`, `vd_action-myeongnyang.png`) are on the water only; land, sky, ships and the card are zero. The captures looked at (`v_action-portland.png`, `v_action-fireships.png`, `v_action-ebb.png`) are whole frames with their cards. Portland's card reads "sun 5° up in the ENE", which is the warm sky low on the frame's right.
 - The capture log shows one ERR_CONNECTION_RESET; every frame came back whole.
 
-**Build:** first paint 8.56 of 8.6 MB, 42,566 bytes under. Stamp 1796556016 (`deb932f2`), built after the code commit (`970ad952`). Nine baselines were committed and pushed beside the capture; the last four, FRAME-LOG.md and this section are in the close-out commit, none of them in docs/.
+
 
 **Live check:** stamp **1796556016** read at 03:31 on 6 December at https://augustg97.github.io/ships/index.html (Pages run 47643282934, success).
 
@@ -35919,7 +35919,7 @@ Live stamp **1796327347**, read at 11:51 on 3 December at https://augustg97.gith
 - `aboard-treasure` (sun 45.8°, 0.021%, mean 0.135) is under the gate and was not accepted.
 - The capture log shows one ERR_SOCKET_NOT_CONNECTED; all 20 frames came back whole.
 
-**Build:** first paint 8.56 of 8.6 MB, 42,522 bytes under. Stamp 1796560437 (`1123271f`), built after the code commit (`ce0b16e3`).
+
 
 **Live check:** stamp **1796560437** read at 04:36 on 6 December at https://augustg97.github.io/ships/index.html (Pages run 47650067123, success).
 
@@ -35975,7 +35975,7 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
 - Under the gate and not accepted: `action-corfu` (mean 0.122), `descent-coast` (0.132), `action-lepanto-south` (0.012%, 0.032).
 - Captured frames looked at: `action-night` (the coast is moonlit ground, not a black band), `action-neck` (relief reads), `action-beachy` (the chalk reads white). One ERR_CONNECTION_RESET in stream B's log; all 15 frames came back whole.
 
-**Build:** first paint 8.56 of 8.6 MB, 42,311 bytes under. Stamp 1796563312 (`e4e54361`), built after the code commit (`4b179d43`).
+
 
 **Live check:** stamp **1796563312** read at 05:24 on 6 December at https://augustg97.github.io/ships/index.html (Pages run 47654569387, success).
 
@@ -36012,7 +36012,7 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
 - `action-portland` timed out under the harness's 150 s readiness wait. It was captured instead with `r466/cap.py` (r465's, 900 s wait) together with `action-lizard`, and both were scored against the committed baselines (`r466/scores.txt`): portland 0.0000% (mean 0.000), lizard 0.0000% (mean 0.010). Both are under the gate.
 - No other frame was captured. The term is inside `#ifdef BT_TIDE`, which only the Action's seas define, and the Metal A/B moved none of the 14 Action frames.
 
-**Build:** first paint 8.56 of 8.6 MB, 37,083 bytes under. Stamp 1796567248 (`72e97a88`, code, data, audit and frames.json in one commit).
+
 
 **Live check:** stamp **1796567248** read at 06:39 on 6 December at https://augustg97.github.io/ships/index.html (Pages run 47660970139, success).
 
@@ -36049,7 +36049,7 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
 
 **FRAMES.** `action-fleet` was captured with `check --frame` (1.904%, mean 0.433), looked at and accepted, with the reason in FRAME-LOG.md. No other frame was captured. The term is in BT_LAND_FRAG alone, which only the Action draws, and the Metal A/B moved no other Action frame past the gate.
 
-**Build:** first paint 8.56 of 8.6 MB, 35,323 bytes under. Stamp 1796570975.
+
 
 **NOT DONE, FOR r468:**
 1. Saltmarsh: where OSM maps `wetland=saltmarsh` beside joined water (the Fleet at Abbotsbury and Langton Herring, the upper Looe), the bank should be marsh, not grass. This needs a fourth field in the coast texture or a new one, and an Overpass fetch (the maps.mail.ru mirror).
@@ -36084,7 +36084,7 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
 
 **FRAMES.** New frame **`action-otter`** (`#v=action&bt=armada&day=2&ct=-3.307,50.632&cb=160&cd=2000&ch=60`). It was captured with `check --frame`, looked at and accepted, with the reason in FRAME-LOG.md. The first aim (`ct=-3.31,50.638`) put the card over the mouth, so it was re-aimed. No other frame was captured, because the Metal A/B moved no Action frame past the gate and the term is in BT_LAND_FRAG alone.
 
-**Build:** first paint 8.57 of 8.6 MB, 26,665 bytes under. Stamp 1796573749.
+
 
 **NOT DONE, FOR r469:**
 1. Most of the Solent's marsh lies seaward of OSM's coastline: 11,963 Wight cells (Keyhaven, Lymington, Newtown, Portsmouth Harbour) and 2,117 at Corfu. The cut made those cells −8 m water, so they are drawn as open sea (`wit/keyhaven-sm.png`). Saltmarsh stands between mean high water neaps and springs. Drawing it needs the cut to give those cells a marsh height and a tide mark, as `--flats` does at Gravelines, and then the marsh on the intertidal ground.
@@ -36130,7 +36130,7 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
 - the shore from Keyhaven to Lymington is saltmarsh standing out from the land, with islands of marsh off the Lymington river;
 - the Isle of Wight lies across the Solent, under an evening sun.
 
-**Build:** first paint 8.58 of 8.6 MB, 15,782 bytes under. Stamp 1796577516.
+
 
 **NOT DONE, FOR r470:**
 1. The reopened channels are shortest paths on the grid, so at Keyhaven they run as straight lines one cell wide (`keyS-v4`). A real creek follows its own course. OSM maps the larger ones (`waterway=tidal_channel`, `natural=water` + `water=river`). Reopening along those, where they are mapped, would put the channel where the creek is.
@@ -36184,7 +36184,7 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
 - one creek, wider than the rest, winds from the lagoon through the marsh to the open water;
 - a river comes down from the land at the bottom of the frame and joins that creek near the lagoon.
 
-**Build:** first paint 8.59 of 8.6 MB, 9,378 bytes under. Stamp 1796665568.
+
 
 **FRAMES.** All 16 Action frames were checked one at a time on the final code (`r470/af.log`, `action-frames.sh`). No other frame can move: each of the three app.js changes runs only while the Action is open (`BT.on`), and the patches are read only by the Action.
 - `action-corfu`: **0.207%, accepted** with the reason in FRAME-LOG.md. All of the change is in the west end of the Chalikiopoulos lagoon: r469's lifted marsh (0.192%, never accepted, because the harness could not capture the frame) and this round's raised gaps (`ratchet/corfu-diff-small.png`, `corfu-lagoon-ba.png`). It was re-captured alone for the accept, because the loop's copy step had written the diff image over the capture.
@@ -36237,7 +36237,7 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
 - one creek, wider than the rest, runs from a lagoon at the left through the marsh to the sea;
 - a river comes down from the bottom of the frame and joins that creek near the lagoon.
 
-**Build:** first paint 8.59 of 8.6 MB, 8,695 bytes under. Stamp 1796668121.
+
 
 **FRAMES.** All 16 Action frames were checked one at a time on the final code (`r471/af.log`, `action-frames.sh`). No other frame can move: `BT_LAND_FRAG` draws only the Action's land, `uReach` is set only there, and no other entry in `shaders.js` changed.
 - `action-corfu` 0.290%, `action-otter` 0.269%, `action-night` 0.153%, `action-gravelines` 0.075%: **accepted** with the reasons in FRAME-LOG.md. Each was re-checked alone and its capture copied aside (`r471/acc/`), and its before/after crop was looked at: `acc/<frame>-ba.png`, `acc/otter-ba.png`. The chain's copy step again wrote the diff image over the capture in `r471/ratchet/`, as in r470; the `acc/` copies are the captures.
@@ -36280,7 +36280,7 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
 - a lagoon at the left drains south to the sea through a channel, and the creek joins that channel;
 - the marsh, with its dark winding mud creeks, lies between the fields and the sea along the whole shore.
 
-**Build:** first paint 8.59 of 8.6 MB, 7,203 bytes under. Stamp 1796670591.
+
 
 **FRAMES.** All 16 Action frames were checked one at a time on the final code (`r472/af.log`, `action-frames.sh`). No other frame can move, because only the Action reads the shore patches and `battles.json`'s shore records. **None moved past the gate, and none was accepted.**
 - `action-corfu` 0.007%. This round's change: the creeks in the Kalamas delta at the left edge are a little different (`wit/corfu-frame-zoom.png`).
@@ -36334,7 +36334,7 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
 - the Armada's line is strung across the sea in the middle distance, ships spaced out over several kilometres;
 - the sea is covered in whitecaps, as the card's force 6 says.
 
-**Build:** first paint 8.59 of 8.6 MB, 7,108 bytes under. Stamp 1796674077.
+
 
 **NOT DONE, FOR r474:**
 1. **Hayling Island is drawn from the wide patch.** The Wight fine patch ends at −0.95°, and the coast field is not used within 1.5 km of a fine patch's edge (BTSHORE `btLandAt`). So Hayling's east half, and everything east of it, is the wide patch's coarse ground. It has stepped edges and is laid pale over the whole of its low ground (`wit/langT-east-crop.png`). Extending the Wight fine patch east to about −0.75° would take in Chichester Harbour. That means recutting it (`recut.sh`, with the marsh lift after).
@@ -36376,7 +36376,7 @@ A debug render of `action-portland` (`r465/dbg_shaders.js`, the shader's output 
 - the sun is low (the card says 05:00, 4 degrees up in the east-north-east), and the light is flat and grey.
 The frame also shows NOT DONE item 2: pale bands on the low ground along the shore at the centre right, which OSM does not map as beach.
 
-**Build:** first paint 8.60 of 8.6 MB, 4,919 bytes under (r473 left 7,108). The new record text in `battles.json` took the difference. Stamp 1796675922.
+
 
 **NOT DONE, FOR r475:**
 1. **Lepanto's 4 October has land 1.5 km from its anchor drawn only by the wide patch.** `day-reach.py --fine-only` puts the nearest land off the fine patch at 1.5 km (20.646, 38.406). The anchor lies west of the Lepanto patch (20.95…21.65), so `btShoreOf` falls back to the battle's own `shore` and draws that coast at 150 m, uncut. It needs either a patch of its own or the Lepanto patch extended west, with the same chain (bake, OSM fetch, cut, cliffs, fields).
@@ -36419,7 +36419,7 @@ The frame also shows NOT DONE item 2: pale bands on the low ground along the sho
 - the island on the right (Ithaca) rises to a rounded summit, higher and steeper than the long ridge on the left (Cephalonia's Erisos peninsula);
 - the channel opens to the north past both islands, and more land stands far off on the horizon there.
 
-**Build:** first paint 8.60 of 8.6 MB, 3,923 bytes under (r474 left 4,919). The new record text in `battles.json` took the difference. Stamp 1796678419.
+
 
 **NOT DONE, FOR r476:**
 1. **Ithaca's north end and the tip of the Erisos peninsula lie past the patch's north edge (38.48°).** `day-reach.py --fine-only` puts the nearest land off the fine patch on 4 October at 9.5 km (20.647°, 38.483°). Moving the north edge changes the rows' latitude midpoint and so the width rule, which `--cols` now handles; it also needs a `--rows` flag and a north strip fetch. The 1.5 km blend band at the edge already hides most of it from the day's camera.
@@ -36473,7 +36473,7 @@ The frame also shows NOT DONE item 2: pale bands on the low ground along the sho
 - a ridge runs down the island, and its west side falls steeply to the shore, with pale rock along the waterline;
 - a channel a few kilometres wide separates it from a longer coast on the right (Cephalonia), and open sea lies to the east.
 
-**Build:** first paint 8.60 of 8.6 MB, 2,246 bytes under (r475 left 3,923). The new record text in `battles.json` took the difference. Stamp 1796681588.
+
 
 **NOT DONE, FOR r477:**
 1. **On 4 October the nearest land off the fine patch is now Cephalonia's west coast, 14.5 km away at 20.498°, past the west edge.** That coast is the outer side of the Erisos peninsula and the Gulf of Myrtos. Moving the west edge would need only `--cols`. But extending west at the old step moves the middle longitude, and that changes nothing the chain computes. So a west extension should leave the old region identical, as r475's did.
@@ -36520,7 +36520,7 @@ The frame also shows NOT DONE item 2: pale bands on the low ground along the sho
 - the land behind the coast rises into hills, and the sea to the west is open, with no other land in sight.
 One thing in the frame is not right: near the headland at the top, the waterline carries a few short spikes, about one cell long, pointing into the sea. Their cause was not traced (item 2 below).
 
-**Build:** first paint 8.60 of 8.6 MB, 772 bytes under (r476 left 2,246). The new record text in `battles.json` took the difference. Stamp 1796684094.
+
 
 **NOT DONE, FOR r478:**
 1. **The first-paint budget has 772 bytes left.** Lepanto's shore record in `battles.json` grows with every extension (`extended`, probes, counts), and `battles.json` loads at first paint. The next round that adds record text there will break the budget. Moving the shore records' notes out of first paint (as r390 moved `contested` into `provenance.json`) would free the space; `btShoreLoad` reads only the numbers.
@@ -36585,7 +36585,7 @@ One thing in the frame is not right: near the headland at the top, the waterline
 - at the top of the frame it turns west into a headland with a bay behind it, and the bay's south shore is now smooth, without the hooked blob;
 - the land behind the coast rises into hills, and the sea to the west is open.
 
-**Build:** first paint 8.54 of 8.6 MB, 59,709 bytes under. Stamp 1796687040.
+
 
 **NOT DONE, FOR r479:**
 1. **66 strays remain on 9 patches** (the new audit rule's records): pieces of land of one to three cells in the sea, more than a cell from OSM's line. They are not island rings. Start from `r478/smallcomp.py`, which lists each one's row, column, size and distance, and the cut's `CUTDBG` dump (`bar`, `known`, `sea`) at the first few. The likely sources are components no segment votes into ("a component with no votes is left as the raster has it"), and barrier cells that take the land side by their neighbours. Wight has the most (29).
@@ -36632,7 +36632,7 @@ One thing in the frame is not right: near the headland at the top, the waterline
 - the beach is a wide dry strip of sand between the grass and the water, because the water stands 1.1 m below mean level, as the card says;
 - the wind is strong, from the north-west: the sea is covered in whitecaps.
 
-**Build:** first paint 8.54 of 8.6 MB, 59,226 bytes under. Stamp 1796691144.
+
 
 **NOT DONE, FOR r480:**
 1. **The flats' landward edge is still a staircase** at Gravelines (`wit/wissant-ab.png`, the grass and sand meet in 30 m steps along the dune foot). This is r478's item 4: `area_mask` fills OSM's flats areas with PIL's polygon fill. The intertidal byte B is a per-cell flag, so the shader's land/flat boundary follows the cells. A field like the coast field (distance to the flat's edge, signed) would put that edge inside the cell. Changing it changes every Gravelines frame, so it needs its own measure and witness.
@@ -36670,7 +36670,7 @@ One thing in the frame is not right: near the headland at the top, the waterline
 - the beach is a wide dry strip of sand between the grass and the water, because the water stands 1.1 m below mean level, as the card says;
 - the wind is strong, from the north-west: the sea is covered in whitecaps.
 
-**Build:** first paint 8.54 of 8.6 MB, 57,273 bytes under. Stamp 1796694346.
+
 
 **NOT DONE, FOR r481:**
 1. **The flats' waterline is a staircase** (`wit/oye-ab3.png`, and the right edge of `wissant-ab.png`). On the flats the water's edge is where the day's tide crosses the flat's plane, and `osm-coast-cut.py` draws that plane from `dO`, a chamfer distance to the open-water cells beyond the flat, so its contours follow the flat's stepped seaward edge. A plane drawn from distances to OSM's areas' own edges (or the low-water line, where OSM maps one) would put the contour inside the cells.
@@ -36706,7 +36706,7 @@ One thing in the frame is not right: near the headland at the top, the waterline
 - the beach is a wide dry strip of sand between the grass and the water, because the water stands 1.1 m below mean level and rising, as the card says;
 - the wind is strong, from the north-west: the sea is covered in whitecaps, and the water just under the beach is paler than the water further out.
 
-**Build:** first paint 8.54 of 8.6 MB, 56,158 bytes under (1,115 bytes of the record and shader). Stamp 1796696904.
+
 
 **NOT DONE, FOR r482:**
 1. **The waterline on the flat still steps** (`wit/oye-after-crop.png`, right half). On the flat the water's edge is where the day's tide crosses the flat's plane, and `osm-coast-cut.py` draws that plane from `dO`, a chamfer distance between cell centres to the open-water cells beyond the flat. Near the flat's seaward edge its contours follow the cells' steps. EMODnet covers the intertidal ground as well. On the flat cells the patch's plane stands a median 1.18 m above EMODnet's bed (IQR −0.17 to 2.73 m), so the measured profile could replace the plane. That changes the patch's heights, so the re-cut chain and every ship's position would need checking.
@@ -36740,7 +36740,7 @@ One thing in the frame is not right: near the headland at the top, the waterline
 - Under the gate: `shipwright` 0.000, `ship-galley` 0.000, `action` 0.000, `action-fleet` 0.000, `action-beachy` 0.001, `action-portland` 0.001, `action-lizard` 0.004, `action-chichester` 0.007, `action-gravelines` 0.008, `action-fireships` 0.020, `action-otter` 0.021, `action-night` 0.044%.
 - The other 70 frames were not checked. The hash proof shows no other hull changes, and no Sea frame sails a caravel voyage.
 
-**Build:** first paint 8.54 of 8.6 MB, 55,835 bytes under. Stamp 1796699538.
+
 
 **NOT DONE, FOR r483:**
 1. **The main deck's capping rail runs along the foot of every castle wall.** That is the caravel's tolda here and the carrack's castles since r243. `castleTiers` insets tier 0 by B·0.02 from the skin, and the rail builder's `open(u)` knows islands and liner houses but not castles. So a pale capping timber runs along the outside of the castle wall, 12 cm proud of it, and the castle reads as a box set on the deck. On the Vera Cruz the side runs straight up into the tolda's wall (`wit/vc-crop.png`). The fix is a class change: tier 0 stands flush on the skin from the sheer up, and the rail has no run inside tier 0's span. It moves every frame showing the carrack, so it needs the frames checked and accepted with reasons.
@@ -36784,7 +36784,7 @@ One thing in the frame is not right: near the headland at the top, the waterline
 - a forecastle and an aftcastle rise from the hull's own side, and the aftcastle steps up again to a poop;
 - a ship's boat is stowed in the waist between the two castles.
 
-**Build:** first paint 8.55 of 8.6 MB, 54,846 bytes under. Stamp 1796701892.
+
 
 **NOT DONE, FOR r484:**
 1. **A faint dotted line remains along the seam under the tolda** (`wit/cv-seam-c2.png`, at 3×). It is the main deck's own edge, which lies on the seam line. `buildDeckGeometry` runs the deck out to the skin. An inset there would have to be FINE-gated, and the deck geometry does not know FINE. It is under a pixel at the frames' scale.
@@ -36838,7 +36838,7 @@ The model's waist deck lies at the sheer, so a head's height over the sheer is i
 - Under the gate: `ship-galley` 0.000, `ship-galleass` 0.000, `shipwright` 0.000, `action-fleet` 0.000, `map-floor` 0.000, `descent-coast` 0.000% (mean 0.132, as in r483), `action-beachy` 0.001, `action-chichester` 0.007, `action-lizard` 0.007, `action-portland` 0.008, `action` 0.012, `action-night` 0.019, `action-otter` 0.021, `action-gravelines` 0.025, `action-fireships` 0.036%.
 - The other 66 frames were not checked. The hash proof shows no other hull changes, the berth change moves only the caravel, and no Sea frame sails a caravel voyage.
 
-**Build:** first paint 8.55 of 8.6 MB, 54,024 bytes under.
+
 
 **NOT DONE, FOR r485:**
 1. **The main sail's area and cut follow the class rule.** The sail is cut between the new yard and the deck, as the code cuts every lateen. On the Tagus plate the main's foot runs from the tack near the stem to a clew at the tolda's forward rail, about where the model puts it. The clew's height and the sail's foot are not yet read.
@@ -36909,7 +36909,7 @@ The outlicker runs straight out astern from the tolda's stern, at the tolda's de
 - the main yard comes down almost to the stem, and its mast stands amidships, raked forward.
 The card still labels the rig's height '12.6 m DERIVED' (NOT DONE item 5).
 
-**Build:** first paint 8.55 of 8.6 MB, 51,247 bytes under.
+
 
 **NOT DONE, FOR r486:**
 1. **Three class lateen heels stand clear of the solid under them** (`r485/a1.out`): the galleass's mizzen 1.33 m over her spur, the galley's 0.61 m, the fluyt's 0.65 m. The builder bowses a heel onto `deckMax` at its station, which is not the mesh under it where the heel overhangs the bow or the deck is cambered. Either seat them on the solid under them or give them the tack tackle, then run A-LATEEN-CLEW-READ's tack clause on every hull.
@@ -36963,7 +36963,7 @@ No other set lateen heel in the fleet stands more than 0.6 m clear: the dhow's t
 - a long spar, the spur, projects forward from her bow just over the water, and a battery of guns points forward from the platform over it;
 - her foremast yard comes down to the bow, and its tack runs from the yard's lower end down to the spur (visible at 4×, `galley-ac.png`; at this size it is a few pixels).
 
-**Build:** first paint 8.55 of 8.6 MB, 50,100 bytes under.
+
 
 **NOT DONE, FOR r487:**
 1. **No committed frame shows a tack.** `ship-galley` and `ship-galleass` frame the whole ship, where the tack is under a pixel, and the fluyt and the East Indiaman have no `ship-` frame at all. A close frame of the galley's bow from the port bow (`#v=ship&s=galley&b=35&l=10&z=0.7`) would watch the class.
@@ -37032,7 +37032,7 @@ The heel now hangs clear, and the main has a tack tackle from the heel down to t
 - a hatch grating lies in the waist just aft of the mainmast, and forward of the mast stands the capstan;
 - her mainmast is the taller of the two and rakes forward; the card gives the rig 13.3 m, still labelled DERIVED (NOT DONE item 4).
 
-**Build:** first paint 8.55 of 8.6 MB, 47,969 bytes under.
+
 
 **NOT DONE, FOR r488:**
 1. **THE CLASS BUG: a deck-bowsed lateen heel takes its deck at the wrong station.** In `buildRig`, `heelU = heelX / L + 0.5` ignores the stem's rake, and `deckMax(heelU, u)` then reads the deck between that station and the mast. On the caravel's main the heel stands at loft u 0.071 and `heelU` was 0.012, the stem head, so the deck it read was 0.15 m over the deck under it. The bisection for `rdHeel` a few lines below already finds the raked u. r486's class branch of `tackFoot` takes `uF = fx / L + 0.5` the same way. Every lateen heel forward of the forefoot or abaft the run is affected: the dhow's two, the galley's and galleass's fore heels over their spurs, and the carrack's mizzen. Measure each heel's `heelOn.u` against the raked u, fix both, prove by hash, and re-run r486's heel probe: a heel that drops more than 0.6 m clear of its solid needs its tack.
@@ -37090,7 +37090,7 @@ The other lateen heels (the dhow's mizzen, the caravel's mizzen, the galley's tw
 - the main yard's lower end comes down over the bow, ahead of the mainmast, and its upper end stands well over the masthead;
 - two hatch gratings lie on the deck between the masts, and the card gives her rig 6.8 m deck to truck, labelled DERIVED.
 
-**Build:** first paint 8.55 of 8.6 MB, 47,717 bytes under.
+
 
 **NOT DONE, FOR r489:**
 1. **The dhow's main heel still hangs 0.28 m over her deck with nothing drawn between them.** The class rule draws a tack only over 0.6 m; under that, the heel is said to be bowsed down by a lashing too short to draw. At 0.28 m on a 26 m boat it is visible at 4× (`wit/dhow-heel-ac.png`). Either draw the lashing for heels between 0.1 and 0.6 m, or set a deck-bowsed heel at the deck under it plus the yard's radius, not at `heelDeck + B·0.045`. The second moves every deck-bowsed heel in the fleet.
@@ -37100,3 +37100,49 @@ The other lateen heels (the dhow's mizzen, the caravel's mizzen, the galley's tw
 **Survey state:** the caravel is still the vessel in hand; item 2 is hers.
 
 **Live check:** stamp **1796718406** read at 00:51 on 8 December at https://augustg97.github.io/ships/index.html (Pages run 48023345396). The live `js/hull.js` carries `heelUr`, and the live `audit-hulls.js` carries A-LATEEN-HEEL-STATION.
+
+## Round 489 — 2026-12-08 — A lateen heel bowsed down close over a deck now has its lashing drawn. A lateen yard's lower end, its heel, is held down to the ship. r486 drew a tack tackle where the heel stands more than 0.6 m over the solid under it, and under that drew nothing: the heel was said to be held by "a lashing too short to draw". Four heels hung between 0.28 and 0.49 m over their deck with nothing between the spar and the planking: the dhow's main 0.28 m over her deck, the carrack's mizzen 0.49 m over the aftcastle, and the galleass's fore and mizzen 0.36 m each over the gun deck. Each now has a heel lashing: four turns of rope round the yard, a hand in from its heel, down to an eyebolt in the deck under it.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r488's NOT DONE item 1, and item 3 (the dead `heelU`). It opened at 01:02 with 17 GB free and a load of 2.1.
+
+**THE CODE (hull.js).**
+- `buildRig`, the lateen block: the class branch of `tackFoot` that finds the solid under a station is now a function, `solidUnder(fx)`, used by the tack and by the lashing. It reads the castle or gun deck (`raisedDeckAt`), else the spur or the deck at the station's raked u, as r488 left it. It now also reads a galley's corsia, the centreline gangway over the rowing frame: the galley's main heel rests on the corsia's forward end, so it needs no lashing.
+- The lashing is drawn where no tack is drawn and the yard's underside, at 0.06 m + the heel's radius in from the heel, stands more than 0.15 m over `solidUnder`. Under 0.15 m the turns would be shorter than the yard is thick at its heel. It is drawn on the fine build only (below). Its part key is `tackLashing`, so the hatch and capstan searches (`CAP_CLEAR_ROPE`, /tack/) read it as rope, as they read the tack tackle. Under the first key, `lateenLashing`, the hatches treated its eyebolt as an obstacle, and the slave ship's after hatch moved 0.4 m forward to clear it (`wit/slave-hi-ac.png`).
+- `unlashOverGratings`, after the hatches are seated: the rig is built before the hatches and cannot see them. A lashing whose foot falls inside a grating's footprint is taken off, and the yard's `heelOn.unlashed` says so. It took off two: the slave ship's mizzen heel, 0.12 m over her after grating at the lashing, and the dhow's mizzen (below). Because whether a lashing is drawn depends on the gratings, and only the fine build seats gratings, the lashing is drawn on the fine build only.
+- The `heelOn` record on the yard carries `lashing`, `lashM` (the lashing's length) and `lashFrom` (class, r489). PARTS has `tackLashing`, "Heel lashing", for the card.
+- The unused `heelU` (r488 item 3) is deleted.
+
+**MEASURED** (`r489/scripts/lash.js`, `heelon.js`, Node, the set fine build):
+
+| hull, mast | solid under the heel | lashing length | foot over the first solid under its top |
+|---|---|---|---|
+| dhow, main (m0) | the deck | 0.323 m | +0.003 m, deck |
+| carrack, mizzen (m2) | aftcastle tier 1 | 0.547 m | −0.014 m, castles |
+| galleass, fore (m0) | gun deck | 0.383 m | 0.000 m, gun deck |
+| galleass, mizzen (m2) | gun deck | 0.383 m | 0.000 m, gun deck |
+| dhow, mizzen (m1) | after hatch grating | none: unlashed | the yard's underside is 0.093 m UNDER the grating's top at the lashing station |
+| slave ship, mizzen (m2) | after hatch grating | none: unlashed | the underside stands 0.120 m over the grating |
+| galley, main (m0) | the corsia | none | the underside rests on the corsia |
+
+**PROOF THE CODE REACHES ONLY THESE.** `r482/scripts/hash.js` on HEAD's hull.js (`r489/old/`, `r489/w/`) and on the new one (`hash-old.txt`, `hash-new.txt`): of 99 builds, 6 differ, the dhow's, the carrack's and the galleass's fine set and fine furled builds. No non-fine build differs, so the Action fleets and the globe are untouched.
+
+**AUDIT.** New clause **A-LATEEN-HEEL-LASHED**: along the yard's first 0.3 m from its lower end (four stations), the least height of the yard's underside over the first solid under it. Over 0.15 m the yard must have a tack or a lashing whose top is within 0.35 m of its lower end ('a lateen heel bowsed to nothing'). Every lashing's foot is the first solid under its top, within 0.06 m ('a heel lashing made fast to nothing'). A-WHOLE's list of parts the fleet build leaves out now includes `tackLashing`: the first audit run found the Armada's Spanish galleon's fleet build carrying a lashing that her fine build had taken off over a grating (`a2.out`).
+- Audit (`r489/a3.out`, headed Metal on :8149): **33 hulls, 0 problems.**
+- Plant: HEAD's hull.js on :8150 (`r489/w/`, `p1.out`): 4 problems, all 'a lateen heel bowsed to nothing': the dhow's main 0.28 m, the carrack's mizzen 0.49 m, the galleass's fore and mizzen 0.36 m.
+
+**WITNESS** (`r489/wit/`, a = HEAD's hull.js on :8150, c = after on :8149; Metal 1440×900, UI hidden). `dhow-bow-ac.png` (4×, the dhow's bow from `b=50&l=18&z=0.6`, before over after): the main yard's heel now has its lashing turns down to a ring bolt in the deck. The carrack's and galleass's lashings are under a pixel or hidden by their castle and gun-deck rails at every Shipwright camera tried (`carrack-q`, `carrack-hi`, `carrack-z`, `galleass-p`, `-f`, `-m`, `-z`: the carrack's changes 4–15 px, the galleass's none).
+
+**FRAMES** (`r489/af.log`, checked one at a time): 10 frames: the three changed hulls' frames and their berth neighbours. All under the gate, none accepted: `ship-dhow` 0.002%, `ship-carrack` 0.050% (r488: 0.049%), `ship-galleass` 0.011% (r488: 0.011%), `ship-junk` 0.019% (r488: 0.019%), `ship-slave-ship` 0.001%, `ship-treasure`, `ship-caravel`, `ship-galley`, `ship-panokseon`, `ship-sekibune` 0.000%. The lashings are 2 cm rope and a 5 cm ring, under a pixel at every committed Shipwright camera. The other frames were not checked: the hash proof shows no non-fine build and no other hull changes, the Action fleets are non-fine builds, and no Sea frame sails a dhow or a galleass.
+
+**RULE 0** (`ship-dhow`, full frame): it reads as a rendered ship on the sea, a sewn-plank trader under two lateen sails with a hill coast behind. Three facts a viewer can read off it:
+- she carries two masts, the main forward of amidships and the shorter mizzen aft, each with a long yard raked down toward the bow;
+- the main yard's heel comes down over the bow, ahead of the mainmast and its shrouds;
+- the mizzen yard's heel comes down onto the after hatch grating: that is NOT DONE item 1, visible at this camera.
+
+**NOT DONE, FOR r490:**
+1. **The dhow's mizzen yard runs into her after hatch.** At the lashing station, 0.18 m in from its heel, the yard's underside lies 0.093 m under the top of the after grating's coaming (`heelon.js`: `unlashed`). The hatches are seated with the yards skipped (`HATCH_SKIP`: spars "move"), but a lateen heel bowsed down stands at one place. Either let `seatHatches` read a lateen yard's lowest 0.5 m as an obstacle, or bowse the heel down onto the coaming. The first moves the dhow's hatch; check the slave ship's, whose mizzen heel stands 0.12 m over hers.
+2. r487's items 2 (the caravel's hatches), 3 (the datum's 0.3 m) and 4 (r486's items 1, 3, 4, 5, 6) stand.
+
+**Survey state:** the caravel is still the vessel in hand; item 2 is hers.
+
+**Build:** first paint 8.56 of 8.6 MB, 44,759 bytes under. data-version 1796722926.

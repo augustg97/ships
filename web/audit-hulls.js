@@ -8695,6 +8695,35 @@
         if (!(Math.abs(gap) <= 0.06))
           say(v.id, 'a lateen tack made fast to nothing', `masts[${t.mast}]: the tack's foot stands ${isFinite(gap) ? gap.toFixed(2) + ' m over the ' + (keyOf(hit.object) || 'solid') + ' under it' : 'over nothing'}`);
       });
+      /* ── A-LATEEN-HEEL-LASHED (round 489): A HEEL BOWSED DOWN IS LASHED TO THE SOLID UNDER IT.
+         r486's clause asked for a tack only over 0.6 m. Under that the heel was 'bowsed down by a lashing too short to
+         draw', and the dhow's main heel stood 0.28 m over her deck with nothing between (r488/wit/dhow-heel-ac.png).
+         BUILT, on every hull's set build: along the yard's first 0.3 m from its lower end (four stations), the least
+         height of the yard's underside over the first solid under it. Over 0.15 m, the yard must have a 'lateenTack' or a
+         'lateenLashing' whose top is within 0.35 m of its lower end ('a lateen heel bowsed to nothing'); the four stations
+         let a heel that rests on a solid just inboard of its end, the galley's main on the corsia, pass. Every lashing's
+         foot is the first solid under its top, within 0.06 m ('a heel lashing made fast to nothing'). Plant: HEAD's hull.js
+         of r488, which draws no lashing. */
+      {
+        const lashes = []; g.traverse(o => { if (o.isMesh && o.userData.lateenLashing) lashes.push(o.userData.lateenLashing); });
+        Object.entries(ly).forEach(([mi, o]) => {
+          const [lo, hi] = ends(o), d = hi.clone().sub(lo).normalize();
+          let over = Infinity, what = '';
+          for (const k of [0, 0.1, 0.2, 0.3]) { const p = lo.clone().addScaledVector(d, k);
+            rc.set(new THREE.Vector3(p.x, p.y - 0.02, p.z), new THREE.Vector3(0, -1, 0)); rc.far = 30;
+            const h = rc.intersectObjects(solids, false)[0]; const gp = h ? p.y - h.point.y : Infinity;
+            if (gp < over) { over = gp; what = h ? keyOf(h.object) : ''; } }
+          const held = tacks.concat(lashes).some(t => Math.hypot(t.top[0] - lo.x, t.top[1] - lo.y, t.top[2] - lo.z) < 0.35);
+          if (over > 0.15 && !held)
+            say(v.id, 'a lateen heel bowsed to nothing', `masts[${mi}]: the yard's underside stands ${isFinite(over) ? over.toFixed(2) + ' m over the ' + (what || 'solid') : 'over nothing'} within 0.3 m of its heel, with no tack or lashing at it`);
+        });
+        lashes.forEach(t => {
+          rc.set(new THREE.Vector3(t.foot[0], t.top[1] - 0.02, t.foot[2]), new THREE.Vector3(0, -1, 0)); rc.far = 30;
+          const h = rc.intersectObjects(solids, false)[0]; const gap = h ? t.foot[1] - h.point.y : Infinity;
+          if (!(Math.abs(gap) <= 0.06))
+            say(v.id, 'a heel lashing made fast to nothing', `masts[${t.mast}]: the lashing's foot stands ${isFinite(gap) ? gap.toFixed(2) + ' m over the ' + (keyOf(h.object) || 'solid') + ' under it' : 'over nothing'}`);
+        });
+      }
       (H.masts || []).forEach((mk, mi) => {
         const R = mk.lateenYard; if (mixedH || mk.rig !== 'lateen' || !R) return;
         const at = `masts[${mi}] (station ${mk.at}, lateen)`;
@@ -17286,7 +17315,7 @@
      after the day. Until r399 the Action drew the globe's tokens: no galley had an oar, no panokseon a tower, no carrack a castle, and the
      English fleet of 1588 was eighteen Dutch fluyts, a type of 1595. */
   if (SHIPS_BT.btOpen && APP.battles) {
-    const B = SHIPS_BT.BT, LEFT = new Set(['frames', 'grating', 'capstan', 'logtop', 'planking', '-']);
+    const B = SHIPS_BT.BT, LEFT = new Set(['frames', 'grating', 'capstan', 'logtop', 'planking', 'tackLashing', '-']);   // r489: a heel lashing is drawn by the gratings, which the fleet leaves out
     const tris = o => (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3, full = {};
     for (const b of APP.battles.battles.filter(q => q.campaign && q.fleets)) {
       /* where the Armada's markers stand: to leeward of the English on every day but the first, when they were in Plymouth, and Portland */
