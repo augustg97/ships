@@ -5034,8 +5034,20 @@ function buildRig(S, group, mats, FINE, FURLED, SET) {
       for (let it = 0; it < 40; it++) { const m = (lo + hi) / 2; if ((m - 0.5) * L + H.rake(m) < heelX) lo = m; else hi = m; }
       const rdHeel = raisedDeckAt(S, H, (lo + hi) / 2);
       const heelDeck = Math.max(deckMax(heelU, u), rdHeel ? rdHeel.y : -Infinity);
-      const heel = [heelX, heelDeck + B * 0.045];
-      const heelOn = rdHeel && rdHeel.y > deckMax(heelU, u)
+      /* ── r485: A HEEL THAT HANGS CLEAR OF THE DECK ─────────────────────────────────────────
+         Every lateen heel is bowsed down onto the deck under it. On the Tagus plate the Vera Cruz's
+         mizzen heel hangs in the air over her waist, forward of the tolda, 9.41 m under the mizzen's
+         own head (156.7 px at 16.65 px/m), and its tack tackle runs down from it to the deck. The
+         model's heel stood 10.65 m under the head, on the deck. A record's `lateenYard.heelUnderHeadM`
+         hangs the heel that far under the head the record's heightM gives, never under the deck rule;
+         the read uses the mast as its datum, so it needs no sheer line. Without the field, byte-identical. */
+      const PLC = typeof window !== 'undefined' && window.__lateenClewPlant;   // r485: the audit's plant restores the class rules
+      const hRead = (!PLC && LY && LY.heelUnderHeadM > 0 && mk.heightM > 0) ? base + mk.heightM - LY.heelUnderHeadM : -Infinity;
+      const heel = [heelX, Math.max(heelDeck + B * 0.045, hRead)];
+      const heelOn = hRead > heelDeck + B * 0.045
+        ? { on: 'its tack tackle, clear of the deck', u: +heelU.toFixed(4), deckY: +heelDeck.toFixed(3), overDeckM: +(heel[1] - heelDeck).toFixed(3),
+            from: 'record lateenYard.heelUnderHeadM (r485)' }
+        : rdHeel && rdHeel.y > deckMax(heelU, u)
         ? { on: rdHeel.what, u: +heelU.toFixed(4), deckY: +rdHeel.y.toFixed(3), from: 'r351: the highest deck under the heel' }
         : { on: 'the hull’s own deck', u: +heelU.toFixed(4), deckY: +deckMax(heelU, u).toFixed(3) };
       const peakPt = [heel[0] + dir[0] * yardLen, heel[1] + dir[1] * yardLen];
@@ -5170,7 +5182,20 @@ function buildRig(S, group, mats, FINE, FURLED, SET) {
       /* the clew is sheeted aft along the deck; a settee foot runs about 0.62 of its head */
       /* the clew is sheeted aft along the deck; a settee foot runs about 0.62 of its head.
          Its height comes from the deck UNDER IT, not from the deck at the mast. */
-      const clewX = tack[0] + yardLen * 0.62;
+      /* ── r485: AN ALL-LATEEN SAIL'S CLEW READ OFF A PLATE ──────────────────────────────────
+         The 0.62 foot below is a settee's class figure, and on the caravel it put the main's clew
+         10.8 m up the yard from the heel and 8.5 m under it (abeam), over the tolda's after half. On
+         the Tagus plate of the Vera Cruz (r485/wit/plate-*.png) the main's clew stands 8.8 m along the
+         yard from the heel and 8.8 m under it, over the tolda's forward rail; the mizzen's 7.0 m along
+         and 6.9 m under, 1.8 m past the transom. A record's `lateenYard.clew` {alongM, belowM} places
+         the clew in the yard's own frame, from the heel, so the read needs no datum but the yard. The
+         plate shows the sail's PROJECTION abeam, and the cloth is sheeted out about the yard by
+         TRIM·1.5, so the clew stands belowM / cos(that) off the yard in the sail's own plane and lands
+         at belowM in the abeam view, as on the plate. Without the field, byte-identical. */
+      const LC = (!PLC && LY && LY.clew && LY.clew.alongM > 0 && LY.clew.belowM > 0) ? LY.clew : null;
+      const lcOff = LC ? LC.belowM / Math.cos(TRIM * 1.5) : 0;
+      const clewRead = LC ? [heel[0] + dir[0] * LC.alongM + dir[1] * lcOff, heel[1] + dir[1] * LC.alongM - dir[0] * lcOff] : null;
+      const clewX = LC ? clewRead[0] : tack[0] + yardLen * 0.62;
       const clewU = Math.max(0, Math.min(1, clewX / L + 0.5));
       /* r319 (0y¹⁵⁶): AND OVER THE CASTLE UNDER IT. deckMax reads the deck, not the castles standing on it,
          so the carrack's clew hung 7.81 m over the water beside a sterncastle whose rail stands at 10.44 m:
@@ -5182,7 +5207,15 @@ function buildRig(S, group, mats, FINE, FURLED, SET) {
         const ct = castleTopAt(S, H, Math.max(0, Math.min(1, u + (clewU - u) * k / 8)));
         if (ct) castleRail = Math.max(castleRail, ct.y + ct.railH + 0.5);
       }
-      const clew = [clewX, Math.max(deckMax(u, clewU) + Math.max(H.sheer(0.5) * 0.10, B * 0.10), castleRail)];
+      const clewFloor = Math.max(deckMax(u, clewU) + Math.max(H.sheer(0.5) * 0.10, B * 0.10), castleRail);
+      /* A read clew takes no floor. r319's floor compares the clew's height with the castle rail under it
+         in the sail's unsheeted plane, and a read clew is placed in the yard's frame, where that height
+         is not the clew's: sheeted out, the caravel's main clew stands 2.2 m outboard of her tolda's rail.
+         Where the sheeted clew stands is recorded below and A-LATEEN-CLEW-READ tests it. */
+      const clew = [clewX, LC ? clewRead[1] : clewFloor];
+      const clewRec = LC ? { from: 'record lateenYard.clew', alongM: LC.alongM, belowM: LC.belowM, inPlaneM: +lcOff.toFixed(3),
+                             sheetDeg: +(TRIM * 1.5 * 180 / Math.PI).toFixed(1) }
+                         : { from: 'class: a settee foot 0.62 of the yard, aft of the tack' };
       /* ── ⚠ A SETTEE IS NOT A TRIANGLE, AND THIS COMMENT KNEW IT BEFORE THE CODE DID ────
          The line above has said "a settee foot" since it was written, while the code below
          built a lateen — one triangle, tack to peak to clew. They are different sails. A
@@ -5320,14 +5353,19 @@ function buildRig(S, group, mats, FINE, FURLED, SET) {
         const quarterZ = ctS ? ctS.half * 0.85 : se[2] * 0.85;
         let lead, outl = null;
         if (needOut) {
-          const len = Math.max(1.83, Math.min(2.74, clewHull.x + ABAFT - xAft + 0.6));
-          const xIn = xAft - 0.6, xOut = xIn + len, yO = poopTop + rO;
+          /* r485: a record's outlicker (lateenYard.outlickerPastM, outlickerOverDeckM) stands as read: the Vera Cruz's
+             runs 3.36 m past her transom, at her tolda's deck through its open rail. Without the fields, byte-identical. */
+          const OLp = (!PLC && LY && LY.outlickerPastM > 0) ? LY.outlickerPastM : 0;
+          const OLy = (OLp && ctS && LY.outlickerOverDeckM >= 0) ? ctS.y + LY.outlickerOverDeckM : null;
+          const len = OLp ? OLp + 0.6 : Math.max(1.83, Math.min(2.74, clewHull.x + ABAFT - xAft + 0.6));
+          const xIn = xAft - 0.6, xOut = xIn + len, yO = OLy !== null ? OLy : poopTop + rO;
           const om = new THREE.Mesh(new THREE.CylinderGeometry(rO * 0.8, rO, len, 10), woodDark);
           om.rotation.z = Math.PI / 2;
           om.position.set((xIn + xOut) / 2, yO, quarterZ);
           outl = { xIn: +xIn.toFixed(3), xOut: +xOut.toFixed(3), y: +yO.toFixed(3), z: +quarterZ.toFixed(3), r: +rO.toFixed(3),
             len: +len.toFixed(3), past: +(xOut - xAft).toFixed(3), mast: mi,
-            lenFrom: 'Mainwaring 1644: two or three yards long, as they have occasion to use it; class: long enough to stand 0.6 m abaft the clew',
+            lenFrom: OLp ? 'record lateenYard.outlickerPastM (r485)' : 'Mainwaring 1644: two or three yards long, as they have occasion to use it; class: long enough to stand 0.6 m abaft the clew',
+            yFrom: OLy !== null ? 'record lateenYard.outlickerOverDeckM over the castle deck at the stern (r485)' : 'class: on top of the poop',
             sideFrom: 'class: on the lee quarter, the side the lateen is sheeted to; Mainwaring says only that it stands right out astern' };
           om.userData.outlicker = outl;
           group.add(tag(om, 'outlicker'));
@@ -5342,6 +5380,7 @@ function buildRig(S, group, mats, FINE, FURLED, SET) {
                    fall: new THREE.Vector3(clewHull.x + 0.25, (ctC ? ctC.y : H.deck(uC)) + 0.4, zR * 0.9) };
         }
         ym.userData.lateen.clew = [+clewHull.x.toFixed(3), +clewHull.y.toFixed(3), +clewHull.z.toFixed(3)];
+        ym.userData.lateen.clewFrom = clewRec;   // r485
         ym.userData.lateen.sheet = { lead: needOut ? 'outlicker' : 'rail', xAft: +xAft.toFixed(3),
           end: [+lead.end.x.toFixed(3), +lead.end.y.toFixed(3), +lead.end.z.toFixed(3)],
           room: +(xAft - clewHull.x).toFixed(3), drawn: !FURLED,
@@ -5352,6 +5391,25 @@ function buildRig(S, group, mats, FINE, FURLED, SET) {
           const shm = ropeMesh(segs, 0.012 + B * 0.0004, ropeMat);
           if (shm) { shm.userData.lateenSheet = { mast: mi, lead: needOut ? 'outlicker' : 'rail' }; group.add(tag(shm, 'lateenSheet')); }
         }
+      }
+      /* r485: a heel that hangs clear of the deck is held down by its tack tackle: a double block at the heel
+         and a single at an eyebolt in the deck under it, three parts between them (class; the plate shows
+         two or three lines from the mizzen heel to the deck, at 17 px/m). Drawn only where heelOn says so. */
+      if (heelOn.overDeckM !== undefined) {
+        const hz = OFF, top = new THREE.Vector3(heel[0] + 0.05, heel[1] - rYheel * 1.2, hz);
+        const foot = new THREE.Vector3(heel[0] + 0.25, heelDeck + 0.06, hz * 0.6);
+        const bT = new THREE.Vector3(top.x + (foot.x - top.x) * 0.06, top.y + (foot.y - top.y) * 0.06, top.z + (foot.z - top.z) * 0.06);
+        const bF = new THREE.Vector3(foot.x + (top.x - foot.x) * 0.06, foot.y + (top.y - foot.y) * 0.06, foot.z + (top.z - foot.z) * 0.06);
+        const tsegs = [];
+        for (const dz of [-0.035, 0, 0.035]) tsegs.push([new THREE.Vector3(bT.x, bT.y, bT.z + dz), new THREE.Vector3(bF.x, bF.y, bF.z + dz)]);
+        tsegs.push([top, bT], [bF, foot]);
+        const tkm = ropeMesh(tsegs, 0.010 + B * 0.0003, ropeMat);
+        if (tkm) { tkm.userData.lateenTack = { mast: mi, top: [+top.x.toFixed(3), +top.y.toFixed(3), +top.z.toFixed(3)],
+                                                foot: [+foot.x.toFixed(3), +foot.y.toFixed(3), +foot.z.toFixed(3)], deckY: +heelDeck.toFixed(3) };
+                   group.add(tag(tkm, 'lateenTack')); }
+        const blk = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), woodDark);
+        blk.scale.set(0.8, 1.3, 0.7); blk.position.copy(bT); group.add(tag(blk, 'lateenTack', 'Tack block'));
+        const blk2 = blk.clone(); blk2.position.copy(bF); group.add(tag(blk2, 'lateenTack', 'Tack block'));
       }
       if (FURLED) {
         /* Mediterranean and Indian Ocean practice: the yard stays aloft and the cloth is
@@ -7988,6 +8046,10 @@ const PARTS = {
                   + 'the sheet block at the clew and back through a block beside the standing part, '
                   + 'and its fall is hauled on deck. Where the clew stands abaft the stern, the '
                   + 'sheet leads to an outlicker over the stern instead.' },
+  lateenTack: { stage: 6, name: 'Tack tackle',
+              what: 'The tackle that holds a lateen yard\'s heel down. Where the heel hangs clear of '
+                  + 'the deck, a block at the heel and a block at an eyebolt in the deck under it are '
+                  + 'rove with three parts, and the yard is peaked or lowered at the heel by hauling on it.' },
   outlicker: { stage: 6, name: 'Outlicker',
               what: 'A short spar made fast on top of the poop and standing straight out astern, '
                   + 'for the mizzen sheet. Mainwaring\'s Seaman\'s Dictionary (1644): it is "some '

@@ -8539,7 +8539,12 @@
         if (!need && myO.length) say(v.id, 'an outlicker where the sheet has room within-board', `${at}: clew x ${L.clew[0]}, ${(xAft - L.clew[0]).toFixed(2)} m forward of the deck's aft end`);
         for (const o of myO) {
           const bb = new THREE.Box3().setFromObject(o), len = bb.max.x - bb.min.x;
-          if (len < 1.81 || len > 2.76) say(v.id, "an outlicker outside Mainwaring's two to three yards", `${at}: ${len.toFixed(3)} m`);
+          /* r485: a recorded outlicker (lateenYard.outlickerPastM, read off a plate) stands its read past the deck's aft end */
+          const OR = o.userData.outlicker && /^record/.test(o.userData.outlicker.lenFrom || '') ? ((H.masts || [])[L.mast] || {}).lateenYard : null;
+          const ORr = ((H.masts || [])[L.mast] || {}).lateenYard;
+          if (!OR && ORr && ORr.outlickerPastM > 0) say(v.id, 'an outlicker off its read', `${at}: built by '${(o.userData.outlicker || {}).lenFrom}' where the record reads ${ORr.outlickerPastM} m past the stern`);
+          if (OR && OR.outlickerPastM > 0) { if (Math.abs((bb.max.x - xAft) - OR.outlickerPastM) > 0.05) say(v.id, 'an outlicker off its read', `${at}: ${(bb.max.x - xAft).toFixed(3)} m past the deck's aft end; the read is ${OR.outlickerPastM}`); }
+          else if (len < 1.81 || len > 2.76) say(v.id, "an outlicker outside Mainwaring's two to three yards", `${at}: ${len.toFixed(3)} m`);
           if (bb.min.x >= xAft) say(v.id, 'an outlicker not made fast to the poop', `${at}: inboard end x ${bb.min.x.toFixed(3)}, the deck's aft end ${xAft.toFixed(3)}`);
           if (bb.max.x < L.clew[0]) say(v.id, 'an outlicker short of the clew', `${at}: outer end x ${bb.max.x.toFixed(3)}, clew x ${L.clew[0]}`);
           if (bb.max.y > L.clew[1] - 0.2) say(v.id, 'an outlicker the sheet hauls up to', `${at}: outlicker top y ${bb.max.y.toFixed(3)}, clew y ${L.clew[1]}`);
@@ -8636,6 +8641,75 @@
           say(v.id, 'a lateen yard off its read', `${at}: built ${hh.toFixed(2)} m at ${ang.toFixed(2)}°, heel ${heel.toFixed(2)} m ahead of the pole's foot; the read is ${R.lengthM} m at ${R.angleDeg}°, ${R.heelAheadM} m`);
         if (mk.heightM > 0 && Math.abs((pole.max.y - pole.min.y) - mk.heightM) > 0.15)
           say(v.id, 'a lateen pole off its read', `${at}: the pole stands ${(pole.max.y - pole.min.y).toFixed(2)} m from foot to head; heightM is ${mk.heightM}`);
+      });
+    }
+    /* ── A-LATEEN-CLEW-READ (round 485): A READ LATEEN CLEW STANDS WHERE ITS PLATE PUTS IT, AND A HEEL CLEAR OF THE DECK IS HELD.
+       Until r485 every lateen clew was the class figure, a settee's foot 0.62 of the yard. On the caravel it put the main's
+       clew 10.8 m along the yard from the heel and 8.5 m under it (abeam), where the Tagus plate of the Vera Cruz reads 8.8
+       and 8.8, and the mizzen's 9.2 and 5.1 where it reads 7.0 and 6.9. RECORD: `lateenYard.clew` carries `provenance`,
+       `heelUnderHeadM` carries `heelProvenance`, `outlickerPastM` carries `outlickerProvenance`; the SILENCE convicts ('a
+       lateen clew read with no answer'). BUILT, on the set build, off the meshes, in the abeam view (x, y): the sail's
+       vertex furthest under its yard stands clew.alongM along the yard from its lower end and clew.belowM square under it,
+       each within 0.15 m ('a lateen clew off its read'); a recorded heel stands heelUnderHeadM under the pole's head
+       within 0.15 m ('a lateen heel off its read'). EVERY HULL: a set lateen yard whose lower end stands more than 0.6 m
+       over the first solid under it (a ray straight down past rope, cloth and spars) must have a 'lateenTack' mesh whose top
+       is within 0.35 m of it ('a lateen heel hung on nothing'). The plant `window.__lateenClewPlant` restores the class
+       clew, the deck-bowsed heel and the class outlicker, and draws no tack. */
+    {
+      g.updateMatrixWorld(true);
+      const mixedH = (H.masts || []).some(m2 => m2.rig === 'square');
+      const ly = {}, sails = [], tacks = [], solids = [], poles = [];
+      const keyOf = o => { for (let e = o; e; e = e.parent) if (e.userData && e.userData.part) return e.userData.part.key; return ''; };
+      g.traverse(o => { if (!o.isMesh) return; const k = keyOf(o);
+        if (o.userData.lateen && !o.userData.lateen.furled) ly[o.userData.lateen.mast] = o;
+        if (o.userData.lateenTack) tacks.push(o.userData.lateenTack);
+        if (o.userData.besideMast && o.userData.mastX !== undefined) sails.push(o);
+        if (k === 'mast') poles.push(new THREE.Box3().setFromObject(o, true));
+        if (!/sail|yard|mast|shroud|stay|rope|sheet|tack|block|halyard|lift|brace|parrel|pennant|flag|clewline|buntline|ratline|lateen|outlicker/i.test(k) && !o.userData.besideMast) solids.push(o); });
+      const ends = o => { const hh = o.geometry.parameters.height;
+        const e1 = new THREE.Vector3(0, -hh / 2, 0).applyMatrix4(o.matrixWorld), e2 = new THREE.Vector3(0, hh / 2, 0).applyMatrix4(o.matrixWorld);
+        return e1.y < e2.y ? [e1, e2] : [e2, e1]; };
+      const rc = new THREE.Raycaster();
+      Object.entries(ly).forEach(([mi, o]) => {
+        const L = o.userData.lateen; if (L.onSquareMast) return;
+        /* r485: scoped to heels a record hangs clear (heelUnderHeadM). Run on every hull, the clause found three class heels
+           over the solid under them: the galleass's mizzen 1.33 m over her spur, the galley's 0.61 m, the fluyt's 0.65 m
+           (r485/a1.out). Those are r486's. */
+        if (!(((H.masts || [])[mi] || {}).lateenYard || {}).heelUnderHeadM) return;
+        const [lo] = ends(o);
+        rc.set(new THREE.Vector3(lo.x, lo.y - 0.02, lo.z), new THREE.Vector3(0, -1, 0)); rc.far = 30;
+        const hit = rc.intersectObjects(solids, false)[0];
+        const over = hit ? lo.y - hit.point.y : Infinity;
+        if (over > 0.6 && !tacks.some(t => Math.hypot(t.top[0] - lo.x, t.top[1] - lo.y, t.top[2] - lo.z) < 0.35))
+          say(v.id, 'a lateen heel hung on nothing', `masts[${mi}]: the yard's lower end stands ${isFinite(over) ? over.toFixed(2) + ' m over the ' + (keyOf(hit.object) || 'solid') + ' under it' : 'over nothing'} with no tack tackle at it`);
+      });
+      (H.masts || []).forEach((mk, mi) => {
+        const R = mk.lateenYard; if (mixedH || mk.rig !== 'lateen' || !R) return;
+        const at = `masts[${mi}] (station ${mk.at}, lateen)`;
+        const silent = [];
+        if (R.clew && !R.clew.provenance) silent.push('lateenYard.clew.provenance');
+        if (R.heelUnderHeadM !== undefined && !R.heelProvenance) silent.push('lateenYard.heelProvenance');
+        if (R.outlickerPastM !== undefined && !R.outlickerProvenance) silent.push('lateenYard.outlickerProvenance');
+        if (silent.length) say(v.id, 'a lateen clew read with no answer', `${at}: ${silent.join(', ')} absent`);
+        const o = ly[mi]; if (!o) return;
+        const [lo, hi] = ends(o), d = new THREE.Vector2(hi.x - lo.x, hi.y - lo.y).normalize();
+        if (R.clew) {
+          const mx = o.userData.lateen.mastX, sl = sails.filter(s2 => Math.abs(s2.userData.mastX - mx) < 0.01);
+          let best = null;
+          for (const s2 of sl) { s2.updateMatrixWorld(true); const P = s2.geometry.attributes.position, q = new THREE.Vector3();
+            for (let i = 0; i < P.count; i++) { q.fromBufferAttribute(P, i).applyMatrix4(s2.matrixWorld);
+              const rx = q.x - lo.x, ry = q.y - lo.y, al = rx * d.x + ry * d.y, be = rx * d.y - ry * d.x;
+              if (!best || be > best.be) best = { al, be }; } }
+          if (!best) say(v.id, 'a lateen clew off its read', `${at}: no set cloth hangs on this yard`);
+          else if (Math.abs(best.al - R.clew.alongM) > 0.15 || Math.abs(best.be - R.clew.belowM) > 0.15)
+            say(v.id, 'a lateen clew off its read', `${at}: the clew stands ${best.al.toFixed(2)} m along the yard and ${best.be.toFixed(2)} m under it (abeam); the read is ${R.clew.alongM} and ${R.clew.belowM}`);
+        }
+        if (R.heelUnderHeadM > 0) {
+          const xs = o.userData.lateen.mastX; let pole = null;
+          for (const b of poles) { const cx = (b.min.x + b.max.x) / 2; if (b.min.x - 0.5 < xs && b.max.x + 0.5 > xs && (!pole || Math.abs(cx - xs) < Math.abs((pole.min.x + pole.max.x) / 2 - xs))) pole = b; }
+          if (pole && Math.abs((pole.max.y - lo.y) - R.heelUnderHeadM) > 0.15)
+            say(v.id, 'a lateen heel off its read', `${at}: the heel stands ${(pole.max.y - lo.y).toFixed(2)} m under the pole's head; the read is ${R.heelUnderHeadM}`);
+        }
       });
     }
     /* ── A-MAST-READ (round 322, 0y¹⁶⁴): THE MASTS OF A HULL WHOSE LATEEN YARD IS READ OFF VASA ANSWER FOR THEIR HEIGHTS,

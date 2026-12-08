@@ -36851,3 +36851,72 @@ The model's waist deck lies at the sheer, so a head's height over the sheer is i
 **Survey state:** the caravel is still the vessel in hand. Item 1 above is her next step.
 
 **Live check:** stamp **1796705079** read at 21:05 on 7 December at https://augustg97.github.io/ships/index.html (Pages run 47991276658, started by the push 0cc90db4). The live `js/hull.js` carries `__lateenYardPlant`, and the live `data/vessels.json` carries the caravel's `lateenYard`.
+
+## Round 485 — 2026-12-07 — The caravel's two lateen sails are now cut where the Tagus plate of the Vera Cruz shows them. Until this round both clews were the class figure, a settee's foot 0.62 of the yard long. The main's clew stood 10.8 m up its yard from the heel and over the tolda's after half, and the leech ran aft from the peak. On the plate the main's leech drops nearly straight down from the peak to a clew over the tolda's forward rail, 8.8 m along the yard and 8.8 m under it. The mizzen's leech does the same, to a clew 1.8 m past the stern, sheeted to an outlicker 3.4 m long. Reading the mizzen showed three more errors on the same ship. Its yard's heel was bowsed onto the waist deck, where the plate hangs it 2.4 m up, clear of the deck, with a tack tackle down to the deck. Its mast stood 1.05 m short, because r484 measured it from a line at y 646 that lies on no feature of the plate; the waist rail's top is at y 663–664. And the tolda's deck stood 1.8 m over the sheer, the carrack's figure, where the plate reads 1.1 m.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r484's item 1. It opened at 21:16 with 17 GB free and a load of 1.5.
+
+**THE PLATE** is r484's measuring plate, Commons 'Vera Cruz (53239380478).jpg', the 1920 px thumbnail, 16.65 px/m on the model's 20.0 m, so a 2 px read is 0.12 m. Crops with pixel rulers in `r485/wit/`: `plate-sails.png` (2×, both sails), `plate-mainclew2.png` (7×), `plate-mizclew.png` (5×, the mizzen's clew, the outlicker and the sheet), `plate-tolda.png` (6×) and `plate-waist.png` (4×, the waist rail's top line).
+
+**THE READS.** The sails' corners are read in each yard's own frame, from the heel, along the yard and square under it in the plate's plane. That frame needs no sheer line.
+
+| | main | mizzen |
+|---|---|---|
+| clew (image px) | (741, 616), ±4 px: hidden behind the mizzen's cloth, so it is where the leech, (713.6, 349) to (737, 573), meets the foot, (947, 635) to (776, 619) | (615, 606), in clear sky |
+| along the yard from the heel | 147 px = 8.84 m | 117 px = 7.03 m |
+| under the yard, abeam | 147 px = 8.83 m | 115 px = 6.88 m |
+| class figure before r485 (abeam) | 10.77 along, 8.54 under | 9.16 along, 5.08 under |
+| heel under the mast's head | 194.5 px = 11.68 m (model 11.43; no field) | 156.7 px = 9.41 m (model before: 10.65) |
+| peak over the mast's head | 94 px = 5.65 m (model 5.90) | 55.6 px = 3.34 m (model before 2.12, after 3.37) |
+
+The outlicker runs straight out astern from the tolda's stern, at the tolda's deck and through its open rail, from (646, 637) to (590, 631): 56 px = 3.36 m past the transom's head. The mizzen's sheet runs from its outer end up to the clew, and a second line runs from the end down to the hull.
+
+**THE DATUM.** The waist rail's top is a pale line, flat at y 663–664 from x 770 to 885 (`plate-waist.png`), and it rises to y 645 at the stem head. The crew in the waist show only their heads and shoulders over it, so the replica's waist deck lies under a bulwark. The model has no bulwark: its waist deck is at the sheer, and its sheer stands 2.1 m over the water where the plate's rail stands 1.8 m. So the plate's rail top is the model's sheer.
+- r484 read the mizzen's head against a line at y 646, 181 px = 10.9 m. Against the rail it is 199 px = **11.95 m**. Three reads that use the mast itself as their datum agree with 11.95: the heel 9.41 m under the head, the peak 3.34 m over it, and the outlicker 10.15 m under it (model after: 10.32).
+- r484 read the main's head against y 653, 210 px = 12.6 m. Against the rail at the main it is 220 px = 13.2 m. The main was **not changed**: its heel stands 0.47 m over the bow's cap rail on the plate and 0.41 m in the model, and its head 11.68 m over its heel on the plate and 11.43 m in the model. Those agree with 12.6. The plate's rail drops 1.05 m from the stem head to the main and the model's sheer 0.77 m, and that difference in the sheer's shape is most of the 0.6 m. NOT DONE item 2.
+- The tolda's deck: the top of its solid side, where the crew's feet stand and the open rail begins, is at y 645 at its forward end and y 637 at the stern. That is 1.1 m over the rail forward and 1.0–1.2 m over the model's sheer aft. r482 drew 1.8 m, the carrack's figure, and recorded the deck as not read, between 1.6 and 2.3 m over the waist DECK, which on the replica lies under the bulwark. `castles.deckHM` is now 1.1. The rail stays at 0.9 m (plate: 15–18 px, 0.9–1.1 m).
+
+**RECORD (`vessels.json` caravel).** `masts[0].lateenYard.clew` {alongM 8.84, belowM 8.83, provenance}. `masts[1].lateenYard`: `clew` {7.03, 6.88, provenance}, `heelUnderHeadM` 9.41 with `heelProvenance`, `outlickerPastM` 3.36 and `outlickerOverDeckM` 0.2 with `outlickerProvenance`. `masts[1].heightM` 10.9 → 11.95 with a new `heightMProvenance`. `castles.deckHM` 1.8 → 1.1, the read appended to `castlesProvenance`.
+
+**THE CODE (hull.js, the lateen block in `buildRig`).** Each change is gated on its record field; without it the code is byte-identical.
+- `lateenYard.clew` places the clew from the heel, alongM along the yard and belowM / cos(TRIM·1.5) square under it in the sail's plane. The plate shows the sheeted sail's projection, and the model sheets the cloth 29.2° about the yard, so the clew lands at belowM in the abeam view. A read clew takes no castle floor: r319's floor compares heights in the unsheeted plane, and the sheeted main clew stands 2.2 m outboard of the tolda's rail. `userData.lateen.clewFrom` records which rule placed it.
+- `lateenYard.heelUnderHeadM` hangs the heel that far under the head the record's heightM gives, never under the deck rule. `userData.heelOn` says 'its tack tackle, clear of the deck'.
+- **The tack tackle**, a new part (`PARTS.lateenTack`): where a heel hangs clear, three parts of rope between a block under the heel and a block at the deck, made fast at an eyebolt under it. No lateen heel had one before; every heel stood on its deck.
+- `lateenYard.outlickerPastM` and `outlickerOverDeckM` set the outlicker's length and height: 3.96 m long, 3.36 m past the deck's aft end, 0.2 m over the tolda's deck. It was 2.74 m, 2.14 m past, on top of the tolda's rail (Mainwaring's figure, the class rule).
+
+**PROOF THE CODE REACHES ONLY THE CARAVEL.** `r482/scripts/hash.js` on HEAD's hull.js and vessels.json (`r485/old/`) and on the new ones: of 99 builds (33 hulls × fine, coarse, fine furled), the 3 that differ are the caravel's (`r485/hash-*.txt`).
+
+**MEASURED, BEFORE → AFTER** (`r485/scripts/clew.js` and `r484/scripts/seat.js`, Node, in the loft's own x; plate-u from the stem head):
+- main clew: plate-u 0.766 → 0.716 (plate 0.712); 0.43 m over the tolda's rail top (plate about 0.6).
+- mizzen clew: plate-u 1.081 (plate 1.090); 1.85 m over the outlicker (plate 1.5). With the clew read but the old heel, mast and tolda, it stood 0.10 m over the outlicker, and the audit convicted 'an outlicker the sheet hauls up to'. That conviction is what led to the datum.
+- mizzen heel: 0.27 m → 2.56 m over the waist deck (plate 2.35–2.42 m over the rail); mizzen head over the sheer 10.89 → 11.94 m.
+
+**NEW AUDIT RULE: A-LATEEN-CLEW-READ**, after A-LATEEN-YARD-READ. RECORD: a `lateenYard.clew` carries `provenance`, a `heelUnderHeadM` carries `heelProvenance`, an `outlickerPastM` carries `outlickerProvenance` ('a lateen clew read with no answer'). BUILT, on the set build, off the meshes, abeam: the sail vertex furthest under its yard stands alongM along and belowM under within 0.15 m ('a lateen clew off its read'); a recorded heel stands heelUnderHeadM under the pole's head within 0.15 m ('a lateen heel off its read'); a recorded heel that stands more than 0.6 m over the first solid under it has a tack within 0.35 m ('a lateen heel hung on nothing'). The existing outlicker rule now tests a recorded outlicker against its read ('an outlicker off its read') where it tested Mainwaring's 1.83–2.74 m, and convicts a class outlicker on a hull whose record reads one.
+- Audit (`r485/a2.out`, headed Metal on :8149): **33 hulls, 0 problems.**
+- Plant `window.__lateenClewPlant` restores the class clew, the deck-bowsed heel and the class outlicker. It convicts on all four (`p2.out`): main clew 10.23 along / 8.93 under, mizzen clew 8.62 / 5.48, mizzen heel 11.70 m under the head, outlicker built by Mainwaring's rule.
+- The heel-hung-on-nothing clause was first run on every hull (`a1.out`). It found three class heels standing clear of the solid under them: **the galleass's mizzen heel 1.33 m over her spur**, the galley's 0.61 m and the fluyt's 0.65 m. The clause is scoped to recorded heels this round; the three are NOT DONE item 1.
+
+**WITNESS** (`r485/wit/`, a = before on :8150 with HEAD's hull.js and vessels.json, c = after on :8149; Metal 1440×900, UI hidden). `broad-ac.png` (the port beam, before over after) and `broad-c-crop.png`: both leeches now drop nearly straight from the peak, as on the plate, and the main's clew stands over the tolda's forward end. The mizzen's heel hangs forward of the tolda at about its rail's height, and the tolda stands lower. `broad-c-stern.png` (2×): the outlicker runs out through the tolda's stern rail and the sheet rises from its end to the clew; the tack tackle runs from the mizzen heel down to the waist. `sq-ac.png` and `sq-c-heel.png`: the port quarter from above.
+
+**FRAMES** (`r485/af.log`, 18 frames checked one at a time, the r484 set: the caravel's frame, her berth neighbours, the 10 Armada Action frames, `map-floor` and `descent-coast`).
+- `ship-caravel` **4.051% / 1.591, moved, accepted.** It reproduced to the same figure on a second check just before the accept (`acc-ship-caravel.out`). The diff lies on the two sails, the mizzen's mast, yard and heel, the tolda and the outlicker.
+- Under the gate: `ship-carrack` 0.041%, `ship-treasure` 0.025%, `ship-galley` 0.000, `ship-galleass` 0.000, `shipwright` 0.000, `action-gravelines` 0.027, `action-fireships` 0.037, `action-night` 0.023, `action-beachy` 0.001, `action-portland` 0.007, `action-fleet` 0.000, `action-lizard` 0.007, `action-otter` 0.021, `action-chichester` 0.007, `action` 0.012, `map-floor` 0.000, `descent-coast` 0.000% (mean 0.132, as in r483 and r484).
+- The other 66 frames were not checked. The hash proof shows no other hull changes, and no Sea frame sails a caravel voyage.
+
+**RULE 0** (`ship-caravel`, full frame): it reads as a rendered ship on the sea, a small wooden ship under two lateen sails with a hill coast behind. Three facts a viewer can read off it:
+- both sails' after edges drop nearly straight down from their peaks, and the main's lower after corner stands over the forward end of the raised after deck;
+- the mizzen's sheet runs from its sail's lower corner to a spar standing out over the stern;
+- the main yard comes down almost to the stem, and its mast stands amidships, raked forward.
+The card still labels the rig's height '12.6 m DERIVED' (NOT DONE item 5).
+
+**Build:** first paint 8.55 of 8.6 MB, 51,247 bytes under.
+
+**NOT DONE, FOR r486:**
+1. **Three class lateen heels stand clear of the solid under them** (`r485/a1.out`): the galleass's mizzen 1.33 m over her spur, the galley's 0.61 m, the fluyt's 0.65 m. The builder bowses a heel onto `deckMax` at its station, which is not the mesh under it where the heel overhangs the bow or the deck is cambered. Either seat them on the solid under them or give them the tack tackle, then run A-LATEEN-CLEW-READ's tack clause on every hull.
+2. **The caravel's sheer.** The plate's rail drops 1.05 m from the stem head to the main and the model's sheer 0.77 m. Against the plate's rail at the main, her mainmast reads 13.2 m where the record holds 12.6; against her heel and the bow it reads 12.6. Read the sheer off the plate at five stations before changing the mast.
+3. **The tackle blocks on the four all-lateen hulls are boxes** (r482 item 3): 128 BoxGeometry meshes.
+4. **The horizontal pole along the waist** (r482 item 4) is still not traced. It is in `r485/wit/broad-c-crop.png` at x 175–290, y 470.
+5. **The tolda's step** (r484 item 4) and **the card's DERIVED label on a read rig height** (r484 item 5) stand.
+6. r483 items 1 and 5 and r481's items 1–3, in the Action, stand.
+
+**Survey state:** the caravel is still the vessel in hand. Items 2–4 above are hers.
