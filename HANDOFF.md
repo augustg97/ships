@@ -36920,3 +36920,5 @@ The card still labels the rig's height '12.6 m DERIVED' (NOT DONE item 5).
 6. r483 items 1 and 5 and r481's items 1–3, in the Action, stand.
 
 **Survey state:** the caravel is still the vessel in hand. Items 2–4 above are hers.
+
+**Live check:** stamp **1796708315** read at 21:57 on 7 December at https://augustg97.github.io/ships/index.html (Pages run 47997994879, started by the push c1cc6c25). The live `js/hull.js` carries `__lateenClewPlant`, and the live `data/vessels.json` carries the mizzen's `heelUnderHeadM` 9.41.
