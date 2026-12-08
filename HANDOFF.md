@@ -37414,4 +37414,4 @@ Titanic's datum is her waterline (datumM 0), so the clause does not apply to her
 
 **Build:** first paint 8.56 of 8.6 MB, 38,867 bytes under. data-version 1796736768.
 
-**Live check:** __LIVE__
+**Live check:** stamp **1796736768** read at 05:38 on 8 December at https://augustg97.github.io/ships/index.html. The live `data/vessels.json` carries the caravel's `keelRead`, and the live `js/shipwright.js` carries the 'Draught, at the post' row. The baselines were committed with the round; they are not served.
