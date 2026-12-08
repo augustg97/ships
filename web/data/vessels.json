@@ -2472,7 +2472,27 @@
           "read": "r495, build/staging/r495/scripts/rec.py",
           "carriedNote": "[field, metres from the stem head along the loft deck line, measured on the r494 loft]"
         },
-        "lwlProvenance": "PLATE READ, r495: the load waterline is 18.78 m and the overhangs are 0.49 m at the stem and 0.73 m at the stern, read off Aporvela's scale profile of the Vera Cruz (keelRead.plate) at the model's 20 m, 45.2 px/m. On the drawing the stem head stands at col 1114 and the stem meets the waterline at col 1092, 22 px forward of it; the post's after face meets the waterline at col 243 and the tolda's after head stands at col 210, 33 px abaft it. Until r495 the model's waterline was the class figure, 17.2 m, with the class overhangs: the stem raked 1.68 m forward of the waterline's end and the stern 1.12 m abaft it (stemRake 0.09, sternRake 0.06 of 20 m, scaled to the record's length). Every station the record gave as a fraction u along the deck (the two masts, the read sheer's 25 stations, the tolda's two ends) was read in metres from the stem head off a plate and converted to u through the loft's deck line. r495 carried each to the u that puts it at the same distance from the stem head on the new loft (lwlRead.carried), so none of them moved along the deck. keelRead's stations run along the waterline by fraction; they now fall on the drawing's own waterline length, where until r495 they fell on the class length."
+        "lwlProvenance": "PLATE READ, r495: the load waterline is 18.78 m and the overhangs are 0.49 m at the stem and 0.73 m at the stern, read off Aporvela's scale profile of the Vera Cruz (keelRead.plate) at the model's 20 m, 45.2 px/m. On the drawing the stem head stands at col 1114 and the stem meets the waterline at col 1092, 22 px forward of it; the post's after face meets the waterline at col 243 and the tolda's after head stands at col 210, 33 px abaft it. Until r495 the model's waterline was the class figure, 17.2 m, with the class overhangs: the stem raked 1.68 m forward of the waterline's end and the stern 1.12 m abaft it (stemRake 0.09, sternRake 0.06 of 20 m, scaled to the record's length). Every station the record gave as a fraction u along the deck (the two masts, the read sheer's 25 stations, the tolda's two ends) was read in metres from the stem head off a plate and converted to u through the loft's deck line. r495 carried each to the u that puts it at the same distance from the stem head on the new loft (lwlRead.carried), so none of them moved along the deck. keelRead's stations run along the waterline by fraction; they now fall on the drawing's own waterline length, where until r495 they fell on the class length.",
+        "transom": 0.444,
+        "transomRead": {
+          "plate": "Aporvela's deck plan of the Vera Cruz ('Planta', Vercaruz-info1.png, aporvela.pt/2022/08/31/veracruz/; build/staging/r494/dl/aporvela/), bow at the RIGHT",
+          "pxPerM": 49.55,
+          "stemHeadCol": 1268,
+          "transomCols": [
+            274,
+            278
+          ],
+          "transomRows": [
+            227,
+            389
+          ],
+          "centreRow": 308,
+          "greatestHalfPx": 146,
+          "halfFrac": 0.558,
+          "halfM": 1.619,
+          "read": "The transom is the straight line square across the plan's after end, cols 274-278, from row 227 to row 389, its centre on the centreline (row 308). Its outer edges are 163 px apart, a half-breadth of 81.5 px. The plan's greatest half-breadth is 146 px, so the transom's half-breadth is 0.558 of the greatest. On the model's 5.80 m beam that is 1.619 m. At the plan's own 49.55 px/m on the model's 20 m it is 1.645 m; the two differ by a pixel."
+        },
+        "transomProvenance": "PLATE READ, r496: the caravel's stern ends in a flat transom 3.24 m across at its top, 0.558 of her beam. Read off Aporvela's deck plan of the Vera Cruz (transomRead). The plan is drawn from above, so its outline is the hull's greatest breadth at each station, and aft of about 12 m from the stem head that is the top of the side. Aporvela's scale profile (keelRead.plate) draws the stern face upright from the tolda's rail down to a knuckle 2.74 m over the model's waterline; under the knuckle the planking turns in to the post. The model's sheer at the stern stands 2.42 m over the water, under the knuckle, so the whole flat face the profile draws stands at or above the sheer, where the tolda's wall carries the side up. Until r496 the record had no transom and the side closed to 0.33 m half-breadth at the stern's top: seen from above the model's stern ended in a point where the plan draws a transom half as wide as her beam. The builder's counter (hull.js, THE COUNTER) widens the side above the waterline over the after run, growing with the square of the distance into the run and with height; transom 0.444 puts the half-breadth at the top of the stern at 1.619 m. The waterplane is unchanged. BOUNDS: 1 px of the plan is 0.02 m. The counter's shape between the run's start and the stern is the class's, not read: the plan's outline at 15-18 m from the stem head stands 0.1-0.3 m wider than the model's (r496 HANDOFF). CONTESTED: no 15th-century caravela latina survives; this is the stern of Oliveira's reconstruction."
       }
     },
     {

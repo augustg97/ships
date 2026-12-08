@@ -37464,3 +37464,52 @@ Titanic's datum is her waterline (datumM 0), so the clause does not apply to her
 **Build:** first paint 8.56 of 8.6 MB, 37,497 bytes under (r494: 38,867; the record grew by `lwlRead` and its provenance). data-version 1796739606.
 
 **Live check:** stamp **1796739606** read at 06:23 on 8 December at https://augustg97.github.io/ships/index.html. The live `data/vessels.json` carries the caravel's `lwlRead`, and the live `js/shipwright.js` carries the berth's `lwlRead` mark. The baselines were committed with the round; they are not served.
+
+## Round 496 — 2026-12-08 — The caravel's stern now ends in a flat transom 3.24 m across at its top, as Aporvela's deck plan of the Vera Cruz draws it. Until this round her record had no transom. Her side closed to a half-breadth of 0.33 m at the top of the stern, so from above she ended in a point and from astern her stern was a narrow wedge. On the plan her stern ends in a straight transom square across the centreline, 0.558 of her greatest breadth. The record now carries that transom, and the builder's counter widens her side above the waterline over the after third to meet it. The tolda's walls stand on the side's top, so the tolda now ends square too, over the full width of the transom.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r495's NOT DONE item 1 (her transom). It opened at 06:33 with 16 GB free and a load of 5.3.
+
+**THE READ** (`r496/wit/plan-stern.png`, `prof-stern4x.png`).
+- The plan (`Vercaruz-info1.png`, r494's download, bow at the RIGHT) draws the transom as a straight line at cols 274–278, from row 227 to row 389, centred on the centreline at row 308. Its outer edges are 163 px apart, a half-breadth of 81.5 px. The plan's greatest half-breadth is 146 px, so the transom's half-breadth is 0.558 of the greatest, 1.619 m on the model's 5.80 m beam. At the plan's own 49.55 px/m on the model's 20 m it is 1.645 m. The two figures differ by one pixel.
+- Which height the plan's outline shows: the plan is seen from above, so its outline is the greatest breadth at each station, whatever its height. Amidships that is the bilge, 2.95 m against the model's 2.90 m. Aft of about 12 m from the stem head the plan is wider than the model's waterline, so there the greatest breadth is the top of the side.
+- Aporvela's profile (`Vercaruz-info2.png`, 45.2 px/m) draws the stern face upright from the tolda's rail cap (row 795) down to a knuckle at row 870, at col 210. Under the knuckle the planking turns in to the post. The knuckle is 128 px over the drawing's waterline, 2.74 m over the model's. The model's sheer at the stern is 2.42 m over the water, which is below the knuckle. So all of the flat face the profile draws stands at or above the side's top, where the tolda's wall carries the side up.
+
+**RECORD (`vessels.json`, caravel; `r496/scripts/rec.py`).**
+- New `hull.transom` **0.444**. This is the field the carrack, fluyt, East Indiaman and 74 already use. The builder's counter (`hull.js` THE COUNTER) adds (B/2)·transom·t²·k^0.75 to the half-breadth above the waterline, where t runs 0 to 1 over the after run and k runs 0 to 1 from the waterline to the sheer. 0.444 was solved by bisection (`scripts/solve.js`) so that the skin's half-breadth at u 1, v 1 is 1.619 m. The waterplane is unchanged.
+- New `hull.transomRead` `{plate, pxPerM, stemHeadCol, transomCols, transomRows, centreRow, greatestHalfPx, halfFrac, halfM, read}` and `hull.transomProvenance`.
+- No code changed this round. The caravel has no stern lights, guns or quarter galleries, so `buildStern` adds nothing to her. Her face is the skin's own end cap, as on every timber transom.
+
+**THE PLAN AS A CHECK** (`scripts/fit.js`, `plan-read.json`; the greatest half-breadth by metres from the stem head, plan / HEAD / after, m): 13 m 2.87 / 2.75 / 2.75; 15 m 2.66 / 2.37 / 2.37; 16 m 2.50 / 2.07 / 2.21; 17 m 2.30 / 1.68 / 2.08; 18 m 2.10 / 1.30 / 1.95; 19 m 1.88 / 0.87 / 1.80; 19.5 m 1.74 / 0.64 / 1.72; 19.75 m 1.68 / 0.52 / 1.68. Mean error over 12 stations from 10 m to 19.75 m: 0.558 → 0.130 m. From 13 to 17 m the model still stands 0.12–0.29 m inside the plan (NOT DONE 1).
+
+**PROOF THE CHANGE REACHES ONLY THE CARAVEL.** `r482/scripts/hash.js`, 99 builds, HEAD (`r496/head`) against the new record (`hash-old.txt`, `hash-new.txt`). Only the caravel's fine, coarse and furled builds differ.
+
+**AUDIT.**
+- New clause **A-TRANSOM-READ**, in front of A-KEEL-READ. (1) A plate, the rows and the provenance. (2) halfFrac is the rows' half-span over the greatest half-breadth, and halfM is halfFrac of the half-beam. (3) The planking's half-breadth over its last 0.15 m stands within 0.05 m of halfM. (4) Where an aftcastle's lowest tier runs to the stern, its wall's after end stands within 0.05 m of the same half-breadth, so the castle carries the transom up with no step.
+- Audit (`r496/a1.out` before the clause, `a2.out` after, headed Metal on :8149): **33 hulls, 0 problems** both times.
+- Plant (`p1.out`, :8150 copy, the new record with `transom` deleted): **2 problems**, both from the new clause: 'a stern off its read transom' (0.389 m against 1.619 m) and 'a castle stepped off its transom' (0.392 m).
+
+**WITNESS** (`r496/wit/`, HEAD on :8150 against the new record on :8149, Shipwright, furled):
+- `top2-ba.png` (from above, HEAD over new): the tolda tapered to a point at the stern, and it now ends square across.
+- `st4-ba.png`, `st4-zoom.png` (from astern): the stern was a narrow rounded wedge. It is now a flat planked transom, broad at the tolda's deck and closing to the post at the water, with the wale ending at its corner. The rudder, the outlicker and the tolda's after rail stand where they stood.
+- `sq4-ba.png` (from the starboard quarter): the stern ends in a square corner where it ended in a curve.
+
+**FRAMES** (`r496/af.log`, one at a time, the same list as r495):
+- `ship-caravel` **0.752% / 0.249, moved, accepted.** The diff lies only on the stern, x 1502–2013, rows 541–1170 (`wit/caravel-frame-ba.png`). The tolda's after end now stands square, and the far corner of the transom shows past the near quarter. Nothing forward of the tolda moved, because the counter acts only over the after run.
+- Under the gate: `ship-treasure` 0.000%, `ship-carrack` 0.035%, `ship-galley` 0.000%, `ship-galleass` 0.011%, `shipwright` 0.000%, `globe-crossing` 0.000%, `action-gravelines` 0.002%, `action-beachy` 0.001%, `action-night` 0.030%, `action-fireships` 0.039%, `action-otter` 0.021%, `action-fleet` 0.000%, `action-chichester` 0.007%, `action-portland` 0.008%, `action-lizard` 0.008%, `action` 0.012%. Neither neighbour moved, because the stern is hidden behind the panels at each frame's edge.
+
+**RULE 0** (`ship-caravel`, full frame):
+It reads as a rendered ship on the sea: a small wooden ship under two lateen sails, with a hill coast behind her. Three facts a viewer can read off it:
+- her stern ends square, and the raised deck over it runs the full width of the transom inside an open rail;
+- she carries two lateen sails, the larger forward, and the mizzen's sheet runs out to a spar past the stern;
+- the card gives her as 20.0 m long, 5.80 m in beam and 2.85 m deep at the post.
+
+**NOT DONE, FOR r497:**
+1. **The run between 13 and 17 m from the stem head stands 0.12–0.29 m inside the plan.** The counter's growth over the run (t²) is the class's. On the plan the side's greatest breadth falls nearly straight from 2.87 m at 13 m to 2.10 m at 18 m and then to the transom. Before changing the shape, settle which height the plan's outline is at between 13 and 17 m. It could be the top of the side, the wale, or the bilge. If it is the bilge or the waterline, the fault is in the waterplane's after body (sternFineness 0.12, wlPower 2.5), not the counter. The section on the same sheet ('Corte transversal') is the only drawing of a section, and it is amidships.
+2. **Under the knuckle.** On the profile the flat face stops 2.74 m over the water, and the planking turns in to the post under it. The model's face runs flat and raked from the post at the water to the sheer. Seen from astern, the lower face is a V of flat planking where the drawing has a rounded tuck. This may need a record-gated knuckle height in the counter (k measured from the knuckle, not the waterline). Check it against the carrack and the fluyt, which use the same counter.
+3. r495's items 2 and 3 (the berth spacing ignores spars; a berth mark at the waterline's middle) stand. So do r494's items 2 (topside colour), 3 (the rudder's blade 0.15 m short of the keel's underside) and 4 (the plan's hatches and the two round fittings), and r492's items 1, 2, 4, 5 and 6.
+
+**Survey state:** the caravel is still the vessel in hand.
+
+**Build:** first paint 8.56 of 8.6 MB, 37,481 bytes under (r495: 37,497; the record grew by `transomRead` and its provenance). data-version 1796742814.
+
+**Live check:** __LIVE__

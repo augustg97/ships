@@ -13806,6 +13806,44 @@
       }
     }
 
+    /* ── A-TRANSOM-READ (round 496, the caravel): A READ TRANSOM IS THE STERN THE BUILDER DRAWS, AND THE TOLDA
+       STANDS ON IT. Until r496 the caravel's record had no transom: her side closed to 0.33 m half-breadth at the
+       top of the stern, so seen from above she ended in a point, where her owner's deck plan draws a flat transom
+       0.558 of her beam across. A hull carrying transomRead {plate, pxPerM, transomRows, greatestHalfPx, halfFrac,
+       halfM} must:
+       (1) carry the plate, the rows, and transomProvenance;
+       (2) carry halfFrac as the rows' half-span over the greatest half-breadth (within 0.005), and halfM as halfFrac
+       of the record's half-beam (within 0.005 m);
+       (3) build a 'planking' mesh whose half-breadth at its after end (the last 0.15 m) stands within 0.05 m of halfM;
+       (4) where an aftcastle's lowest tier runs to the stern, build its wall's after end within 0.05 m of the same
+       half-breadth, so the castle's wall carries the transom up with no step. Silent on a hull with no transomRead. */
+    if (H.transomRead) {
+      const TR = H.transomRead, rw = Array.isArray(TR.transomRows) ? TR.transomRows : [];
+      if (!(typeof TR.plate === 'string' && TR.plate.length > 10 && TR.pxPerM > 0 && rw.length === 2 && TR.greatestHalfPx > 0
+            && typeof H.transomProvenance === 'string' && H.transomProvenance.length > 80))
+        say(v.id, 'a read transom with no source', 'hull.transomRead needs plate, pxPerM, transomRows and greatestHalfPx, and the hull transomProvenance');
+      else {
+        const frac = (Math.abs(rw[1] - rw[0]) + 1) / 2 / TR.greatestHalfPx, want = TR.halfFrac * H.beam / 2;
+        if (!(Math.abs(TR.halfFrac - frac) <= 0.005)) say(v.id, 'a transom fraction off its rows', `halfFrac ${TR.halfFrac}, the rows ${rw[0]}–${rw[1]} over ${TR.greatestHalfPx} px read ${frac.toFixed(4)}`);
+        if (!(Math.abs(TR.halfM - want) <= 0.005)) say(v.id, 'a transom half-breadth off its fraction', `halfM ${TR.halfM} m, halfFrac ${TR.halfFrac} of the half-beam is ${want.toFixed(3)} m`);
+        g.updateMatrixWorld(true);
+        const pts = (pred) => { const out = []; g.traverse(o => { if (!o.isMesh || !pred(o)) return;
+          const a = o.geometry.attributes.position, p = new THREE.Vector3();
+          for (let i = 0; i < a.count; i++) { p.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld); out.push([p.x, p.y, p.z]); } }); return out; };
+        const sk = pts(o => { const pt = tagOf(o); return pt && pt.key === 'planking'; });
+        if (!sk.length) say(v.id, 'a read transom with no planking built', 'no mesh tagged planking');
+        else {
+          const xA = Math.max(...sk.map(q => q[0])), hS = Math.max(...sk.filter(q => q[0] > xA - 0.15).map(q => Math.abs(q[2])));
+          if (!(Math.abs(hS - TR.halfM) <= 0.05)) say(v.id, 'a stern off its read transom', `the planking's half-breadth at its after end is ${hS.toFixed(3)} m, the plan's transom ${TR.halfM} m`);
+          const wl = pts(o => o.userData && o.userData.castle && o.userData.castle.kind === 'wall' && o.userData.castle.end === 'aft' && o.userData.castle.tier === 0 && o.userData.castle.u1 > 0.98);
+          if (wl.length) {
+            const xW = Math.max(...wl.map(q => q[0])), hW = Math.max(...wl.filter(q => q[0] > xW - 0.15).map(q => Math.abs(q[2])));
+            if (!(Math.abs(hW - TR.halfM) <= 0.05)) say(v.id, 'a castle stepped off its transom', `the aftcastle's wall at the stern is ${hW.toFixed(3)} m half-breadth, the transom ${TR.halfM} m`);
+          }
+        }
+      }
+    }
+
     /* ── A-KEEL-READ (round 494, the caravel): A READ KEEL LINE IS THE KEEL THE BUILDER DRAWS.
        A hull carrying keelRead.stations ([u, depth of the keel timber's underside under the load waterline]) must:
        (1) carry plate, pxPerM and provenance, and stations sorted by u from 0 to 1;
