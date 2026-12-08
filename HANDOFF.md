@@ -37575,4 +37575,4 @@ It reads as a rendered ship on the sea: a small wooden ship under two lateen sai
 
 **Build:** first paint 8.57 of 8.6 MB, 33,839 bytes under (r496: 37,481; the record grew by `breadthRead`, which the app reads, so it stays at first paint). data-version 1796746475.
 
-**Live check:** __LIVE__
+**Live check:** stamp **1796746475** read at 08:16 on 8 December at https://augustg97.github.io/ships/index.html. The live `data/vessels.json` carries the caravel's `breadthRead`, the live `js/hull.js` carries the stanchion joint (`kneeAt`), and the live `audit-hulls.js` carries 'a stanchion across the side'. The baselines were committed with the round; they are not served.
