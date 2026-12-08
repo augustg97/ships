@@ -37754,3 +37754,57 @@ It reads as a rendered ship on the sea: a small wooden ship under two lateen sai
 **Build:** first paint 8.58 of 8.6 MB, 23,470 bytes under (unchanged; `topsideRead` and `topsideProvenance` go to `provenance.json`). data-version 1796754683.
 
 **Live check:** stamp **1796754683** read at 10:58 on 8 December at https://augustg97.github.io/ships/index.html (Pages run 48136197443). The live `data/vessels.json` carries the caravel's `topside` #53433d, the live `data/provenance.json` carries her `topsideRead`, and the live `audit-hulls.js` carries A-TOPSIDE-READ ('a topside off its photograph'; the docs build strips the rule's comment header). The baselines were committed with the round; they are not served.
+
+## Round 501 — 2026-12-08 — The caravel's capping rail, bulwark stanchions, tolda timbers, hatch box and rudder are now finished in the same dark stain as her side, as the photographs of the Vera Cruz show them. Until this round they took the class timber colours: the capping rail `woodPale` #9c8259, a light yellow tan; the stanchions and the tolda's beams and rails `woodDark` #54402a; the rudder's planks #6b5334 and #705737; the hatch box #9c8259 and #54402a. In the Shipwright frame the capping rail drew a pale stripe along the whole length of the waist over a dark side. The record now carries `hull.upperworks`, which lists the parts finished with the hull, and the builder gives every timber mesh of those parts `hull.topside`, #53433d.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r500's NOT DONE item 1, the upperworks' stain. It opened at 11:08 with 15 GB free and a load of 3.1.
+
+**WHAT THE PHOTOGRAPHS SHOW** (`r491/dl/`):
+- c14, her stern in noon sun: the rudder, the tiller head, the taffrail and the tolda's stanchions are dark.
+- c09, the waist looking aft: the inner face of the bulwark, the tolda's front and its rail are dark.
+- c11, the waist looking forward: the bulwark, its stanchions, the capping rail and the hatch box are dark. The deck is weathered grey.
+
+**THE HUE READ** (`r501/scripts/hue.py`, `hue2.py`; linear light, mean of the pixels between the 10th and 90th percentile of luminance, as r500):
+- Side, r500's `face` box on c14: red/green 1.53, blue/green 0.82.
+- Hatch box front on c11 (x 980–1130, y 840–950), a vertical face in sun: 1.45 and 0.74.
+- Rudder's after edge on c14 (x 1222–1248, y 900–1150), in sun: 1.35 and 0.85.
+- Both agree with the side within 0.18 on each ratio. Their luminance is not read, because no white reference stands on either face.
+- Horizontal tops in sun read greyer: the taffrail's top on c14 is 1.13 and 0.90, close to the weathered deck on c11 (1.09 and 0.93). The model gives each part one colour, so the tops of the capping rail and the taffrail now take the side's stain and are darker and redder than the photographs show them. The record's provenance says so.
+- Faces in shade (the rudder's face, the stanchions on c14, the starboard bulwark on c11) read near-neutral, 1.08–1.13 on red/green. That is skylight on a dark surface, not a colour of the wood.
+
+**RECORD** (`vessels.json`, caravel): new `hull.upperworks` { `finish: 'withHull'`, `parts`: `rail`, `bulwarkStanchion`, `frames`, `castles`, `grating:hatch-coaming`, `grating:hatch-board`, `rudder:rudder-plank`, `rudder:rudder-stock`; `hue` { the side's ratios and the two reads with their plates and boxes }; `provenance` }. A part is named by its part key, or by its key and the mesh's name where only some of a part's meshes are timber (the rudder's iron bands, gudgeons and pintles keep their iron). The build moves the provenance string to `provenance.json`. The rest costs first paint 1,194 bytes.
+
+**BUILDER** (`hull.js`, `finishUpperworks`, run at the end of `buildShip` before the covers are lit): on a record with `upperworks.finish === 'withHull'`, every mesh of a listed part whose material is a `MeshStandardMaterial` with metalness at most 0.3 and no texture map takes a clone of its material with `hull.topside` as the colour. One clone is made per shared material. The shared `woodPale` and `woodDark` are not touched, so no other part and no other hull changes. Shader-drawn surfaces (the shell, the tolda's walls, the decks) are not timber meshes and keep their own colour. Each stained mesh carries `userData.finish = 'withHull'`. Without the field nothing changes; the fleet weld bins plain materials by roughness with the colour on the vertices, so the Sea and the Action carry the stain too.
+- Node probe (`r501/scripts/mats.js`): 105 meshes now #53433d: 30 bulwark stanchions, 38 tolda timbers, 30 frames, the capping rail, 4 hatch meshes, 3 rudder planks and the rudder stock. The rudder's 20 iron meshes stay #2b2622. The cathead (#54402a) is not listed, because no photograph in hand shows it.
+
+**AUDIT — A-UPPERWORKS-FINISH (new).** On a hull whose record carries `upperworks`: (1) the record must give finish 'withHull', the parts, a provenance, and hue reads each with a plate and both ratios; (2) every hue read must agree with the side within 0.20 on each ratio; (3) every listed part must name at least one built timber mesh, so a renamed part cannot leave the list pointing at nothing; (4) every timber mesh of a listed part must carry `hull.topside` to 1/255 per channel.
+- `a1.out` (headed Metal, :8149): **33 hulls, 0 problems.**
+- Plant (`p1.out`, :8150 serving HEAD's `hull.js` with the new record and audit): 'upperworks off the hull's finish', "107 timber meshes of the listed parts are not hull.topside #53433d, e.g. frames #6b5334; rudder:rudder-stock #675032; rudder:rudder-plank #6b5334; rudder:rudder-plank #705737".
+
+**WITNESS** (`r501/wit/`, Shipwright, furled, Metal 1440×900, UI hidden; HEAD's builder on :8150, the new one on :8149, at the same cameras):
+- `wa-pair.png` (`b=65&l=48&z=0.3&y=5`, looking down into the waist): HEAD's capping rail is a pale tan ribbon around the whole waist and both hatch boxes are light tan. In the new build the rail is the side's dark brown and the hatch boxes are dark. The bulwark now reads as one dark wall up to the cap.
+- `qu-pair.png` (the port quarter from above) and `st-pair.png` (the stern): the same change at the rail and the forward hatch. The rudder blade is dark, matching the counter. The tolda's rails were #54402a and are now #53433d, so they barely change.
+- The companion ladders to the tolda stay light: their treads are drawn in the deck's shader, which is not a timber mesh (NOT DONE 2).
+
+**FRAMES** (`r501/af.log`, one at a time; r500's list):
+- `ship-caravel` **0.249% / 0.073, moved, accepted.** The diff lies only on her hull, x 1070–1877, rows 931–1143 (`wit/caravel-frame-ba.png`, baseline over new). The pale stripe of the capping rail along the waist is now the side's dark brown, and the hatch box under it is dark. Sails, masts, deck and sea did not move. Re-checked at 0.249% and accepted in the same call.
+- `ship-treasure` **0.056% / 0.013, moved, accepted.** The diff is the caravel, her berth neighbour, in a strip at the right edge, x 2704–2879, rows 1189–1301 (`wit/treasure-edge-ba.png`). Her side and capping rail now read dark. r500 left this frame under the gate at 0.048%, so the baseline still held the caravel's old side; this round's rail took it over. The treasure ship did not move. Re-checked at 0.056% and accepted.
+- Under the gate: `ship-carrack` 0.004% (r500 accepted her at the caravel's new side; the rail is out of her view), `shipwright-ahead` 0.000%, `shipwright-astern` 0.000%, `shipwright-furled` 0.007%, `shipwright-hounds` 0.001%, `shipwright-decks` 0.013%, `ship-galley` 0.000%, `ship-galleass` 0.011%, `shipwright` 0.007%, `globe-crossing` 0.000%, `action-gravelines` 0.007%, `action-beachy` 0.001%, `action-night` 0.034%, `action-fireships` 0.040%, `action-otter` 0.021%, `action-fleet` 0.000%, `action-chichester` 0.007%, `action-portland` 0.008%, `action-lizard` 0.008%, `action` 0.012%. All are r500's figures to within 0.001%.
+
+**RULE 0** (`ship-caravel`, full frame, `wit/caravel-frame-full.png`): the frame reads as a rendered ship at sea, not a chart: a small wooden ship under two lateen sails, with a hill coast behind her. Three facts a viewer can read off it:
+- she carries two lateen sails, the larger forward, and a raised deck at her stern inside an open rail;
+- her side and the bulwark round her waist are one dark reddish brown from the water to the cap; only her deck, her masts and her yards are lighter;
+- the card gives her as 20.0 m long, 5.80 m in beam and 2.85 m deep at the post.
+
+**NOT DONE, FOR r502:**
+1. **Her bottom and boot-top** (r500's item 2). c12 and c14 show orange-red antifouling at the waterline, rising about 0.1 m above it at the stern; c14's grid crop (`r501/wit/c14-grid.png`) shows the band from x 830 to 1390 at y 1160–1240. The builder has `boot`/`uBoot` and `uBottom`; the caravel's record carries neither. The draught marks 38 and 40 on the post give a scale (2 dm between them).
+2. **The companion ladders and other deck-shader timber.** The two ladders up to the tolda are drawn in the deck's shader and stay light. On the photographs no ladder is read yet. Find which builder draws them and whether a ladder should be a timber mesh.
+3. **Weathered tops.** The capping rail's and the taffrail's top faces read grey on c14 and c11, close to the deck. A part with one colour cannot show it. A top-face colour (a second material on the faces whose normal points up) would; it is a builder change for every railed hull, so read more than one hull's photographs first.
+4. **Other hulls' upperworks.** `upperworks` is silent on every other hull. Any hull whose topside is read (only the caravel so far, r500's item 3) can take it.
+5. r500's item 3, r499's items 2 and 3, r498's items 1–3, r497's items 2 and 3, r495's items 2 and 3, r494's items 2–4, and r492's items 1, 2, 4, 5 and 6 stand.
+
+**Survey state:** the caravel is still the vessel in hand.
+
+**Build:** first paint 8.58 of 8.6 MB, 22,276 bytes under (1,194 bytes for `upperworks`). data-version 1796757462.
+
+**Live check:** __LIVE__ (filled by the live-stamp commit)
