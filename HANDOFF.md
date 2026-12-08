@@ -37753,4 +37753,4 @@ It reads as a rendered ship on the sea: a small wooden ship under two lateen sai
 
 **Build:** first paint 8.58 of 8.6 MB, 23,470 bytes under (unchanged; `topsideRead` and `topsideProvenance` go to `provenance.json`). data-version 1796754683.
 
-**Live check:** see the next commit.
+**Live check:** stamp **1796754683** read at 10:58 on 8 December at https://augustg97.github.io/ships/index.html (Pages run 48136197443). The live `data/vessels.json` carries the caravel's `topside` #53433d, the live `data/provenance.json` carries her `topsideRead`, and the live `audit-hulls.js` carries A-TOPSIDE-READ ('a topside off its photograph'; the docs build strips the rule's comment header). The baselines were committed with the round; they are not served.
