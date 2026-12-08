@@ -11715,13 +11715,21 @@
       const col = j => { if (bf <= COL[0][0]) return COL[0][j] * kb * 0.3048; for (let i = 0; i + 1 < COL.length; i++) if (bf <= COL[i + 1][0])
         return (COL[i][j] + (COL[i + 1][j] - COL[i][j]) * (bf - COL[i][0]) / (COL[i + 1][0] - COL[i][0])) * 0.3048; return COL[5][j] * 0.3048; };
       const REC = { 'ship-of-the-line': { 'Main hatch': [ft(8, 6), ft(6, 4), 1, 'aft', -ft(6, 0)], 'Fore hatch': [ft(4, 9), ft(4, 9), 0, 'fore', ft(32, 3)], 'After hatch': [ft(4, 8), ft(4, 8), 1, 'fore', ft(6, 6)], above: ft(0, 3.5) },
-        'east-indiaman': { 'Main hatch': [ft(7, 0), ft(5, 6), 1, 'aft', -ft(4, 4)], 'Fore hatch': [ft(4, 6), ft(4, 4), 0, 'fore', ft(20, 6)], 'After hatch': [ft(4, 6), ft(4, 4), 1, 'fore', ft(14, 4)], above: ft(0, 3) } }[v.id];
+        'east-indiaman': { 'Main hatch': [ft(7, 0), ft(5, 6), 1, 'aft', -ft(4, 4)], 'Fore hatch': [ft(4, 6), ft(4, 4), 0, 'fore', ft(20, 6)], 'After hatch': [ft(4, 6), ft(4, 4), 1, 'fore', ft(14, 4)], above: ft(0, 3) },
+        /* r491: read off the Rouen deck plates of the Vera Cruz; the sixth figure is the row's own coaming over the deck */
+        'caravel': { 'Fore hatch': [1.1, 1.3, 0, 'fore', -4.1, 0.45], 'Companion': [1.1, 1.0, 0, 'fore', 2.55, 0.8], above: null } }[v.id];
       if (!!REC !== !!(H.hatchways && H.hatchways.list)) say(v.id, 'a hatch record this rule has no copy of', '');
       const got = [], caps = []; g.traverse(o => { if (o.userData.capstanStation) caps.push([o.position.x, o.userData.capstanStation.drumDiaM]); });
       for (const o of hs) {
         const q = o.userData.part, mB = o.children.find(c => c.name === 'hatch-board'), mC = o.children.find(c => c.name === 'hatch-coaming');
         if (!mB || !mC) { say(v.id, 'a hatch without a coaming or a grating', q.name); continue; }
-        const b = new THREE.Box3().setFromObject(mB).applyMatrix4(inv), c = new THREE.Box3().setFromObject(mC).applyMatrix4(inv);
+        const bL = new THREE.Box3().setFromObject(mB).applyMatrix4(inv), c = new THREE.Box3().setFromObject(mC).applyMatrix4(inv);
+        /* r491: a lid overhangs the coaming, so a lidded hatch's opening is read off the coaming's inner faces, the vertices
+           nearest its middle each way */
+        const lidRow = H.hatchways && H.hatchways.list && H.hatchways.list.find(r => r.name === q.name && r.cover === 'boards');
+        let b = bL; if (lidRow) { M.multiplyMatrices(inv, mC.matrixWorld); const PA = mC.geometry.attributes.position, xc = (c.min.x + c.max.x) / 2, zc = (c.min.z + c.max.z) / 2; let ix = 1e9, iz = 1e9;
+          for (let i = 0; i < PA.count; i++) { const P = new THREE.Vector3().fromBufferAttribute(PA, i).applyMatrix4(M); ix = Math.min(ix, Math.abs(P.x - xc)); iz = Math.min(iz, Math.abs(P.z - zc)); }
+          b = new THREE.Box3(new THREE.Vector3(xc - ix, bL.min.y, zc - iz), new THREE.Vector3(xc + ix, bL.max.y, zc + iz)); }
         const l = b.max.x - b.min.x, w = b.max.z - b.min.z, x = (b.min.x + b.max.x) / 2, up = c.max.y + 1.2;
         got.push([c.min.x, c.max.x, q.name]);
         const A = mC.geometry.attributes.position, pts = []; for (let i = 0; i < A.count; i++) pts.push(new THREE.Vector3().fromBufferAttribute(A, i));
@@ -11731,7 +11739,7 @@
         for (let k = 0; k <= 8; k++) for (const [X, Z] of [[c.min.x + (c.max.x - c.min.x) * k / 8, c.max.z], [c.min.x + (c.max.x - c.min.x) * k / 8, c.min.z], [c.min.x, c.min.z + (c.max.z - c.min.z) * k / 8], [c.max.x, c.min.z + (c.max.z - c.min.z) * k / 8]]) {
           const y = ray(X, Z, up); n++; if (y === null || fy(X) > y - 0.005) float++; }
         if (float) say(v.id, 'a hatch off the deck', `${q.name}: ${float} of ${n} points of its coaming's foot are not under the planks`);
-        const want = REC ? REC.above : 0.33 * kb, head = (top(-1) + top(1)) / 2, dk = [-1, 0, 1].map(k => ray(x + k * l * 0.5, 0.001, up)), d0 = dk.includes(null) ? null : (dk[0] + dk[2]) / 2;
+        const want = REC ? (REC[q.name] && REC[q.name][5] != null ? REC[q.name][5] : REC.above) : 0.33 * kb, head = (top(-1) + top(1)) / 2, dk = [-1, 0, 1].map(k => ray(x + k * l * 0.5, 0.001, up)), d0 = dk.includes(null) ? null : (dk[0] + dk[2]) / 2;
         if (d0 === null || Math.abs(head - d0 - want) > 0.05) say(v.id, 'a hatch\'s coaming off its height', `${q.name}: ${d0 === null ? 'no deck' : (head - d0).toFixed(3)} m over the deck, the record's ${want.toFixed(3)}`);
         /* (a) */
         const cl = 0.1 * kb, lo = Math.min(...dk.map(y => y === null ? 1e9 : y));
@@ -11741,6 +11749,28 @@
         const solid0 = solid.splice(0); solid.push(...solid0.filter(([, p]) => p.key === 'boat')); const h2 = boxHit(B2, false); solid.splice(0); solid.push(...solid0);
         if (h2) say(v.id, 'a boat in a hatch', `${q.name}: ${h2}`);
         for (const [cx, D] of caps) if (cx > c.min.x - D / 2 - 0.28 && cx < c.max.x + D / 2 + 0.28) say(v.id, 'a capstan on a hatch', q.name);
+        /* A-HATCH-LID (r491): a hatch the record closes with a lid of boards (cover 'boards') is closed. The lid covers the
+           coaming's whole ring, within 1 cm each way, and lies on its top; no dark hatchway is drawn under it, and no grating's
+           holes. The caravel's two were Steel's gratings until r491, where the Vera Cruz carries a lidded box and a companion. */
+        const row = H.hatchways && H.hatchways.list && H.hatchways.list.find(r => r.name === q.name);
+        if (row && row.cover === 'boards') {
+          const off = Math.max(Math.abs(bL.min.x - c.min.x), Math.abs(bL.max.x - c.max.x), Math.abs(bL.min.z - c.min.z), Math.abs(bL.max.z - c.max.z));
+          /* the lid's underside against the coaming's top at each end: on a deck that slopes the two boxes tilt together */
+          const vy = (mesh, X) => { M.multiplyMatrices(inv, mesh.matrixWorld); const PA = mesh.geometry.attributes.position, ys = [];
+            for (let i = 0; i < PA.count; i++) { const P = new THREE.Vector3().fromBufferAttribute(PA, i).applyMatrix4(M); if (Math.abs(P.x - X) < 0.02) ys.push(P.y); } return ys; };
+          let gap = 0; for (const X of [c.min.x, c.max.x]) { const yl = vy(mB, X), yc = vy(mC, X); if (yl.length && yc.length) { const d = Math.min(...yl) - Math.max(...yc); if (Math.abs(d) > Math.abs(gap)) gap = d; } }
+          if (off > 0.01 || Math.abs(gap) > 0.01) say(v.id, 'a lidded hatch left open', `${q.name}: the lid ${off.toFixed(3)} m off the coaming's edge, its underside ${gap.toFixed(3)} m off the coaming's top`);
+          if (o.children.some(k => k.name === 'hatch-void')) say(v.id, 'a lidded hatch left open', `${q.name}: a dark hatchway drawn under a closed lid`);
+          /* A-ROPE-THROUGH-LID (r491): no rope passes through a closed hatch box. The rig is built before the hatches, and the
+             caravel's mizzen tack ran from its heel down through the companion's lid to the deck inside it (the r491 plant).
+             Every vertex of every rope mesh is tested against the box inside the coaming and under the lid, 2 cm in. */
+          { const inn = new THREE.Box3(new THREE.Vector3(c.min.x + 0.02, c.min.y + 0.02, c.min.z + 0.02), new THREE.Vector3(c.max.x - 0.02, bL.max.y - 0.02, c.max.z - 0.02));
+            const hit = new Set(); g.traverse(r => { if (!r.isMesh) return; const pr = pOf(r); if (!pr || !RP.test(pr.key)) return;
+              M.multiplyMatrices(inv, r.matrixWorld); const PA = r.geometry.attributes.position, P = new THREE.Vector3();
+              for (let i = 0; i < PA.count; i++) { P.fromBufferAttribute(PA, i).applyMatrix4(M); if (inn.containsPoint(P)) { hit.add(pr.key + '/' + pr.name); break; } } });
+            for (const k of hit) say(v.id, 'a rope through a closed hatch', `${q.name}: ${k}`); }
+          const top = bL.max.y - c.max.y - 0.05; if (Math.abs(top - (row.hoodM || 0)) > 0.01) say(v.id, 'a lidded hatch left open', `${q.name}: the lid rises ${top.toFixed(3)} m, the record's hood ${row.hoodM || 0}`);
+        }
         /* (c) (d) */
         const j = /^Main/.test(q.name) ? 1 : /^Fore/.test(q.name) ? 3 : 5, late = H.year > 1850 || (H.hatchways && H.hatchways.count);
         const W = REC ? REC[q.name] : late ? [H.lwl * 0.055, H.lwl * 0.055 * 64 / 88] : [col(j), col(j + 1)];
@@ -11749,7 +11779,7 @@
           const blocked = caps.some(([cx, D]) => cx > x0 - 0.2 - D / 2 - 0.3 && cx < x0 + W[0] + 0.2 + D / 2 + 0.3);
           if (Math.abs(off) > 0.03 && !(blocked && Math.abs(off) < 2.2)) say(v.id, 'a hatch off its recorded station', `${q.name}: ${off.toFixed(2)} m`); }
       }
-      const lost = g.userData.hatchUnseated || [], due = REC ? 3 : (H.hatchways && H.hatchways.count) || 3;
+      const lost = g.userData.hatchUnseated || [], due = REC ? Object.keys(REC).filter(k => k !== 'above').length : (H.hatchways && H.hatchways.count) || 3;
       if (hs.length + lost.length !== due) say(v.id, 'hatches miscounted', `${hs.length} drawn and ${lost.length} unseated, ${due} due`);
       if (H.hatchways && H.hatchways.count && hs.length !== due) say(v.id, 'a recorded hatch not cut', `${hs.length} of ${due}`);
       /* r487: the solids skip the capstan (SK), and the builder clears a hatch from a capstan by the drum's radius and 0.3 m

@@ -3036,7 +3036,7 @@ function mastLowerOf(mk, steelMain, footY, S) {
   }
   return mk.heightM !== undefined ? mk.heightM : (mk.height || 0) * steelMain - mastStepOf(S, mk);
 }
-function buildRig(S, group, mats, FINE, FURLED, SET) {
+function buildRig(S, group, mats, FINE, FURLED, SET, HATCHED) {
   /* ── r419: A SHIP MAY SET SOME OF HER SAILS AND HAVE THE REST FURLED ─────────────────────────────────
      FURLED used to be one switch for the whole rig, so a ship was drawn either under all plain sail or with
      every sail furled. The Armada's fireships (Calderon, CSP Spain iv, no. 439, p. 443: "with the mainsails
@@ -5411,6 +5411,7 @@ function buildRig(S, group, mats, FINE, FURLED, SET) {
          yard's heel was held down by a tack: the galley's by the orza davanti to the spur, a ship's mizzen by a
          tackle to the deck. A heel more than 0.6 m clear of the solid under it now has its tack tackle drawn down
          to that solid. A heel within 0.6 m is bowsed down by a lashing, drawn since r489 (below). */
+      const lidRows = HATCHED ? hatchRows(S, H).filter(h => h.cover === 'boards') : [];   // r491, lidUnder below
       const tackFoot = (() => {
         if (PLC) return null;
         /* r487: a recorded heel's tack comes down to the deck at the tack's OWN station. r485 stood it on heelDeck, the
@@ -5421,14 +5422,31 @@ function buildRig(S, group, mats, FINE, FURLED, SET) {
           const fx = heel[0] + 0.25, fz = OFF * 0.6;
           let a = 0, b = 1;
           for (let it = 0; it < 40; it++) { const m = (a + b) / 2; if ((m - 0.5) * L + H.rake(m) < fx) a = m; else b = m; }
-          const uF = (a + b) / 2;
-          return { x: fx, y: deckAt(uF) + deckCamberAt(S, H, uF, Math.abs(fz)) + 0.02, z: fz, on: 'the deck' };
+          const uF = (a + b) / 2, yD = deckAt(uF) + deckCamberAt(S, H, uF, Math.abs(fz)), ld = lidUnder(fx, fz);
+          if (ld && ld.y > yD) return { x: fx, y: ld.y + 0.02, z: fz, on: ld.on, lid: true };
+          return { x: fx, y: yD + 0.02, z: fz, on: 'the deck' };
         }
         const fx = heel[0] + 0.25;
         const { y, on } = solidUnder(fx);
         if (!(heel[1] - y > 0.6)) return null;
         return { x: fx, y: y + 0.02, z: on === 'the spur' ? 0 : OFF * 0.6, on, class: true };
       })();
+      /* ── r491: A HATCH CLOSED BY A LID IS A SOLID UNDER A HEEL ─────────────────────────────────────────
+         The rig is built before the hatches and read only the deck under a heel. A grating lies a hand over the deck, but
+         a hatch the record closes with a lid of boards is a box: the caravel's companion stands 0.97 m over her waist, and
+         her mizzen's tack ran from the heel down through its lid to the deck inside it. A recorded row's footprint and
+         height are known before it is seated (hatchRows), so the tack and the lashing come down to its lid where it lies
+         under them. Read only where the hatches will be seated (HATCHED, the fine build of a laid timber deck). */
+      function lidUnder(fx, fz) {
+        for (const h of lidRows) {
+          const ox = h.l / 2 + h.K.headT, oz = h.w / 2 + h.K.coamT;
+          if (Math.abs(fx - h.x) > ox || Math.abs(fz) > oz) continue;
+          const ln = hatchLine(S, H, h.x, ox);
+          return { y: ln.y0 + ln.m * (fx - h.x) + h.K.coamH + 0.05 + (h.hoodM || 0) * Math.max(0, 1 - (fz / oz) * (fz / oz)),
+                   on: 'the lid of the ' + h.name.toLowerCase() };
+        }
+        return null;
+      }
       function solidUnder(fx) {
         let y = -Infinity, on = '';
         if (rdHeel) { y = rdHeel.y; on = rdHeel.what; }
@@ -5451,8 +5469,10 @@ function buildRig(S, group, mats, FINE, FURLED, SET) {
           const xF = (S.apostis.from - 0.5) * L, xT = (S.apostis.to - 0.5) * L;
           if (fx >= xF && fx <= xT && Math.abs(OFF) <= B * 0.085) {
             const yc = surfacePoint(S, H, 0.5, 1.0)[1] + B * 0.086; if (yc > y) { y = yc; on = 'the corsia'; } } }
+        { const ld = lidUnder(fx, OFF * 0.6); if (ld && ld.y > y) { y = ld.y; on = ld.on; } }
         return { y, on };
       }
+      if (tackFoot && tackFoot.lid) heelOn.tack = 'its tack tackle, down to ' + tackFoot.on + ' (r491)';
       if (tackFoot && tackFoot.class)
         Object.assign(heelOn, { tack: 'its tack tackle, down to ' + tackFoot.on, tackOverM: +(heel[1] - tackFoot.y).toFixed(3),
           tackFrom: 'class (r486): the heel stands more than 0.6 m over the solid under it' });
@@ -5467,7 +5487,7 @@ function buildRig(S, group, mats, FINE, FURLED, SET) {
         tsegs.push([top, bT], [bF, foot]);
         const tkm = ropeMesh(tsegs, 0.010 + B * 0.0003, ropeMat);
         if (tkm) { tkm.userData.lateenTack = { mast: mi, top: [+top.x.toFixed(3), +top.y.toFixed(3), +top.z.toFixed(3)],
-                                                foot: [+foot.x.toFixed(3), +foot.y.toFixed(3), +foot.z.toFixed(3)], deckY: +heelDeck.toFixed(3), ...(tackFoot.class ? { on: tackFoot.on } : {}) };
+                                                foot: [+foot.x.toFixed(3), +foot.y.toFixed(3), +foot.z.toFixed(3)], deckY: +heelDeck.toFixed(3), ...(tackFoot.class || tackFoot.lid ? { on: tackFoot.on } : {}) };
                    group.add(tag(tkm, 'lateenTack')); }
         const blk = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), woodDark);
         blk.scale.set(0.8, 1.3, 0.7); blk.position.copy(bT); group.add(tag(blk, 'lateenTack', 'Tack block'));
@@ -21539,7 +21559,10 @@ function hatchRows(S, H) {
     for (const c of capstanStations(S)) if (!c.classStation) {
       const cx = (c.u - 0.5) * S.lwl, d = r.lenM / 2 + K.headT + c.D / 2 + 0.3;
       if (Math.abs(x - cx) < d) x = cx + (x >= cx ? 1 : -1) * (d + 0.02); }
-    return { name: r.name, x, l: r.lenM, w: r.widM, K, movedM: x - x0 - r.lenM / 2 };
+    /* r491: a row may stand its own coaming (coamAboveM) and close it with a lid of boards (cover: 'boards'), with
+       a vault of hoodM over its middle: the caravel's fore hatch box and her companion, read off the Rouen plates */
+    const Kr = r.coamAboveM != null ? Object.assign({}, K, { coamH: r.coamAboveM }) : K;
+    return { name: r.name, x, l: r.lenM, w: r.widM, K: Kr, movedM: x - x0 - r.lenM / 2, cover: r.cover || null, hoodM: r.hoodM || 0, rowWhat: r.what || '' };
   });
 }
   /* ── A GRATING IS A HALVING JOINT, NOT A STACK OF STICKS ───────────────────────────
@@ -21599,6 +21622,24 @@ function buildGrating(S, H, mats, h) {
     }
   }
   if (h.open) A.idx.length = 0;                 // r385: a ladderway has coamings and no board
+  else if (h.cover === 'boards') {
+    /* r491: A HATCH CLOSED BY A LID OF BOARDS. The lid lies on the coaming's top and covers its whole ring, 5 cm thick;
+       hoodM vaults its top athwartships (the companion's domed lid), as eight facets. Its underside closes the box. */
+    A.idx.length = 0; A.pos.length = 0; A.nrm.length = 0;
+    const T = 0.05, ox = hx + K.headT, oz = hz + K.coamT, y0 = K.coamH, hood = h.hoodM || 0, N = hood > 0 ? 8 : 1;
+    const yAt = z => y0 + T + hood * Math.max(0, 1 - (z / oz) * (z / oz));
+    for (let i = 0; i < N; i++) {
+      const za = -oz + 2 * oz * i / N, zb = -oz + 2 * oz * (i + 1) / N;
+      quadInto(A, [x - ox, yAt(za), za], [x - ox, yAt(zb), zb], [x + ox, yAt(zb), zb], [x + ox, yAt(za), za]);
+      quadInto(A, [x - ox, y0, za], [x - ox, yAt(za), za], [x - ox, yAt(zb), zb], [x - ox, y0, zb]);
+      quadInto(A, [x + ox, y0, zb], [x + ox, yAt(zb), zb], [x + ox, yAt(za), za], [x + ox, y0, za]);
+    }
+    for (const sg of [1, -1]) { const z = sg * oz;
+      if (sg > 0) quadInto(A, [x - ox, y0, z], [x + ox, y0, z], [x + ox, y0 + T, z], [x - ox, y0 + T, z]);
+      else quadInto(A, [x + ox, y0, z], [x - ox, y0, z], [x - ox, y0 + T, z], [x + ox, y0 + T, z]); }
+    quadInto(A, [x - ox, y0, -oz], [x + ox, y0, -oz], [x + ox, y0, oz], [x - ox, y0, oz]);
+    accMesh(A, wood, 'hatch-board');
+  }
   else accMesh(A, wood, 'hatch-board');
   /* the coaming, a mitred ring: the coamings proper fore and aft, coamT thick, and the head-ledges athwart, headT thick.
      Its heel is under the planks at its own outer edge, where the camber has carried the deck down; its upper outer
@@ -21616,9 +21657,9 @@ function buildGrating(S, H, mats, h) {
   /* the hatchway under the board: dark, because it opens on the unlit space below */
   const V = none();
   quadInto(V, [X0, yB + 0.004, Z0], [X0, yB + 0.004, Z0 + w], [X0 + l, yB + 0.004, Z0 + w], [X0 + l, yB + 0.004, Z0]);
-  accMesh(V, hatchVoid, 'hatch-void');
+  if (h.cover !== 'boards') accMesh(V, hatchVoid, 'hatch-void');
   if (h.line) { gg.userData.deckWay = { name: h.name, x: +x.toFixed(4), l, w }; return gg; }
-  gg.userData.hatch = { name: h.name, x: +x.toFixed(4), l, w, coamH: K.coamH, coamT: K.coamT, headT: K.headT, from: h.from };
+  gg.userData.hatch = { name: h.name, x: +x.toFixed(4), l, w, coamH: K.coamH, coamT: K.coamT, headT: K.headT, from: h.from, cover: h.cover || 'grating' };
   return tag(gg, 'grating', h.name, h.what);
 }
 /* the deck along the middle line under a hatch, as one straight line: y0 at its middle, m its rise aft, and bad, the
@@ -21686,7 +21727,7 @@ function seatHatches(S, group, mats) {
     return null;
   };
   const size = (h) => ` It is ${h.l.toFixed(1)} m fore and aft and ${h.w.toFixed(1)} m across.`;
-  const add = (h, from, txt) => { h.from = from; h.what = PARTS.grating.what + size(h) + txt; cut.push(h); group.add(buildGrating(S, H, mats, h)); };
+  const add = (h, from, txt) => { h.from = from; h.what = (h.cover === 'boards' ? h.rowWhat : PARTS.grating.what + size(h)) + txt; cut.push(h); group.add(buildGrating(S, H, mats, h)); };
   if (R.list) { for (const h of hatchRows(S, H)) add(h, 'record', R.card || ''); seatBoat(S, H, group, mats, cut); return; }
   const lost = [], mx = (S.masts || []).map(m => (m.at - 0.5) * L + H.rake(m.at)).sort((a, b) => a - b);
   /* r487: a fore hatch lies forward of the mainmast and an after hatch abaft it; the mainmast is the mast nearest
@@ -22323,7 +22364,8 @@ function buildShip(S, opts) {
        aboard is now prism geometry in this one material, and takes the light.) */
     ropeSolid: new THREE.MeshStandardMaterial({ color: 0x5a4326, roughness: 0.88 }),
   };
-  const sails = buildRig(S, group, mats, FINE, FURLED && !SET, SET);
+  const sails = buildRig(S, group, mats, FINE, FURLED && !SET, SET,
+    FINE && !FLEET && !(S.build === 'iron' || S.build === 'steel') && deckCovering(S).mode === 1);   // r491: the hatches will be seated
   if (FINE) {
     buildGuns(S, group, mats);
     buildPortLids(S, group, mats);

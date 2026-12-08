@@ -37192,3 +37192,57 @@ After the change no lateen yard on any hull, set or furled, comes within 1 m of 
 **Build:** first paint 8.56 of 8.6 MB, 44,732 bytes under. data-version 1796725375.
 
 **Live check:** stamp **1796725375** read at 02:26 on 8 December at https://augustg97.github.io/ships/index.html (Pages run 48039159134). The live `audit-hulls.js` carries the rule text "a lateen yard in a hatchway".
+
+## Round 491 — 2026-12-08 — The caravel's deck is now read off four photographs of the Vera Cruz's own deck. She no longer carries a Georgian bar capstan, and her two hatches are a lidded hatch box forward of the mainmast and a companion at the tolda's front. Until this round her deck furniture was class figures: Falconer's six-whelp bar capstan with six bars shipped, at u 0.265 forward of the main, and Steel's 1805 gratings at the class stations, the main hatch abaft the mast and the fore hatch left out. Four deck plates of the replica, taken at Rouen in 2023, show her forward deck and waist from the bow bitts to the tolda. No capstan stands on either. Forward of the mainmast stands a box about 0.45 m high, closed by a hinged lid of boards. Just forward of the tolda stands a companion about 0.97 m high with a rounded lid. Between them, in the waist, there is no hatch. The horizontal "pole" along the waist that r482–r490 could not trace was the capstan's fore-and-aft pair of bars: seen broadside they line up into one 4.6 m line at breast height. It is gone with the capstan.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r487's NOT DONE item 2 (the caravel's hatches) and r486's item 4 (the pole along the waist). It opened at 02:36 with 17 GB free and a load of 1.9.
+
+**THE PLATES** are Commons 'Navire Vera Cruz Armada Quai Jean Béthencourt - Rouen (FR76) - 2023-06-17', files 1, 3, 8, 10 and 11, as 1920 px thumbnails (`r491/dl/` c09, c11, c16, c18, c19; contact sheet `r491/contact.png`). They are iPhone 13 Pro frames. Files 1 and 10 (c09, c18) were taken on the 26 mm lens, so f ≈ 1442 px at 1920 wide; files 3 and 11 (c11, c19) on the 13 mm lens, read by proportion only.
+- **c18** (from the tolda, looking forward): solved on the deck plane with the horizon at row 110 ± 40. A camera height of 2.9 m puts the mainmast's axis 4.8 m from the camera. That agrees with the model's 4.0 m from the mast to the tolda's front, with the photographer a step back from the rail. On that solve the companion's forward edge stands 2.9 m abaft the mast's axis. A canvas-covered cone stands 1.15 m abaft the mast, 0.55 m high (`wit/c18-cone.png`, `c19-cone.png`).
+- **c09** (looking aft from forward of the main, camera 1.4–1.7 m over the deck): the hatch box's after edge stands 3.0 m forward of the mast's axis.
+- **c11** (looking forward): the hatch box with its lid open, a table to starboard, and a pair of bitts at the bow (`wit/c11-bow.png`). No capstan.
+- **c16** (the tolda's front from the quay): the companion is a box with a rounded lid, about waist height on a standing man. The tolda's front is OPEN: a deck carried over an open space, with a ladder up each side (NOT DONE 1).
+- BOUND: every station is good to about 0.4 m; the box's size, 1.1 by 1.3 m, to about 0.2 m.
+
+**THE CONE IS NOT DRAWN.** A covered cone flaring at its foot is the shape of a spill capstan, the cog's Gangspill. On the deck-plane solve it stands 0.55 m high. A spill is worked by bars at a man's chest, and the cog's stands 1.76 m. What is under the cover is UNKNOWN, and the record says so (`capstanProvenance`).
+
+**RECORD (`vessels.json` caravel).** `capstan` deleted. `capstanProvenance` now says why no capstan is drawn. `hatchways` is a list of two read rows: Fore hatch (1.1 × 1.3 m, `foreAbaftForeM` −4.1, `coamAboveM` 0.45, `cover: 'boards'`) and Companion (1.1 × 1.0 m, `foreAbaftForeM` 2.55, `coamAboveM` 0.8, `hoodM` 0.12, `cover: 'boards'`), each with its own card text (`what`), and the provenance of the read. The companion is drawn at 2.55 m abaft the main, where the plate reads 2.9 m, so that its after edge stands 0.1 m clear of the model's tolda front, which r484 read off the Tagus plate.
+
+**THE CODE (hull.js).**
+- `hatchRows`: a row may stand its own coaming (`coamAboveM`), and close it with a lid of boards (`cover: 'boards'`) vaulted `hoodM` over its middle.
+- `buildGrating`: a lidded row draws a 5 cm lid covering the whole coaming ring, lying on its top, with its top vaulted athwartships in eight facets where `hoodM` is given. It draws no grating holes and no dark hatchway under the lid. The part's card is the row's `what`.
+- **THE CLASS BUG: a rope through a closed hatch.** The rig is built before the hatches, so a tack or lashing reads only the deck under the heel. The caravel's mizzen heel hangs 2.5 m over the waist, and its tack ran from the heel through the companion's lid to the deck inside it. That is the plate's own arrangement: the heel stands about over the companion. `buildRig` now takes a `HATCHED` flag (the same condition that seats the hatches: fine, not fleet, a laid timber deck). `lidUnder(fx, fz)` reads the recorded lidded rows (`hatchRows`, known before seating). The recorded tack branch and `solidUnder` (the class tack and the lashing) both stand on a lid where it lies under them. The caravel's mizzen tack now comes down to the companion's lid at 3.18 m (`heelOn.tack`: "down to the lid of the companion (r491)").
+
+**PROOF THE CODE REACHES ONLY THE CARAVEL.** `r482/scripts/hash.js`, 99 builds: HEAD (`r491/w/`) against the new code and record gives 2 that differ, the caravel's fine set and fine furled builds (`hash-old.txt`, `hash-new.txt`). The new code on HEAD's record (`r491/w3/`, `hash-code.txt`) differs from HEAD in none.
+
+**AUDIT.**
+- The hatch rule's record copy now holds the caravel's two rows; the coaming's height is read per row; the hatch count comes from the copy. For a lidded row the opening is read off the coaming's inner faces, because the lid overhangs it.
+- New clause **A-HATCH-LID, 'a lidded hatch left open'**: the lid covers the coaming ring within 1 cm, its underside lies on the coaming's top at each end (on a sloping deck the two boxes tilt together; the first version compared box minima and convicted the fore hatch by 0.158 m, which was the audit's fault), it rises by the record's hood, and no dark hatchway is drawn under it.
+- New clause **A-ROPE-THROUGH-LID, 'a rope through a closed hatch'**: no vertex of any rope mesh lies inside a closed hatch box, 2 cm in.
+- Audit (`r491/a4.out`, headed Metal on :8149): **33 hulls, 0 problems.**
+- Plant 1 (`p1.out`): HEAD's hull.js with the new record, 9 problems: 6 'a lidded hatch left open', 2 coamings off their height, and the mizzen tack's foot 0.28 m under the grating.
+- Plant 2 (`p2.out`): the new hull.js with `lidRows` switched off, 2 problems: 'a rope through a closed hatch', the tack tackle and its block.
+
+**WITNESS** (`r491/wit/`, a = HEAD's hull.js and vessels.json on :8150, c = after on :8149; Metal 1440×900, UI hidden; `-ac` before over after). `cv-deckfwd-ac.png` and `cv-deckaft-ac.png` (furled, from above): before, the six-bar capstan forward of the main and a grating abaft it; after, the hatch box forward of the main, bare waist, the companion at the tolda's front. `cv-broad-ac.png` (port beam): the bars' line through the waist is gone.
+
+**FRAMES** (`r491/af.log`, checked one at a time: the caravel's frame, her berth neighbours and the Shipwright overview).
+- `ship-caravel` **0.164% / 0.070, moved, accepted.** The diff lies on the waist: the capstan and the grating out, the hatch box and the companion in, and the mizzen tack's foot block on the companion's lid (`wit/frame-caravel-ac.png`, 3×, baseline over new). It reproduced at the same figure on a second check (`acc-check-caravel.out`).
+- Under the gate: `ship-treasure` 0.005%, `ship-carrack` 0.050% (r490: 0.050%), `ship-galleass` 0.011%, `ship-galley`, `shipwright` 0.000%.
+- The other frames were not checked: the hash proof shows no other hull and no non-fine build changes, so the Action fleets and the globe markers are untouched, and no Sea frame sails a caravel voyage at close range.
+
+**RULE 0** (`ship-caravel`, full frame, from the port bow): it reads as a rendered ship on the sea, a small wooden ship under two lateen sails with a hill coast behind. Three facts a viewer can read off it:
+- her waist is clear from the mainmast aft to a raised deck at the stern, the tolda, with a rail round its top;
+- forward of the mainmast a low box with a dark lid stands on the deck, and at the tolda's front a taller box, the companion;
+- the card gives her length as 20.0 m, her beam as 5.80 m and her rig as 13.3 m deck to truck, still labelled DERIVED (NOT DONE 5).
+
+**NOT DONE, FOR r492:**
+1. **The tolda's front is open** on the Vera Cruz (c16): a deck carried over an open space, with a ladder up each side. The model draws a closed wall from the waist to the tolda's deck.
+2. **The bitts at the bow** (c11): two posts with a crosspiece at hip height, forward of the hatch box. Not drawn.
+3. **The companion's lid** is a vault over a box; on c16 the lid's curve and the box's door side have not been read. The hatch box's lid is drawn closed; on the plates it stands open.
+4. **The covered cone** 1.15 m abaft the main (0.55 m high) is unidentified and not drawn.
+5. r487's items 3 (the datum's 0.3 m) and 4 (r486's items 1, 3, 5 and 6: no committed frame shows a tack, the tackle blocks are boxes, the tolda's step and the card's DERIVED label on a read rig height, the Action items) stand.
+6. `unlashOverGratings` takes off a lashing whose foot falls inside any grating's footprint, and would now take off one standing on a lid. No hull has a lashing over a lid; fix it if one does.
+
+**Survey state:** the caravel is still the vessel in hand; items 1–5 are hers.
+
+**Build:** first paint 8.56 of 8.6 MB, 42,388 bytes under. data-version 1796728476.
