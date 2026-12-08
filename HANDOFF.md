@@ -36976,3 +36976,70 @@ No other set lateen heel in the fleet stands more than 0.6 m clear: the dhow's t
 **Survey state:** the caravel is still the vessel in hand; items 2–5 are hers.
 
 **Live check:** stamp **1796711074** read at 22:59 on 7 December at https://augustg97.github.io/ships/index.html (Pages run 48006534555). The live `js/hull.js` carries `spurAxis` and `__tackFootPlant`.
+
+## Round 487 — 2026-12-07 — The caravel's sheer is now read off the Tagus plate of the Vera Cruz, and her mainmast stands 13.27 m, where three reads off that plate put it. Until this round her deck line was the class curve: one freeboard amidships, with a 1.0 m rise held to the outer sixth of the length. On the plate the cap rail at the top of her side is flat from u 0.35 aft to the tolda. Forward of u 0.35 it rises in a fair curve, 0.27 m by u 0.19, 0.54 m by u 0.13 and 1.01 m at u 0.035. Over the forward eighth of the hull the class curve stood 0.10–0.20 m under that. With the bow read, the mainmast's height (r485 item 2) settles. Its head stands 221 px = 13.27 m over the waist's cap. Its yard's heel stands 11.68 m under the head and 0.78 m over the bow's cap, and its peak 5.65 m over the head. The model held 12.6 m, with the heel bowsed onto the deck at the stem head and the peak 5.90 m over the head. It now carries 13.27 m and the read heel, and builds the heel 0.77 m over the cap under it and the peak 5.63 m over the head.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r486's NOT DONE item 2. It opened at 23:10 with 17 GB free and a load of 1.7.
+
+**THE PLATE** is r484's, Commons 'Vera Cruz (53239380478).jpg', the 1920 px thumbnail, 16.65 px/m on the model's 20 m (stem head column 978, transom head 645). A 1 px read is 0.06 m. Crops in `r487/wit/`: `plate-hull.png` (4×), `rail-aft.png`, `rail-fwd.png` (8×, gridded), `rail-nat.png` and `bow-nat.png` (8×, smooth).
+
+**THE READ.** At the top of the dark side runs a pale cap rail one or two pixels thick, under the open rail and the crew. r485 read it at row 663–664 in the waist and made it the model's sheer. At the bow a second edge, the sky over the dark side, runs 2–4 px over the cap. In the waist the open rail and crew stand between that edge and the cap. The read follows the cap.
+- `scripts/trace3.py`: a guided trace. Hand-read anchors at 13 columns; at every column from 765 to 966, the row within 2 of the anchors' line that stands brightest over the rows 2 above and 2 below it. 159 of 198 columns read to 962; the rest are where crew and stays cross the cap.
+- The waist is flat at row 664 from column 850 to the tolda's step at 757.
+- Forward of 850, the medians of the trace put a 0.24 m step at u 0.13–0.16. There the cap passes the ship's name and the gear on the forward deck, and the trace moves between two pale lines. Built, the step was a knee in the rail, `wit/bow-ac.png` before it was faired. The stations from 850 to the stem are now a fair curve fitted to the trace, a(c−850)² + b(c−850)³ rows: rms 0.70 px, and every station within 1.14 px of the trace's median within 6 columns (A-SHEER-TRACE allows 2).
+- Forward of column 962 (u 0.035) the cap cannot be told from the stem's top; the stem head holds 962's row.
+- Abaft the tolda's step the side runs up into the tolda's wall and no sheer shows. r485's two reads of the tolda's deck (row 645 forward, 637 at the stern) rise 0.48 m, and the class curve under deckHM 1.1 rises 0.49 m. Between them the plate's line does not follow one feature cleanly. The stations from u 0.7 to 1 are the class curve held, with rows back-computed from it; `heldClassFromU` 0.7 says where.
+- Datum: row 664 at the record's freeboard, 2.1 m. The plate's waterline puts the cap 1.8 m over the water amidships; that 0.3 m is not taken (BOUND 1 in the provenance).
+
+| loft u | 0.035 | 0.061 | 0.097 | 0.127 | 0.158 | 0.191 | 0.265 | 0.349 | 0.41–0.66 | 0.7–1 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| class sheer (m) | 2.914 | 2.796 | 2.648 | 2.542 | 2.446 | 2.361 | 2.221 | 2.135 | 2.10–2.12 | class |
+| read (m) | 3.114 | 2.973 | 2.780 | 2.632 | 2.493 | 2.369 | 2.174 | 2.100 | 2.100 | class, held |
+
+**RECORD (`vessels.json` caravel).** `hull.sheerRead` with stations, rows, datumRows, cols, the trace and provenance (the r299 form; the hull builder and A-SHEER-READ / A-SHEER-TRACE already read it). `masts[0].heightM` 12.6 → 13.27, with the r487 read appended to `heightMProvenance`. `masts[0].lateenYard.heelUnderHeadM` 11.68 with `heelProvenance` (r485's read, 194.5 px). The r487 note is appended to `hatchways.provenance`.
+
+**THE MAINMAST.** r485 read the main's head 13.2 m over the waist's rail and kept 12.6 m, because the heel and the bow agreed with 12.6. That agreement came from two errors that cancelled. The bow's sheer was 0.15 m low there. The heel was bowsed onto the deck at u 0.012, the stem head, where it overhangs the deck at loft u 0.071 (THE CLASS BUG below). With the read sheer and the read heel, three reads with no shared datum agree with 13.27 m:
+
+| | plate | model before | model after |
+|---|---|---|---|
+| head over the waist's cap | 13.27 m | 12.61 m | 13.28 m |
+| heel over the cap under it | 0.78 m | 0.54 m | 0.77 m |
+| peak over the head | 5.65 m | 5.90 m | 5.63 m |
+
+The heel now hangs clear, and the main has a tack tackle from the heel down to the forward deck, as on the plate (the tack at (947, 635), which r485 used as the foot's end).
+
+**THE CODE (hull.js).**
+- **A recorded heel's tack stands on the deck at its own station.** r485's branch of `tackFoot` set the foot on `heelDeck` + 0.06, the highest deck between the heel and the mast. On the mizzen, in the flat waist, that is the deck under it, 0.09 m up. On the main it is the deck at the stem head, and the foot stood 0.22 m over the deck under it. The foot is now the deck at the tack's own station, found in the loft's raked frame, with the camber at its offset, plus 0.02 m, as r486's class branch does.
+- **A fore hatch lies forward of the mainmast, an after hatch abaft it** (`seatHatches`, class hatches; the mainmast is the mast nearest amidships). The read bow slopes 0.18 at u 0.19, over the 0.12 a hatch's line allows. The fore hatch then found no station forward of the capstan, searched aft past the mainmast, and seated at u 0.486 in the main hatch's place, and the main hatch was left out. The fore hatch is now the one left out (`hatchUnseated`, blocked by the capstan), and the main hatch stands at u 0.5. Seating the main hatch first fixed it too, but it moved 13 hulls (`r487/hash-dbg.txt` of that trial). The mast bound moves only the caravel.
+
+**PROOF THE CODE REACHES ONLY THE CARAVEL.** `r482/scripts/hash.js` on HEAD's hull.js and vessels.json (`r487/old/`) and on the new ones: of 99 builds, the 3 that differ are the caravel's (`r487/hash-old.txt`, `hash-new2.txt`).
+
+**AUDIT.**
+- 'a lateen tack made fast to nothing' (r486) now allows 0.06 m where it allowed 0.12 m. Both tack branches set the foot 0.02 m over its solid. Plant: HEAD's hull.js with the new record on :8150 (`r487/p1.out`) gives 2 problems: the main's foot 0.22 m and the mizzen's 0.09 m over the deck under it.
+- 'a hatch left out where nothing stands' tested a ±0.7 m box against solids that skip the capstan, while the builder clears a hatch from a capstan by the drum's radius and 0.3 m. It now also accepts a capstan whose sweep reaches the hatch's station. The caravel's capstan stands 0.6 m from her fore hatch's class station.
+- **Audit (`r487/a6.out`, headed Metal on :8149): 33 hulls, 0 problems.**
+
+**WITNESS** (`r487/wit/`, a = before on :8150 with HEAD's hull.js and vessels.json, c = after on :8149; Metal 1440×900, UI hidden). `broad-ac.png` (starboard beam, as the plate): the bow's rail sweeps higher; the main stands taller, and its heel hangs over the bow rail. `bow-ac.png` (from the starboard bow, above): the rail rises in one fair sweep to the stem. `broad-c-bow3x.png`: the main's heel just over the bow rail, its tack down inside the rail to the deck.
+
+**FRAMES** (`r487/af.log`, 18 frames checked one at a time, r485's set: the caravel's frame, her berth neighbours, the 10 Armada Action frames, `map-floor` and `descent-coast`).
+- `ship-caravel` **11.224% / 3.436, moved, accepted.** It reproduced to the same figure on a second check just before the accept (`acc-ship-caravel.out`). The diff lies on the hull's sheer, both masts, both sails and the camera, which frames the rig and stands back for the taller main.
+- `ship-treasure` **0.055% / 0.022, moved, accepted.** The whole diff lies on the caravel, her berth neighbour, at the frame's right edge behind the fleet panel (`wit/treasure-diff.png`). It reproduced on a second check.
+- Under the gate: `ship-carrack` 0.049%, `ship-galley` 0.000, `ship-galleass` 0.000, `shipwright` 0.000, `action-gravelines` 0.028, `action-fireships` 0.038, `action-night` 0.024, `action-beachy` 0.001, `action-portland` 0.008, `action-fleet` 0.000, `action-lizard` 0.007, `action-otter` 0.021, `action-chichester` 0.007, `action` 0.012, `map-floor` 0.000, `descent-coast` 0.000%. All are at their r485 figures within 0.008%.
+- The other 66 frames were not checked: the hash proof shows no other hull changes, and no Sea frame sails a caravel voyage.
+
+**RULE 0** (`ship-caravel`, full frame, from the port bow): it reads as a rendered ship on the sea, a small wooden ship under two lateen sails with a hill coast behind. Three facts a viewer can read off it:
+- her side's top rail runs level through the waist and sweeps up to the stem over her forward fifth;
+- a hatch grating lies in the waist just aft of the mainmast, and forward of the mast stands the capstan;
+- her mainmast is the taller of the two and rakes forward; the card gives the rig 13.3 m, still labelled DERIVED (NOT DONE item 4).
+
+**Build:** first paint 8.55 of 8.6 MB, 47,969 bytes under.
+
+**NOT DONE, FOR r488:**
+1. **THE CLASS BUG: a deck-bowsed lateen heel takes its deck at the wrong station.** In `buildRig`, `heelU = heelX / L + 0.5` ignores the stem's rake, and `deckMax(heelU, u)` then reads the deck between that station and the mast. On the caravel's main the heel stands at loft u 0.071 and `heelU` was 0.012, the stem head, so the deck it read was 0.15 m over the deck under it. The bisection for `rdHeel` a few lines below already finds the raked u. r486's class branch of `tackFoot` takes `uF = fx / L + 0.5` the same way. Every lateen heel forward of the forefoot or abaft the run is affected: the dhow's two, the galley's and galleass's fore heels over their spurs, and the carrack's mizzen. Measure each heel's `heelOn.u` against the raked u, fix both, prove by hash, and re-run r486's heel probe: a heel that drops more than 0.6 m clear of its solid needs its tack.
+2. **The caravel's hatches are Steel's 1805 table carried to a 15th-century hull.** With the read bow she has room for two in the waist, and the fore hatch is left out. A deck plate of the Vera Cruz would settle how many she carries and where.
+3. **The datum's 0.3 m** (sheerRead BOUND 1): the plate's waterline puts the cap 1.8 m over the water amidships, the record 2.1 m. Read the waterline at several columns before changing the freeboard, which moves every height on her.
+4. r486's items 1 (no committed frame shows a tack), 3 (tackle blocks are boxes), 4 (the pole along the waist), 5 (the tolda's step; the card's DERIVED label on a read rig height, now 13.27 m) and 6 (the Action items) stand.
+
+**Survey state:** the caravel is still the vessel in hand; items 1–4 and r486's 3–5 are hers or touch her.
+
+**Live check:** __LIVE__
