@@ -13750,6 +13750,62 @@
       }
     }
 
+    /* ── A-LWL-READ (round 495, the caravel): A READ WATERLINE IS THE WATERLINE THE BUILDER DRAWS, AND EVERY
+       STATION CARRIED ACROSS IT KEEPS ITS METRES. The caravel's waterline was the class figure, 17.2 m, with the
+       class overhangs (the stem 1.68 m forward of the water's end, the stern 1.12 m abaft it), while her owner's
+       scale profile draws 18.8 m with 0.49 and 0.73 m. Every station on her deck had been read off a plate in
+       METRES from the stem head and stored as a u through that loft, so a new waterline silently moves every one
+       of them. A hull carrying lwlRead {pxPerM, stemHeadCol, afterHeadCol, waterlineCols, carried} must:
+       (1) carry lwlProvenance and a plate;
+       (2) carry lwl, the stem's overhang (stemRake, scaled as the loft scales it) and the stern's within 0.02 m
+       of the drawing's columns at its px/m;
+       (3) build a 'planking' mesh whose ends at the water (|y| < 0.06) stand within 0.10 m of ±lwl/2, and whose
+       extreme ends stand within 0.10 m of the loft's stem head and stern end;
+       (4) put every carried field ([name, metres from the stem head]) at that many metres along the loft's
+       deck line within 0.01 m. A changed lwl, rake, forefoot or run that does not re-carry them fails here.
+       Silent on a hull with no lwlRead. */
+    if (H.lwlRead) {
+      const LR = H.lwlRead;
+      if (!(typeof H.lwlProvenance === 'string' && H.lwlProvenance.length > 80 && typeof LR.plate === 'string' && LR.plate.length > 10))
+        say(v.id, 'a read waterline with no source', 'hull.lwlRead needs a plate, and the hull lwlProvenance');
+      if (!(LR.pxPerM > 0 && Array.isArray(LR.waterlineCols) && LR.waterlineCols.length === 2 && LR.stemHeadCol > 0 && LR.afterHeadCol > 0))
+        say(v.id, 'a read waterline with no columns', 'hull.lwlRead needs pxPerM, stemHeadCol, afterHeadCol and waterlineCols');
+      else {
+        const [cF, cA] = LR.waterlineCols, s = Math.sign(cF - cA) || 1, pm = LR.pxPerM;
+        const wantL = Math.abs(cF - cA) / pm, wantF = s * (LR.stemHeadCol - cF) / pm, wantA = s * (cA - LR.afterHeadCol) / pm;
+        const ovF = -(loftDeckX(H, 0) + H.lwl / 2), ovA = loftDeckX(H, 1) - H.lwl / 2;
+        if (!(Math.abs(H.lwl - wantL) <= 0.02)) say(v.id, 'a waterline off its read', `lwl ${H.lwl} m, the drawing's cols ${cF}–${cA} at ${pm} px/m read ${wantL.toFixed(3)} m`);
+        if (!(Math.abs(ovF - wantF) <= 0.02)) say(v.id, "a stem's overhang off its read", `the loft's stem head stands ${ovF.toFixed(3)} m forward of the water's end, the drawing ${wantF.toFixed(3)} m`);
+        if (!(Math.abs(ovA - wantA) <= 0.02)) say(v.id, "a stern's overhang off its read", `the loft's stern end stands ${ovA.toFixed(3)} m abaft the water's end, the drawing ${wantA.toFixed(3)} m`);
+        let wF = Infinity, wA = -Infinity, eF = Infinity, eA = -Infinity; g.updateMatrixWorld(true);
+        g.traverse(o => { if (!o.isMesh) return; const pt = tagOf(o); if (!pt || pt.key !== 'planking') return;
+          const a = o.geometry.attributes.position, p = new THREE.Vector3();
+          for (let i = 0; i < a.count; i++) { p.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld);
+            eF = Math.min(eF, p.x); eA = Math.max(eA, p.x); if (Math.abs(p.y) < 0.06) { wF = Math.min(wF, p.x); wA = Math.max(wA, p.x); } } });
+        if (!isFinite(wF)) say(v.id, 'a read waterline with no planking built', 'no mesh tagged planking crosses the water');
+        else {
+          if (!(Math.abs(wF + H.lwl / 2) <= 0.10 && Math.abs(wA - H.lwl / 2) <= 0.10))
+            say(v.id, 'a skin off its read waterline', `the planking meets the water at x ${wF.toFixed(2)} and ${wA.toFixed(2)}, the read waterline ends at ±${(H.lwl / 2).toFixed(2)}`);
+          if (!(Math.abs(eF - loftDeckX(H, 0)) <= 0.10 && Math.abs(eA - loftDeckX(H, 1)) <= 0.10))
+            say(v.id, 'a skin past its read ends', `the planking runs from x ${eF.toFixed(2)} to ${eA.toFixed(2)}, the loft's stem head and stern end stand at ${loftDeckX(H, 0).toFixed(2)} and ${loftDeckX(H, 1).toFixed(2)}`);
+        }
+        const getU = n => { let m;
+          if ((m = /^masts\[(\d+)\]\.at$/.exec(n))) return (H.masts[+m[1]] || {}).at;
+          if ((m = /^sheerRead\[(\d+)\]$/.exec(n))) return ((H.sheerRead && H.sheerRead.stations[+m[1]]) || [])[0];
+          if (n === 'sheerRead.heldClassFromU') return H.sheerRead && H.sheerRead.heldClassFromU;
+          if ((m = /^castles\.aft\[(\d+)\]$/.exec(n))) return ((H.castles && H.castles.aft) || [])[+m[1]];
+          return undefined; };
+        const CR = Array.isArray(LR.carried) ? LR.carried : [];
+        if (!CR.length) say(v.id, 'a read waterline that carried nothing', 'lwlRead.carried must list every u-field read in metres, with its metres');
+        for (const c of CR) {
+          const u = Array.isArray(c) ? getU(c[0]) : undefined;
+          if (typeof u !== 'number' || typeof c[1] !== 'number') { say(v.id, 'a carried station that cannot be found', JSON.stringify(c)); continue; }
+          const d = loftDeckX(H, u) - loftDeckX(H, 0);
+          if (!(Math.abs(d - c[1]) <= 0.01)) say(v.id, 'a station moved by its waterline', `${c[0]} at u ${u} stands ${d.toFixed(3)} m from the stem head, read at ${c[1]} m`);
+        }
+      }
+    }
+
     /* ── A-KEEL-READ (round 494, the caravel): A READ KEEL LINE IS THE KEEL THE BUILDER DRAWS.
        A hull carrying keelRead.stations ([u, depth of the keel timber's underside under the load waterline]) must:
        (1) carry plate, pxPerM and provenance, and stations sorted by u from 0 to 1;

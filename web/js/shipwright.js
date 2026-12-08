@@ -932,11 +932,18 @@ function swBuildYard() {
     /* round 484: the same at the stern. A lateen yard read off a plate (`lateenYard`) can peak past the transom: the
        caravel's mizzen, read off the replica Vera Cruz, stands 2.6 m past hers, and it came within 1.7 m of the carrack's
        bowsprit. The reach is the record's own: the mast's station, less the heel's distance ahead, plus the yard's run. */
+    /* round 495: the berths are spaced by length overall, L/2 either side of each mark, and the hull's origin is the
+       middle of its WATERLINE. On a hull whose loft is read off a plate (hull.lwlRead) the two overhangs are the plate's,
+       not the class's, and the waterline's middle is not the middle of her length: the caravel's stem head stands 9.88 m
+       forward of it and her stern end 10.12 m abaft. On such a hull the mark is the middle of her length overall, and her
+       yard's reach is measured from it. Without the field mid is 0 and every berth is where it was. */
+    const HSb = v.hull.lwlRead ? SHIPS_HULL.hullSurface(v.hull) : null;
+    const mid = HSb ? ((-0.5 * v.hull.lwl + HSb.rake(0)) + (0.5 * v.hull.lwl + HSb.rake(1))) / 2 : 0;
     let aftReach = 0;
     for (const mk of (v.hull.masts || [])) { const R = mk.lateenYard; if (!R || !(R.lengthM > 0)) continue;
       const hs = SHIPS_HULL.hullSurface(v.hull), xs = (mk.at - 0.5) * v.hull.lwl + hs.rake(mk.at);
-      aftReach = Math.max(aftReach, xs - R.heelAheadM + R.lengthM * Math.cos(R.angleDeg * Math.PI / 180) - L / 2); }
-    SW.layout.push({ id: v.id, v, x: x + Math.max(0, reach) / 2 - aftReach / 2, loa: L, obj: null, fine: false, built: false,
+      aftReach = Math.max(aftReach, xs - mid - R.heelAheadM + R.lengthM * Math.cos(R.angleDeg * Math.PI / 180) - L / 2); }
+    SW.layout.push({ id: v.id, v, x: x + Math.max(0, reach) / 2 - aftReach / 2 - mid, loa: L, obj: null, fine: false, built: false,
                      furlBuilt: !!SW.furled });
   });
   /* ── A NAME UNDER EVERY HULL ────────────────────────────────────────────────────────
