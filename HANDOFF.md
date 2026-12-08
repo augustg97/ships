@@ -36974,3 +36974,5 @@ No other set lateen heel in the fleet stands more than 0.6 m clear: the dhow's t
 6. r483 items 1 and 5 and r481's items 1–3, in the Action.
 
 **Survey state:** the caravel is still the vessel in hand; items 2–5 are hers.
+
+**Live check:** stamp **1796711074** read at 22:59 on 7 December at https://augustg97.github.io/ships/index.html (Pages run 48006534555). The live `js/hull.js` carries `spurAxis` and `__tackFootPlant`.
