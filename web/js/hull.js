@@ -1601,12 +1601,15 @@ function waleFinish(S) {
    at the main to 2.1 m at the tuck. hull.waleRead { stations: [[u, metres over the load
    waterline]], depthM } lays the main wale centred on that line. v is found at each station
    from the height (above v 0.62 surfacePoint's height is linear in v, 0 at the waterline
-   and the sheer at v 1). Without the field, the class wale, byte-identical. */
-function readWaleV(S, H) {
-  const W = S.waleRead;
+   and the sheer at v 1). Without the field, the class wale, byte-identical.
+   r499: the caravel's scale profile draws BOTH her wales, and the lower one was still the class
+   fraction of the freeboard, 0.1 m under the drawing's line. hull.waleRead.lower is the same read
+   for the lower wale, and `lower` selects it. Without it the lower wale is the class one. */
+function readWaleV(S, H, lower) {
+  const W = lower ? (S.waleRead && S.waleRead.lower) : S.waleRead;
   if (!(W && Array.isArray(W.stations) && W.stations.length >= 2)) return null;
   const hAt = pchip(W.stations.map(([u, r]) => ({ u, r })));
-  const d = W.depthM > 0 ? W.depthM : 0.026 / 0.38 * S.freeboard;
+  const d = W.depthM > 0 ? W.depthM : (lower ? 0.030 : 0.026) / 0.38 * S.freeboard;
   const fb = u => Math.max(0.5, H.sheer(u));
   const vAt = u => 0.62 + 0.38 * hAt(u) / fb(u);
   vAt.halfV = u => 0.38 * (d / 2) / fb(u);
@@ -22333,7 +22336,9 @@ function buildShip(S, opts) {
             vertexShader: SHADERS['STEEL_VERT.vert'], fragmentShader: SHADERS['STEEL_FRAG.frag'],
             uniforms: { ...SHIP_LIGHT, uCol: { value: WF.color } } })
         : new THREE.MeshStandardMaterial({ color: WF.color, roughness: 0.9 });
-      const lw = tag(new THREE.Mesh(buildWaleGeometry(S, SB.wales[0].v0, SB.wales[0].thick), waleMat), 'wale');
+      const rl = readWaleV(S, hullSurface(S), true);
+      const lw = tag(new THREE.Mesh(buildWaleGeometry(S, SB.wales[0].v0, SB.wales[0].thick, rl), waleMat), 'wale');
+      if (rl) lw.userData.waleReadLower = true;
       lw.userData.waleProud = lw.geometry.userData.waleProud; lw.userData.waleProudM = lw.geometry.userData.waleProudM;
       lw.userData.waleFinish = WF.finish + ' (' + WF.from + ')'; lw.userData.waleBands = SB.from;
       group.add(lw);
