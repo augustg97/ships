@@ -37861,3 +37861,4 @@ It reads as a rendered ship on the sea: a small wooden ship under two lateen sai
 
 **Build:** first paint 8.58 of 8.6 MB, 22,045 bytes under (231 bytes for `deck.colour` and the builder; `colourRead` and `colourProvenance` go to `provenance.json`). The first build kept `colourRead` in first paint because a comment in `hull.js` named it, and the build keeps any `*Read` key whose name appears in the app's scripts (r442). The comment no longer names it. data-version 1796762178.
 
+**Live check:** stamp **1796762178** read at 12:38 on 8 December at https://augustg97.github.io/ships/index.html (Pages run 48155758792). The live `data/vessels.json` carries the caravel's `deck.colour` #b2a69c, the live `data/provenance.json` carries her `deck.colourRead`, the live `js/hull.js` carries `deckCoveringKind`, and the live `audit-hulls.js` carries A-DECK-READ ('a read deck not drawn'). The baselines were committed with the round; they are not served.
