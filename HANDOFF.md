@@ -37703,4 +37703,4 @@ It reads as a rendered ship on the sea: a small wooden ship under two lateen sai
 
 **Build:** first paint 8.58 of 8.6 MB, 23,470 bytes under (r498: 31,710; the record grew by the two wale reads and their traces). data-version 1796751899.
 
-**Live check:** pending at commit; the next commit records it.
+**Live check:** stamp **1796751899** read at 10:11 on 8 December at https://augustg97.github.io/ships/index.html (Pages run 48126729032). The live `data/vessels.json` carries the caravel's `waleRead.lower`, and the live `js/hull.js` and `audit-hulls.js` carry `waleReadLower`. The baselines were committed with the round; they are not served.
