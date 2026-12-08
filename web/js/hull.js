@@ -5395,9 +5395,33 @@ function buildRig(S, group, mats, FINE, FURLED, SET) {
       /* r485: a heel that hangs clear of the deck is held down by its tack tackle: a double block at the heel
          and a single at an eyebolt in the deck under it, three parts between them (class; the plate shows
          two or three lines from the mizzen heel to the deck, at 17 px/m). Drawn only where heelOn says so. */
-      if (heelOn.overDeckM !== undefined) {
+      /* ── r486: WHAT IS UNDER THE HEEL, AND THE TACK DOWN TO IT ─────────────────────────────────────
+         heelDeck is the highest deck between the heel and its mast, which keeps the yard out of a rising deck.
+         It is not what stands under the heel. Where the heel overhangs the stem it is the spur, and the galley's
+         and galleass's fore heels stood 0.61 m and 1.33 m over theirs; where the deck falls away forward of the
+         mast it is that lower deck, and the fluyt's mizzen heel stood 0.65 m over it (r485/a1.out). Every lateen
+         yard's heel was held down by a tack: the galley's by the orza davanti to the spur, a ship's mizzen by a
+         tackle to the deck. A heel more than 0.6 m clear of the solid under it now has its tack tackle drawn down
+         to that solid. A heel within 0.6 m is bowsed down by a lashing too short to draw, and is unchanged. */
+      const tackFoot = (() => {
+        if (PLC) return null;
+        if (heelOn.overDeckM !== undefined) return { x: heel[0] + 0.25, y: heelDeck + 0.06, z: OFF * 0.6, on: 'the deck' };   // r485, as drawn
+        const fx = heel[0] + 0.25;
+        let y = -Infinity, on = '';
+        if (rdHeel) { y = rdHeel.y; on = rdHeel.what; }
+        else if (S.spur && heelU <= 0) { const t = spurAxis(S, H).topAt(fx); if (t !== null) { y = t; on = 'the spur'; } }
+        else { const fz = OFF * 0.6, uF = Math.max(0, Math.min(1, fx / L + 0.5));
+          y = deckAt(uF) + deckCamberAt(S, H, uF, Math.abs(fz)); on = 'the deck'; }
+        if (!(heel[1] - y > 0.6)) return null;
+        return { x: fx, y: y + 0.02, z: on === 'the spur' ? 0 : OFF * 0.6, on, class: true };
+      })();
+      if (tackFoot && tackFoot.class)
+        Object.assign(heelOn, { tack: 'its tack tackle, down to ' + tackFoot.on, tackOverM: +(heel[1] - tackFoot.y).toFixed(3),
+          tackFrom: 'class (r486): the heel stands more than 0.6 m over the solid under it' });
+      if (tackFoot) {
         const hz = OFF, top = new THREE.Vector3(heel[0] + 0.05, heel[1] - rYheel * 1.2, hz);
-        const foot = new THREE.Vector3(heel[0] + 0.25, heelDeck + 0.06, hz * 0.6);
+        const foot = new THREE.Vector3(tackFoot.x, tackFoot.y, tackFoot.z);
+        if (typeof window !== 'undefined' && window.__tackFootPlant) foot.y += 0.3;   // r486: the audit's plant, a foot off its solid
         const bT = new THREE.Vector3(top.x + (foot.x - top.x) * 0.06, top.y + (foot.y - top.y) * 0.06, top.z + (foot.z - top.z) * 0.06);
         const bF = new THREE.Vector3(foot.x + (top.x - foot.x) * 0.06, foot.y + (top.y - foot.y) * 0.06, foot.z + (top.z - foot.z) * 0.06);
         const tsegs = [];
@@ -5405,7 +5429,7 @@ function buildRig(S, group, mats, FINE, FURLED, SET) {
         tsegs.push([top, bT], [bF, foot]);
         const tkm = ropeMesh(tsegs, 0.010 + B * 0.0003, ropeMat);
         if (tkm) { tkm.userData.lateenTack = { mast: mi, top: [+top.x.toFixed(3), +top.y.toFixed(3), +top.z.toFixed(3)],
-                                                foot: [+foot.x.toFixed(3), +foot.y.toFixed(3), +foot.z.toFixed(3)], deckY: +heelDeck.toFixed(3) };
+                                                foot: [+foot.x.toFixed(3), +foot.y.toFixed(3), +foot.z.toFixed(3)], deckY: +heelDeck.toFixed(3), ...(tackFoot.class ? { on: tackFoot.on } : {}) };
                    group.add(tag(tkm, 'lateenTack')); }
         const blk = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), woodDark);
         blk.scale.set(0.8, 1.3, 0.7); blk.position.copy(bT); group.add(tag(blk, 'lateenTack', 'Tack block'));
@@ -19562,6 +19586,18 @@ function buildOars(S, group, mat) {
  * Everything takes both its ends from geometry that exists — the stem's own profile, the
  * deck edge's own curve — the head-timbers' law: nothing CAN float.
  */
+/* r486: the spur's axis, one expression for the spur builder and for anything rigged to the spur (a lateen tack).
+   Heel buried in the bow at 0.62 of the stem head's height, tip S.spur forward of the stem and 0.10·S.spur higher;
+   square section B·0.042 at the heel to B·0.020 at the tip, flats up. */
+function spurAxis(S, H) {
+  const B = S.beam, p0 = surfacePoint(S, H, 0.002, 1.0);
+  const heel = [p0[0] + B * 0.20, p0[1] * 0.62], tip = [p0[0] - S.spur, p0[1] * 0.62 + S.spur * 0.10];
+  return { heel, tip, rHeel: B * 0.042, rTip: B * 0.020,
+    /* the top flat's height at x, or null off the spar */
+    topAt: x => { const t = (x - heel[0]) / (tip[0] - heel[0]); if (!(t >= 0 && t <= 1)) return null;
+      return heel[1] + (tip[1] - heel[1]) * t + (B * 0.042 + (B * 0.020 - B * 0.042) * t) * Math.SQRT1_2; } };
+}
+
 function buildGalleyWorks(S, group, mats) {
   const AP = S.apostis;
   if (!S.spur && !AP && !S.gunDeck && !S.tower) return;
@@ -19629,9 +19665,9 @@ function buildGalleyWorks(S, group, mats) {
      little high. Heel buried in the bow so it grows out of structure, iron-shod at the
      point. Its two cheek knees run back to the hull's own skin. */
   if (S.spur) {
-    const p0 = surfacePoint(S, H, 0.002, 1.0);
-    const heel = new THREE.Vector3(p0[0] + B * 0.20, p0[1] * 0.62, 0);
-    const tip = new THREE.Vector3(p0[0] - S.spur, p0[1] * 0.62 + S.spur * 0.10, 0);
+    const SA = spurAxis(S, H);
+    const heel = new THREE.Vector3(SA.heel[0], SA.heel[1], 0);
+    const tip = new THREE.Vector3(SA.tip[0], SA.tip[1], 0);
     const dir = tip.clone().sub(heel).normalize();
     const slen = heel.distanceTo(tip);
     const sg = new THREE.CylinderGeometry(B * 0.020, B * 0.042, slen, 4, 1);

@@ -8671,17 +8671,26 @@
         return e1.y < e2.y ? [e1, e2] : [e2, e1]; };
       const rc = new THREE.Raycaster();
       Object.entries(ly).forEach(([mi, o]) => {
-        const L = o.userData.lateen; if (L.onSquareMast) return;
-        /* r485: scoped to heels a record hangs clear (heelUnderHeadM). Run on every hull, the clause found three class heels
-           over the solid under them: the galleass's mizzen 1.33 m over her spur, the galley's 0.61 m, the fluyt's 0.65 m
-           (r485/a1.out). Those are r486's. */
-        if (!(((H.masts || [])[mi] || {}).lateenYard || {}).heelUnderHeadM) return;
+        /* r486: and on a square-rigged ship's lateen mizzen; the East Indiaman's heel stood 0.65 m over her deck */
+        /* r485 scoped this to heels a record hangs clear (heelUnderHeadM); run on every hull it found three class heels
+           over the solid under them: the galley's and galleass's fore heels 0.61 m and 1.33 m over their spurs, the
+           fluyt's mizzen 0.65 m over her deck (r485/a1.out). r486 draws their tacks, and the clause runs on every hull. */
         const [lo] = ends(o);
         rc.set(new THREE.Vector3(lo.x, lo.y - 0.02, lo.z), new THREE.Vector3(0, -1, 0)); rc.far = 30;
         const hit = rc.intersectObjects(solids, false)[0];
         const over = hit ? lo.y - hit.point.y : Infinity;
         if (over > 0.6 && !tacks.some(t => Math.hypot(t.top[0] - lo.x, t.top[1] - lo.y, t.top[2] - lo.z) < 0.35))
           say(v.id, 'a lateen heel hung on nothing', `masts[${mi}]: the yard's lower end stands ${isFinite(over) ? over.toFixed(2) + ' m over the ' + (keyOf(hit.object) || 'solid') + ' under it' : 'over nothing'} with no tack tackle at it`);
+      });
+      /* r486: A TACK MADE FAST TO NOTHING. Every tack's foot stands on the first solid under it, within 0.12 m (a ray
+         straight down from 0.3 m over the foot). A foot set from the deck's edge height over a cambered deck, or at the
+         stem head's height over a spur, floats or sinks by more than that. */
+      tacks.forEach(t => {
+        rc.set(new THREE.Vector3(t.foot[0], t.foot[1] + 0.3, t.foot[2]), new THREE.Vector3(0, -1, 0)); rc.far = 30;
+        const hit = rc.intersectObjects(solids, false)[0];
+        const gap = hit ? t.foot[1] - hit.point.y : Infinity;
+        if (!(Math.abs(gap) <= 0.12))
+          say(v.id, 'a lateen tack made fast to nothing', `masts[${t.mast}]: the tack's foot stands ${isFinite(gap) ? gap.toFixed(2) + ' m over the ' + (keyOf(hit.object) || 'solid') + ' under it' : 'over nothing'}`);
       });
       (H.masts || []).forEach((mk, mi) => {
         const R = mk.lateenYard; if (mixedH || mk.rig !== 'lateen' || !R) return;
