@@ -37042,4 +37042,4 @@ The heel now hangs clear, and the main has a tack tackle from the heel down to t
 
 **Survey state:** the caravel is still the vessel in hand; items 1–4 and r486's 3–5 are hers or touch her.
 
-**Live check:** __LIVE__
+**Live check:** stamp **1796715848** read at 00:02 on 8 December at https://augustg97.github.io/ships/index.html (Pages run 48015606192). The live `data/vessels.json` carries the caravel's `sheerRead` (`heldClassFromU`), and the live `js/hull.js` carries the hatch rule's `mMid`.
