@@ -37191,4 +37191,4 @@ After the change no lateen yard on any hull, set or furled, comes within 1 m of 
 
 **Build:** first paint 8.56 of 8.6 MB, 44,732 bytes under. data-version 1796725375.
 
-**Live check:** __LIVE__
+**Live check:** stamp **1796725375** read at 02:26 on 8 December at https://augustg97.github.io/ships/index.html (Pages run 48039159134). The live `audit-hulls.js` carries the rule text "a lateen yard in a hatchway".
