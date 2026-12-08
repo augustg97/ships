@@ -36699,11 +36699,14 @@ One thing in the frame is not right: near the headland at the top, the waterline
 - `wide` (4 km): the shoreface is a band of paler water along the coast that darkens offshore, and a bank shows further out as a paler band.
 - `grav`: land only, no change.
 
-**FRAMES:** __FRAMES__
+**FRAMES:** Only the Action's sea reads the B byte, so the 20 Action frames were checked one at a time (`r481/af.log`), the four Gravelines frames first. **One frame moved: `action-gravelines` 0.224%** (mean 0.181). The diff lies only in the band of water under the beach (`wit/grav-frame-ab-l.png`, before on top): where the water is a few metres deep it is now a little paler, and it darkens out to sea. The frame was accepted with its reason in FRAME-LOG.md. The other 19 are under the gate: 9 at 0.000%, the largest `action-night` 0.035%, and `action-fireships`, on the same patch, 0.016%. The 63 frames outside the Action were not checked. The shader change sits inside `#ifdef BT_TIDE`, which only the Action's materials define, and the battle.js change is inside the Action's shore decode.
 
-**RULE 0:** __RULE0__
+**RULE 0:** (`action-gravelines`, full frame, `wit/action-gravelines-after.png`). It reads as a rendered world: the Flanders coast seen from the sea at nine in the morning of 8 August 1588, with flat green country behind a wide sand beach and the fleets on open water in front of it. Three facts a viewer can read off it:
+- the Armada stands off the beach in a crescent of about forty ships, with a second group to the east of it;
+- the beach is a wide dry strip of sand between the grass and the water, because the water stands 1.1 m below mean level and rising, as the card says;
+- the wind is strong, from the north-west: the sea is covered in whitecaps, and the water just under the beach is paler than the water further out.
 
-**Build:** first paint 8.54 of 8.6 MB, 56,158 bytes under (1,115 bytes of the record and shader). Stamp __STAMP__.
+**Build:** first paint 8.54 of 8.6 MB, 56,158 bytes under (1,115 bytes of the record and shader). Stamp 1796696904.
 
 **NOT DONE, FOR r482:**
 1. **The waterline on the flat still steps** (`wit/oye-after-crop.png`, right half). On the flat the water's edge is where the day's tide crosses the flat's plane, and `osm-coast-cut.py` draws that plane from `dO`, a chamfer distance between cell centres to the open-water cells beyond the flat. Near the flat's seaward edge its contours follow the cells' steps. EMODnet covers the intertidal ground as well. On the flat cells the patch's plane stands a median 1.18 m above EMODnet's bed (IQR −0.17 to 2.73 m), so the measured profile could replace the plane. That changes the patch's heights, so the re-cut chain and every ship's position would need checking.

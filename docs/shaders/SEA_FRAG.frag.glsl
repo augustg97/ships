@@ -130,11 +130,20 @@ const float BT_DEEP = 60.0;
    clay settle out of still water and stay down), so sheltered water floors in mud. The Fleet's bed is soft organic mud (UK Marine
    SACs project, the Fleet lagoon), as are the creeks of Cornwall, Devon and the Isle of Wight, and Myeongnyang's coast is tidal mud
    flat. A cell gives (depth, mud); a land cell has no bed of its own and takes the deepest water beside it and the mud of any. */
+/* r481: THE BED BEYOND THE FLAT. A floor cell read as BT_DEEP put the bed 60 m down one cell beyond the flat's last cell, a metre
+   down, so the pale water over the Gravelines flats ended in the cells' 30 m staircase (r480 wit/oye-ab3.png). Where the patch's
+   flats field carries a bed (its B byte, Research/coast-field.py --bed: EMODnet's DTM moved to mean level by SHOM's niveau moyen,
+   8 to the metre, held at or below MLWS) the floor cell takes that depth under the day's tide, as the flat's own cells do, so the
+   bed falls away from the flat's edge along the shoreface and the edge of the pale water follows the depth. ?bd=0 clears it. */
 vec2 btCellBed(vec2 uv){
   vec3 t = texture2D(uDepth, uv).rgb;
   float h = btDec(t) - BT_TIDE_OF(t) - uSeaLevel;
   if (h > 0.0) return vec2(-1.0, 0.0);       // land
-  if (h < -7.4) return vec2(BT_DEEP, 0.0);
+  if (h < -7.4) {
+    float bb = uHasFlatF > 0.5 ? floor(texture2D(uFlatF, uv).b * 255.0 + 0.5) : 0.0;
+    if (bb < 0.5) return vec2(BT_DEEP, 0.0);
+    return vec2(max(bb / 8.0 + uTide + uSeaLevel, 0.05), 0.0);   // the water over the bed at the day's tide, never dry
+  }
   return vec2(-h, t.b < 0.5 ? 1.0 : 0.0);    // above the floor: intertidal (B set) or joined
 }
 vec2 btBedDepth(vec2 d){
