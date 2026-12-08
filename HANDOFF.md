@@ -37043,3 +37043,60 @@ The heel now hangs clear, and the main has a tack tackle from the heel down to t
 **Survey state:** the caravel is still the vessel in hand; items 1–4 and r486's 3–5 are hers or touch her.
 
 **Live check:** stamp **1796715848** read at 00:02 on 8 December at https://augustg97.github.io/ships/index.html (Pages run 48015606192). The live `data/vessels.json` carries the caravel's `sheerRead` (`heldClassFromU`), and the live `js/hull.js` carries the hatch rule's `mMid`.
+
+## Round 488 — 2026-12-08 — Every lateen yard's heel now reads the deck at the station it actually stands over. The builder found the heel's station as x / L + 0.5, which ignores the rake of the stem. Forward of the forefoot a raked stem puts each deck station further forward than that formula says, so the station it read lay forward of the heel. The dhow's main heel read the deck at the stem head, u 0, where it stands over loft u 0.022. It was bowsed 0.13 m higher than the deck under it allowed, and stood 0.41 m over that deck. It now stands 0.28 m over it, and her rig, deck to truck, reads 6.8 m on the card where it read 6.9 m. The caravel's main heel read u 0.012 for a heel over loft u 0.071. Her heel hangs where the plate puts it (r487), so it did not move, but its recorded height over the deck under it is now 0.774 m, against 0.78 m read off the plate. Before this round the record gave 0.576 m.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r487's NOT DONE item 1. It opened at 00:13 with 17 GB free and a load of 2.3.
+
+**THE CODE (hull.js, the lateen block of `buildRig`).**
+- `heelUr`, the heel's station in the loft's raked frame, x = (u − 0.5)·L + rake(u), is the value the bisection for the castle reader (r351) already found. `deckMax`, `heelOn.u` and `heelOn.deckY` now take it. The old `heelU` is still declared and is no longer used.
+- r486's class branch of `tackFoot` found the deck under the tack's foot at fx / L + 0.5 too. It now bisects the same raked station.
+- The spur test was `heelU <= 0`, "the heel lies forward of x = −L/2". It is now `overStem`, the heel forward of the stem head at x(0). On the galleass that change took the fore tack off the spur. Her fore heel stands over loft u 0.001, between the stem head and −L/2. The deck there is 0.26 m wide at the centreline, and the heel stands 0.19 m off it, 4 cm forward of where the deck mesh ends at that offset (`/tmp` ray table, copied below). The solid straight under the heel is the spur, 1.33 m down. So the tack goes to the spur where the hull's half-breadth at the heel's own station, at deck height, is less than the heel's offset from the centreline. That keeps her tack where r486 put it.
+
+| x (m) | z 0 | z 0.11 | z 0.19 |
+|---|---|---|---|
+| −23.25 | spur 2.44 | spur 2.44 | spur 2.44 |
+| −23.00 | deck 3.40 | deck 3.40 | spur 2.43 |
+| −22.75 | deck 3.39 | deck 3.39 | deck 3.38 |
+
+**MEASURED** (`r488/heel-before.txt`, `heel-after.txt`, `tack.txt`: r486's probe and a tack probe, Node, the set build):
+
+| hull, mast | heelOn.u before → after | heel y before → after | over the solid under it |
+|---|---|---|---|
+| dhow, main (m0) | 0 → 0.022 | 3.388 → 3.258 | deck, 0.41 → 0.28 m |
+| caravel, main (m0) | 0.012 → 0.071 | 3.690, unchanged (record) | deck; heelOn.overDeckM 0.576 → 0.774 (plate 0.78) |
+| galleass, fore (m1) | 0 → 0.001 | 3.760 → 3.757 | spur, 1.33 m; tack kept |
+| carrack, mizzen (m2) | 0.7563 → 0.7538 | unchanged | aftcastle tier 1, 0.49 m |
+| fluyt, mizzen (m2) | 0.7684 → 0.7665 | unchanged | tack foot 4.504 → 4.494, now 0.020 m over the deck (was 0.030) |
+| East Indiaman, mizzen (m2) | 0.7012 | unchanged | tack foot moves under 1 mm |
+
+The other lateen heels (the dhow's mizzen, the caravel's mizzen, the galley's two, the galleass's main and mizzen, the slave ship's mizzen) read the same station to 4 places. No heel now stands more than 0.6 m over the solid under it without a tack. The galleass's tack foot still lies 0.017 m inside the stem's planking where the spur meets the bow, as in r486; the audit's tack rule passes it.
+
+**PROOF THE CODE REACHES ONLY THESE.** `r482/scripts/hash.js` on HEAD's hull.js (`r488/old/`) and on the new one: of 99 builds, the 12 that differ are the dhow's, the galleass's, the fluyt's and the East Indiaman's (`r488/hash-old.txt`, `hash-new.txt`). The caravel and the carrack do not differ: their heels are placed by the record and by the castle deck, and only their userData changed.
+
+**AUDIT.** New clause **A-LATEEN-HEEL-STATION, 'a lateen heel reading its deck at another station'**: on every yard with `heelOn`, `heelOn.u` lies within 0.01 of the loft station of the heel's lowest vertex, found by bisection through `hullSurface(H).rake`, clamped to [0, 1].
+- Audit (`r488/a1.out`, headed Metal on :8149): **33 hulls, 0 problems.**
+- Plant: HEAD's hull.js on :8150 (`r488/w/`, `p1.out`): 2 problems, the dhow (heelOn.u 0 for a heel over loft u 0.0233) and the caravel (0.012 for 0.0730).
+
+**WITNESS** (`r488/wit/`, a = HEAD's hull.js on :8150, c = after on :8149; Metal 1440×900, UI hidden). `dhow-heel-ac.png` (4×, the dhow's port beam at `b=90&l=4&z=1.0`, before over after): the main yard's heel comes down toward the bow's deck.
+
+**FRAMES** (`r488/af.log`, 17 frames checked one at a time: the dhow's frame and its berth neighbours, the galleys' frames and their neighbours, the six Shipwright frames on the 74, which berths next to the East Indiaman, `action-gravelines` and `action`).
+- `ship-dhow` **4.882% / 1.657, moved, accepted.** The heel's 0.13 m drop lowers the whole main yard, and its peak is the rig's top. The Shipwright camera is set from the rig's top, so the whole frame reframes, and the card's derived rig height reads 6.8 m where it read 6.9 m (`/tmp` crop checked; the diff image lights the card's digit). It reproduced to the same figure on a second check just before the accept (`acc-check-dhow.out`).
+- Under the gate: `ship-junk` 0.019%, `ship-treasure` 0.000, `ship-galley` 0.000, `ship-slave-ship` 0.001, `ship-galleass` 0.011, `ship-panokseon` 0.000, `ship-sekibune` 0.000, `ship-carrack` 0.049, `shipwright`, `shipwright-ahead`, `-astern`, `-furled`, `-hounds`, `-decks` all 0.000, `action-gravelines` 0.028, `action` 0.012%. The galleass's 3 mm and the fluyt's 1 cm are under a pixel at every committed camera.
+- The other 67 frames were not checked: the hash proof shows no other hull changes, no Sea frame sails a dhow, galleass, fluyt or East Indiaman voyage, and the galleass's 3 mm is far under a pixel in the Lepanto Action frames, which time out on SwiftShader (memory: Lepanto Action frames).
+
+**RULE 0** (`ship-dhow`, full frame, from the port bow): it reads as a rendered ship on the sea, a sewn-plank trader under two lateen sails with a hill coast behind and the junk in the next berth. Three facts a viewer can read off it:
+- she carries two masts, the main forward of amidships and the shorter mizzen aft, each with a long yard raked down to the bow;
+- the main yard's lower end comes down over the bow, ahead of the mainmast, and its upper end stands well over the masthead;
+- two hatch gratings lie on the deck between the masts, and the card gives her rig 6.8 m deck to truck, labelled DERIVED.
+
+**Build:** first paint 8.55 of 8.6 MB, 47,717 bytes under.
+
+**NOT DONE, FOR r489:**
+1. **The dhow's main heel still hangs 0.28 m over her deck with nothing drawn between them.** The class rule draws a tack only over 0.6 m; under that, the heel is said to be bowsed down by a lashing too short to draw. At 0.28 m on a 26 m boat it is visible at 4× (`wit/dhow-heel-ac.png`). Either draw the lashing for heels between 0.1 and 0.6 m, or set a deck-bowsed heel at the deck under it plus the yard's radius, not at `heelDeck + B·0.045`. The second moves every deck-bowsed heel in the fleet.
+2. r487's items 2 (the caravel's hatches), 3 (the datum's 0.3 m) and 4 (r486's items 1, 3, 4, 5, 6) stand.
+3. The old `heelU` declaration in `buildRig` is dead code; delete it with the next edit there.
+
+**Survey state:** the caravel is still the vessel in hand; item 2 is hers.
+
+**Live check:** __STAMP__

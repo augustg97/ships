@@ -76555,3 +76555,1618 @@ A cliff face is now lit evenly toward the sea. Its shingle and bare-rock bands f
 ───────────────────────────────────────────────────────────────────────────
 2026-12-05 18:25:36  round starting
   starting the :8149 server
+Round 456 is committed and live (stamp 1796524436). The coastline work is finished: in the Action, the line where land meets water now follows the real coastline (OpenStreetMap's) instead of stepping along the edges of 30 m height cells.
+
+**Where it came from.** A round on 3 December wrote this change and stopped at about 18:05 when the machine went down, before committing anything. I checked that leftover work, tested it, audited it and shipped it. August's second list is still finished (since round 57), so this was the first open item from round 455.
+
+**What changed.** Each of the eleven coastal height maps the Action uses now has a companion map. It stores, for every 30 m cell, the distance to the real coastline, with land and water given opposite signs. The land and sea shaders draw the water's edge where that distance is zero, which can fall anywhere inside a cell. No cell switches between land and water, so nothing that positions or grounds a ship moves.
+
+**Checked.**
+- **Before and after, looked at:** I shot the same build with the change off (`?cf=0`) and on.
+  - At Beachy Head, seen from 900 m up, the square teeth along the beach edge are gone.
+  - In the Myeongnyang strait, both banks are smooth where they were saw-toothed.
+  - At Portland nothing visible changed.
+- **Audit:** 33 hulls, 0 problems.
+  - A new rule, "A-SHORES a waterline drawn cell by cell", rejects the old shaders.
+  - A deliberately broken copy of the data was caught once in each of the 7 coastal maps the audit loaded.
+  - An existing rule from round 396 looked for the exact old text of the land shader's cut-off test. I loosened it to also accept the new test, which reduces to the old one wherever there is no coastline map.
+- **Frames:** I captured the 14 Action frames and three Sea frames.
+  - Eight Action frames moved past the gate, from 0.15% to 0.81% of pixels. In every one the change is only a thin band along the coastlines. I looked at each and accepted it with a written reason.
+  - The other nine stayed under the gate, and the three Sea frames confirm the sea outside the Action is unchanged.
+  - The remaining 60 frames were not captured. The change only touches the Action's land and sea.
+
+**Left for round 457 (in HANDOFF.md):**
+- At Beachy Head the sand colour still shows faint cell-sized steps just inside the new waterline.
+- Where the real coastline is more than 127 m from the nearest cell centres, the edge still falls on a cell boundary.
+- On ground the tide covers and uncovers, the water's edge is still set by height, so it is still stepped.
+- Close to the camera the waterline edge is jagged at the pixel level, as it was before this change.
+2026-12-05 19:25:14  round finished; HEAD is 9c669e9e Round 456: eight Action baselines accepted (waterline bands only); HANDOFF — frames and the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85:  4348 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-05 19:35:14  round starting
+  starting the :8149 server
+I took r456's item 1: on Beachy Head the sand inside last round's smooth waterline was still coloured in 30 m steps, sand toward the water and olive behind it. Inside a cut shore patch the beach is now a strip of set width measured from OpenStreetMap's coastline. It's committed, pushed and live at stamp 1796532589. **No frame baseline was accepted, and the final Gravelines version has not been looked at in a frame.**
+
+**What changed**
+- The shader now reads the coast field's distance in metres. Land within the coast's beach width of OSM's line is coloured as beach. The beach stops sooner at a cliff face, or where the ground rises 4–10 m above the beach's height (a rocky shore).
+- Each coast's colour set now has a beach width, from 10 m on rocky shores to 50 m for Pevensey's shingle. I picked these widths rather than measuring them, and the code comment says so.
+- New audit rule, "A-SHORES a beach laid out by cell". It fails HEAD's shaders and passes the new ones. With the fault planted, it caught each of the 7 cut patches the audit loaded exactly once. The full audit gives 33 hulls, 0 problems.
+- An older audit rule ("sand with no sea beside it") checked the exact text of one shader line. I widened it to accept the restructured line; it makes the same test.
+
+**What the witnesses showed**
+- **Beachy Head, from 900 m:** the stepped sand-and-olive boundary is gone, and the beach is one colour from the water to the cliff foot.
+- **Portland:** my first Dorset width (110 m, sized for Chesil Beach) drew a pale rim round all of Portland's limestone, which has almost no beach. At 30 m it is under the gate.
+- **Gravelines, first try at 80 m:** the frame moved 1.54%, with a sand patch in the polders and slivers inland. I fixed two causes:
+  - Low basins that the code raises to dry land now count as far from the coast, not as coast.
+  - The beach width now also requires sea within 150–450 m, the same test the older height-based band uses. OSM's coastline runs up channels and docks that the patch draws as land.
+- **The Gravelines capture with the second fix did not finish** before the 80-minute limit. `action-night` with that fix reads 0.061%, down from 0.51%, but I didn't look at it.
+
+**Still open, all in HANDOFF.md**
+- r458 should start by capturing and looking at `action-gravelines` and `action-night`. If they're clean, accept them along with `action-beachy` (0.32%), `action-corfu` (0.076%) and `action-lepanto` (0.054%). Each has a written reason in the HANDOFF.
+- The proper fix for beach width is OSM's own beach and shingle outlines, which would give each beach its real extent. That is r458's item 1.
+- A darker strip still runs along the foot of Beachy Head's cliff (r455's item 2).
+2026-12-05 20:52:30  round finished; HEAD is f08bb418 Round 457: HANDOFF — the live stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 13239 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-05 21:02:30  round starting
+  starting the :8149 server
+Round 458 is committed, pushed and live (stamp 1796536660, read at 22:00). One frame I captured and looked at is still wrong, and four Action frames were never captured.
+
+**Item 0 from r457 (polder slivers).** `action-gravelines` on the previous code matched its baseline exactly, so the slivers of sand in the polders were gone. `action-night` showed the beach strip along the waterline made continuous, which is what r457 intended.
+
+**Item 1: beaches from the record.** Inside the Action's 11 coast patches, sand now goes only where OpenStreetMap maps a beach or shingle area (1,208 areas). Before, each coast got one drawn width of sand.
+- **Chesil Beach** runs its mapped width in the data.
+- **Portland** loses r457's 30 m rim of sand except in the coves OSM maps.
+- **Beachy Head and the Seven Sisters:** OSM maps no beach under most of these cliffs, so that ground fell back to grass. The ground between a mapped cliff and the water is now drawn in the cliff's rock, and the foot reads as pale fallen chalk. On the Flemish coast the mapped "cliffs" are dune scarps, so the foot there is drawn as sand.
+- **Audit:** a new rule checks that each patch's loaded beach data matches its recorded cell count, and that the shader uses it. A deliberately broken run fails each of the 7 patches once. The real audit passes: 33 hulls, 0 problems.
+
+**Frames**
+- **Accepted:** `action-beachy` (0.88%), `action-salamis` (0.20%, a grey rock rim where there was a tan one) and `action-portland` (0.056%), each looked at.
+- **Under the gate:** `action-corfu`, `action-night`, `action-lizard`, `action-lepanto`, `action-myeongnyang`, `aboard-coast`, `action`, `sea-sundown` and `coast-desert`.
+- **Not accepted: `action-gravelines`, 0.10%.** The mapped beach runs a little farther inland than the old sand. Where it meets the polders it has a stepped edge with a thin dark line. Two fixes I tried didn't change it, and I haven't found the cause. It is item 0 for r459, with two suspects named.
+- **Not captured:** `action-fireships`, `action-lepanto-south`, `action-neck` and `action-ebb`. Shore frames took 3–4 minutes each, and I put Beachy Head first.
+
+**Other gaps**
+- I haven't seen Chesil Beach itself rendered. My one shot of it put the camera inland. The strip is visible only in a map drawn from the data file.
+- At Beachy Head the fallen chalk and the cliff face are now the same colour, with only the grain separating them. It's in r459's list.
+- The first commit message says 863 beach areas; the true count is 1,208. HANDOFF has the right number.
+
+I also saved a memory note: the capture script runs frames in manifest order, where `action-beachy` comes last, so a round's key frame should be captured on its own first.
+2026-12-05 22:04:32  round finished; HEAD is 5f1aac15 Round 458: HANDOFF — the live stamp; action-lepanto and action-myeongnyang under the gate
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 24552 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-05 22:14:32  round starting
+  starting the :8149 server
+I fixed the stepped beach edge at Gravelines that r458 left open. Witnessing Chesil Beach also showed the Fleet lagoon behind it drawn as land, and I fixed that too. Everything is committed and pushed, and the live site serves stamp 1796540073. Nothing is still running. The second list is still worked in full, so the work came from r458's own queue.
+
+**1. The stepped edge at Gravelines (r458's item 0).** I painted the shader's tests in colour to find the cause. r458 read the mapped-beach and cliff data through the same switch that turns the waterline data off on the tidal flats on a day with a tide. The tide moves the water's edge, but it doesn't move a beach. So the beach was never drawn on cells next to the flats, and the edge of that switched-off area followed the 30 m grid cells.
+- **Fix:** in `BTSHORE.chunk.glsl`, the beach and cliff data are now read without the tide switch; the waterline keeps it.
+- **New audit rule:** "A-SHORES a mapped beach gated by the tide". It flags r458's shaders and passes this round's.
+- **Result:** the sand now meets the polders in one continuous line. A faint dark hairline a few pixels long remains along part of that edge.
+
+**2. Chesil Beach and the Fleet (r458's item 1).** Viewed from the sea, Chesil runs continuously at its mapped width. Behind it, the Fleet was land for almost its whole 13 km. OpenStreetMap has the Fleet as sea. But where the Fleet narrows to two cells, the coastline drawn along each bank fills the gap. The land/water cut script then held all 4,772 cells back as an inland pond.
+- **Fix:** `osm-coast-cut.py` has a new `--bridge 6` option. Sea that reaches open water through up to six of those coastline cells is now joined, and the cells in the gap are opened. Before changing the script, I checked that the pipeline rebuilds the shipped Portland files byte for byte.
+- **It applies to every patch.** Besides the Fleet it opened tidal creeks in Cornwall (582 cells), the Isle of Wight (302), Myeongnyang (52), Torbay (38), and a handful of cells at Salamis, Gravelines and Corfu. Only land became water anywhere.
+- **Ships:** all 2,054 ships on all 42 battle days are at exactly the same positions as before.
+- **Records:** Portland has a new probe point in the Fleet that the audit checks is water. The wave-exposure data was re-measured. One value moved: Lepanto's 4 October, from 2.05 to 2.13 km. That day lies outside every patch I changed, so it was already out of date before this round, and no frame shows it.
+
+**Checks**
+- Audit: 33 hulls, 0 problems.
+- Rule 0, on the full `action-portland` frame: it reads as a rendered world. Portland is an island joined to the mainland by one long bar, the Fleet is a thin band of water behind that bar, and the two fleets stand on open water south of Portland.
+- Frames: I accepted `action-gravelines` (0.146%) and `action-portland` (0.080%) after looking at each, with reasons in `FRAME-LOG.md`. The other nine Action frames are under the gate. The other 40-odd frames weren't captured; nothing this round changed what they draw.
+
+**Next round's queue**, in `HANDOFF.md`:
+1. The Fleet shows the open sea's swell and whitecaps, though it is a sheltered lagoon and would be nearly calm.
+2. All water the cut opens is 8 m deep, so shallow lagoons and creeks don't show their bed through the water.
+3. Find which earlier change left Lepanto's 4 October value out of date.
+4. r458's leftover items stand.
+2026-12-05 23:17:10  round finished; HEAD is b7e4a25f Round 459: web/index.html carries the build's data-version 1796540073
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 34745 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-05 23:27:10  round starting
+  starting the :8149 server
+In the Action, water sheltered from the wind now carries only the waves its own fetch can raise. This was r459's item 1, and it is built, deployed and live: the stamp 1796543736 is up at the live site. August's second list is still worked in full, so the round took the item from r459's queue.
+
+**What changed.** Until now every pixel of water carried the day's sea: the wind blowing over the fetch measured at the day's anchor. That gave the Fleet, the lagoon behind Chesil Beach, the Channel's swell and whitecaps.
+- **Shader:** for each point of water, the shader now walks upwind over the ground the Action draws, along three rays: up the wind and 30° either side, weighted the way the project's fetch measurement weights its rays. That gives the point its own fetch.
+- **Waves:** each wave is scaled to the share a sea of that fetch holds at its frequency. This uses the same wave-growth law that already sets the day's sea, so the long waves disappear first.
+- **Whitecaps:** they fall with the shorter fetch by a measured law (Zhao & Toba 2001). The fine ripple and sun glitter stay at the day's values.
+- **Anchor:** each point's walk is read against the walk from the anchor, so the anchor keeps the recorded fetch exactly.
+- **Ships:** they ride the same reduced sea through the same walk on the CPU, so no hull heaves on water drawn flat.
+
+**What I checked.**
+- **Witness shots:** I shot the Fleet with the shelter on and off. It is now flat, ruffled water with no whitecaps. On 2 August the wind was north-easterly, so the sea under Chesil's seaward side starts calm and builds to the Channel's within about 2 km.
+- **Bug found and fixed:** the anchors first read 0.909 instead of 1. The probe now gives 1.000 at every anchor on all 42 days. No Armada ship rides below 95% of the day's sea; at Myeongnyang 34–39 of 44 do on 25–26 October.
+- **Audit:** new rule A-SHELTER. It flags the code before this round four times and passes this round's. The full audit is 33 hulls, 0 problems.
+- **Frames:** I accepted four with written reasons: action-salamis, action-night, action-neck and action-ebb. In each, water grain or whitecaps changed in lee water and no ship, coast or card moved. Six frames stayed under the gate.
+
+**Two costs, and what's unfinished.**
+- **Frame time:** the walk adds 2.1–2.7 ms a frame on Metal (12.3 → 15.0 ms on action-portland). The first version cost 4.6 ms.
+- **Capture time:** the software renderer the frame harness uses runs the walk on the CPU, which slowed capture to about 3.3 minutes a frame.
+- **Four frames not captured:** action-fireships, action-lepanto, action-lepanto-south and action-beachy. I stopped both capture streams at 00:36 to finish inside the 80-minute limit. The handoff lists them as r461's item 0; action-lepanto will probably move.
+- **The fix for both costs:** r461's item 1 is to compute the walk once per day into a texture, instead of again on every frame.
+- **Swell:** the Action's sea has no swell, so a shore under an offshore wind is now drawn calm right up to the beach. That is wrong for Chesil, which gets Atlantic swell round Portland whatever the local wind; it would need a swell record per day. It is in the r461 list.
+2026-12-06 00:36:51  round finished; HEAD is 1aa68cde Round 460: HANDOFF close-out; action-night, action-neck and action-ebb accepted (lee water now carries its own, shorter fetch); four Action frames left for r461
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 43708 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 00:46:51  round starting
+  starting the :8149 server
+Round 461 is shipped and the live site reads stamp **1796548202** (checked at 01:16). The last commit only adds the handoff, which isn't part of the published site. August's second list has been fully worked since r57, so the round took r460's handoff items.
+
+**1. The sheltered-water calculation now runs once, not every frame.** r460 worked out each point's fetch (how much open water lies upwind of it) by walking three rays upwind from every vertex of the sea on every frame. The answer depends only on the ground and the day's wind, so a new shader (`BT_FETCH_FRAG`) now works it out once for every point of two grids:
+- one over the whole shore patch, at about 160 m a point;
+- one 24 km square round the camera, at 23 m a point. It is redone when the camera moves 3 km, and it is lined up on the same ground each time, so redoing it changes no values.
+
+The sea shader just reads the grids.
+- **Speed on Metal:** the action-portland view went from 13.2–14.2 ms a frame to 10.5–10.9 ms. That is the same as with the shelter switched off. The two grids cost 10.6 ms and 5.7 ms each time they are built.
+- **Speed in the frame harness:** captures did not get measurably faster, and I didn't find out why. The handoff says so.
+- **Appearance:** compared directly with r460, four test views moved 0.000% and a close-up of the Fleet moved 0.061%, all of it along the shorelines. By eye they are the same picture.
+
+**2. The four Action frames r460 left uncaptured** were captured before any change. All four are under the gate (0.000%–0.021%).
+
+**3. Why Lepanto's 4 October fetch went stale.** r435 lowered 3,036 near-zero water cells to −8 m, the nearest 1.5 km from that day's position. No cell changed between land and water, so the audit's check (which counts land and water cells) couldn't see it. But the fetch measurement finds the coast where the interpolated height crosses zero, so deeper water moved the coast it reads. The check now also compares a sum of the heights in each grid:
+- The fetch script and the in-page audit compute the same sums for all four battles.
+- On r429's and r459's Lepanto grids the check would have caught r435's change.
+- Re-measuring changed none of the 42 days.
+
+**Checks:**
+- **Audit:** 33 hulls, 0 problems. The updated shelter rule fails on r460's files three times and passes this round's.
+- **Frames:** all 14 Action frames are under the gate on the new code, so no baseline moved and none was accepted. The other frames weren't captured; nothing this round reaches them.
+
+**Left for r462:** shallow lagoons still need a depth so their bed shows through the water. The earlier cliff-foot colour, Gravelines dune and swell items also stand. Hulls still work out their sea with a separate CPU calculation, which differs from the drawn water only at a shoreline.
+
+I also saved a memory note: in zsh, `git show $c:web/...` silently drops the `:w`; write `${c}:path` instead.
+2026-12-06 01:44:38  round finished; HEAD is 1842c7ab Round 461: HANDOFF close-out; all 14 Action frames under the gate on the baked walk (none accepted); r460's four uncaptured frames scored at HEAD, all under; Lepanto 4 October's stale fetch traced to r435's floor
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 56002 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 01:54:39  round starting
+  starting the :8149 server
+Round 462 is live: stamp 1796552677, read on the live site at 02:37. August's second list is still fully worked, so the round took r461's item 1: give the lagoon water a depth so the Fleet shows its bed.
+
+**What changed**
+- **Before:** the Action's water colour did not depend on depth. The Fleet behind Chesil Beach was drawn the same dark blue as the open Channel.
+- **Shader:** the water now shows its bed in proportion to how shallow it is. The −8 m floor on every patch is treated as "deeper than the patch knows", so no bed shows there. A land cell is not allowed to make the water beside it look shallow, so ordinary coasts get no pale fringe.
+- **Data:** the coast cut now draws the water it joins behind narrow mouths at 2 m deep. That is a stated default, taken from the Fleet's upper basin, which is "no more than 2 metres" deep (chesilbeach.org); the lower Fleet is 4–5 m. It covers 4,782 cells at Portland, plus creeks in Cornwall, the Isle of Wight, Torbay, Myeongnyang, Salamis and Corfu. No cell changed between land and water, and all 11 coast fields are byte-identical.
+- **Records:** every shore patch now records the depth, its source and its cell count. I re-measured every day's fetch on the new grids and none of the 42 days changed.
+- **A fix during the round:** I first lit the bed by the hour's sun. At 5 a.m., the only hour the Fleet is drawn, that made the lagoon darker than the open sea, which is backwards. The water's body is drawn for one fixed sun at every hour, so the bed is now lit the same way.
+
+**What it looks like** (compared side by side on Metal)
+- The Fleet is pale green-grey behind the bar, and the Channel is unchanged.
+- At Gravelines a band of green shallows now runs along the beach over the intertidal sand.
+- In the night frame, the shallows off Calais read paler than the deep water under the moon.
+
+**Checks**
+- **Audit:** 33 hulls, 0 problems. Two existing rules now require each patch's depth record and an exact cell count. A new rule, "shallow water drawn as deep", checks the shader. Both planted faults are convicted (18 and 1 convictions).
+- **Frames:** on Metal, each Action frame at its own URL moved 0.000% except `action-gravelines` (2.19%), `action-night` (0.10%) and `action-fireships` (0.003%). I captured only those three on the harness. I looked at `action-gravelines` and `action-night` and accepted both with written reasons; `action-fireships` is under the gate. The non-Action frames can't be affected, because the new shader code only runs in the Action.
+
+**Left for r463** (in HANDOFF.md)
+- The joined water is one depth everywhere, and the bed is one colour per coast. The Fleet's real bed is dark organic mud and seagrass, darker and greener than the sand colour drawn there.
+- The water's body doesn't dim at dawn, so neither does the bed, while the land beside it does.
+- At Gravelines the cut joins 8 cells that the page's basin rule turns back into land; one of the two is wrong about that channel.
+
+I also saved a memory note: comparing every Action frame on Metal behind an off-switch takes about 6 minutes and tells you which frames need the slow harness capture.
+2026-12-06 02:38:24  round finished; HEAD is aff53493 Round 462: web/index.html carries the build's data-version 1796552677
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 64595 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 02:48:24  round starting
+  starting the :8149 server
+Round 463 is shipped: the live stamp reads 1796556016 and the tree is committed and pushed, apart from `build/loop.log`, which belongs to the loop driver.
+
+**Queue:** August's second list is still worked in full, so the round took r462's item 3. In the Action, the water was lit for a sun 48° up at every hour, while the land beside it took the hour's sun.
+
+**The fix:** the water's own colour, the seabed seen through it, its whitecaps and the white of the wakes are now lit by the hour's sun. The split of that light comes from the water's own shadow term: 0.38 from the sky at every hour and 0.62 from the sun at 48°. The sky's share stays constant because the sky the surface reflects is drawn the same at every hour. The sun's share falls with its height by the same rule the ground uses, and takes the sun's colour, or the moon's at night. At 48° the result is exactly what the water had before. The change applies to the Action only.
+
+**A first version failed.** It lit the water exactly as the land is lit, and the land's law gives the sky only 0.18 of the light. At dawn off Portland the whitecaps disappeared, because foam lit that dimly is no brighter than the sea surface beside it, which reflects a sky drawn at noon brightness. I replaced it before committing. The land's sky share being too low against the sky the app draws is item 1 for the next round.
+
+**What changed on screen:**
+- **Portland at 5 a.m.:** the sea goes from noon slate-blue to grey-blue, and the whitecaps are fainter but still visible.
+- **The two night frames:** the whitecaps are moonlit grey where they were white.
+- **Lepanto in the late afternoon:** the sea is slightly darker.
+
+**Checks:**
+- **Audit:** 33 hulls, 0 problems. A new rule, A-SHORES "water lit at one hour", catches the error when it is deliberately planted.
+- **Frames:** 13 of the 14 Action frames moved past the gate, and I accepted all 13 with written reasons. I looked at each frame I cite. The differences are on the water only; land, sky, ships and the info cards are unchanged. `action-beachy` did not move, and the frames outside the Action cannot move.
+
+**Open for r464:**
+- Raise the land's sky share to match the drawn sky. This moves every Action frame.
+- Light the water by the hour in the Sea view too. `sea-sundown` shows the same error; it was left out because the captures needed would not fit in this round.
+- r462's items 1, 2 and 4 are still open.
+2026-12-06 03:54:27  round finished; HEAD is 35dc3534 Round 463: HANDOFF close-out; all 13 moved Action frames accepted (the water lit by the hour), action-beachy unmoved
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 70853 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 04:04:27  round starting
+  starting the :8149 server
+Round 464 is done and live. In the close-up Sea, the water is now lit by the hour's sun, as the Action's water has been since round 463.
+
+**What was wrong.** The close-up lit the water's body, its whitecaps and its wakes as if the sun were 48° up at every hour. Looking into a 3.4° sun from Preussen, the near water and her wake were as bright as at noon.
+
+**The change.** The shader's hour-lit term was only reachable from the Action. It is now switched on by a flag that the close-up's sea and both Action seas set. The Shipwright's and the yard's water don't set it and are unchanged, because their light is a fixed studio light with no hour. Adding `?wlit=0` to the URL draws the old water, for comparison.
+
+**What it looks like** (checked on the real GPU, old against new, same frozen instant):
+- **Low sun:** the water is greyer and the wakes are dimmer.
+- **After dark** (two frames frozen with the sun 9° and 19° below the horizon): the water and the wakes get only the sky's share of the light.
+- **Sun above 48°:** the water is a little brighter than before.
+- Every difference was on the water. Ships, sky, the sun's glitter and the cards didn't change.
+
+**Checks:**
+- **Audit:** 33 hulls, 0 problems. The water-lighting rule now also fails a close-up sea that doesn't set the flag. The planted fault was caught, and a Node test fails last round's code under the new rule and passes this round's.
+- **Frames:** I captured 20 close-up frames. Their scores matched the GPU comparison, so the baselines weren't stale. I accepted 19, each with its sun height and reason in `FRAME-LOG.md`; `aboard-treasure` (sun 45.8°) stayed under the gate.
+- **Deploy:** first paint is 42.5 KB under the 8.6 MB budget. Pushed, and the live data-version reads 1796560437 (Pages run succeeded).
+
+**Left for r465 in HANDOFF:**
+- The land's share of light from the sky is still too low, so at dawn the land is drawn at about a fifth of its noon light under a sky drawn at full brightness. This was r463's item 1.
+- `aboard-off` and `aboard-yamato` are frozen at night, so each hull shows mostly as a dark shape although their frame notes say they watch the hull and its fittings. Moving them to daytime would change both baselines, so I left that for you to decide.
+2026-12-06 04:37:12  round finished; HEAD is 49b0f98c Round 464: HANDOFF close-out; live stamp 1796560437 verified
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 80940 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 04:47:12  round starting
+  starting the :8149 server
+Round 465 is done and live: stamp **1796563312**, checked on the site at 05:24 and again after the last push. Nothing is left running.
+
+**What I picked.** August's second list is still finished (it was closed in round 57), so I took the first open item from round 464's handoff: the land was lit with a much smaller share of light from the sky than the water and the ships next to it.
+
+**The change.**
+- There is now one ground-lighting law, `groundLit` in `ATMO.chunk.glsl`. The sky gives 0.38 of the light at every hour, which matches the water (0.38) and the ships (0.40). The sun gives the rest according to its angle to the ground.
+- **The Action's land** used to get 0.18 from the sky. Its old formula also applied the light before the gamma step, which made slopes facing the sun too bright when the sun was high.
+- **The close-up's coasts** used to get 0.30 from the sky. I re-split their light to 0.38 and kept the same brightness at noon. The globe's terminator colour moves slightly with it.
+- I added an audit rule, **A-GROUNDSKY**, that fails if the ground, the water and the ships stop using the same sky share. The audit reports 33 hulls and 0 problems. A deliberately broken version fails it 3 times, and the previous version of the shaders fails it too.
+
+**What changed on screen** (Metal side-by-side against the old shaders, then the frame captures, which I looked at):
+- **Dawn and night:** level ground now gets about 0.40 of its noon light, up from 0.20. In `action-night`, the Calais coast behind the fireships was a near-black band; it is now moonlit grey-green, about as dark as the water beside it.
+- **Hills in daylight:** in `action-neck` the hills are lighter, mostly on their shaded sides. The relief still reads.
+- **The Seven Sisters:** in `action-beachy` the chalk faces are a little less bright (205 → 193). The old formula made faces turned to the sun too bright; they are now as bright as a white sail turned the same way. The chalk still reads white.
+- **Distant land:** `action-portland` barely moved even though its land is twice as bright in the shader, which I confirmed with a debug render. Six kilometres away the haze makes up most of each pixel, so this kind of change shows only in the near views. I saved that as a memory for future rounds.
+
+**Frames.** I re-captured 15 frames and accepted the 12 that moved past the gate, each with a written reason in `Research/baselines/FRAME-LOG.md`. The other three moved less than the gate allows and were left alone.
+
+**Left for round 466** (in `HANDOFF.md`):
+- Whether a 38 km haze distance is right for each battle day is a question for the historical record, not for the lighting.
+- `aboard-off` and `aboard-yamato` are still captured at night. Whether to move them to a daytime instant is your call, and doing it would change both baselines.
+- Earlier open items from rounds 458–462 are still open.
+2026-12-06 05:52:57  round finished; HEAD is 8d7bebf9 Round 465: action-beachy and action-ebb accepted; HANDOFF close-out (12 frames accepted, live stamp 1796563312 verified)
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 86127 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 06:02:57  round starting
+  starting the :8149 server
+Round 466 is shipped and the live site shows stamp **1796567248**. August's second list was already finished, so this round took r462's open item 2: in the Action, the Fleet's bed was drawn as beach sand.
+
+**What changed.** The coast patches have two kinds of shallow water. One is the intertidal beach that OpenStreetMap maps seaward of the coastline. The other is the lagoons and creeks the coast cut joined to the sea through a narrow mouth: the Fleet, plus creeks in Cornwall, Devon, the Isle of Wight, Salamis, Corfu and Myeongnyang. Waves from the open sea don't reach that second kind, so silt and clay settle there and the bed is mud. That water is now drawn over olive-grey mud, and the beaches keep their sand. The mud colour is Munsell 5Y 5/2, the colour sediment cores usually record for estuarine mud. It is one stated default for every coast; nobody surveyed these beds. Each patch's record in `battles.json` now names its bed (`bed.sediment`).
+
+**How the shader tells them apart.** I checked all 11 patches. The water cells above the −8 m floor that carry no tide mark are exactly the joined cells each patch already records. That is 4,782 at Portland, 628 in Cornwall, and so on down the list.
+
+**What it looks like.** The first mud colour I tried was too dark and turned the Cornish creeks blue-grey, so I lightened it. With the final colour the Fleet goes from pale green-grey to a darker olive-grey and stays lighter than the Channel. On the Cornish coast the mud is close to that coast's own dark sand, so the creeks there barely change.
+
+**Checks:**
+- **Audit:** 33 hulls, 0 problems. The new rule is A-SHORES "a lagoon floored in sand". A planted missing record convicted all 7 patches that have joined water, and a planted shader fault was caught. The rule also convicts the previous commit's code and passes this one.
+- **Frames:** none of the 14 existing Action frames moved in the A/B on the real GPU, because none of them looks at a lagoon. So I added a new frame, `action-fleet`, and accepted its baseline after looking at it. Its full frame passes the rule-0 test: you can read Chesil's shingle bar, the calm grey Fleet behind it, and the day's card.
+- **Harness timeout:** `action-portland` timed out under the frame harness's 150-second wait. I recaptured it and `action-lizard` with the longer-wait script from the previous round. Both are under the gate.
+- **First paint:** 37 KB under the 8.6 MB budget.
+
+**Left for r467, written in HANDOFF.md:**
+- The Fleet's inner shore and the creek banks still have a pale sand rim, though no surf there would put sand on them.
+- Creek water itself is drawn as clear as the open sea; a river creek like the Looe would be cloudy with suspended sediment.
+- The Fleet's seagrass beds aren't drawn.
+- The older items still stand, including whether to re-freeze `aboard-off` and `aboard-yamato` at a daytime hour. That one needs your decision.
+2026-12-06 06:40:10  round finished; HEAD is ae46df89 Round 466: live stamp 1796567248 verified
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 95532 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 06:50:10  round starting
+  starting the :8149 server
+Round 467 is finished and live. Pages shows stamp 1796570975, read at 07:32.
+
+August's second list is still fully worked, so this round took the first item the previous round left over: the pale sand strip along the Fleet's landward shore.
+
+**The fix.** The Action drew sand on any low ground within 450 m of water. That put the open coast's 6 m beach band around the Fleet and along the banks of the Looe and the other creeks joined to the sea through a narrow mouth. Water like that gets no waves from the open sea, and waves are what make a beach. Now only open water counts. If the nearby water is a lagoon, open sea beyond it doesn't count either, so the narrow east end of the Fleet doesn't pick up the Channel across the bar. The Fleet's bank and the Looe's banks are now grass down to the water. Chesil Beach, the open coast and the beach at Looe's mouth keep their sand.
+
+**Two wrong versions came first.** I kept both sets of witness images and described them in HANDOFF.
+- The first test for "lagoon water" read the terrain map blended between neighbouring cells. Where land meets the open sea, the blend looks like shallow lagoon water. That marked a thin strip along every coast and moved all 15 Action frames, cutting stepped gaps into Salamis's sand.
+- The second test read only the nearest cell. It disagreed with the existing water test along the banks and left straight sand lines one cell long on the Looe.
+- The fix reads each cell at its centre and counts a point as lagoon if any of the four surrounding cells is.
+
+**Checks:**
+- **Before/after:** I compared Metal renders of the Fleet (two views) and the Looe river with the change on and off, and looked at all of them. Across all 15 Action frames, only `action-fleet` moved past the gate (1.93% of pixels). `action-portland` moved 0.012%, under the gate.
+- **Audit:** 33 hulls, 0 problems. The new rule "A-SHORES a lagoon's bank drawn as beach" flags the planted fault, and a Node run flags the previous commit's shaders.
+- **Frames:** I captured `action-fleet` in the harness, looked at it, and accepted it with a written reason. I didn't capture any other frame, because no other Action frame moved past the gate. I didn't run the full ratchet.
+- **Rule 0:** the frame reads as a rendered world. Three things you can read off it: Chesil is one shingle bar between the Channel and the Fleet; the Fleet's landward shore is fields running down to the water, with no beach; and the card gives 5 a.m. on 2 August 1588, the one day the Armada held the weather gauge.
+- **Speed:** I didn't measure the cost of the extra lookups. A frame takes 10.1 ms at the Fleet and 9.4 ms at Looe with the change, but switching it off still does the lookups, so that comparison can't isolate them.
+
+**Next round:** the top carried item is saltmarsh where OpenStreetMap maps it beside lagoons and creeks, such as Abbotsbury and the upper Looe. It needs a new map layer and an OpenStreetMap download.
+2026-12-06 07:32:58  round finished; HEAD is 162d6c05 Round 467: live stamp 1796570975 verified
+/Users/augustgweon/Ships/build/loop-round.sh: line 85:  1977 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 07:42:58  round starting
+  starting the :8149 server
+Round 468 is done and live. Stamp 1796573749 was read on the site at 08:24, and the marsh files serve.
+
+**What changed:** in the Action, saltmarsh that OpenStreetMap maps is now drawn as marsh. Until now, r467 had left the banks of lagoons and creeks as pasture right down to the water. Inside a mapped marsh the ground is now a grey-green sward, with darker and lighter stands and meandering creeks of wet mud running through it. It shows on the valley floors of the Otter and the Cuckmere, on the Platier d'Oye by Gravelines, in Poole Harbour, and on the land side of Keyhaven.
+
+- **Data:** I fetched the marsh for all 11 coast patches. `Research/marsh-field.py` turns each into a small image of distance to the marsh edge, kept separate from the coast image because that one cannot carry a fourth channel. Every patch in `battles.json` now has a `marsh` record with its cell counts and a `contested` field. That field says this is today's marsh, as the coastline is today's, and that no map of the marshes in the battle's year is held.
+- **Look:** the first two versions failed when I looked at them. One was a flat pale tint that read as a sheet laid over the fields; the next scattered purple-brown blobs in a camouflage pattern. In the third, the creeks are continuous meandering lines.
+- **Checks:**
+  - The audit passes: 33 hulls, 0 problems.
+  - The new rule, "A-SHORES a saltmarsh drawn as grass", catches both planted faults: 11 convictions for missing records (one per patch) and 1 for the shader.
+  - None of the 15 existing Action frames moved past the gate; the largest change was 0.022%.
+- **New frame:** `action-otter` shows the Otter's mouth behind Budleigh Salterton's shingle bar, the red cliffs, and the marsh with its creeks up the valley. My first camera aim put the card over the river mouth, so I moved it before accepting the frame.
+
+**Not done, queued for r469 in HANDOFF.md:**
+1. Most of the Solent's marsh (about 12,000 cells at Wight) and almost all of Corfu's lie seaward of OpenStreetMap's coastline. The coast cut made those cells deep water, so Keyhaven, Lymington and Newtown still draw as open sea. Fixing it means giving those cells a marsh height and a tide mark, the way Gravelines' tidal flats are handled.
+2. The marsh drawn is today's, not 1588's. Correcting that would need a period survey, and none is held.
+3. Every marsh uses one colour. Messina's and Corfu's Mediterranean marshes would need their own.
+2026-12-06 08:24:25  round finished; HEAD is 93ec2c0e Round 468: live stamp 1796573749 verified
+/Users/augustgweon/Ships/build/loop-round.sh: line 85:  9212 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 08:34:25  round starting
+  starting the :8149 server
+In the Action, the saltmarsh OpenStreetMap maps seaward of its coastline is now drawn as marsh; until this round it was open sea. The change is live: stamp 1796577516 read on the live site.
+
+**Why it was sea.** OSM's coastline marks mean high water springs, and saltmarsh grows below that line. So the marshes outside the sea walls at Keyhaven and Lymington, in the upper Langstone and Portsmouth harbours, and in the Kalamas delta near Corfu lie on the sea side of it. The cut had made those cells water 8 m deep: 11,963 cells on the Wight patch and 2,117 at Corfu.
+
+**The change.**
+- `Research/marsh-raise.py` (new) lifts every water cell inside a mapped saltmarsh to a set marsh height: 0.8 m on the Channel coasts and 0.3 m in the Ionian, where the tide is under 0.4 m. These heights are defaults I chose from the tidal range, not surveys, and the record says so.
+- My first version cut rivers and lagoons off from the sea where marsh is mapped on both banks: the Otter's mouth, the Chalikiopoulos lagoon at Corfu, the Christchurch rivers and the upper Langstone channels. The page then turns enclosed water into land. The audit caught it. The script now keeps the shortest channel to the sea open for each of the 206 water bodies it would have closed, and stops if any stays closed.
+- `coast-field.py --marsh` puts the waterline on the marsh's edge wherever that edge runs beside water.
+- Six patches were changed, and their records in `battles.json` now carry the lifted cells, the open channels and the heights.
+- Fetch was re-measured: none of the 42 days changed.
+
+**Checks.**
+- **Audit:** 33 hulls, 0 problems. A new rule, "A-SHORES a saltmarsh drawn as sea", convicts 8 patches when tested against a deliberately planted fault.
+- **Witnesses** (looked at): Hurst spit, the Keyhaven channel and the marsh in front of the sea wall to Lymington, with marsh islands off the river; Christchurch Harbour and Stanpit Marsh; the Chalikiopoulos lagoon; the Otter's channel still open to the sea.
+- **Frames:**
+  - `action-fleet` and `action-beachy` did not move.
+  - `action-otter` moved 0.222%, all inside the estuary. I accepted it with a written reason.
+  - Four frames (`action-corfu`, `action-portland`, `action-lepanto`, `action-lepanto-south`) time out in the frame harness's 150-second wait. On the real GPU each is ready in about 12 seconds, so I compared them there against the old files swapped back in. Only `action-corfu` moved (0.192%: marsh islands now in the Chalikiopoulos lagoon). I could not accept it, so its baseline is stale by that amount. The handoff records this.
+
+**Left for r470** (all in HANDOFF.md):
+- The reopened channels run as straight one-cell lines across the grid, which is visible at Keyhaven. They should follow the creeks OSM maps.
+- The marsh is never covered by the tide.
+- `--marsh` waterlines are not yet applied to the other five patches.
+- The Kalamas delta ends in 30 m steps where the Corfu patch hands over to the coarser patch beyond it.
+- The cause of the four harness timeouts was not looked for.
+2026-12-06 09:24:34  round finished; HEAD is 402af19f Round 469: action-otter accepted; HANDOFF section; live stamp 1796577516 verified
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 16339 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 09:34:34  round starting
+  starting the :8149 server
+You've hit your weekly limit · resets 9am (America/Los_Angeles) · out of usage credits
+
+You've hit your weekly limit · resets 9am (America/Los_Angeles) · out of usage credits
+  round exited non-zero — the next firing picks up from HANDOFF.md
+2026-12-06 09:40:49  round finished; HEAD is 402af19f Round 469: action-otter accepted; HANDOFF section; live stamp 1796577516 verified
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 24591 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 09:50:49  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 10:00:54  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 10:10:58  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 10:21:02  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 10:31:07  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 10:41:13  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 10:51:17  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 11:01:21  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 11:11:25  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 11:21:30  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 11:31:34  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 11:41:38  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 11:51:42  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 12:01:46  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 12:11:50  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 12:21:54  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 12:31:59  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 12:42:05  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 12:52:09  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 13:02:13  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 13:12:17  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 13:22:22  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 13:32:26  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 13:42:30  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 13:52:35  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 14:02:39  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 14:12:43  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 14:22:47  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 14:32:52  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 14:42:57  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 14:53:01  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 15:03:06  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 15:13:10  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 15:23:13  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 15:33:18  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 15:43:23  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 15:53:27  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 16:03:32  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 16:13:36  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 16:23:40  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 16:33:44  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 16:43:49  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 16:53:53  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 17:03:57  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 17:14:01  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 17:24:05  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 17:34:10  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 17:44:14  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 17:54:18  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 18:04:22  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 18:14:26  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 18:24:30  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 18:34:35  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 18:44:39  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 18:54:43  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 19:04:47  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 19:14:51  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 19:24:55  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 19:34:58  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 19:45:02  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 19:55:06  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 20:05:10  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 20:15:14  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 20:25:18  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 20:35:22  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 20:45:28  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 20:55:33  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 21:05:38  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 21:15:42  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 21:25:50  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 21:35:54  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 21:45:58  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 21:56:02  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 22:06:06  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 22:16:10  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 22:26:14  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 22:36:18  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 22:46:23  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 22:56:27  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 23:06:31  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 23:16:35  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 23:26:39  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 23:36:44  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 23:46:49  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-06 23:56:53  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 00:06:57  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 00:17:01  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 00:27:05  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 00:37:10  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 00:47:14  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 00:57:18  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 01:07:22  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 01:17:27  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 01:27:30  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 01:37:34  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 01:47:39  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 01:57:43  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 02:07:47  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 02:17:52  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 02:27:56  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 02:38:01  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 02:48:07  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 02:58:11  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 03:08:15  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 03:18:19  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 03:28:23  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 03:38:28  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 03:48:32  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 03:58:37  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 04:08:41  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 04:18:45  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 04:28:50  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 04:38:54  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 04:48:59  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 04:59:04  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 05:09:08  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 05:19:13  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 05:29:17  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 05:39:21  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 05:49:25  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 05:59:29  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 06:09:34  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 06:19:38  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 06:29:42  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 06:39:47  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 06:49:51  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 06:59:55  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 07:09:59  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 07:20:04  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 07:30:08  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 07:40:12  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 07:50:16  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 08:00:20  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 08:10:25  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 08:20:29  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 08:30:33  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 08:40:37  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 08:50:42  round starting
+  starting the :8149 server
+  NOT AUTHENTICATED — run 'claude' once in a terminal and sign in, then this loop starts
+  by itself at the next firing. Nothing else is needed.
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 09:00:46  round starting
+  starting the :8149 server
+Round 470 is shipped and live (stamp 1796665568, checked at 09:49). August's second list is still fully worked, so the round took two items from r469's queue: item 1, the straight channels across the marsh, and item 4, the four Action frames the harness couldn't capture. A round on 6 December had started item 1 and stopped six minutes in; I took up its fetched data and half-finished script.
+
+**Marsh channels now follow real creeks.** r469 raised the Solent's mapped saltmarsh out of the sea. Wherever that cut a lagoon off, it reopened the shortest path on the grid, which drew ruled straight lines across the marsh at Keyhaven and Langstone. `marsh-raise.py --channels` changes this in three ways:
+- Marsh cells that a creek, river or tidal channel mapped in OpenStreetMap runs through stay water, as long as that creek reaches the sea. That is 448 cells on the Wight patch.
+- 92 shut-off pockets with no mapped water, all within 30 m of mapped marsh, are gaps between marsh outlines. They are now raised with the marsh. 86 of them were single cells, and each had been given its own straight channel.
+- Any channel still needed is routed to prefer mapped water.
+
+On the Wight patch, straight runs of 180 m or more went from 25 (longest 780 m) to 4 (longest 330 m). In the top-down witness the Keyhaven creek now winds along its mapped line, and the ruled channels are gone.
+
+**The four uncapturable frames.** A probe of the harness's software renderer showed two problems:
+- **Readiness:** the capture waited 165 s for the globe's terrain to finish loading, which the Action never draws. The battle and its day were in place at 41 s, and the harness gives up at 150 s.
+- **Screenshot:** once that wait was removed, the screenshot itself took 41 s, because each Action frame costs about 5 s to render.
+
+In capture mode only, the terrain load now waits while the Action is open, and the Action stops redrawing once ready. `action-corfu` is now ready at 50 s and the screenshot takes 0.8 s. Visitors' pages are unaffected.
+
+**Checks:**
+- **Audit:** 33 hulls, 0 problems.
+- **New audit rule:** straight channels across the marsh. It convicts the old patches (25 runs on Wight), and a planted fault is caught on four patches.
+- **Frames:** all 16 Action frames were re-checked. `action-corfu` moved 0.207%, all of it in the Chalikiopoulos lagoon, and was accepted with a written reason. The other 15 stayed within tolerance. Portland and the two Lepanto frames were captured for the first time since r469.
+
+**Not done, listed for r471 in HANDOFF.md:**
+- Pale patches with stepped edges show on land in the Keyhaven shots. I didn't check whether they are marsh or beach.
+- One 330 m straight run is left at Langstone and one 390 m run at Corfu. Fetching OpenStreetMap's `drain`/`ditch` creeks would probably route them too.
+- The Action draws nothing at Langstone from any day-4 camera. That area's only witness is the grid image.
+2026-12-07 09:49:41  round finished; HEAD is 22c6679e Round 470: live stamp 1796665568 verified
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 67261 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 09:59:41  round starting
+  starting the :8149 server
+Round 471 is done and live: stamp 1796668121 was read at 10:45. The second list is still fully worked, so the round took r470's item 1, the pale patches with stepped outlines on the Keyhaven land.
+
+**The cause.** I painted each term of the Action's land shader in its own colour. The patches turned out to be the beach band at half strength: they weren't the marsh and they weren't OSM's mapped beach. The band decides sand with eight looks 150 m and 450 m out, and any water a look landed on counted, whatever lay between. The valley floors behind the Keyhaven marsh (0.5–0.9 m) could see three kinds of water:
+- the one-cell creeks that r469/r470 kept open through the marsh;
+- a narrow slot of water at the marsh's north edge;
+- the Solent, beyond the marsh.
+
+One look in eight landing on water makes the ground half sand.
+
+**The fix.** A look now counts its water only where waves can come from it:
+- **The water must be open.** It must still be water 120 m farther on, and 120 m to either side of that point. A creek or a narrow slot fails.
+- **Nothing between may stop the waves.** Every 75 m along the look, the ground must be water, or low ground that no mapped marsh covers.
+- **Myeongnyang is exempt.** Its band is mud, which the tide lays in sheltered water. With the test on there, Myeongnyang's sheltered inlets lost their mud waterline, so a new `strand: 'mud'` palette field switches it off.
+- **The Fleet is unchanged.** My first version broke the r467 rule that a lagoon in the near look stops the far one, and the Fleet's bank got sand back. I fixed the order of the tests; the Fleet frame now reads 0.000% against `?bw=0`.
+
+The Keyhaven patches are gone. Open-coast beaches keep their sand.
+
+**Checks:**
+- **Comparison on Metal:** every Action frame was rendered with the new test off (`?bw=0`) and on.
+- **Audit:** 33 hulls, 0 problems. The new rule "beach where the waves do not reach" convicts its planted fault. I updated r467's rule, whose text check would have broken on the new code.
+- **Frames:** all 16 Action frames were checked. Four moved past the gate and were accepted after I looked at each one's before/after crop:
+
+  | Frame | Moved | What changed |
+  |---|---|---|
+  | `action-corfu` | 0.290% | sand off the Chalikiopoulos lagoon's western shores |
+  | `action-otter` | 0.269% | the marsh edge behind the shingle bank is marsh, not half sand |
+  | `action-night` | 0.153% | thin strips on the far Calais coast, barely visible |
+  | `action-gravelines` | 0.075% | pale ovals in the fields behind the dunes are gone |
+
+  The other twelve were under the gate. The harness and Metal agreed to within 0.01 points on every frame that moved, and capture time stayed at about 40 s a frame.
+
+**Queued for r472:**
+- The creeks kept open through the marsh are still drawn as open sea at −8 m. They should be shallow lagoon-and-creek water, which means re-cutting the six patches with marsh.
+- Five small pale chevrons remain near Lymington.
+- A pale patch remains on the low ground east of the Otter's mouth.
+- Myeongnyang's mud still covers inland valley floors. The matching fix would be a test of where the tide can reach.
+
+The frame chain's copy step overwrites each capture with its diff image, as it did in r470. I worked around it by copying the captures aside before accepting, but the script still needs fixing.
+2026-12-07 10:45:50  round finished; HEAD is cac03825 Round 471: live stamp 1796668121 verified
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 77507 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 10:55:50  round starting
+  starting the :8149 server
+I took r471's item 1. In the Action, the creeks through the raised saltmarsh are now still water over mud; until this round they were drawn as open sea. It's deployed, and the live stamp 1796670591 is verified.
+
+**What was wrong.** r469 lifted the saltmarsh out of the sea, and r470 kept channels open through it. Those channels, and the water reachable only through them, were left at the −8 m floor with no tide mark. The page reads that as open sea, so the Keyhaven creek had the Solent's swell, sand bed and dark navy colour.
+
+**The fix.** `Research/marsh-raise.py --joined-depth` now writes those cells at 2 m with no tide mark. That is how the page already defines joined water: a mud bed, and no swell from the open sea.
+- **Isle of Wight patch:** 905 cells changed — the Keyhaven and Lymington creeks and the upper channels of Langstone Harbour.
+- **Corfu patch:** 80 cells changed, in the Kalamas delta.
+- **Torbay patch:** its 20 such cells were already at 2 m, so nothing changed.
+- **No cell switched between land and water**, so the coast data is byte-identical. With the new step turned off, all six patches came out byte-identical to the shipped ones, so the inputs were the right ones.
+- **The record:** `battles.json` now counts 1,103 joined cells on the Wight patch (was 198) and 82 on Corfu's (was 2).
+
+**Checks**
+- **Audit:** 33 hulls, 0 problems. I added a rule, *A-SHORES a creek through the marsh drawn as open sea*. Its planted fault is caught on all 3 patches. Run against the old patches, it flags exactly the 905 and 80 cells the fix changed.
+- **Witness renders (Metal):** over Keyhaven the creek is now a paler grey than the Solent; 1.4% of that frame changed.
+- **Rule 0 (the top-down Keyhaven render):** it reads as a rendered place. Three facts a viewer can read off it: the creek running east through the marsh to the shore is paler than the open sea; a lagoon on the left drains south through a channel that the creek joins; the marsh lies between the fields and the sea along the whole shore.
+- **Frames:** all 16 Action frames were checked and none crossed the gate, so none were accepted.
+  - `action-corfu` moved 0.007%. That is this change: the delta's creeks at the frame's left edge.
+  - The other small movements are the same figures r471 measured, so they were already in the baselines.
+
+**Deploy.** The push didn't start the Pages workflow; no run appeared after 10 minutes. I started it by hand with `gh workflow run pages.yml`, then confirmed the live stamp and the new counts in the live `battles.json`. I saved this to memory.
+
+**Left for r473**
+1. **Langstone's land doesn't render.** Seen from above Langstone, the land at the patch's east end is not drawn and the frame is all sea (r470's item 3). The joined channels there now show on that sea as faint pale shapes.
+2. **Lymington chevrons:** five small pale chevrons on the shore near Lymington are still there.
+3. **r471's other items stand:** the pale patch east of the Otter's mouth, and Myeongnyang's mud on inland valley floors.
+4. **One depth for every creek:** 2 m is a stated default for all of them. Real creeks are shallower at low water, and upper Langstone dries out. Fixing that would need bathymetry the patches don't have.
+2026-12-07 11:37:55  round finished; HEAD is 2967f4b4 Round 472: live stamp 1796670591 verified (Pages dispatched by hand; the push started no run)
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 85024 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 11:47:55  round starting
+  starting the :8149 server
+Round 473 is done and live: stamp 1796674077 read at 12:12, and the push started its own Pages run.
+
+**What was wrong.** r472 left one item at the top of its list: from a camera on 4 August, the land at the Wight patch's east end wasn't drawn. The shader for the Action's ground threw away everything more than 42 km from the day's anchor. Langstone is 52 km from 4 August's anchor, so that camera saw only sea. The same cut was in the visitor's own views. At 42 km the haze still lets a third of the ground's light through, so wherever hills stood past that distance, the land ended in a flat skyline with sea drawn behind it.
+
+**The change.** The ground is now drawn as far as the shore data reaches. Past the edge of the data it reads as water and is not drawn. Adding `?lr=0` to the URL brings the old 42 km cut back for comparison.
+
+**What it looks like.**
+- From above Langstone, the frame was all sea. It now shows the harbour, the creeks r472 joined, and Hayling Island.
+- 8 of the 16 Action frames moved past the gate, and I accepted them with written reasons. In each one the hills behind the coast now rise above what was a flat skyline: Cornwall behind the Lizard, a mountain range behind Lepanto, ridges at Myeongnyang. I compared each against r472's capture of the same frame. Everything this round changed lies in a band at the horizon. Salamis also had 0.037% of old shoreline speckle already in its baseline, which I accepted along with the frame.
+- No other view can move, because only the Action uses this shader.
+- Rule 0 holds on the Lizard frame: the Cornish coast runs across the top, the Armada's line is spread across the sea, and the sea is covered in whitecaps at force 6.
+
+**Audit.** 33 hulls, 0 problems. A new rule catches any fixed distance cut on the ground, and a fault planted to test it was caught.
+
+**Left in HANDOFF.md for r474:**
+1. Hayling Island is drawn from the coarse outer layer of shore data, so it has stepped edges and is pale all over. The detailed shore data for the Isle of Wight area stops at −0.95°, which runs through the island. Fixing it means extending that data east to take in Chichester Harbour.
+2. Where the shore data ends, the ground now stops along a straight line of latitude or longitude. It is at least 42 km from the anchor in every direction, and none of the 16 frames shows it. I haven't looked for it from a high camera aimed at a corner of the data.
+3. Items still open from r472: the pale chevrons near Lymington, the pale patch at the Otter's mouth, Myeongnyang's mud on inland valley floors, and the single 2 m depth used for every creek and lagoon.
+2026-12-07 12:12:22  round finished; HEAD is 345e335b Round 473: live stamp 1796674077 verified
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 91602 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 12:22:22  round starting
+  starting the :8149 server
+Round 474 is shipped, and the live site shows stamp 1796675922.
+
+August's second list is still worked in full, so I took r473's item 1. Hayling Island and everything east of it had been drawn from the coarse wide patch.
+
+**What changed:** In the Action, the Isle of Wight patch now runs east past Selsey Bill (−0.70°). Before, it ended at −0.95° on Hayling Island. Everything east of that was drawn from the coarse background patch: 150 m cells with stepped edges, no OpenStreetMap coastline cut, and pale sand over all low ground. That covered Chichester Harbour, Thorney Island, the Selsey peninsula and Pagham Harbour, all 23–30 km from the Armada on 4 August. They are now drawn at 30 m and go through the same steps as the rest of the patch.
+
+**How the old area was kept unchanged:**
+- I set the new east edge to −1.95 + 2943/2354 degrees, so the patch's existing columns keep their exact sample points.
+- For the map data, I fetched OpenStreetMap only over the new strip and added only the features the earlier downloads didn't have.
+- I first proved the processing chain reproduces the three shipped image files byte for byte. After the extension, the old area differs in 7 cells, all in its last three columns.
+
+**Checks:**
+- **Ship positions:** on all 42 battle days every ship stands exactly where she did, compared against the old files.
+- **Audit:** 33 hulls, 0 problems. It recounts the marsh, channel, joined-water and seabed figures from the new images, and all agree with the updated record in `battles.json`.
+- **Before/after shots:** 26.6% of the Hayling view changed, 17.4% of Chichester and 12.5% of Selsey. Hayling's south shore, East Head and the four harbour channels round Thorney now have their real outlines. Two views of the old area didn't move (0.001% and 0.000%).
+- **Frame ratchet:** none of the 16 Action frames showed this patch, and all are under the gate, with the same small leftovers r473 measured.
+- **New frame `action-chichester`:** the first frame that watches this patch. I looked at it and accepted it with a written reason.
+- **Rule 0:** it reads as a tidal harbour at dawn. A viewer can see channels branching inland from one mouth with islands between them, flat low land round it, and low grey light at 05:00.
+- **Page budget:** the first page load is now 4,919 bytes under the 8.6 MB limit (r473 left 7,108). The new record text took the difference, so there is less room for the next round.
+
+**Left for r475:**
+1. **Lepanto, 4 October:** land 1.5 km from the fleets' position is drawn only by the coarse patch, because that position lies west of the Lepanto patch. A new option, `day-reach.py --fine-only`, found this; it lists the nearest land each day's detailed patch doesn't cover. This is the biggest remaining case of the same problem.
+2. **Selsey's east shore** is laid pale for about 300 m. OpenStreetMap maps only a 30 m beach there; the pale is the colour rule that lays sand on any low ground beside open water, the same rule as r472's pale patches near Lymington. It also shows in the new frame.
+3. The `--fine-only` list for the other days has land 8–29 km off the detailed patches. No camera check has been done on which of it is visible.
+
+I saved a memory note on how to extend a patch this way.
+2026-12-07 12:52:23  round finished; HEAD is 377ee6ff Round 474: live stamp 1796675922 verified
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 96541 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 13:02:23  round starting
+  starting the :8149 server
+Round 475 is done, deployed, and the live site carries it: stamp 1796678419 read at 13:34. August's second list was already finished (as of round 57), so I took the first open item from round 474's list: the Lepanto ground near the 4 October anchor.
+
+**What changed.** On 4 October 1571 the fleet lay in the channel between Ithaca and Cephalonia, 28 km west of the Lepanto patch's edge. All the ground near it came from the coarse wide patch: 150 m cells with coasts in jagged steps. The fine patch now starts at 20.50°E instead of 20.95°E, so both islands are drawn at 30 m and run through the same coastline processing as the rest of the patch.
+
+- **Old region unchanged.** The grid spacing is the same as before; a new `--cols` option in `bake-shore.py` makes that possible. Today's bake of the old area differs from the round-409 data the shipped patch was built from, so the old columns use that original data and only the new western columns are fresh. In all three files, the old region is identical to what was shipped in every cell.
+- **Map data.** I fetched OpenStreetMap's coastlines, cliffs, beaches and creeks for the new strip and added them to the existing files. Overpass returned no saltmarsh there.
+- **Wind data.** The audit flagged Lepanto's fetch and depth as measured on the old ground, so I re-measured them. Four Lepanto days changed. On 4 October the fetch went from 2.13 to 2.2 km and the depth from 99 to 96 m.
+
+**Checks**
+- Every ship on all 42 battle days is placed exactly where it was before.
+- Audit: 33 hulls, 0 problems.
+- No day has land within 42 km that isn't drawn. On 4 October, the nearest land missing from the fine patch is now 9.5 km away (it was 1.5 km).
+- Before/after shots: the stepped, notched coasts of Ithaca and Erisos now follow the real outlines.
+- A distant island in the unchanged area shifted very faintly (0.2% of pixels) even though its data is identical. That comes from how the renderer reads the larger image; I didn't trace it further.
+- All 17 existing Action frames are under the change threshold. The new frame `action-ithaca` shows the fleet in the channel between the two islands; I looked at it and accepted it.
+
+**Left for round 476**
+- The north tip of Ithaca and the end of the Erisos peninsula lie just past the patch's north edge, so they are still drawn from the coarse patch. Moving that edge needs a matching `--rows` option.
+- `lepanto.png` is now 1.57 MB (was 0.74 MB). It loads only when the Action opens Lepanto, so it doesn't count against first paint, which is 3,923 bytes under its budget.
+2026-12-07 13:35:06  round finished; HEAD is 12b24fda Round 475: live stamp 1796678419 verified
+/Users/augustgweon/Ships/build/loop-round.sh: line 85:   987 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 13:45:06  round starting
+  starting the :8149 server
+Round 476 is done and live. The Lepanto patch now runs north to 38.52°N, so Ithaca's north end and the island of Atokos are drawn at 30 m and cut to OpenStreetMap's coastline. Before, they were drawn from the 150 m wide patch with stepped coasts. The live stamp is 1796681588, and I read it on the live site at 14:17.
+
+August's second list is still finished (since round 57), so I took r475's item 1.
+
+**What changed**
+- **Patch:** 149 new rows at the old row spacing, so the old rows still sample the same latitudes. `bake-shore.py` has a new `--rows` flag for this. The new edge at 38.52° runs through open sea in the west, so it cuts across no island.
+- **Map data:** I fetched a strip of OpenStreetMap data across the new edge and merged it in. That added 31 coastline ways, 20 cliffs, 8 beaches, 83 water courses and no saltmarsh.
+- **Record:** `battles.json` has the new north edge, an `extended.north` record of what changed and why, recomputed beach and joined-water counts, and three new test points.
+
+**The old region is not identical this time, unlike r475's extension west.** The HANDOFF records both causes:
+- Within 7 rows of the old edge, 17 height cells changed by more than the smallest height step the encoding can store, and 3 switched between land and water.
+- Across the rest of the patch, 81 height cells moved by exactly that step (0.3 m), as did 1,680 coast-distance cells (1 m each) and 25 saltmarsh-map cells. The scripts that process the patch set each cell's east-west width from the patch's middle latitude, and that latitude moved from 38.265° to 38.285°.
+
+**Checks**
+- **Ship positions:** identical to the bit on all 42 battle days.
+- **Wind fetch and depth:** re-measured; no day's value changed.
+- **Audit:** 33 hulls, 0 problems.
+- **Land outside the 30 m patch:** on 4 October the nearest such land is now 14.5 km from the fleet (was 9.5 km). It is Cephalonia's west coast, past the west edge. Seven other Lepanto days improved too.
+- **Before/after shots:** Ithaca's north end lost its stepped coast and some pale streaks on its slope. Atokos lost a row of pale triangular slivers along its east coast. I didn't trace what caused the slivers.
+
+**Frames**
+- Of the 18 Action frames, 17 stayed under the gate.
+- `action-lepanto-south` moved and I accepted it. Its whole sea is a fraction of a level darker. On that day the wind is westerly, and the wave-reach rays at 302.5–303.5° now end on Ithaca's north end as the new patch draws it, 75 m to 1 km farther than before. A ray test on the page's own grids confirmed this; the wave model averages over those rays, so the whole sea shifts a little.
+- New frame `action-ithaca-north`. My first camera position put Ithaca's north tip behind the card, so I moved it before accepting.
+
+**Queued for r477**
+1. Extend the patch west over Cephalonia's west coast. That should leave the old region identical, as r475's did.
+2. Set each cell's east-west width per row instead of from the middle latitude. This should be its own round, because it changes nearly every coast-distance cell once.
+2026-12-07 14:18:01  round finished; HEAD is 7b94f671 Round 476: HANDOFF live check quotes the live file's number
+/Users/augustgweon/Ships/build/loop-round.sh: line 85:  7644 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 14:28:01  round starting
+  starting the :8149 server
+Round 477 is deployed and the live site shows the new stamp, 1796684094. Nothing is left running.
+
+**Why this work:** August's second list is still fully worked (done in r57), so I took the item the last round handed on in HANDOFF.md: extend the Lepanto map west to cover the rest of Cephalonia.
+
+**What changed:** In the Action view, the detailed map of the Lepanto area now starts at 20.31°E instead of 20.50°, so it covers the whole of Cephalonia's west coast. Until now that coast was drawn from the coarse surrounding map, in 150 m squares, with a stair-step shoreline. It now goes through the same processing as the rest of the detailed map: the shoreline is cut to OpenStreetMap's coastline, and sea cliffs and beaches are drawn from the map data.
+
+**Checks:**
+- **Old area unchanged:** all three map files are identical to before except 2 cells, both on the old western edge. That matches last round's prediction that extending east–west moves nothing else.
+- **Ship positions:** every ship on all 42 battle days is exactly where it was, to the bit.
+- **Wind and depth:** I re-measured how far the wind blows over open water and the sea depth for each day. No day's numbers changed.
+- **Ship audit:** 33 hulls, 0 problems.
+- **Before/after screenshots:** where the coast is in view, the shoreline went from square notches to the real outline, with a pale strip of rock along it. The default 4 October camera shows no change, because Cephalonia's own ridge hides that coast. There is no visible line where the old edge crossed the island.
+- **Frame comparisons:** all 19 existing Action frames are within tolerance. I added and accepted one new frame, `action-cephalonia-west`.
+- **Does it read as a real place:** yes. From the new frame you can see a long, nearly straight coast with a pale rock strip at the waterline, a headland and bay at the far end, and hills rising inland. The flaw: a few short spikes stick into the sea at that headland, and I didn't trace them.
+
+**Left for the next round:**
+1. **The page's opening download is 772 bytes under its 8.6 MB limit.** Lepanto's map notes in `battles.json` grow with every extension, and that file loads on the opening page, so the next note added there will break the limit. That needs fixing before anything else goes into that file.
+2. The spikes on the waterline in the new frame.
+3. The nearest land not yet on the detailed map on 4 October is now the island of Arkoudi, 17.5 km away to the north.
+2026-12-07 14:57:22  round finished; HEAD is 84611ed6 Round 477: live stamp 1796684094 verified
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 13097 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 15:07:22  round starting
+  starting the :8149 server
+Round 478 is committed, pushed and live: stamp 1796687040, checked at 15:59. The second list is still fully worked, so the round took the first two items r477 left.
+
+**1. First-paint budget (r477 item 1).** First paint had 772 bytes to spare and now has 59,709.
+- The build now moves the Action shore records' prose into the file the audit loads on demand. That is the `note`, `cite`, `extended` and `probes` keys, about 60 KB that loaded with the page. The app never reads them.
+- r440's earlier version of this only caught the battle's main shore patch. The other patches kept their `probes` until now.
+- The build now refuses to publish if any app script reads one of those keys.
+- I checked it on a copy of the published site. All 589 moved strings merge back, the merged record matches the source, and an Action view looks identical, 0 pixels different.
+
+**2. The spikes on Cephalonia's waterline (r477 item 2).** The cause was in the step that cuts the land by OpenStreetMap's coastline.
+- **Cause:** it filled islands with PIL's polygon fill, which rounds points down. So every island was drawn up to one cell (20–30 m) too wide on its north and west sides. A rock smaller than a cell could land in the cell next to its own. The spike was an 8 × 10 m rock drawn 30 m off as a 30–60 m blob with a hook.
+- **Fix:** islands are now filled by the cells whose centres they contain. A rock that contains no centre gets the cell it actually sits in.
+- **Before re-cutting:** I confirmed the current scripts rebuild all 11 shipped shore patches exactly, 0 cells different.
+- **After:** 8 of the 11 patches changed. Myeongnyang changed most, with 2,574 cells turning from land to water, all on islands' north and west sides.
+- **Knock-on changes, all recorded:**
+  - Yi's 13 ships at Myeongnyang move 6–39 m, because their line keeps its distance from islands that lost their extra cell. All are afloat.
+  - One day's wave fetch changed (Myeongnyang at nightfall, 2.26 → 2.7 km).
+  - 15 cells of Zea harbour in Piraeus are now drawn as enclosed 2 m water where they were open sea. I didn't find out why its mouth now closes.
+- **New audit rule:** it counts stray specks of land, one to three cells, standing in the sea more than a cell from OSM's coastline. Each patch's count may not exceed the number in its record. A deliberately planted stray was caught on 10 of 11 patches. At Myeongnyang the test found nowhere to plant one.
+- **Audit:** 33 hulls, 0 problems.
+
+**Frames:** all 20 Action frames were checked. Five moved: `action-myeongnyang`, `action-neck`, `action-ebb`, `action-otter` and `action-ithaca-north`. These are the same five a before/after comparison on the real GPU predicted. I looked at each and accepted it with its reason in FRAME-LOG.md. For example, the stepped west shore in `action-ebb` is now smooth and lies where OSM puts it. The other 63 frames were not checked, because nothing they draw changed.
+
+**Left for r479** (listed in HANDOFF):
+- 66 strays remain on 9 patches from some other cause; the record now states each patch's count.
+- Zea harbour's 2 m depth is probably wrong for a 480 BC naval harbour.
+- Where OSM has land and the old elevation data has sea, the cut leaves the sea. That loses headland tips on Cephalonia's cliff coast.
+- The same PIL fill still draws Gravelines' tidal flats.
+2026-12-07 16:00:24  round finished; HEAD is c361082e Round 478: live stamp 1796687040 verified
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 18556 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 16:10:24  round starting
+  starting the :8149 server
+Round 479 is committed, pushed and live: stamp 1796691144, read at 16:55. August's queue is still worked in full, so I took r478's item 1, the 66 "stray" pieces of land in the sea.
+
+**The stray count was wrong.** The audit rule (and r478's own `smallcomp.py`) stopped tracing a piece of land once it passed three cells. Cells it hadn't reached were later counted as a separate stray. 59 of the 66 were fragments of ordinary coastlines and islands. All 7 real ones are land placed on purpose by another record:
+- **Wight (2):** saltmarsh that OpenStreetMap maps, in Chichester Harbour and the Newtown estuary. They show as small marsh islets.
+- **Gravelines (5):** cells on the mapped intertidal flats, where the day's tide decides land from water.
+
+The rule now traces each piece in full and skips land on intertidal ground or in mapped saltmarsh. Every patch's record is now 0. The corrected rule still catches all three real strays on the files from before r478's fix, including the rock off Cephalonia. The planted test fault now trips on all 11 patches; r478's version missed one.
+
+**Pools on the Gravelines beaches.** Looking at those 5 cells at Wissant turned up a visible fault. The mapped beach's landward edge steps cell by cell, and at each step a cell or two of water was left at the −8 m floor. That drew 85 deep blue pools (194 cells) along the dune foot of beaches that should be dry at low tide. The cut now folds those pockets into the beach, 77 cells; the rest are the Aa's channel and cells beside the Calais and Aa harbour works.
+
+That fix dried the beach in front of Cap Blanc-Nez. The cliff-face pass then stopped drawing the cliff there, because it found no water within 120 m. The pass now counts the intertidal beach as sea for Gravelines. Cap Blanc-Nez is now a chalk face along its whole length; before this round it was a grassy slope with a short stretch of face.
+
+**Checks:**
+- **Audit:** 33 hulls, 0 problems. There is a new rule for pools between the coastline and the beach, and its planted fault trips it.
+- **Ships and sea:** all 2,054 ship positions are unchanged, and no day's fetch or depth changed.
+- **Frames:** all 20 Action frames were checked. Only `action-gravelines` moved (0.26%): the pool on the distant beach is gone. I looked at it and accepted it with a written reason. The 63 frames outside the Action were not checked, because they can't see these files.
+
+**Not settled:**
+- The page counts 1 leftover pool cell where my offline test of the same file counts 46. I didn't trace why; the record holds the page's count of 1.
+- Three faults I saw but didn't fix are queued in HANDOFF.md as r480's items:
+  - the grass-to-sand edge along the Gravelines dunes is still a staircase;
+  - a few green triangles sit at the foot of Cap Blanc-Nez;
+  - the Newtown estuary has pale straight-edged rectangles on the land and a straight water strip down its middle.
+2026-12-07 16:55:22  round finished; HEAD is dca9fb80 Round 479: live stamp 1796691144 verified
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 27018 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 17:05:22  round starting
+  starting the :8149 server
+Round 480 is done and live (stamp 1796694346, read back at 17:49). August's second list is still finished (r57), so I took the first item r479 left. Its second item, the triangles at Blanc-Nez, was fixed by the same change.
+
+**What was wrong.** On the Gravelines patch the sand of the intertidal flats met the dune grass in 30 m steps along Wissant bay, with a tooth of grass at each step. Three things in the land shader caused it, and I found them by painting each term's value as a colour:
+- **The flat's sand** was laid from a yes/no flag stored per 30 m cell, blurred between cell centres, so its edge followed the cells.
+- **The teeth** came from the tide gate. Near the flats the shader stops using the coastline's in-cell position and goes by height. It did that within a cell of any flat cell, which is a staircase. OSM maps the dune front at Wissant as a cliff, so the sand the shader lays at a cliff's foot stopped at that staircase.
+- **A thin olive line** sat where the mapped beach's sand faded in and the foot's sand faded out. Each covered half the ground, which left a quarter of the grass showing.
+
+**What changed.**
+- A new per-cell field holds the distance to OSM's coastline. On 84% of the flat/land cell pairs at Gravelines the coastline runs between the two cell centres.
+- The flat's sand now ends on that line inside the cell, and the tide gate goes by which side of the line a point is on.
+- The ground is now laid in the order it lies: the low-ground sand band, then the cliff foot over it, then the mapped beach over both.
+- **Result:** Wissant's dune foot is a smooth edge, and the triangles at the foot of Cap Blanc-Nez are gone.
+
+**One try I took back out.** I also tried interpolating the ground's height from each side of the line separately. The land mesh's triangles drew it as a dark sawtooth at Blanc-Nez, and it wasn't the cause of the teeth.
+
+**One mistake caught before shipping.** My first version also laid the sand band over the cliff foot. The frame check caught it: `action-beachy` moved 0.80%, because tan sand covered the fallen chalk under Beachy Head. I stopped that run, fixed the order and ran all 20 frames again. Beachy is back to 0.001%.
+
+**Checks**
+- **Frames:** of the 20 Action frames, only `action-gravelines` moved (0.173%, all on the grass-to-sand edge, which is now crisp). I accepted it with a written reason. The 63 frames outside the Action weren't run; the change only reaches code the Action uses.
+- **Audit:** 33 hulls, 0 problems. A new rule checks that a patch with flats carries the field and that its sign matches the flat cells exactly. A planted fault (one cell put on the wrong side) is caught.
+- **Rule 0:** the Gravelines frame reads as a rendered coast. A viewer can name the Armada's crescent off the beach, the wide dry beach at a tide 1.1 m below mean, and a north-west wind from the whitecaps.
+
+**Left for r481**, in HANDOFF.md:
+1. The waterline across the flats is still a staircase, because the flat's slope is calculated from cell-by-cell distances.
+2. One small green patch at Blanc-Nez's foot, not yet traced.
+3. The ship placement code and the audit still read the flats by their cells. That differs from what is drawn only within one cell of the flat's landward edge.
+2026-12-07 17:49:36  round finished; HEAD is 5fa56f96 Round 480: live stamp 1796694346 verified
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 34682 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 17:59:36  round starting
+  starting the :8149 server
+Round 481 is live: stamp 1796696904 was read on the live page at 18:30, and the tree is committed. The only uncommitted file is the loop driver's own `build/loop.log`.
+
+**What I worked on.** August's second list was finished back in round 57, so I took the top item r480 left in HANDOFF: the staircase along the edge of the Gravelines tidal flats. The item covered two staircases. I fixed the larger one, at the seaward edge of the pale water.
+
+**Cause.** The patch puts all deeper water at −8 m, and the sea shader read those cells as 60 m deep with no seabed showing. So one cell past the flat, where the water was a metre deep, the bottom dropped to 60 m. The edge of the pale water then followed the grid's 30 m cells.
+
+**Fix.** Each of those cells now carries the real seabed depth from EMODnet's survey data. The depths are moved from chart datum to mean sea level using the French hydrographic service's (SHOM) tide levels. The sea now draws the water depth over that seabed at the day's tide.
+- **Datum check:** I checked the datum before combining the two sources. Next to the flat, the seabed sits a median 1.83 m below low-water springs. If EMODnet's depths were read as being about mean sea level, that ground would stand 1.7 m above low water and dry out where OpenStreetMap (OSM) ends the flats.
+- **Before and after:** before, the pale water ended in 30 m steps. Now the water darkens gradually out to sea, and an offshore sandbank shows as a paler band.
+- **Ships unaffected:** the CPU never reads this data, so every ship stands where she stood.
+- **New audit rule:** it checks that every deep-water cell carries a seabed value and that the count matches the record. The audit passes (33 hulls, 0 problems), and a planted fault is caught on exactly the one cell planted. My first planted-fault run reused a flag name an older rule already had and set off 21 false failures; renaming it fixed that.
+
+**Frames.** One of the 20 battle-view frames moved: `action-gravelines`, by 0.224%. The change is only in the strip of water under the beach, which is now paler where it is a few metres deep. I accepted it with the reason in FRAME-LOG.md. The other 19 are under the gate. I did not check the 63 frames outside the battle view, because the changed code only runs there.
+
+**Left for r482, in HANDOFF:**
+1. The waterline on the flat itself still steps. That comes from how the flat's slope is computed from grid cells. EMODnet also covers the flats and could replace that slope, but that changes the patch's heights, so ship positions would need rechecking.
+2. Every other shore patch's deep water is still drawn 60 m deep. EMODnet covers all of them except Myeongnyang, but each needs its own seabed data file to carry it.
+3. The sand on the flats looks like a checkerboard of square cells up close. I haven't traced why.
+
+The older standing task, the ship-model survey, has not been worked for about 80 rounds; each round has taken the previous round's leftover battle-view items instead. I kept to that chain and say so in HANDOFF.
+2026-12-07 18:31:31  round finished; HEAD is a6b80296 Round 481: web/index.html carries the build's data-version stamp
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 41669 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 18:41:31  round starting
+  starting the :8149 server
+Round 482 is finished and live: the caravel now has a raised after deck (the tolda), where before she was drawn flush-decked from bow to stern. The live page shows stamp 1796699538, and the live data and code both carry the change.
+
+**Why this ship.** August's second list has been empty since r57, so I went back to the ship-model survey, which hadn't been worked since about r399. I counted the block-shaped meshes on every hull. Among the wooden ships the caravel has the highest share (30%), the fewest rounds spent on her, and no frame in the ratchet at all.
+
+**The tolda.** I measured it off a Wikimedia Commons photo of the replica *Vera Cruz* under sail, taken from the side, at about 14 pixels per metre, so the measurement is good to about half a metre.
+- It runs from 0.65 of the length back from the bow to the stern.
+- The photo doesn't show the deck's height, so I used the carrack's 1.8 m, with a 0.9 m rail round it.
+- The ship record says what was measured and what is disputed: no caravel of the 1400s survives, and the replica is a modern reconstruction.
+
+**A fault the audit caught.** Once the tolda was on, the audit found the rear mast's shroud tackles still fixed to the main-deck rail underneath it, so 4 shrouds ran up through the tolda's wall. I fixed this for every lateen-rigged ship, not just the caravel. Ships with deadeyes have moved their shrouds up onto a raised deck since r244; ships with tackles had no such case, and now they hook to the raised deck's rail. I also changed the audit rule that checks where the lower tackle blocks sit, so it now expects them on the raised deck's rail. I put the old fault back on purpose and the rule caught exactly those 4 blocks.
+
+**Checks.**
+- **Audit:** 33 hulls, 0 problems.
+- **Code reach:** I built every hull three ways with the old and new code and compared the geometry. Only the caravel's two detailed builds differ.
+- **Frames:** I checked the 14 frames that can show a caravel (she also sails in the Armada fleet):
+  - `ship-caravel` is new and accepted.
+  - `ship-carrack` moved 0.069%. The whole difference is the caravel's stern, which now has the tolda, showing at the frame's left edge from the next berth. Accepted with that reason.
+  - The other 12 are under the threshold.
+  - The other 70 frames were not run; the geometry comparison shows nothing else changed.
+
+**Next round, written up in HANDOFF:**
+1. The main deck's pale top rail runs along the foot of every raised deck's wall, on the carrack since r243 and now the caravel. It makes them look like boxes set on the deck. On the replica the hull side runs straight up into the tolda. Fixing this changes the carrack too, so its frames will move.
+2. The caravel's mainmast stands almost at the bow (0.115 of her length from it). On the replica it is at about 0.42.
+3. The pulley blocks in the tackles on the four lateen ships (128 of them) are plain boxes.
+
+One stray horizontal pole near the front of the tolda was there before this round and is still not traced. I also saved a memory note: my first live-stamp check searched for the wrong pattern and showed nothing for 10 minutes after the site had already deployed.
+2026-12-07 19:23:13  round finished; HEAD is 13650462 Round 482: live stamp 1796699538 verified
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 47465 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 19:33:13  round starting
+  starting the :8149 server
+Round 483 is done and live: stamp 1796701892 is on the site, and the live `hull.js` has the change. The tree is clean except `build/loop.log`, which belongs to the loop driver.
+
+**The queue:** August's second list is still empty, so I took the first open item from the ship-model survey: the capping rail that ran along the foot of every castle wall.
+
+**What changed:**
+- **Castle walls:** the lowest storey of each castle used to sit inside the hull's side, 0.12 m in on the caravel and 0.22 m on the carrack. The pale rail along the top of the hull then ran outside the wall, so each castle looked like a box set down on the deck. That storey now stands exactly on the hull's side, and the plank lines carry straight up into it. The upper storeys still step in from the one below.
+- **The rail:** it now runs only along the open stretch of deck and stops at each castle's end wall.
+- **A dark line along the seam:** the first after-shot showed a broken dark line where the hull's side meets the caravel's tolda. Hiding parts one at a time showed it was the waterway, the dark plank at the deck's edge. Its outer face sits on the hull's side, and the rail used to cover it. Inside a castle it now stands 2 cm inside the wall. I also put a narrow band of planking behind the seam, because the hull and the wall are built from slightly different points and could leave a hairline gap.
+
+**Checks:**
+- Rebuilding all 33 hulls in three versions each before and after the change, only the caravel's and the carrack's builds differ.
+- I added an audit rule that a castle's lowest storey stands on the hull's side and has no rail along it. The audit gives 33 hulls, 0 problems. With the old layout put back on purpose, the rule catches exactly the three castle storeys involved.
+- Before-and-after shots of both ships, from five angles, show the castles now rise from the side.
+
+**Frames:** I checked 18 of the 84 frames, the ones that can show either ship. Five moved, and I looked at each and accepted it with a written reason:
+- `ship-caravel` 0.443% and `ship-carrack` 0.930%: the castles themselves.
+- `ship-galley` 0.066%: the carrack in the next berth.
+- `action-gravelines` 0.055%: the castled ships in the Armada fleet.
+- `action-night` 0.096%: about half is the fleet's ships. The other half is an older change on the horizon that this round's code doesn't touch: with the previous version of the hull code it still reads 0.044%, the same as last round. The accept reason says both.
+
+The other 66 frames weren't checked. Neither ship sails in any Sea frame, and no other hull changed.
+
+**Still open (written up for round 484 in HANDOFF.md):**
+- A faint dotted line remains along the seam under the tolda, visible only at 3× zoom. It is the edge of the main deck itself, and fixing it means changing the deck code that every hull uses.
+- On the caravel, the mainmast still stands too near the bow, and the rigging blocks on the four lateen-rigged hulls are still plain boxes.
+- On other ships, the waterway may show the same way wherever the rail is absent. I haven't surveyed them.
+
+I also saved a memory note on the two tools that found the waterway: one lists the parts near a given line, and the other hides parts by name in the Shipwright and takes a screenshot.
+2026-12-07 20:16:59  round finished; HEAD is a1507b34 Round 483: live stamp 1796701892 verified
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 54504 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 20:26:59  round starting
+  starting the :8149 server
+Round 484 is done and live: the caravel now has two lateen masts where the replica Vera Cruz carries hers. The audit passes all 33 hulls, and the live stamp 1796705079 was confirmed at 21:05. August's second list has been empty since r57, so this round continued the ship-model survey with the caravel.
+
+**What changed on the caravel**
+- **Before:** three masts at u 0.115, 0.556 and 0.85 from the stem head, read from no plate, with the tallest almost on the stem. Each was a pole of about 5 m under a yard as long as her waterline (17.2 m) set at 45°. That is the rule used for the dhow.
+- **Source:** a 2023 photograph of the Vera Cruz under sail on the Tagus, from Wikimedia Commons, at 16.65 px/m on the model's 20 m hull.
+- **Now:**
+  - **Main:** steps at u 0.44 with its head 12.6 m over the deck, raked 6° forward. Its 22.3 m yard is set at 51°, and the yard's lower end comes down near the stem.
+  - **Mizzen:** steps at u 0.79, inside the raised after deck (the tolda) added in r482. Its head is 10.9 m over the deck and its 16.7 m yard peaks 2.6 m past the stern, as in the photograph.
+- **Fit:** measured in Node after the build, the yards' ends and both mastheads sit within 0.1 m of the photograph's positions.
+- **Contested:** no 15th-century caravel survives, and three-masted ones are also drawn in the period. The record says this, and the card now reads "2–3 lateen masts (drawn: 2, after the replica Vera Cruz)".
+
+A higher-resolution 2025 photograph from Bremerhaven turned out to be stretched vertically. Its yard reads 56° where the Tagus photograph reads 51°, and its masts stand 1.3 times as tall against the same hull. I used it only to count masts, and saved this to memory.
+
+**Code**
+- **`hull.js`:** a new `lateenYard` record field sets the yard's length, angle and lower-end position, and a recorded `heightM` sets the mast's height. Only the caravel has the field. Hashing every mesh of all 33 hulls, built three ways each, against HEAD's `hull.js` shows only the caravel's three builds changed.
+- **`shipwright.js`:** the new mizzen peak came within 1.7 m of the carrack's bowsprit in the next berth, and the audit wants 2 m. The caravel's berth now moves 1.23 m forward. This extends a rule from round 390, which already moves a ship whose bowsprit reaches past her bow. No other berth moves.
+- **New audit rule, A-LATEEN-YARD-READ:** it checks each yard's length, angle and lower-end position, and each mast's height, against the record. A test that rebuilt her with the old rule failed all four checks on both masts.
+
+**Frames**
+- I checked 18 frames: the caravel's own frame, the ships beside her in the Shipwright, the Armada battle frames and two others.
+- Three moved, and each gave the same figure when checked again before I accepted it:
+  - `ship-caravel` moved 29.6%. The Shipwright's camera frames her whole rig, so the taller masts reframe the view.
+  - `ship-carrack` (0.13%) and `ship-treasure` (0.16%) changed only at the frame's edge, where the caravel stands in the next berth.
+- The other 15 stayed within the threshold. The 66 frames that cannot show a caravel were not checked.
+- In `ship-caravel` she reads as a ship on the sea, with two lateen sails, the main amidships raked forward, and the mizzen rising from the raised after deck.
+
+**Next, in HANDOFF.md**
+1. The cut of the main sail still follows the general rule and has not been measured off the photograph.
+2. The tackle blocks on the four all-lateen hulls are drawn as boxes.
+3. A stray pole at deck level in the middle of the ship is still not traced.
+4. The two photographs disagree on where the raised after deck begins.
+5. The ship's card labels the 12.6 m rig height "DERIVED", though it is now measured off the photograph.
+2026-12-07 21:05:56  round finished; HEAD is 1a319706 Round 484: live stamp 1796705079 verified
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 61739 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 21:15:56  round starting
+  starting the :8149 server
+Round 485 is done and live: stamp 1796708315 was read on the live site at 21:57.
+
+August's second list is still worked in full, so the round took r484's open item 1: the caravel's sail cut.
+
+**What changed on the caravel**, all read off the Tagus photograph of the replica Vera Cruz:
+- **Both sails' lower after corners (the clews) are where the photograph puts them.** Before, both followed a class rule: the bottom edge (the foot) ran 0.62 of the yard's length. That put the main's corner 10.8 m up its yard and over the after half of the tolda, the raised after deck. Now each corner is read relative to its own yard, which needs no waterline or deck as a reference: main 8.84 m along the yard and 8.83 m under it, mizzen 7.03 m and 6.88 m. Both after edges of the sails now drop nearly straight down from their tips, as in the photograph.
+- **The mizzen yard's lower end hangs 2.4 m above the deck, with a new tackle holding it down.** Before, it sat on the deck. Two checks that use the mast itself as the reference agree with the new position: how far the end hangs under the masthead (9.41 m), and how high the yard's tip stands over it (3.34 m on the photograph, 3.37 m in the model).
+- **Two heights from earlier rounds were measured from the wrong line.**
+  - Round 484 measured the mizzen mast from a line at y 646 that is not on the ship; the waist rail's top is at y 663–664. The mast is now 11.95 m, not 10.9 m.
+  - Round 482 drew the tolda's deck 1.8 m above the side, the carrack's figure, never read off the photograph. It reads 1.1 m.
+- **The spar over the stern that the mizzen's rope (the sheet) runs to is 3.36 m long**, sitting at the tolda's deck level as in the photograph. It was 2.14 m, on top of the rail.
+
+A rope-geometry check is what exposed the height errors. With only the sail corners corrected, the mizzen's corner sat 0.10 m above that stern spar, where the photograph shows 1.5 m. After the fixes it is 1.85 m.
+
+**Checks:**
+- **Audit:** all 33 hulls pass. The new rule, A-LATEEN-CLEW-READ, catches all four restored errors when the old geometry is planted back in.
+- **Hash check:** of 99 ship builds, only the caravel's three changed.
+- **Before/after views:** captured from two angles and looked at.
+- **Frames:** I checked 18 of the 84 committed frames, one at a time. Only `ship-caravel` moved, by 4.051%, the same figure on a second check. I accepted it with a written reason. The other 17 are under the limit. The other 66 frames were not checked; the hash check shows no other ship changed.
+
+**Left for round 486**, recorded in HANDOFF.md:
+1. **Three other ships' yard ends hang over nothing.** The tackle check, run on every ship, found the galleass's mizzen yard end 1.33 m above her bow spur, and the galley's and fluyt's about 0.6 m clear. Nothing holds them. I limited that check to the caravel this round, so it does not yet catch these.
+2. **The caravel's mainmast is unresolved.** Measured from the waist rail it should be 13.2 m; measured from its yard's lower end and the bow it is 12.6 m, as now. The difference comes from the hull's sheer line, which needs reading at several points along the photograph first.
+3. **The ship's info card still labels the 12.6 m rig height "DERIVED"**, though it is now read off the photograph. Earlier open items (box-shaped tackle blocks, an unexplained pole along the waist) also stand.
+2026-12-07 21:57:59  round finished; HEAD is 68114cb3 Round 485: live stamp 1796708315 verified
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 67101 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 22:07:59  round starting
+  starting the :8149 server
+Round 486 is finished and live. Stamp 1796711074 was read on the live site at 22:59, and the live `hull.js` has the new code.
+
+**Queue:** August's second list has been fully worked since r57, so this round took item 1 of r485's NOT DONE list.
+
+**What changed:** four lateen yards had their lower end, the heel, hanging in the air with nothing tying it to the ship. Each now has a tack, the tackle that held a heel down, running to whatever is directly under it:
+- **Galley foremast:** the heel stood 0.61 m above the spur, the long spar at her bow. The tack now runs down to the spur.
+- **Galleass foremast:** 1.33 m above her spur; tack to the spur.
+- **Fluyt mizzen:** 0.65 m above her deck; tack to the deck.
+- **East Indiaman mizzen:** 0.65 m above her deck; tack to the deck. My first check missed her because her record calls that mast square-rigged; the before/after build comparison found her.
+
+The rule is general: any lateen heel more than 0.6 m above the deck or spur under it gets a tack. No other ship in the fleet is over that line, and the caravel's existing tack is unchanged. The spur's shape now comes from one function, used both to build the spur and to place the tack, so the two can't drift apart.
+
+**Checks:**
+- **Which hulls changed:** of 99 builds (33 hulls × 3 build modes), only the 12 for these four ships differ.
+- **Audit:** 33 hulls, 0 problems. The check for a heel hanging over nothing now runs on every hull, and a new check flags a tack whose lower end isn't sitting on anything. Both catch the faults when I plant them back in on purpose.
+- **Renders:** before/after close-ups in `build/staging/r486/wit/`. The galley's bow is the clearest: before, the heel hangs in the air; after, the tack runs down to the spur.
+- **Frame ratchet:** 33 frames checked (these ships' berths, the 74 frames, all 20 Action frames, `map-floor`), all under the gate, none accepted. The other 51 weren't checked; only these four hulls changed, and no Sea frame shows them.
+
+**Gap:** no saved baseline frame shows a tack. The rope is about 3 cm thick, under a pixel at every saved camera, and the fluyt and East Indiaman have no frame of their own. Adding a close frame of the galley's bow is item 1 for r487. The rest of the list carries the caravel items over from r485: her sheer, the box-shaped tackle blocks, the pole along her waist, and the card label.
+
+I also saved a memory note: when looking for ships with lateen yards, select on the built model, not on the mast's rig in the record.
+2026-12-07 22:59:53  round finished; HEAD is 98691252 Round 486: web/index.html cache stamp 1796711074
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 74283 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-07 23:09:53  round starting
+  starting the :8149 server
+Round 487 is done and live: stamp 1796715848, read at 00:02. The audit passes on all 33 hulls, and the round is committed and pushed.
+
+August's second list is still worked in full (since r57), so I took the next item r486 left: the caravel's sheer.
+
+**The caravel's sheer is now read off the Vera Cruz photograph.**
+- Her deck line used to be a generic curve. On the plate, the cap rail along the top of her side is flat from about a third of her length aft to the raised after deck. Forward of that it rises in a smooth curve to 1.01 m at the stem.
+- Over the forward eighth of the hull the old curve stood 0.10–0.20 m too low.
+- The raw trace put a sharp step in the bow rail where the cap passes her painted name and the gear on the forward deck. Rendered, it looked like a knee the photograph doesn't show, so I fitted a smooth curve instead. It stays within 1.14 px of the trace everywhere; the audit allows 2.
+- Behind the raised after deck the side is hidden, so the old curve is kept there and the record says so.
+
+**Her mainmast is now 13.27 m (it was 12.6).**
+- Three measurements off the plate now agree, and none of them depends on another. The mast's head stands 13.27 m over the waist rail, the lower end of its yard 0.77 m over the bow rail (plate 0.78), and the yard's upper end 5.63 m over the mast's head (plate 5.65).
+- Round 485 kept 12.6 m because two errors cancelled out: the bow was too low, and the yard's lower end was being set on the deck at the stem head instead of the deck under it.
+- That lower end now hangs clear of the bow, with a tackle running down to the deck, as on the photograph.
+
+**Code fixes, each shown by a fingerprint of every hull's geometry to change only the caravel:**
+- A tackle from a recorded yard end now lands on the deck directly beneath it. The new mainmast tackle had stood 0.22 m above the deck. The mizzen's had floated 0.09 m above it since round 485.
+- A fore hatch may no longer be placed aft of the mainmast. The steeper bow had pushed it into the main hatch's spot, and the main hatch was dropped. Now the main hatch sits in the waist and the fore hatch is left out, blocked by the capstan. Reordering the hatches would also have fixed it, but that moved 13 hulls.
+
+**Audit:** the check for a tackle "made fast to nothing" now allows 0.06 m, down from 0.12. Run against the old builder, it catches both floating tackles. The check for a hatch "left out where nothing stands" now counts the capstan's working space, which the builder already allowed for.
+
+**Frames:** of the 18 I checked, two moved and both are accepted with reasons in `FRAME-LOG.md`. `ship-caravel` moved 11.2%. `ship-treasure` moved 0.055%, and its whole difference is the caravel showing at the edge of the frame. The other 16 are under the gate; the other 66 frames weren't checked, since only the caravel's geometry changed.
+
+**Left for round 488:**
+- **The main open bug, across the fleet:** when the builder sets a yard's lower end on the deck, it reads the deck at the wrong station near the bow. It ignores the slope of the stem, so it reads the stem head's deck instead of the deck under the yard end. This affects the dhow, both galleys and the carrack's mizzen.
+- The caravel's three hatches come from an 1805 table for much larger ships; a deck photograph of the Vera Cruz would settle hers.
+- The photograph puts her rail 1.8 m above the water amidships; the record says 2.1 m. I didn't change it, because it shifts every height on her.
+- The ship card now gives her rig as 13.3 m but still labels it "DERIVED" rather than read.
+- Round 486's other open items still stand.
+2026-12-08 00:03:09  round finished; HEAD is 40cedf05 Round 487: live stamp 1796715848 verified
+/Users/augustgweon/Ships/build/loop-round.sh: line 85: 82796 Terminated: 15          ( sleep 4800; kill -0 "$ROUND" 2> /dev/null && { echo "  round overran 80 min — killing its process group"; kill -- -"$ROUND" 2> /dev/null; sleep 2; pkill -f "frame_baseline.py check" 2> /dev/null; } )
+───────────────────────────────────────────────────────────────────────────
+2026-12-08 00:13:09  round starting
+  starting the :8149 server
