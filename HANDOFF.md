@@ -37640,4 +37640,4 @@ It reads as a rendered ship on the sea: a small wooden ship under two lateen sai
 
 **Build:** first paint 8.57 of 8.6 MB, 31,710 bytes under (r497: 33,839; the record grew by `breadthRead.section`, which the builder reads). data-version 1796749084.
 
-**Live check:** written after the push, in the next commit.
+**Live check:** stamp **1796749084** read at 09:18 on 8 December at https://augustg97.github.io/ships/index.html. The live `data/vessels.json` carries the caravel's `breadthRead.section`, the live `js/hull.js` carries `breadthShape`, and the live `audit-hulls.js` carries 'a greatest breadth off its read height'. The baselines were committed with the round; they are not served.
