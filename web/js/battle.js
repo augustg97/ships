@@ -1636,7 +1636,11 @@ function btShoreDecode(battle, sh) {
       /* r480: the flat's landward edge (Research/coast-field.py --flats-field), drawn as it is shipped */
       if (imgF && imgF.width === cv.width && imgF.height === cv.height) {
         const cf = document.createElement('canvas'); cf.width = imgF.width; cf.height = imgF.height;
-        cf.getContext('2d', { willReadFrequently: true }).drawImage(imgF, 0, 0);
+        const cfx = cf.getContext('2d', { willReadFrequently: true }); cfx.drawImage(imgF, 0, 0);
+        /* r481: the B byte is the bed beyond the flat (coast-field.py --bed); ?bd=0 clears it, for the A/B */
+        if (/[?&]bd=0\b/.test(location.search)) {
+          const id = cfx.getImageData(0, 0, cf.width, cf.height); for (let i = 2; i < id.data.length; i += 4) id.data[i] = 0; cfx.putImageData(id, 0, 0);
+        }
         E.cvF = cf;
       } else if (imgF) console.warn('flats field ' + sh.flatEdge.src + ' is not the size of its patch; the flat is laid by its cells');
       E.G = G; E.TG = TG; E.W = cv.width; E.H = cv.height; E.cv = cv; E.cvW = cvW; E.ok = true;

@@ -15392,6 +15392,27 @@
         (window.__FLATEDGE = window.__FLATEDGE || {})[nm] = { flat: nf, wrongSide: bad };
         if (bad) say(bid, "A-SHORES the flat's edge drawn by its cells", `${nm}: ${bad} cells of the flat's edge field lie on the other side from the B byte (the first at column ${first % W}, row ${(first / W) | 0}); rewrite it from this patch (Research/coast-field.py --flats-field)`);
         else if (nf !== fe.flatCells) say(bid, "A-SHORES the flat's edge drawn by its cells", `${nm}: the patch holds ${nf} intertidal cells, the record ${fe.flatCells}`);
+        /* r481: THE BED BEYOND THE FLAT. The sea read every floor cell (-8 m) as 60 m deep, so the pale water over the flat ended in the
+           cells' staircase one cell past the flat's last (r480 wit/oye-ab3.png). The field's B byte carries the measured bed under
+           each floor cell (coast-field.py --bed, EMODnet moved to mean level, 8 to the metre). A flat with no bed record convicts, as
+           does a bed byte on a cell that is not floor water, a floor cell with none, or a count the record does not hold. The planted
+           fault (window.__flatBedPlant) clears one floor cell's bed. */
+        const bd = fe.bed;
+        if (!bd || bd.byte !== 'B' || bd.perMetre !== 8 || typeof bd.src !== 'string' || typeof bd.datum !== 'string' || typeof bd.contested !== 'string') {
+          say(bid, "A-SHORES the flat's bed ends in a cliff", `${nm}: a patch with intertidal ground must carry flatEdge.bed (byte "B", perMetre 8, src, datum, contested)`); return; }
+        const G = Es.G;
+        let nb = 0, offFloor = 0, missing = 0, plantB = !window.__flatBedPlant;
+        for (let i = 0; i < N; i++) {
+          const floorCell = G[i] < -7.4 && !(T[i] > 0);
+          let v = pf[i * 4 + 2];
+          if (!plantB && floorCell && v > 0) { v = 0; plantB = true; }
+          if (v > 0) { nb++; if (!floorCell && !(G[i] > 0)) offFloor++; }   // a basin closeBasins raised is land, and land reads no bed
+          else if (floorCell) missing++;
+        }
+        window.__FLATEDGE[nm].bed = { cells: nb, offFloor, missing };
+        if (offFloor || missing)
+          say(bid, "A-SHORES the flat's bed ends in a cliff", `${nm}: ${missing} floor cells carry no bed and ${offFloor} cells that are not floor water carry one; rewrite the field from this patch (Research/coast-field.py --flats-field --bed)`);
+        else if (nb !== bd.cells) say(bid, "A-SHORES the flat's bed ends in a cliff", `${nm}: the field holds a bed under ${nb} cells, the record ${bd.cells}`);
       };
       if (b.shore) {
         const sh = b.shore;
@@ -16332,7 +16353,7 @@
           window.__bedRuleFor = say;
           const sf = SHADERS['SEA_FRAG.frag'] || '';
           let bj = '', pj = ''; try { bj = await (await fetch('js/battle.js', { cache: 'no-store' })).text(); pj = await (await fetch('js/passage.js', { cache: 'no-store' })).text(); } catch (e) { /* convicted below */ }
-          if (window.__bedShaderPlant || !/vec2 btBedDepth\(/.test(sf) || !/if \(h < -7\.4\) return vec2\(BT_DEEP, 0\.0\);/.test(sf) || !/body = btBedShow\(body, btBedDepth\(/.test(sf) || !/US\.uShoreTx\.value\.set\(/.test(bj) || !/US\.uBedC\.value\.fromArray\(/.test(bj))
+          if (window.__bedShaderPlant || !/vec2 btBedDepth\(/.test(sf) || !/if \(h < -7\.4\) return vec2\(BT_DEEP, 0\.0\);|if \(bb < 0\.5\) return vec2\(BT_DEEP, 0\.0\);/.test(sf) || !/body = btBedShow\(body, btBedDepth\(/.test(sf) || !/US\.uShoreTx\.value\.set\(/.test(bj) || !/US\.uBedC\.value\.fromArray\(/.test(bj))
             say(bid, 'A-SHORES shallow water drawn as deep', `${nm}: SEA_FRAG must show the bed through water above the patch's floor (btBedDepth, btBedShow), with the patch's cells and the bed's colour (uShoreTx, uBedC)`);
           /* r466 A-SHORES A LAGOON FLOORED IN SAND. Until r466 the bed under every shallow cell was the shore's sand, so the Fleet's
              floor, soft mud, was drawn as the beach at Gravelines. The joined water (above the floor, no tide mark: the cells

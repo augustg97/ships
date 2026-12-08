@@ -84,7 +84,9 @@ for P in "gravelines 1.55 50.85 2.55 51.15" "salamis 23.4 37.84 23.8 38.08" "lep
   set -- $P
   M=""; case "$1" in wight|corfu|portland|beachy|torbay|lepanto) M="--marsh $D/marsh-$1.json.gz";; esac
   # r480: a patch with intertidal ground also gets <patch>-flat.png, the coastline's distance signed by the flat (the B byte)
-  [ "$1" = gravelines ] && M="$M --flats-field $OUT/$1-flat.png"
+  # r481: and its B byte is the bed under the floor water (EMODnet moved to mean level by SHOM's niveau moyen), so the flat does not
+  # end in a 60 m cliff one cell past its last cell
+  [ "$1" = gravelines ] && M="$M --flats-field $OUT/$1-flat.png --bed $D/emodnet-gravelines.tif --zh 1.867:4.03,2.100:3.49,2.367:3.24 --tide 1.867:3.27:-3.23,2.100:3.01:-2.84,2.367:2.81:-2.64"
   python3 -W ignore "$F" "$OUT/$1.png" "$D/coast-$1.json.gz" "$OUT/$1-coast.png" --lon0 "$2" --lat0 "$3" --lon1 "$4" --lat1 "$5" \
       --beach "$D/beach-$1.json.gz" --cliff "$D/cliff-$1.json.gz" $M
 done

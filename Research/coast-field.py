@@ -123,6 +123,10 @@ def main():
     ap.add_argument('--cliff', help='r458: OSM cliff lines; writes the B byte (needs --beach)')
     ap.add_argument('--flats-field', help="r480: writes a second PNG beside OUT for a patch with intertidal ground (B > 0): R is 128 + "
                     "the distance to OSM's coastline signed POSITIVE on the flat, G is 255 where that line is within 45 m of the cell's centre")
+    ap.add_argument('--bed', help="r481: a bathymetry GeoTIFF covering the patch's own bounds, pixel-is-area (EMODnet DTM, metres about "
+                    "chart datum, depth negative); with --flats-field it writes the B byte: the bed under the patch's floor water, 8 per metre below mean level")
+    ap.add_argument('--zh', help="r481: chart datum about mean level, as lon:NM,... (SHOM RAM's niveau moyen above zero hydrographique)")
+    ap.add_argument('--tide', help="r481: the --tide table osm-coast-cut.py drew the flat with (lon:MHWS:MLWS,...); the bed is held at or below MLWS")
     ap.add_argument('--marsh', help="r469: OSM saltmarsh areas (fetch_marsh.py). marsh-raise.py lifts the marsh OSM maps seaward of its "
                     "coastline out of the sea, and there the waterline is the marsh's edge, not OSM's coastline behind it")
     a = ap.parse_args()
@@ -192,7 +196,36 @@ def main():
         fr = np.clip(np.round(128 + np.where(fb, dd, -dd)), 1, 255).astype(np.uint8)
         fg = np.where(dd < 45.0, 255, 0).astype(np.uint8)
         assert ((fr > 128) == fb).all(), 'a cell changed sides of the flat'
-        Image.fromarray(np.dstack([fr, fg, np.zeros_like(fr)]), 'RGB').save(a.flats_field, optimize=True)
+        fbb = np.zeros_like(fr)
+        if a.bed:
+            # r481: THE BED BEYOND THE FLAT. The cut floors every water cell at -8 m, and the sea shader read such a cell as BT_DEEP (60 m,
+            # no bed). Where the flat meets that water the bed's depth jumped from a metre to 60 m across one cell, so the edge of the pale
+            # water over the flat was drawn by the cells' mask, read bilinearly: a staircase of 30 m steps along the whole Gravelines coast
+            # (r480 wit/oye-ab3.png). The seabed there does not drop 5 m at the flat's edge: off Oye EMODnet reads -1.0, -5.0, -7.9, -8.8,
+            # -11.0 m below chart datum at 51.010-51.030 N, a shoreface falling about 1 in 140. B holds that bed under each floor cell:
+            # EMODnet's DTM read bilinearly at the cell's centre, moved from chart datum to mean level by SHOM's niveau moyen (--zh,
+            # interpolated in longitude as the tide is), and held at or below the flat's MLWS, so ground EMODnet calls drying that OSM
+            # does not map as intertidal stays water at every tide. 0 = no bed record (land, flat, or water above the floor).
+            from PIL import Image as _I
+            bt = np.asarray(_I.open(a.bed), dtype=np.float64)
+            BH, BW = bt.shape; H, W = e.shape
+            bx = (np.arange(W) + 0.5) / W * BW - 0.5; by = (np.arange(H) + 0.5) / H * BH - 0.5
+            X, Y = np.meshgrid(np.clip(bx, 0, BW - 1), np.clip(by, 0, BH - 1))
+            x0 = np.minimum(np.floor(X).astype(int), BW - 2); y0 = np.minimum(np.floor(Y).astype(int), BH - 2)
+            fx = X - x0; fy = Y - y0
+            z = (bt[y0, x0] * (1 - fx) * (1 - fy) + bt[y0, x0 + 1] * fx * (1 - fy) + bt[y0 + 1, x0] * (1 - fx) * fy + bt[y0 + 1, x0 + 1] * fx * fy)
+            lon = a.lon0 + (np.arange(W) + 0.5) / W * (a.lon1 - a.lon0)
+            zt = sorted(tuple(map(float, t.split(':'))) for t in a.zh.split(','))
+            nm = np.interp(lon, [t[0] for t in zt], [t[1] for t in zt])[None, :]
+            st = sorted(tuple(map(float, t.split(':'))) for t in a.tide.split(','))
+            lo = np.interp(lon, [t[0] for t in st], [t[2] for t in st])[None, :]
+            hb = np.minimum(z - nm, lo)                       # metres about mean level
+            floor = (e < -7.4) & ~fb & np.isfinite(hb)
+            fbb = np.where(floor, np.clip(np.round(-hb * 8), 1, 255), 0).astype(np.uint8)
+            print(f'  r481 bed: {int(floor.sum())} floor cells given EMODnet\'s bed, {int((floor & (-hb < 8)).sum())} of them shallower than the '
+                  f'-8 m floor; {int((floor & (z - nm > lo)).sum())} held at MLWS; deepest {(-hb[floor]).max():.1f} m')
+            a.bed_stats = dict(cells=int(floor.sum()), shallower=int((floor & (-hb < 8)).sum()), heldAtMLWS=int((floor & (z - nm > lo)).sum()))
+        Image.fromarray(np.dstack([fr, fg, fbb]), 'RGB').save(a.flats_field, optimize=True)
         ed = fb & ~np.pad(fb, 1)[2:, 1:-1] | fb & ~np.pad(fb, 1)[:-2, 1:-1] | fb & ~np.pad(fb, 1)[1:-1, 2:] | fb & ~np.pad(fb, 1)[1:-1, :-2]
         print(f'  r480 flats field: {int(fb.sum())} flat cells, {int(ed.sum())} on its edge, {int((ed & (dd < 45)).sum())} of them within 45 m of the coastline')
     near = (np.abs(f) < D)
