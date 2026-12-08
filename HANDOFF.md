@@ -36750,3 +36750,5 @@ One thing in the frame is not right: near the headland at the top, the waterline
 5. r481's items 1–3, in the Action, stand.
 
 **Survey state:** the caravel is the vessel in hand. Items 1–3 above are its next three steps, in that order.
+
+**Live check:** stamp **1796699538** read at 19:24 on 7 December at https://augustg97.github.io/ships/index.html (Pages run 47976982059, started by the push 82fa3814). The live `data/vessels.json` carries the caravel's `castles` (aft [0.65, 0.995, 1]), and the live `js/hull.js` carries the castle seat for the tackles (`__tackleCastlePlant` found once). ⚠ For the next poller: the stamp in index.html is not written as `data-version="N"`. Grep for the number itself.
