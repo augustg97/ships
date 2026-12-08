@@ -929,7 +929,14 @@ function swBuildYard() {
     /* round 390: a ship with a recorded jib-boom reaches 20 m past the end of her own length, and it went 3 m into the
        stern of the ship ahead. Her berth's middle is then the middle of her whole reach; no other berth moves. */
     const SPG = SHIPS_HULL.spritOf(v.hull, null), reach = SPG ? -SPG.at(SPG.s1, SPG.off).x - L / 2 : 0;
-    SW.layout.push({ id: v.id, v, x: x + Math.max(0, reach) / 2, loa: L, obj: null, fine: false, built: false,
+    /* round 484: the same at the stern. A lateen yard read off a plate (`lateenYard`) can peak past the transom: the
+       caravel's mizzen, read off the replica Vera Cruz, stands 2.6 m past hers, and it came within 1.7 m of the carrack's
+       bowsprit. The reach is the record's own: the mast's station, less the heel's distance ahead, plus the yard's run. */
+    let aftReach = 0;
+    for (const mk of (v.hull.masts || [])) { const R = mk.lateenYard; if (!R || !(R.lengthM > 0)) continue;
+      const hs = SHIPS_HULL.hullSurface(v.hull), xs = (mk.at - 0.5) * v.hull.lwl + hs.rake(mk.at);
+      aftReach = Math.max(aftReach, xs - R.heelAheadM + R.lengthM * Math.cos(R.angleDeg * Math.PI / 180) - L / 2); }
+    SW.layout.push({ id: v.id, v, x: x + Math.max(0, reach) / 2 - aftReach / 2, loa: L, obj: null, fine: false, built: false,
                      furlBuilt: !!SW.furled });
   });
   /* ── A NAME UNDER EVERY HULL ────────────────────────────────────────────────────────

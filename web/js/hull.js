@@ -4990,7 +4990,18 @@ function buildRig(S, group, mats, FINE, FURLED, SET) {
         const fwd = (S.masts || []).filter(m2 => m2.at < mk.at).sort((a2, b2) => b2.at - a2.at)[0];
         spacing = fwd ? x - ((fwd.at - 0.5) * L + H.rake(fwd.at)) : 0;
       }
-      const yardLen = lr ? lr.yardOfMastSpacing * spacing : mixed ? lower * 1.15 : L * mScale;
+      /* ── r484: AN ALL-LATEEN MAST'S YARD READ OFF A PLATE ─────────────────────────────────
+         The rule below is the dhow's: the yard as long as the waterline times the mast's share, at
+         45°, slung a third of its length from the heel, and the mast only a masthead's room over the
+         sling. On the caravel it gave a 17.2 m main yard on a 5.4 m pole stepped at u 0.115. The
+         replica Vera Cruz under sail on the Tagus (r484/wit/tg-*.png) carries a 22.3 m main yard at
+         51°, its heel 7.0 m ahead of a mast whose head stands 4.2 m over the sling. A record with
+         `lateenYard` {lengthM, angleDeg, heelAheadM} takes the yard from it, and the mast stands to
+         its recorded heightM (deck to head) when that is above the class figure. Without the field,
+         byte-identical. */
+      const LY = (!mixed && !lr && !(typeof window !== 'undefined' && window.__lateenYardPlant) && mk.lateenYard && mk.lateenYard.lengthM > 0 && mk.lateenYard.angleDeg > 0
+                  && mk.lateenYard.heelAheadM >= 0) ? mk.lateenYard : null;
+      const yardLen = LY ? LY.lengthM : lr ? lr.yardOfMastSpacing * spacing : mixed ? lower * 1.15 : L * mScale;
       /* θ is the OBSERVABLE, and it is about 45°: that is the angle in every plate of Pâris's
          and in every photograph of a working boom or baghla. Deriving θ instead from the mast's
          fore-and-aft position (which is what the first attempt did) forced it to 65° and the
@@ -4999,7 +5010,7 @@ function buildRig(S, group, mats, FINE, FURLED, SET) {
          hull, slung a third of the way along at a mast set well forward, has its HEEL PROJECTING
          OUT BEYOND THE STEM. It is not an artefact — it is the most recognisable thing about
          the rig, and it falls straight out of (1) and (2) once θ is fixed. */
-      const th = lr ? lr.angleDeg * Math.PI / 180 : mixed ? 0.98 : 0.785;   // a mizzen is peaked up steeper than a dhow's main
+      const th = LY ? LY.angleDeg * Math.PI / 180 : lr ? lr.angleDeg * Math.PI / 180 : mixed ? 0.98 : 0.785;   // a mizzen is peaked up steeper than a dhow's main
       const dir = [Math.cos(th), Math.sin(th)];          // +x is AFT, so the yard rises aft
       const sling = [x, base + dir[1] * yardLen / 3];
       /* ── ⚠ THE YARD'S HEEL WAS SET TO THE DECK AT THE MAST ─────────────────────────
@@ -5008,7 +5019,7 @@ function buildRig(S, group, mats, FINE, FURLED, SET) {
          at the mast — drove the heel through the deck on every lateen and settee hull, and on
          the dhow it finished 0.66 m under the planking and forward of the stem. The heel is
          bowsed down ONTO the deck, not through it; take the height from the deck beneath it. */
-      const heelX = lr ? x - lr.heelAheadOfMastSpacing * spacing : x - dir[0] * yardLen / 3;
+      const heelX = LY ? x - LY.heelAheadM : lr ? x - lr.heelAheadOfMastSpacing * spacing : x - dir[0] * yardLen / 3;
       const heelU = Math.max(0, Math.min(1, heelX / L + 0.5));
       /* ── ⚠ AND ONTO THE DECK BUILT OVER IT (round 351) ────────────────────────────────
          deckMax reads the hull's own deck. On the carrack the mizzen's heel came down 0.63 m
@@ -5073,11 +5084,17 @@ function buildRig(S, group, mats, FINE, FURLED, SET) {
          and the yard slung where the class puts it (r254 names the sling's height on such a
          pole as a residual: it stands at two fifths of the mast, and no plate has been read
          for it). An all-lateen pole stands a masthead's room over its sling. */
-      const hounds = mixed ? Math.max(slingY + headroom * 0.5, base + lower * 0.97) : slingY + headroom * 0.5;
+      /* r484: a recorded pole (LY) stands to its head, and its shrouds gather a masthead's room and a half
+         under the head (about 0.9 m on the caravel; on the Tagus plate the main's shrouds meet about
+         1.4 m under it, a read at 17 px/m) */
+      const lyHead = LY && mk.heightM > 0 ? Math.max(mk.heightM, slingY + headroom - base) : 0;
+      const hounds = mixed ? Math.max(slingY + headroom * 0.5, base + lower * 0.97)
+                   : lyHead ? Math.max(slingY + headroom * 0.5, base + lyHead - headroom * 1.5) : slingY + headroom * 0.5;
       const mh = lateenMizzen ? lower        // r317: the square stack's lower mast is the pole the yard is slung to
+               : lyHead ? lyHead
                : mixed ? Math.max(slingY + headroom, hounds + headroom * 0.5) - base : slingY + headroom - base;
-      /* the same per-mast thickness rule as the square masts above — a caravel's three
-         lateens are three different trees — and the spar is tagged like every other mast */
+      /* the same per-mast thickness rule as the square masts above — a caravel's two
+         lateens are two different trees — and the spar is tagged like every other mast */
       const mRtop = B * 0.020 * dScale[0], mRbot = B * 0.032 * dScale[0];
       const mastRl = lateenMizzen ? mastRAt   // r317: the square mast's own radius at the sling
                    : h => mRbot + (mRtop - mRbot) * Math.max(0, Math.min(1, (h - base) / mh));
@@ -5222,7 +5239,7 @@ function buildRig(S, group, mats, FINE, FURLED, SET) {
         yardLen: +yardLen.toFixed(3), angleDeg: +(th * 180 / Math.PI).toFixed(2), baseY: +base.toFixed(3),
         heel: [+heel[0].toFixed(3), +heel[1].toFixed(3)], peak: [+peakPt[0].toFixed(3), +peakPt[1].toFixed(3)],
         d2t: lr ? +d2t.toFixed(3) : null, spacing: lr ? +spacing.toFixed(3) : null, slingOfD2T: lr ? +((slingY - base) / d2t).toFixed(3) : null,
-        yardFrom: lr ? 'record lateenRead' : (mixed ? 'class: mixed-hull lateen mizzen, read from no plate' : 'class: lateen main'),
+        yardFrom: LY ? 'record lateenYard' : lr ? 'record lateenRead' : (mixed ? 'class: mixed-hull lateen mizzen, read from no plate' : 'class: lateen main'),
         headroom: +headroom.toFixed(3), headroomFrom: 'class: ten yard-radii at the sling, not under 0.45 m; no plate reads it',
         off: +OFF.toFixed(3), mastR: +mastRl(slingY).toFixed(3), yardR: +rYs.toFixed(3),
         rollR: FURLED ? +rRoll.toFixed(3) : 0, furled: FURLED,

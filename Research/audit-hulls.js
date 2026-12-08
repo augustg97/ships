@@ -8596,6 +8596,48 @@
           say(v.id, 'a lateen yard off its read', `${at}: built yard ${bYard.toFixed(3)} and heel ${bHeel.toFixed(3)} of the ${spB.toFixed(2)} m spacing at ${bAng.toFixed(2)}°; the read is ${rd.yardOfMastSpacing}, ${rd.heelAheadOfMastSpacing}, ${rd.angleDeg}° ± ${b}`);
       });
     }
+    /* ── A-LATEEN-YARD-READ (round 484): AN ALL-LATEEN MAST'S YARD AND POLE ARE BUILT AS THE RECORD READS THEM.
+       Until r484 the caravel's rig was the dhow rule: three masts at u 0.115, 0.556 and 0.85 read from no plate, the
+       yard the waterline's length at 45°, slung a third of its length from the heel, and the pole a masthead's room over
+       the sling (a 5.4 m main under a 17.2 m yard). The replica Vera Cruz under sail on the Tagus gives two masts, a
+       22.3 m main yard at 51° and a main whose head stands 12.6 m over the sheer. A mast on a hull with no square canvas
+       that carries `lateenYard` says where it comes from: `lateenYard.provenance`, `atProvenance` and
+       `heightMProvenance`, and the SILENCE convicts ('a lateen yard read with no answer'). BUILT, on the set build, off
+       the meshes: the yard's length (its cylinder's height) within 0.1 m and its angle over the horizontal within 0.5°;
+       its lower end lateenYard.heelAheadM ahead of the mast mesh's foot within 0.15 m; and the mast mesh's head
+       heightM over its foot within 0.15 m ('a lateen yard off its read', 'a lateen pole off its read'). The plant
+       `window.__lateenYardPlant` builds the old class rule from the same record. */
+    {
+      g.updateMatrixWorld(true);
+      const mixedH = (H.masts || []).some(m2 => m2.rig === 'square');
+      const ly = {}, poles = [];
+      g.traverse(o => { if (!o.isMesh) return;
+        if (o.userData.lateen && !o.userData.lateen.furled) ly[o.userData.lateen.mast] = o;
+        let p = null; for (let e = o; e; e = e.parent) if (e.userData && e.userData.part) { p = e.userData.part; break; }
+        if (p && p.key === 'mast') { const b = new THREE.Box3().setFromObject(o, true); poles.push(b); } });
+      const hs = SHIPS_HULL.hullSurface(H), Lh = H.lwl, stX = u => (u - 0.5) * Lh + hs.rake(u);
+      (H.masts || []).forEach((mk, mi) => {
+        const R = mk.lateenYard; if (mixedH || mk.rig !== 'lateen' || !R) return;
+        const at = `masts[${mi}] (station ${mk.at}, lateen)`;
+        const silent = ['lateenYard.provenance', 'atProvenance', 'heightMProvenance'].filter(k => !(k === 'lateenYard.provenance' ? R.provenance : mk[k]));
+        if (silent.length) say(v.id, 'a lateen yard read with no answer', `${at}: ${silent.join(', ')} absent`);
+        const o = ly[mi]; if (!o) { say(v.id, 'a lateen yard off its read', `${at}: no set lateen yard records this mast`); return; }
+        const hh = o.geometry.parameters.height;
+        const e1 = new THREE.Vector3(0, -hh / 2, 0).applyMatrix4(o.matrixWorld), e2 = new THREE.Vector3(0, hh / 2, 0).applyMatrix4(o.matrixWorld);
+        const lo = e1.y < e2.y ? e1 : e2, hi = e1.y < e2.y ? e2 : e1;
+        const ang = Math.atan2(hi.y - lo.y, Math.abs(hi.x - lo.x)) * 180 / Math.PI;
+        const xs = stX(mk.at); let pole = null;
+        for (const b of poles) { const cx = (b.min.x + b.max.x) / 2; if (b.min.x - 0.5 < xs && b.max.x + 0.5 > xs && (!pole || Math.abs(cx - xs) < Math.abs((pole.min.x + pole.max.x) / 2 - xs))) pole = b; }
+        if (!pole) { say(v.id, 'a lateen pole off its read', `${at}: no mast mesh stands at x ${xs.toFixed(2)}`); return; }
+        /* the pole's foot x: the box's lower end on the raked axis, its centre at the foot's height */
+        const rk = (mk.rake || 0) * Math.PI / 180, footX = (pole.min.x + pole.max.x) / 2 - Math.tan(rk) * (pole.max.y - pole.min.y) / 2;   // the head stands tan(rake)·h from the foot
+        const heel = footX - lo.x;
+        if (Math.abs(hh - R.lengthM) > 0.1 || Math.abs(ang - R.angleDeg) > 0.5 || Math.abs(heel - R.heelAheadM) > 0.15)
+          say(v.id, 'a lateen yard off its read', `${at}: built ${hh.toFixed(2)} m at ${ang.toFixed(2)}°, heel ${heel.toFixed(2)} m ahead of the pole's foot; the read is ${R.lengthM} m at ${R.angleDeg}°, ${R.heelAheadM} m`);
+        if (mk.heightM > 0 && Math.abs((pole.max.y - pole.min.y) - mk.heightM) > 0.15)
+          say(v.id, 'a lateen pole off its read', `${at}: the pole stands ${(pole.max.y - pole.min.y).toFixed(2)} m from foot to head; heightM is ${mk.heightM}`);
+      });
+    }
     /* ── A-MAST-READ (round 322, 0y¹⁶⁴): THE MASTS OF A HULL WHOSE LATEEN YARD IS READ OFF VASA ANSWER FOR THEIR HEIGHTS,
        AND A READ HEIGHT IS ITS SHARE OF THE BUILT STATIONS. Until r322 the East Indiaman's and the slave ship's masts were
        Steel's 1794 proportions, and the East Indiaman's mizzen stood 0.45 of her waterline from the deck to its top, where
