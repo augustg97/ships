@@ -37928,4 +37928,4 @@ The black bottom is under the water in that frame. It shows at stages 0–6, whe
 
 **Build:** first paint 8.58 of 8.6 MB, 20,802 bytes under (1,243 bytes for `bottomPay` with its card, `bottomPayColour` and the shader branch; the provenance and `contested` go to `provenance.json`). data-version 1796763851.
 
-**Live check:** stamp **1796763851**, see the commit after this one.
+**Live check:** stamp **1796763851** read at 13:31 on 8 December at https://augustg97.github.io/ships/index.html (Pages run 48165572835). The live `data/vessels.json` carries the caravel's `bottomPay` (pitch, #3f3c37). The live `js/hull.js` carries `bottomPayColour`, and the live `audit-hulls.js` carries A-BOTTOM-PAY ('a paid bottom not drawn'). The baselines were committed with the round; they are not served.
