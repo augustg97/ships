@@ -1718,7 +1718,7 @@
         "masts": [
           {
             "at": 0.419,
-            "heightM": 13.27,
+            "heightM": 14.22,
             "rig": "lateen",
             "rake": -6,
             "shrouds": 3,
@@ -1728,15 +1728,19 @@
               "heelAheadM": 7.0,
               "heelUnderHeadM": 11.68,
               "heelProvenance": "READ, r485 (main) and r487: the main yard's heel at (948, 637.5) on the Tagus plate stands 194.5 px = 11.68 m under the main's head at y 443 (16.65 px/m). Until r487 the main's heel was bowsed onto the deck rule and stood 11.38 m under the head. With the record's heightM and this read, the heel stands 0.77 m over the side's cap under it (the plate: 13 px = 0.78 m over the pale cap at column 948, r487 sheerRead), and the peak 5.63 m over the head (the plate: 94 px = 5.65 m).",
-              "clew": {"alongM": 8.84, "belowM": 8.83, "provenance": "READ, r485, off the Tagus plate (Commons 'Vera Cruz (53239380478).jpg', 16.65 px/m, so a 2 px read is 0.12 m; crops r485/wit/plate-sails.png, plate-mainclew2.png). The main's clew is hidden behind the mizzen's cloth, so it is the meeting of two edges read where they show: the leech from the peak (713.6, 349) down to (737, 573), where it passes behind the mizzen yard, and the foot from the tack (947, 635) to (776, 619), where it does the same. They meet at (741, 616), about ±4 px: 147 px = 8.84 m along the yard from the heel and 147 px = 8.83 m under it, measured square to the yard in the plate's plane. That puts the clew at 0.712 of the length from the stem head, 0.2 m over the tolda's forward rail. The plate shows the sail's projection abeam; the model sheets the cloth out about the yard and stands the clew belowM / cos(sheet) off the yard in the sail's own plane, so the abeam view matches the read. Before r485 the clew was the class figure, a foot 0.62 of the yard, 10.8 m along and 8.5 m under (abeam), lifted over the tolda's rail."},
+              "clew": {
+                "alongM": 8.84,
+                "belowM": 8.83,
+                "provenance": "READ, r485, off the Tagus plate (Commons 'Vera Cruz (53239380478).jpg', 16.65 px/m, so a 2 px read is 0.12 m; crops r485/wit/plate-sails.png, plate-mainclew2.png). The main's clew is hidden behind the mizzen's cloth, so it is the meeting of two edges read where they show: the leech from the peak (713.6, 349) down to (737, 573), where it passes behind the mizzen yard, and the foot from the tack (947, 635) to (776, 619), where it does the same. They meet at (741, 616), about ±4 px: 147 px = 8.84 m along the yard from the heel and 147 px = 8.83 m under it, measured square to the yard in the plate's plane. That puts the clew at 0.712 of the length from the stem head, 0.2 m over the tolda's forward rail. The plate shows the sail's projection abeam; the model sheets the cloth out about the yard and stands the clew belowM / cos(sheet) off the yard in the sail's own plane, so the abeam view matches the read. Before r485 the clew was the class figure, a foot 0.62 of the yard, 10.8 m along and 8.5 m under (abeam), lifted over the tolda's rail."
+              },
               "provenance": "READ, r484, off the same plate: the main yard's heel at (948, 637.5) and its peak at (713.6, 349), 372 px = 22.3 m at 50.9° over the horizontal; the heel stands 7.0 m ahead of the mast's foot. The sling, where the yard crosses the mast, falls 0.43 of the yard from the heel and 4.2 m under the head. Before r484 the yard was the dhow rule's: the waterline's length, 17.2 m, at 45°."
             },
             "atProvenance": "READ, r484, off Wikimedia Commons 'Vera Cruz (53239380478).jpg' (2023), the replica Vera Cruz (APORVELA, 2000) under sail on the Tagus, seen from abeam on her starboard side; the 1920 px thumbnail, on which her hull is 333 px from the transom's head (x 645) to the stem head (x 978), 16.65 px/m on this model's 20.0 m, so a 2 px read is 0.12 m. Crops with pixel rulers: r484/wit/tg-ship.png, tg-peaks.png, tg-tack.png. The mainmast's axis crosses the sheer at x 833, (978 − 833) / 333 = 0.435 of the length from the stem head; 'at' 0.419 puts the built mast's foot there (r484/scripts/seat.js, read in the loft's own x). Before r484 the record stepped three masts at u 0.115, 0.556 and 0.85, read from no plate, with the tallest nearly on the stem. A second photograph, at Bremerhaven in 2025 (Commons 'Vera Cruz MMSI 263804290 …', 38 px/m), reads the main at 0.433 and shows two masts. That image is stretched vertically: its yards read 56° where the Tagus plate reads 51°, and its masts stand 1.3 times as tall against the same hull. It is used for the mast count only. CONTESTED: no 15th-century caravela latina survives, and the Vera Cruz is Rogério de Oliveira's reconstruction. Three-masted caravelas latinas are also drawn in the period. With no plate of one, this model follows the replica and carries two.",
-            "heightMProvenance": "READ, r484, off the same plate: the main's head (the cap under the flagstaff) at y 443, the sheer at the mast at y 653, 210 px = 12.6 m. The model's waist deck lies at the sheer, so that is the height over the deck. The rake, 6° forward, is the axis through (855, 443) and (833, 653). Before r484 the main was a 5.4 m pole, the class rule's masthead's room over its sling. r487: against the side's pale cap at the mast, row 664 (r487 sheerRead, the waist datum r485 found), the head at y 443 stands 221 px = 13.27 m over the deck. r484's y 653 lies on no feature of the plate (r485). r485 kept 12.6 m because the main's heel and the bow agreed with it, but the heel was then bowsed onto the deck at the stem head and the bow's sheer was the class curve, 0.14-0.17 m under the plate forward of u 0.13. With the read sheer and the read heel (lateenYard.heelUnderHeadM 11.68), three reads that share no datum agree with 13.27: the head over the waist's cap, the heel over the bow's cap (model 0.77 m, plate 0.78 m) and the peak over the head (model 5.63 m, plate 5.65 m)."
+            "heightMProvenance": "READ, r484, off the same plate: the main's head (the cap under the flagstaff) at y 443, the sheer at the mast at y 653, 210 px = 12.6 m. The model's waist deck lies at the sheer, so that is the height over the deck. The rake, 6° forward, is the axis through (855, 443) and (833, 653). Before r484 the main was a 5.4 m pole, the class rule's masthead's room over its sling. r487: against the side's pale cap at the mast, row 664 (r487 sheerRead, the waist datum r485 found), the head at y 443 stands 221 px = 13.27 m over the deck. r484's y 653 lies on no feature of the plate (r485). r485 kept 12.6 m because the main's heel and the bow agreed with it, but the heel was then bowsed onto the deck at the stem head and the bow's sheer was the class curve, 0.14-0.17 m under the plate forward of u 0.13. With the read sheer and the read heel (lateenYard.heelUnderHeadM 11.68), three reads that share no datum agree with 13.27: the head over the waist's cap, the heel over the bow's cap (model 0.77 m, plate 0.78 m) and the peak over the head (model 5.63 m, plate 5.65 m). r492: the deck now lies 0.95 m under the cap (deck.belowSheerM), and heightM is measured from the deck, so it is 14.22 m: the head stands where the plate reads it, 13.27 m over the cap."
           },
           {
             "at": 0.802,
-            "heightM": 11.95,
+            "heightM": 12.9,
             "rig": "lateen",
             "rake": 4,
             "shrouds": 2,
@@ -1746,14 +1750,18 @@
               "heelAheadM": 3.8,
               "heelUnderHeadM": 9.41,
               "heelProvenance": "READ, r485, off the Tagus plate (r485/wit/plate-mainclew2.png, 7×; plate-tolda.png, 6×): the mizzen yard's heel at (778, 621.7) hangs in the air over the waist, 1.7 m forward of the tolda's front, at about the height of the tolda's rail, and two or three lines run from it down to the deck. It stands 156.7 px = 9.41 m under the mizzen's head at y 465. The mast is the datum, so the read needs no sheer line. The peak gives a check that is independent of it: on the plate it stands 55.6 px = 3.34 m over the mizzen's head, and the model with this heel puts it 3.36 m over. Before r485 the heel was bowsed onto the waist deck, 10.65 m under the head, with the peak 2.1 m over it. The main's heel needs no field: the plate reads it 0.47 m over the bow's cap rail and the model's deck rule puts it 0.41 m over.",
-              "clew": {"alongM": 7.03, "belowM": 6.88, "provenance": "READ, r485, off the Tagus plate (crop r485/wit/plate-mizclew.png, 5×): the mizzen's clew at (615, 606), its lower after corner, in clear sky past the stern. 117 px = 7.03 m along the yard from the heel (778, 621.7) and 115 px = 6.88 m under it, square to the yard in the plate's plane: 1.8 m past the transom's head (x 645). The sheet runs from the clew down to the outlicker's outer end. Before r485 the clew was the class figure, 9.2 m along and 5.1 m under (abeam)."},
+              "clew": {
+                "alongM": 7.03,
+                "belowM": 6.88,
+                "provenance": "READ, r485, off the Tagus plate (crop r485/wit/plate-mizclew.png, 5×): the mizzen's clew at (615, 606), its lower after corner, in clear sky past the stern. 117 px = 7.03 m along the yard from the heel (778, 621.7) and 115 px = 6.88 m under it, square to the yard in the plate's plane: 1.8 m past the transom's head (x 645). The sheet runs from the clew down to the outlicker's outer end. Before r485 the clew was the class figure, 9.2 m along and 5.1 m under (abeam)."
+              },
               "outlickerPastM": 3.36,
               "outlickerOverDeckM": 0.2,
               "outlickerProvenance": "READ, r485, off the Tagus plate (r485/wit/plate-mizclew.png): the outlicker runs straight out astern from the tolda's stern at the height of the tolda's deck, through its open rail, from (646, 637) to its outer end at (590, 631). 56 px = 3.36 m past the transom's head. The mizzen's sheet runs from that end up to the clew, and a second line from the end down to the hull. Mainwaring (1644) gives an outlicker two or three yards, 1.83–2.74 m, and that is the class figure the model used before r485 (2.74 m long, 2.14 m past the stern, lashed on top of the poop's rail). The replica's spar is longer and lower; the record follows the replica.",
               "provenance": "READ, r484: the mizzen yard's heel at (778, 621.7), on the waist deck forward of the tolda, and its peak at (599, 409.4), 278 px = 16.7 m at 49.9°; the heel 3.8 m ahead of the mast's foot. The peak stands 2.8 m past the transom's head on the plate and on the model."
             },
             "atProvenance": "READ, r484, off Wikimedia Commons 'Vera Cruz (53239380478).jpg' (2023), the replica Vera Cruz (APORVELA, 2000) under sail on the Tagus, seen from abeam on her starboard side; the 1920 px thumbnail, on which her hull is 333 px from the transom's head (x 645) to the stem head (x 978), 16.65 px/m on this model's 20.0 m, so a 2 px read is 0.12 m. Crops with pixel rulers: r484/wit/tg-ship.png, tg-peaks.png, tg-tack.png. The mizzen's axis crosses the waist's sheer line at x 714.5, 0.791 of the length from the stem head, inside the tolda (r482, u 0.65 to the transom); 'at' 0.802 puts the built foot there. The Bremerhaven image reads 0.74, and is not used for stations (see the main's atProvenance).",
-            "heightMProvenance": "READ, r485: the mizzen's head (under the lantern) at y 465, the waist rail's top line at y 664, 199 px = 11.95 m over the rail. The model's sheer is the plate's rail top: the model has no waist bulwark, and its sheer stands 2.1 m over the water where the plate's rail stands 1.8 m. The rail's top is a pale line, flat at y 663–664 from x 770 to 885 (r485/wit/plate-waist.png, 4×), and it is taken flat aft to the mizzen inside the tolda. r484 read 181 px = 10.9 m against a line at y 646, which lies on no feature of the plate. Three reads that use the mast as their datum agree with 11.95: the outlicker stands 169 px = 10.15 m under the head on the plate; the yard's peak 3.34 m over the head; the heel 9.41 m under it (record heelUnderHeadM). The rake, 4° aft, is the axis through (702, 465) and (712, 613)."
+            "heightMProvenance": "READ, r485: the mizzen's head (under the lantern) at y 465, the waist rail's top line at y 664, 199 px = 11.95 m over the rail. The model's sheer is the plate's rail top: the model has no waist bulwark, and its sheer stands 2.1 m over the water where the plate's rail stands 1.8 m. The rail's top is a pale line, flat at y 663–664 from x 770 to 885 (r485/wit/plate-waist.png, 4×), and it is taken flat aft to the mizzen inside the tolda. r484 read 181 px = 10.9 m against a line at y 646, which lies on no feature of the plate. Three reads that use the mast as their datum agree with 11.95: the outlicker stands 169 px = 10.15 m under the head on the plate; the yard's peak 3.34 m over the head; the heel 9.41 m under it (record heelUnderHeadM). The rake, 4° aft, is the axis through (702, 465) and (712, 613). r492: the deck now lies 0.95 m under the cap (deck.belowSheerM), and heightM is measured from the deck, so it is 12.90 m: the head stands where the plate reads it, 11.95 m over the cap."
           }
         ],
         "build": "frame",
@@ -1762,7 +1770,407 @@
         "beam": 5.8,
         "draught": 2.0,
         "freeboard": 2.1,
-        "sheerRead": {"stations": [[0.0, 3.114], [0.0354, 3.114], [0.0468, 3.05], [0.0607, 2.973], [0.0749, 2.895], [0.0966, 2.78], [0.1266, 2.632], [0.1579, 2.493], [0.1907, 2.369], [0.2252, 2.263], [0.2649, 2.174], [0.3075, 2.118], [0.3493, 2.1], [0.4121, 2.1], [0.4715, 2.1], [0.5239, 2.1], [0.5763, 2.1], [0.6636, 2.1], [0.7, 2.138], [0.75, 2.172], [0.8, 2.22], [0.85, 2.284], [0.9, 2.368], [0.95, 2.472], [1.0, 2.6]], "rows": [647.12, 647.12, 648.18, 649.47, 650.76, 652.67, 655.14, 657.45, 659.52, 661.29, 662.77, 663.7, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 663.37, 662.8, 662.0, 660.94, 659.54, 657.81, 655.67], "datumRows": [664, 664, 664, 664, 664, 664, 664, 664, 664, 664, 664, 664, 664, 664, 664, 664, 664, 664, 664, 664, 664, 664, 664, 664, 664], "datumM": 2.1, "pxPerM": 16.65, "cols": [978, 962, 957, 951, 945, 936, 924, 912, 900, 888, 875, 862, 850, 832, 815, 800, 785, 760, 0, 0, 0, 0, 0, 0, 0], "colRange": [765, 962], "heldClassFromU": 0.7, "trace": {"fromCol": 765, "stepCol": 1, "rows": [664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 665.0, 665.0, 665.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 663.0, 664.0, 664.0, 664.0, 665.0, 665.0, 665.0, 665.0, 662.0, 663.0, 663.0, 663.0, 663.0, 665.0, 665.0, 663.0, 663.0, 663.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 665.0, 665.0, 665.0, 665.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 664.0, 663.0, 664.0, 664.0, 663.0, 663.0, 663.0, 663.0, 663.0, 663.0, 663.0, 663.0, 663.0, 663.0, 663.0, 663.0, 663.0, 663.0, 662.0, 662.0, 662.0, 662.0, 662.0, 662.0, 662.0, 662.0, 662.0, 662.0, 661.0, 661.0, 661.0, 661.0, 661.0, 661.0, 661.0, 660.0, 660.0, 660.0, 660.0, 660.0, 660.0, 659.0, 658.0, 659.0, 659.0, 659.0, 659.0, 658.0, 658.0, 658.0, 658.0, 658.0, 658.0, 658.0, 658.0, 658.0, 658.0, 657.0, 657.0, 657.0, 654.0, 654.0, 654.0, 654.0, 654.0, 654.0, 654.0, 656.0, 653.0, 653.0, 653.0, 653.0, 652.0, 652.0, 653.0, 654.0, 654.0, 652.0, 652.0, 652.0, 652.0, 652.0, 652.0, 652.0, 652.0, 651.0, 651.0, 651.0, 651.0, 650.0, 650.0, 650.0, 649.0, 649.0, 649.0, 649.0, 649.0, 648.0, 648.0, 648.0, 648.0, 648.0, 644.0], "maxStepRows": 4.0, "stationWindowCols": 6, "readCols": 159}, "read": "build/staging/r487/scripts/trace3.py (guided trace of the pale cap) and scripts/record.py", "provenance": "PLATE READ, r487: the top of the side, the pale cap rail, off the Tagus plate of the replica Vera Cruz (Commons 'Vera Cruz (53239380478).jpg', 2023, the 1920 px thumbnail, build/staging/r482/dl/, bow at the RIGHT), 16.65 px/m on the model's 20 m (stem head column 978, transom head 645), so a 1 px read is 0.06 m. The cap is a pale line one or two pixels thick along the top of the dark side, under the open rail and the crew; it is the feature r485 read as the waist rail's top (row 663-664) and took as the model's sheer. Rows were hand-read at 13 columns off gridded crops (r487/wit/rail-*.png, bow-nat.png); every column from 765 to 962 then took the row within 2 of that line that stands brightest over the rows 2 above and 2 below it (159 of 198 columns read; the rest, where crew and stays cross the cap, filled with the median of the readable within 6 columns; stored in trace). From column 850 to the stem the stations are a fair curve fitted to the read columns, a rise of a(c-850)^2 + b(c-850)^3 rows with a 0.0021485 and b -0.0000071695 (rms 0.70 px, every station within 1.14 px of the median of the trace within 6 columns). The raw medians put a 0.24 m step at u 0.13-0.16, where the cap passes the ship's name and the gear on the forward deck and the trace moves between two pale lines; drawn, it was a knee in the rail that the plate does not show (r487/wit/bow-ac.png). Aft of column 850 each station is the median of the read columns within 6 of it. Columns map to u through the plate-u r484 and r485 used (from the stem head, over the planking's length) and the loft's deck line. Heights are rises over the waist, row 664, which stands at the record's freeboard, 2.1 m: the plate's waterline puts the cap 1.8 m over the water there, and that 0.3 m is not taken (BOUND 1). The waist is flat on the plate from column 850 to the tolda's step at 757 (u 0.35-0.66). Forward of it the cap rises in a fair curve, 0.27 m by u 0.19, 0.54 m by u 0.13 and 1.01 m at u 0.035. Until r487 the sheer was the class curve, sheerBow 1.0 with the rise held to the outer sixth: it stood 0.10-0.20 m under the plate from u 0.035 to u 0.13, and 0.05 m over it at u 0.26. BOUNDS: (1) the datum is the record's freeboard, not the plate's waterline. (2) Forward of column 962 (u 0.035) the cap cannot be told from the stem's top and the sky behind it; four columns at 966 read 644-648, so the stem head holds 962's row and may stand up to 0.2 m low. (3) Abaft the tolda's step (u 0.66) the side runs up into the tolda's wall and no sheer shows; the stations from u 0.7 to 1 are the CLASS curve held (freeboard 2.1 + sheerStern 0.5 x |2u-1|^2.8), their rows back-computed from it, heldClassFromU says where. The tolda's deck over that curve is r485's read (castles.deckHM). (4) The camera stands about level with the cap, so the near side's top is seen edge on; a 1 px tilt of the line would be 0.06 m."},
+        "sheerRead": {
+          "stations": [
+            [
+              0.0,
+              3.114
+            ],
+            [
+              0.0354,
+              3.114
+            ],
+            [
+              0.0468,
+              3.05
+            ],
+            [
+              0.0607,
+              2.973
+            ],
+            [
+              0.0749,
+              2.895
+            ],
+            [
+              0.0966,
+              2.78
+            ],
+            [
+              0.1266,
+              2.632
+            ],
+            [
+              0.1579,
+              2.493
+            ],
+            [
+              0.1907,
+              2.369
+            ],
+            [
+              0.2252,
+              2.263
+            ],
+            [
+              0.2649,
+              2.174
+            ],
+            [
+              0.3075,
+              2.118
+            ],
+            [
+              0.3493,
+              2.1
+            ],
+            [
+              0.4121,
+              2.1
+            ],
+            [
+              0.4715,
+              2.1
+            ],
+            [
+              0.5239,
+              2.1
+            ],
+            [
+              0.5763,
+              2.1
+            ],
+            [
+              0.6636,
+              2.1
+            ],
+            [
+              0.7,
+              2.138
+            ],
+            [
+              0.75,
+              2.172
+            ],
+            [
+              0.8,
+              2.22
+            ],
+            [
+              0.85,
+              2.284
+            ],
+            [
+              0.9,
+              2.368
+            ],
+            [
+              0.95,
+              2.472
+            ],
+            [
+              1.0,
+              2.6
+            ]
+          ],
+          "rows": [
+            647.12,
+            647.12,
+            648.18,
+            649.47,
+            650.76,
+            652.67,
+            655.14,
+            657.45,
+            659.52,
+            661.29,
+            662.77,
+            663.7,
+            664.0,
+            664.0,
+            664.0,
+            664.0,
+            664.0,
+            664.0,
+            663.37,
+            662.8,
+            662.0,
+            660.94,
+            659.54,
+            657.81,
+            655.67
+          ],
+          "datumRows": [
+            664,
+            664,
+            664,
+            664,
+            664,
+            664,
+            664,
+            664,
+            664,
+            664,
+            664,
+            664,
+            664,
+            664,
+            664,
+            664,
+            664,
+            664,
+            664,
+            664,
+            664,
+            664,
+            664,
+            664,
+            664
+          ],
+          "datumM": 2.1,
+          "pxPerM": 16.65,
+          "cols": [
+            978,
+            962,
+            957,
+            951,
+            945,
+            936,
+            924,
+            912,
+            900,
+            888,
+            875,
+            862,
+            850,
+            832,
+            815,
+            800,
+            785,
+            760,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "colRange": [
+            765,
+            962
+          ],
+          "heldClassFromU": 0.7,
+          "trace": {
+            "fromCol": 765,
+            "stepCol": 1,
+            "rows": [
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              665.0,
+              665.0,
+              665.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              663.0,
+              664.0,
+              664.0,
+              664.0,
+              665.0,
+              665.0,
+              665.0,
+              665.0,
+              662.0,
+              663.0,
+              663.0,
+              663.0,
+              663.0,
+              665.0,
+              665.0,
+              663.0,
+              663.0,
+              663.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              665.0,
+              665.0,
+              665.0,
+              665.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              664.0,
+              663.0,
+              664.0,
+              664.0,
+              663.0,
+              663.0,
+              663.0,
+              663.0,
+              663.0,
+              663.0,
+              663.0,
+              663.0,
+              663.0,
+              663.0,
+              663.0,
+              663.0,
+              663.0,
+              663.0,
+              662.0,
+              662.0,
+              662.0,
+              662.0,
+              662.0,
+              662.0,
+              662.0,
+              662.0,
+              662.0,
+              662.0,
+              661.0,
+              661.0,
+              661.0,
+              661.0,
+              661.0,
+              661.0,
+              661.0,
+              660.0,
+              660.0,
+              660.0,
+              660.0,
+              660.0,
+              660.0,
+              659.0,
+              658.0,
+              659.0,
+              659.0,
+              659.0,
+              659.0,
+              658.0,
+              658.0,
+              658.0,
+              658.0,
+              658.0,
+              658.0,
+              658.0,
+              658.0,
+              658.0,
+              658.0,
+              657.0,
+              657.0,
+              657.0,
+              654.0,
+              654.0,
+              654.0,
+              654.0,
+              654.0,
+              654.0,
+              654.0,
+              656.0,
+              653.0,
+              653.0,
+              653.0,
+              653.0,
+              652.0,
+              652.0,
+              653.0,
+              654.0,
+              654.0,
+              652.0,
+              652.0,
+              652.0,
+              652.0,
+              652.0,
+              652.0,
+              652.0,
+              652.0,
+              651.0,
+              651.0,
+              651.0,
+              651.0,
+              650.0,
+              650.0,
+              650.0,
+              649.0,
+              649.0,
+              649.0,
+              649.0,
+              649.0,
+              648.0,
+              648.0,
+              648.0,
+              648.0,
+              648.0,
+              644.0
+            ],
+            "maxStepRows": 4.0,
+            "stationWindowCols": 6,
+            "readCols": 159
+          },
+          "read": "build/staging/r487/scripts/trace3.py (guided trace of the pale cap) and scripts/record.py",
+          "provenance": "PLATE READ, r487: the top of the side, the pale cap rail, off the Tagus plate of the replica Vera Cruz (Commons 'Vera Cruz (53239380478).jpg', 2023, the 1920 px thumbnail, build/staging/r482/dl/, bow at the RIGHT), 16.65 px/m on the model's 20 m (stem head column 978, transom head 645), so a 1 px read is 0.06 m. The cap is a pale line one or two pixels thick along the top of the dark side, under the open rail and the crew; it is the feature r485 read as the waist rail's top (row 663-664) and took as the model's sheer. Rows were hand-read at 13 columns off gridded crops (r487/wit/rail-*.png, bow-nat.png); every column from 765 to 962 then took the row within 2 of that line that stands brightest over the rows 2 above and 2 below it (159 of 198 columns read; the rest, where crew and stays cross the cap, filled with the median of the readable within 6 columns; stored in trace). From column 850 to the stem the stations are a fair curve fitted to the read columns, a rise of a(c-850)^2 + b(c-850)^3 rows with a 0.0021485 and b -0.0000071695 (rms 0.70 px, every station within 1.14 px of the median of the trace within 6 columns). The raw medians put a 0.24 m step at u 0.13-0.16, where the cap passes the ship's name and the gear on the forward deck and the trace moves between two pale lines; drawn, it was a knee in the rail that the plate does not show (r487/wit/bow-ac.png). Aft of column 850 each station is the median of the read columns within 6 of it. Columns map to u through the plate-u r484 and r485 used (from the stem head, over the planking's length) and the loft's deck line. Heights are rises over the waist, row 664, which stands at the record's freeboard, 2.1 m: the plate's waterline puts the cap 1.8 m over the water there, and that 0.3 m is not taken (BOUND 1). The waist is flat on the plate from column 850 to the tolda's step at 757 (u 0.35-0.66). Forward of it the cap rises in a fair curve, 0.27 m by u 0.19, 0.54 m by u 0.13 and 1.01 m at u 0.035. Until r487 the sheer was the class curve, sheerBow 1.0 with the rise held to the outer sixth: it stood 0.10-0.20 m under the plate from u 0.035 to u 0.13, and 0.05 m over it at u 0.26. BOUNDS: (1) the datum is the record's freeboard, not the plate's waterline. (2) Forward of column 962 (u 0.035) the cap cannot be told from the stem's top and the sky behind it; four columns at 966 read 644-648, so the stem head holds 962's row and may stand up to 0.2 m low. (3) Abaft the tolda's step (u 0.66) the side runs up into the tolda's wall and no sheer shows; the stations from u 0.7 to 1 are the CLASS curve held (freeboard 2.1 + sheerStern 0.5 x |2u-1|^2.8), their rows back-computed from it, heldClassFromU says where. The tolda's deck over that curve is r485's read (castles.deckHM). (4) The camera stands about level with the cap, so the near side's top is seen edge on; a 1 px tilt of the line would be 0.06 m."
+        },
         "cm": 0.7,
         "steering": "stern",
         "hatchways": {
@@ -1797,10 +2205,28 @@
             0.995,
             1
           ],
-          "deckHM": 1.1,
-          "railHM": 0.9
+          "deckHM": 2.05,
+          "railHM": 0.9,
+          "openToWaist": [
+            "aft"
+          ],
+          "openToWaistProvenance": "PLATE READ, r492, off c16 and c09 (Commons 'Navire Vera Cruz Armada Quai Jean Béthencourt - Rouen (FR76) - 2023-06-17', files 1 and 8, the 1920 px thumbnails (build/staging/r491/dl c09, c16)). The tolda's forward end is open on the waist under its deck: a beam carries the deck's forward edge, with the bell hung under it, and behind it the space under the tolda is open across the ship. A ladder climbs from the waist to the tolda's deck at each side of the opening, and on c09 the crew walk in and out under the beam. The model drew the end closed from r482 to r491. NOT READ: what stands at the after end of the space under the tolda, and the bell.",
+          "ladders": {
+            "widthM": 0.6,
+            "pitchDeg": 65,
+            "treadM": 0.28,
+            "inFromSideM": 0.35,
+            "provenance": "READ, r492, off c16: two ladders, one at each side of the tolda's open front, each with flat treads between two side pieces, steep, the foot forward on the waist deck and the head at the beam under the tolda's deck. Width about 0.6 m, against the lifebuoys hung beside them (0.75 m across); pitch about 65° from c16's foreshortening, good to about 10°; seven treads."
+          },
+          "aftName": "Tolda",
+          "aftWhat": "The tolda: the raised deck over the caravel's after third, 1.1 m over the cap of her side and 2.05 m over her waist deck, with an open rail round it. Its forward end is open on the waist under a beam, with a ladder up at each side, as the replica Vera Cruz has it. The mizzen steps through it."
         },
-        "castlesProvenance": "PHOTOGRAPH READ, r482. The tolda is the raised deck over the after part of a caravela latina. The model drew the caravel flush-decked from the first round to r481. Read off the replica Vera Cruz (APORVELA, built 2000 to Rogério de Oliveira's reconstruction), photographed under sail on the Tagus from abeam on her starboard side (Commons 'Vera Cruz (53239380478).jpg', 2023, the 1920 px thumbnail of a 5899 px original). On that thumbnail her hull is about 330 px from the transom's head to the stem head, about 14 px/m, so the read is good to about half a metre. The hull side is carried up as the tolda's wall from the transom to a step 0.35 of the length forward of it, u 0.65 from the stem head, with an open rail round the tolda's deck. The deck's height over the waist deck is not read: the rail and the crew standing at it hide it, and the step and the people put it between 1.6 and 2.3 m. It was drawn at 1.8 m, the carrack's figure, and the rail at 0.9 m. r485 read the deck off a 6× crop of the same plate (r485/wit/plate-tolda.png): the top of the tolda's solid side, where the crew's feet stand and the open rail begins, is at y 645 at the tolda's forward end and y 637 at the stern, and the waist rail's top is at y 663–664. That is 1.1 m over the rail forward; aft, the hull's sheer rises under it, and over the sheer as the model draws it the deck stands 1.0–1.2 m. The model's waist deck lies at the rail's top, so deckHM is 1.1. The 1.6–2.3 m bound above was taken from the waist DECK, which on the replica lies under a bulwark: the crew in the waist show only their heads and shoulders over the rail. The rail is 15–18 px, 0.9–1.1 m, and stays at 0.9. The forward end is drawn closed. A photograph from abeam cannot show whether it stood open. CONTESTED: no 15th-century caravela latina survives. The Vera Cruz is Oliveira's reconstruction, and the length and height of a period caravel's tolda are not known. In the same photograph her mainmast stands about 0.44 of her length from the stem. Until r484 this model's stood at u 0.115; r484 stepped both masts where this photograph puts them (masts[].atProvenance)."
+        "castlesProvenance": "PHOTOGRAPH READ, r482. The tolda is the raised deck over the after part of a caravela latina. The model drew the caravel flush-decked from the first round to r481. Read off the replica Vera Cruz (APORVELA, built 2000 to Rogério de Oliveira's reconstruction), photographed under sail on the Tagus from abeam on her starboard side (Commons 'Vera Cruz (53239380478).jpg', 2023, the 1920 px thumbnail of a 5899 px original). On that thumbnail her hull is about 330 px from the transom's head to the stem head, about 14 px/m, so the read is good to about half a metre. The hull side is carried up as the tolda's wall from the transom to a step 0.35 of the length forward of it, u 0.65 from the stem head, with an open rail round the tolda's deck. The deck's height over the waist deck is not read: the rail and the crew standing at it hide it, and the step and the people put it between 1.6 and 2.3 m. It was drawn at 1.8 m, the carrack's figure, and the rail at 0.9 m. r485 read the deck off a 6× crop of the same plate (r485/wit/plate-tolda.png): the top of the tolda's solid side, where the crew's feet stand and the open rail begins, is at y 645 at the tolda's forward end and y 637 at the stern, and the waist rail's top is at y 663–664. That is 1.1 m over the rail forward; aft, the hull's sheer rises under it, and over the sheer as the model draws it the deck stands 1.0–1.2 m. The model's waist deck lies at the rail's top, so deckHM is 1.1. The 1.6–2.3 m bound above was taken from the waist DECK, which on the replica lies under a bulwark: the crew in the waist show only their heads and shoulders over the rail. The rail is 15–18 px, 0.9–1.1 m, and stays at 0.9. The forward end is drawn closed. A photograph from abeam cannot show whether it stood open. CONTESTED: no 15th-century caravela latina survives. The Vera Cruz is Oliveira's reconstruction, and the length and height of a period caravel's tolda are not known. In the same photograph her mainmast stands about 0.44 of her length from the stem. Until r484 this model's stood at u 0.115; r484 stepped both masts where this photograph puts them (masts[].atProvenance).",
+        "deck": {
+          "covering": "wood",
+          "belowSheerM": 0.95,
+          "provenance": "READ, r492. The waist deck lies 0.95 m under the cap rail, inside a solid bulwark. Until r492 the model laid the deck at the sheer, the top of the side, so the caravel had no bulwark: her waist deck ran out flush to the cap and nothing stood between the crew and the sea. Two deck plates of the replica Vera Cruz (Commons 'Navire Vera Cruz Armada Quai Jean Béthencourt - Rouen (FR76) - 2023-06-17', files 1 and 8, the 1920 px thumbnails (build/staging/r491/dl c09, c16)) read the height. c09 (looking aft from forward of the mainmast, 26 mm lens): a crewman leaning on the port bulwark has his feet at row 1210 and the top of his head at row 822, 388 px for about 1.70 m, and the cap behind him is at row 990, 220 px over his feet: 0.96 m. c16 (from the quay, looking at the tolda's open front): the two ladders from the waist to the tolda's deck carry seven treads each at about 0.28 m, about 2.0 m in all, which is the 1.1 m of the tolda's deck over the cap (r485) and this drop together. BOUND: about 0.1 m; the man's height is assumed. CONTESTED: r491's solve of c18 put the camera on the tolda 2.9 m over the waist, taking the tolda's deck at 1.1 m over the waist deck as the model then drew it; on this read the tolda's deck stands 2.05 m over the waist and the camera about 3.4 m, which moves the stations read off c18 by about a fifth. The cap's height over the water is also contested: the model puts it 2.1 m over the load line, where the Tagus plate reads 1.8 m (r485). COVERING: planked, fore and aft, on c09 and c18; the model drew the same before r492 by inference."
+        }
       }
     },
     {

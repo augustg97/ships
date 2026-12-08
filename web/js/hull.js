@@ -5365,13 +5365,16 @@ function buildRig(S, group, mats, FINE, FURLED, SET, HATCHED) {
              runs 3.36 m past her transom, at her tolda's deck through its open rail. Without the fields, byte-identical. */
           const OLp = (!PLC && LY && LY.outlickerPastM > 0) ? LY.outlickerPastM : 0;
           const OLy = (OLp && ctS && LY.outlickerOverDeckM >= 0) ? ctS.y + LY.outlickerOverDeckM : null;
+          /* r492: the read is past the TRANSOM'S HEAD (the skin's end at the sheer), where the outlicker leaves the stern;
+             the deck's aft end lies forward of it by the transom's rake once the deck is under the sheer */
+          const xT = OLp ? surfacePoint(S, H, 1, 1.0)[0] : xAft;
           const len = OLp ? OLp + 0.6 : Math.max(1.83, Math.min(2.74, clewHull.x + ABAFT - xAft + 0.6));
-          const xIn = xAft - 0.6, xOut = xIn + len, yO = OLy !== null ? OLy : poopTop + rO;
+          const xIn = xT - 0.6, xOut = xIn + len, yO = OLy !== null ? OLy : poopTop + rO;
           const om = new THREE.Mesh(new THREE.CylinderGeometry(rO * 0.8, rO, len, 10), woodDark);
           om.rotation.z = Math.PI / 2;
           om.position.set((xIn + xOut) / 2, yO, quarterZ);
           outl = { xIn: +xIn.toFixed(3), xOut: +xOut.toFixed(3), y: +yO.toFixed(3), z: +quarterZ.toFixed(3), r: +rO.toFixed(3),
-            len: +len.toFixed(3), past: +(xOut - xAft).toFixed(3), mast: mi,
+            len: +len.toFixed(3), past: +(xOut - xT).toFixed(3), mast: mi,
             lenFrom: OLp ? 'record lateenYard.outlickerPastM (r485)' : 'Mainwaring 1644: two or three yards long, as they have occasion to use it; class: long enough to stand 0.6 m abaft the clew',
             yFrom: OLy !== null ? 'record lateenYard.outlickerOverDeckM over the castle deck at the stern (r485)' : 'class: on top of the poop',
             sideFrom: 'class: on the lee quarter, the side the lateen is sheeted to; Mainwaring says only that it stands right out astern' };
@@ -8728,7 +8731,12 @@ function bulwarkFurnitureSpec(S, H) {
      of a mast standing there is belayed. Without this the mizzen's halyards led 25 m forward to
      the waist's pins. Every hull without islands reads deck(u) and sheer(u), as before. */
   const deckAtU = u => { const d = H.topDeck(u); return d === null ? H.deck(u) : d; };
-  const railAtU = u => { const t = H.islandTop(u); return t === null ? H.sheer(u) : t; };
+  /* ⚠ r492: UNDER A CASTLE THE FRAMES RISE TO THE CASTLE'S DECK. The caravel's tolda is the side carried up 1.1 m
+     over the cap, and its forward end is open on the waist: the stanchions inside it stopped at the sheer, under no
+     cap, with the tolda's bare wall over their heads. Inside a castle's lowest tier the top timbers run on up to the
+     underside of that tier's deck, which caps them. A hull with no castles over a deck below the sheer: unchanged. */
+  const castle0 = u => { for (const T of castleTiers(S, H)) if (T.t === 0 && u >= T.u0 && u <= T.u1) return T.yT(u); return null; };
+  const railAtU = u => { const t = H.islandTop(u); if (t !== null) return t; const c = castle0(u); return c === null ? H.sheer(u) : c; };
   const BW = S.bulwark || {};
   const pitch = BW.stanchionPitchM || 1.2;
   const sided = BW.stanchionSidedM || 0.12, moulded = BW.stanchionMouldedM || 0.15, gap = 0.05;
@@ -18781,11 +18789,16 @@ function buildTieredCastles(S, group, mats, hullMat) {
          own, so the two edges agree only at shared stations and a crack a pixel wide opened along
          the sheer under the tolda (r483 wit/cv-seam-c.png). Tier 0's side carries a band 0.10 m down
          behind the skin, 0.02 m inside it, in the same planking, so the crack shows planking. */
+      /* ⚠ r492: AN END ON THE HULL'S OWN END, OVER A DECK UNDER THE SHEER, IS THE SIDE CARRIED UP TOO. The tolda's
+         after end stands on the transom, and stood on the deck like a bulkhead: once the caravel's deck lay 0.95 m under
+         her cap, its foot stood 0.05 m abaft the raked transom. Such an end starts at the sheer as the sides do. */
+      const hullEnd = (u) => t === 0 && (u >= 0.98 || u <= 0.02) && H.deck(cl(u)) < H.sheer(cl(u)) - 0.05;
       const strip = (pts, side) => {
-        const s0 = tp.length / 3, rows = t === 0 && side ? 3 : 2;
+        const sideLike = t === 0 && (side || hullEnd(pts[0].u));
+        const s0 = tp.length / 3, rows = sideLike ? 3 : 2;
         for (const p of pts) {
           const y1 = yT(p.u), uu = 0.5 + (p.x / L), R = [];
-          if (t === 0 && side) {
+          if (sideLike) {
             const ys = H.sheer(cl(p.u)), yb = ys - 0.10;
             R.push([yb, Math.sign(p.z) * (skinHalfAt(p.u, yb) - 0.02)], [ys, p.z]);
           } else {
@@ -18822,6 +18835,48 @@ function buildTieredCastles(S, group, mats, hullMat) {
         beam.position.set(xAt(ue) + (aft ? bw / 2 : -bw / 2), top - bh / 2, 0);
         beam.userData.breastBeam = { end: endName, u: ue, deckY: yT(ue), top, half: hh, x0: xAt(ue) };
         g.add(beam);
+        /* ── r492: A LADDER UP EACH SIDE OF THE OPENING ─────────────────────────────────────
+           The Vera Cruz climbs from her waist to the tolda by a ladder at each side of its open
+           front (castles.ladders, read off c16): two side pieces and flat treads, steep, the foot
+           forward on the waist deck and the head against the breast beam under the deck's edge.
+           Each ladder stands its side's inFromSideM inside the tier's wall at the end, its foot on
+           the deck mesh (the edge's height plus the camber at its own z), its head at the tier's
+           deck. Without the field, nothing is drawn. */
+        const LD = C.ladders;
+        if (LD && LD.widthM > 0 && LD.pitchDeg > 0) {
+          const sgnX = aft ? -1 : 1;                                   // the ladder runs out from the end, onto the waist
+          const pitch = LD.pitchDeg * Math.PI / 180, lw = LD.widthM, tread = LD.treadM || 0.28;
+          const strSide = 0.05, strMould = 0.16, trThick = 0.035;
+          for (const sz of [1, -1]) {
+            const zc = sz * (hh - (LD.inFromSideM || 0.35) - lw / 2);
+            const xHead = xAt(ue) + sgnX * 0.005, yHead = yT(ue);
+            /* the foot: on the deck at the ladder's own z, found where the run lands (two passes, the deck rises toward the end) */
+            let xFoot = xHead, yFoot = H.deck(cl(ue));
+            for (let it = 0; it < 3; it++) {
+              const uF = cl(ue + sgnX * Math.abs(xHead - xFoot) / L);
+              yFoot = H.deck(uF) + deckCamberAt(S, H, uF, Math.abs(zc));
+              xFoot = xHead + sgnX * (yHead - yFoot) / Math.tan(pitch);
+            }
+            const rise = yHead - yFoot, run = Math.abs(xHead - xFoot), len = Math.hypot(rise, run);
+            const ladder = new THREE.Group();
+            const dir = new THREE.Vector3(xHead - xFoot, rise, 0).normalize();
+            for (const so of [1, -1]) {                                // the two side pieces, sunk a centimetre into the deck
+              const st = new THREE.Mesh(new THREE.BoxGeometry(strSide, len + 0.02, strMould), railM);
+              st.quaternion.setFromUnitVectors(up, dir);
+              st.position.set((xHead + xFoot) / 2 - dir.x * 0.01, yFoot + rise / 2 - dir.y * 0.01, zc + so * (lw / 2 - strSide / 2));
+              ladder.add(st);
+            }
+            const nT = Math.max(1, Math.round(rise / tread) - 1), tw = lw - 2 * strSide + 0.02, td = Math.min(0.22, run / (nT + 1) * 1.6);
+            for (let k = 1; k <= nT; k++) {                            // flat treads, evenly over the rise
+              const f = k / (nT + 1), tr = new THREE.Mesh(new THREE.BoxGeometry(td, trThick, tw), railM);
+              tr.position.set(xFoot + (xHead - xFoot) * f, yFoot + rise * f - trThick / 2, zc);
+              ladder.add(tr);
+            }
+            ladder.userData.castleLadder = { end: endName, side: sideName(sz), xHead, yHead, xFoot, yFoot,
+                                             z: zc, width: lw, treads: nT, pitchDeg: Math.atan2(rise, run) * 180 / Math.PI };
+            g.add(ladder);
+          }
+        }
       }
       /* the deck: a lofted strip at the tier's head, carrying the sheer out to the end */
       const dp = [], di = [];
@@ -18869,9 +18924,11 @@ function buildTieredCastles(S, group, mats, hullMat) {
     }
     group.add(tag(g, 'castles', label, what));
   };
-  if (C.fore) one('Forecastle', C.fore, false,
+  /* r492: a record may name its castle and give its card (castles.foreName/foreWhat, aftName/aftWhat): the class
+     text below describes a carrack's two-tier aftcastle and the Mataró model, and the caravel's tolda is one tier. */
+  if (C.fore) one(C.foreName || 'Forecastle', C.fore, false, C.foreWhat ||
     'The walled deck over the bow, one deck high, the hull\'s own side carried up: the fighting platform of the age before broadside guns, and why a nau\'s bow stood so tall. The foremast passes through it and the bowsprit runs out over its rail.');
-  if (C.aft) one('Aftcastle', C.aft, true,
+  if (C.aft) one(C.aftName || 'Aftcastle', C.aft, true, C.aftWhat ||
     'The high stern that names the type: the quarterdeck from abaft the mainmast to the stern, and the poop stepped up again over its after half, each walled and railed. ' + (C.openToWaist && C.openToWaist.includes('aft') ? 'The space under the quarterdeck stands open on the waist, its forward edge carried on a breast beam, as on the Mataró model of about 1450. ' : '') + 'On the India naus the stern rose three and four decks over the waist; here two, a class default.');
 }
 

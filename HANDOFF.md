@@ -37248,3 +37248,57 @@ After the change no lateen yard on any hull, set or furled, comes within 1 m of 
 **Build:** first paint 8.56 of 8.6 MB, 42,388 bytes under. data-version 1796728476.
 
 **Live check:** stamp **1796728476** read at 03:18 on 8 December at https://augustg97.github.io/ships/index.html (Pages run 48047976301, success). The live `data/vessels.json` carries the caravel's `hoodM`, the live `js/hull.js` carries `lidUnder`, and the live `audit-hulls.js` carries the rule text "a rope through a closed hatch".
+
+## Round 492 — 2026-12-08 — The caravel's waist deck now lies 0.95 m under the cap of her side, inside a bulwark, and the tolda's front is open on the waist with a ladder up each side. Until this round the model laid her deck at the sheer, the top of her side. Nothing stood between her waist and the sea, and the tolda's deck stood only 1.1 m over the waist, which left no headroom under it. On the replica Vera Cruz a crewman leaning on the port bulwark has the cap at 0.96 m over his feet (c09). The ladders up to the tolda climb about 2.0 m (c16), which is the 1.1 m of the tolda's deck over the cap (r485) plus the bulwark. The deck now lies at the cap less 0.95 m. Both masts keep their heads where the Tagus plate reads them, and the tolda's deck stays 1.1 m over the cap. The tolda's forward end, which the model drew as a closed wall since r482, is now open under a breast beam, with a ladder up each side, as c16 shows it.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r491's NOT DONE item 1 (the tolda's open front). Reading it showed that the deck had to come down first. The round opened at 03:29 with 17 GB free and a load of 1.9.
+
+**THE READ** (`r492/wit/c09-left.png`, c09 at 2×, rows marked). Plates as r491: Commons 'Navire Vera Cruz Armada Quai Jean Béthencourt - Rouen (FR76) - 2023-06-17', files 1 and 8 (`r491/dl/c09`, `c16`).
+- c09, 26 mm, looking aft from forward of the main. The crewman leaning on the port bulwark has his feet at row 1210 and the top of his head at row 822: 388 px for about 1.70 m. The cap behind him is at row 990, 220 px over his feet: **0.96 m**.
+- c16, from the quay, looking at the tolda's front. There are two ladders, one each side of the opening, with flat treads between side pieces. Each has about seven treads at about 0.28 m, about 2.0 m in all. A beam carries the deck's forward edge, with the bell hung under it, and the space behind is open across the ship. On c09 the crew walk in and out under it.
+- BOUND: about 0.1 m; the man's height is assumed.
+- CONTESTED (in the record): r491's c18 solve put the camera on the tolda 2.9 m over the waist, which assumed the old 1.1 m tolda. On this read the camera stood about 3.4 m over the waist, and the stations read off c18 (the companion at 2.9 m abaft the main) scale by about a fifth (NOT DONE 2).
+
+**RECORD (`vessels.json` caravel).**
+- `deck`: `{covering: 'wood', belowSheerM: 0.95, provenance}`. The deck is planked on c09 and c18; the model drew it so before, by inference.
+- `masts[].heightM`: 13.27 → **14.22** and 11.95 → **12.90**. heightM is measured from the deck, so each head stands where the plate reads it, 13.27 and 11.95 m over the cap. The provenance says so.
+- `castles.deckHM` 1.1 → **2.05**, so the tolda's deck stays 1.1 m over the cap. `castles.openToWaist: ['aft']` with `openToWaistProvenance` (c16, c09). `castles.ladders` `{widthM 0.6, pitchDeg 65, treadM 0.28, inFromSideM 0.35, provenance}`. `castles.aftName` 'Tolda' and `aftWhat`, the card's text.
+
+**THE CODE (hull.js).**
+- **Ladders** (`buildTieredCastles`, under the breast beam): where `castles.ladders` is recorded, an open end gets one ladder each side. Each has two side pieces and flat treads, evenly spaced over the rise. Its head stands against the breast beam at the tier's deck, and its foot lands on the deck mesh: the edge's height plus the camber at the ladder's own z, found in three passes because the deck rises aft. The record is `userData.castleLadder`. Without the field, nothing is drawn.
+- **The card is the record's** (`castles.foreName/foreWhat/aftName/aftWhat`). The class text describes a two-tier carrack aftcastle and the Mataró model. The caravel's card had read "the poop stepped up again over its after half … here two" on a one-tier tolda since r482.
+- **Under a castle the frames rise to its deck** (`bulwarkFurnitureSpec`, `railAtU`). With the deck under the sheer, the bulwark's stanchions turned on (the class pitch 1.2 m; no pin rail before 1600). Inside the tolda they stopped at the sheer, under no cap, with the tolda's bare wall over them. Inside a castle's lowest tier they now run to that tier's deck. A hull with no castles over a deck below the sheer is unchanged.
+- **A castle end on the hull's own end, over a deck under the sheer, starts at the sheer** (`strip`, `hullEnd`). The tolda's after end stood on the deck like a bulkhead, and once the deck came down its foot stood 0.05 m abaft the raked transom. Gated on the deck lying under the sheer, so the carrack is byte-identical.
+- **A recorded outlicker stands its read past the transom's head** (`xT`), where the Tagus plate measures it. The builder measured from the deck's aft end (`deckEdge(S, H, 1)`), and with the deck down that lies 0.41 m forward of the head on the raked transom. Class outlickers are unchanged.
+
+**AUDIT.**
+- **A-SHEER-READ** read the built deck against the read sheer, which assumed the deck lies at the sheer. It now takes the record's `belowSheerM` off it on a hull whose deck is not level. The first run (`a1.out`) gave 23 'a deck built off its read deck line'; that was the audit's fault.
+- **A-BULWARK-FURNITURE** now accepts a castle's tier-0 deck over a stanchion as its cap.
+- New clause **A-CASTLE-LADDER**: a hull whose castles record ladders has provenance and an open end, exactly one ladder each side of each open end, its foot on the deck (by a ray straight down onto the deck meshes: the nearest vertex of a cambered deck read the starboard foot 6 cm high, `a2.out`, the audit's fault), its head at the tier's deck within 0.05 m, and every vertex inside the wall and on the waist's side of the end within its run.
+- Audit (`r492/a3.out`, headed Metal on :8149): **33 hulls, 0 problems.**
+- Plant (`p1.out`, HEAD's hull.js with the new record on :8150): **11 problems**: 8 'a stanchion short of the cap' (the tolda's stanchions stop 1.1 m under its deck), 'an outlicker off its read', 'a castle wall outside the planking' (the after end abaft the transom) and 'an open castle end without a ladder each side'.
+
+**PROOF THE CODE REACHES ONLY THE CARAVEL.** `r482/scripts/hash.js`, 99 builds, HEAD (`r492/srv`) against the new code and record: the 3 that differ are the caravel's fine, coarse and furled builds (`hash-old.txt`, `hash-new.txt`). Her fleet builds differ too (`scripts/hashfleet.js`): the Armada's Action fleet carries four caravels.
+
+**WITNESS** (`r492/wit/`, a = HEAD on :8150, c = after on :8149; Metal 1440×900, UI hidden). `broad-ac.png` (port beam, furled): before, the hatch box and the companion stand over the side's top line; after, the side hides them, and the tolda's front shows the mizzen tack coming down past it. `front-ac.png` (from the port bow, high, 3×): before, a closed wall from the waist to the tolda's deck; after, the open front under its beam, a ladder each side, the companion forward of it and the stanchions along the inside of the bulwark. `low-c.png` (low from ahead): both ladders, the beam and the dark space under the tolda, with the mizzen's foot inside it.
+
+**FRAMES:** __FRAMES__
+
+**RULE 0** (`ship-caravel`, full frame, from the starboard bow): it reads as a rendered ship on the sea, a small wooden ship under two lateen sails with a hill coast behind. Three facts a viewer can read off it:
+- her side stands as a bulwark over her waist, and the hatch box and the companion are below its top;
+- the raised deck at the stern, the tolda, carries an open rail and the mizzen;
+- the card names that deck the Tolda and gives her rig as 14.2 m deck to truck, still labelled DERIVED (r487 item 4).
+
+**NOT DONE, FOR r493:**
+1. **What stands at the after end of the space under the tolda** is not read. The model draws the deck running aft under the tolda to the transom, with the mizzen's foot inside.
+2. **c18's stations** (r491) were solved with the camera 2.9 m over the waist on the old 1.1 m tolda. Re-solve with the tolda's deck at 2.05 m: the companion may move about 0.5 m aft, which would put it partly under the tolda's beam.
+3. **The cap's height over the water**: the model draws it 2.1 m over the load line, where the Tagus plate reads 1.8 m (r485). With the deck under the cap, the deck now stands 1.15 m over the water.
+4. **The bell under the beam** (c16) is not drawn.
+5. r491's items 2 (the bitts at the bow), 3 (the companion's lid and the hatch box's open lid), 4 (the covered cone) and 5 (r487's items 3 and 4) stand.
+6. The stanchions under the tolda are the class's, at 1.2 m; no plate of the inside of the tolda has been read.
+
+**Survey state:** the caravel is still the vessel in hand.
+
+**Build:** first paint 8.56 of 8.6 MB, 40,195 bytes under. data-version 1796730491.
+
+**Live check:** __LIVE__

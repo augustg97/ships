@@ -7411,12 +7411,13 @@
       const pts = o => { const a = o.geometry.attributes.position, out = [], V = new THREE.Vector3(); o.updateMatrixWorld(true);
         for (let k = 0; k < a.count; k++) { V.set(a.getX(k), a.getY(k), a.getZ(k)).applyMatrix4(o.matrixWorld).applyMatrix4(inv); out.push(V.clone()); } return out; };
       const deep = !!(H.deck && H.deck.belowSheerM > 0.3), timbers = !!(H.frames && H.frames.roomAndSpaceM);
-      const stM = [], railM = [], pinsM = [], capM = [], deckM = [];
+      const stM = [], railM = [], pinsM = [], capM = [], deckM = [], castleDeck0 = [];
       g.traverse(o => { const p = tagOf(o); if (!o.isMesh || !p) return;
         if (p.key === 'bulwarkStanchion') stM.push(o);
         else if (p.key === 'pinRail' && p.name === 'Pin rail') railM.push(o);
         else if (p.key === 'pinRail' && p.name === 'Belaying pins') pinsM.push(o);
         else if (p.key === 'rail') capM.push(o);
+        else if (o.userData.castle && o.userData.castle.kind === 'deck' && o.userData.castle.tier === 0) castleDeck0.push(o);
         else if (p.key === 'deck' && !/Waterplane|Gunwale|log/i.test(p.name || '')) deckM.push(o); });
       /* r291: a steel or iron ship's bulwark is plating on stays; the builder gives her none of the wooden
          class's timbers (bulwarkFurnitureSpec returns null), and the record names the stays as not drawn */
@@ -7469,7 +7470,11 @@
           const at = `the ${sideOf(sgn)} stanchion at x ${x.toFixed(2)}`;
           const e = deckAtX(x);
           if (e < 1e8 && Math.abs(yF - e) > 0.12) say(v.id, 'a stanchion off the deck', `${at}: its foot at y ${yF.toFixed(2)} stands ${(yF - e).toFixed(2)} m from the deck's edge (${e.toFixed(2)}) at that x (0.12 allowed)`);
-          const c = capAtX(x, sgn);
+          /* r492: under a castle's lowest tier the frames rise to that tier's deck, which caps them (the caravel's tolda) */
+          let c = capAtX(x, sgn);
+          if (!c) for (const o of castleDeck0) { const Q = pts(o).filter(q => Math.abs(q.x - x) <= 0.5); if (!Q.length) continue;
+            const yU = Math.min(...Q.map(q => q.y)), half = Math.max(...Q.map(q => Math.abs(q.z)));
+            if (Math.min(...pts(o).map(q => q.x)) <= x && Math.max(...pts(o).map(q => q.x)) >= x) { c = { under: yU, outer: half }; break; } }
           if (!c) say(v.id, 'a stanchion under no cap', `${at}: no capping rail mesh within 0.35 m of its x on its side`);
           else {
             if (yH > c.under + 0.02) say(v.id, 'a stanchion through the cap', `${at}: its head at y ${yH.toFixed(2)} stands ${(yH - c.under).toFixed(2)} m above the cap's underside (${c.under.toFixed(2)})`);
@@ -10997,6 +11002,49 @@
         if (!sp) say(v.id, 'a deck cover that matches no castle', `cover x ${cv.x0.toFixed(2)}-${cv.x1.toFixed(2)}`);
       }
     }
+    /* ── A-CASTLE-LADDER (round 492): AN OPEN CASTLE END WITH RECORDED LADDERS HAS ONE UP EACH SIDE, FOOT ON THE DECK.
+       The Vera Cruz climbs from her waist to the tolda by a ladder at each side of its open front (castles.ladders, c16).
+       TEST, on every hull whose castles record ladders: (1) castles.ladders carries provenance and an open end to stand
+       in (openToWaist); (2) each open end has exactly two ladder groups (userData.castleLadder), one each side; (3) the
+       lowest vertex of each lies within 0.05 m of the main deck mesh's own height under its foot (the deck's nearest
+       vertex in x and z), and the highest within 0.05 m of the tier's deck at the end; (4) every vertex lies inside the
+       tier's wall (|z| under the breast beam's half-length) and on the waist's side of the end, within its run plus
+       0.05 m. A ladder standing in a hatch is A-HATCH's 'a part standing in a hatch'. */
+    if (H.castles && H.castles.ladders) {
+      const C = H.castles, LD = C.ladders, open = new Set(C.openToWaist || []);
+      if (!LD.provenance) say(v.id, 'castle ladders with no provenance', 'castles.ladders.provenance absent');
+      if (!open.size) say(v.id, 'castle ladders with no open end', 'castles.ladders set, castles.openToWaist empty');
+      g.updateMatrixWorld(true);
+      const inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), V3 = new THREE.Vector3();
+      const ptsOf = o => { const out = []; o.updateMatrixWorld(true); o.traverse(m => { if (!m.isMesh) return; const a = m.geometry.attributes.position;
+        for (let i = 0; i < a.count; i++) out.push(V3.clone().fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld).applyMatrix4(inv)); }); return out; };
+      const lads = [], beams = [], mains = [];
+      g.traverse(o => { if (o.userData.castleLadder) lads.push(o); if (o.userData.breastBeam) beams.push(o);
+        const p = tagOf(o); if (o.isMesh && p && p.key === 'deck' && !/Waterplane|Gunwale|log/i.test(p.name || '')) mains.push(o); });
+      for (const end of open) {
+        const mine = lads.filter(o => o.userData.castleLadder.end === end), bm = beams.find(b => b.userData.breastBeam.end === end);
+        const sides = new Set(mine.map(o => Math.sign(o.userData.castleLadder.z)));
+        if (mine.length !== 2 || sides.size !== 2) { say(v.id, 'an open castle end without a ladder each side', `the ${end} castle: ${mine.length} ladder(s) on ${sides.size} side(s)`); continue; }
+        if (!bm) continue;
+        const B = bm.userData.breastBeam, xEnd = B.x0, sgnX = end === 'aft' ? -1 : 1;
+        for (const o of mine) {
+          const L = o.userData.castleLadder, P = ptsOf(o), at = `the ${L.side} ladder of the ${end} castle`;
+          const yLo = Math.min(...P.map(q => q.y)), yHi = Math.max(...P.map(q => q.y));
+          const foot = P.reduce((a, q) => q.y < a.y ? q : a);
+          /* the deck's own surface under the foot, by a ray straight down onto the deck meshes (a cambered deck's nearest
+             vertex can lie a step inboard and read several centimetres high) */
+          let dY = null; { const o0 = new THREE.Vector3(foot.x, foot.y + 1.0, foot.z).applyMatrix4(g.matrixWorld);
+            const rc = new THREE.Raycaster(o0, new THREE.Vector3(0, -1, 0).transformDirection(g.matrixWorld).normalize(), 0, 3);
+            const hit = rc.intersectObjects(mains, false)[0]; if (hit) dY = hit.point.clone().applyMatrix4(inv).y; }
+          if (dY === null || Math.abs(yLo - dY) > 0.05) say(v.id, 'a ladder off the deck', `${at}: its foot at y ${yLo.toFixed(2)}, the deck under it at ${dY === null ? 'none' : dY.toFixed(2)}`);
+          if (Math.abs(yHi - B.deckY) > 0.05) say(v.id, 'a ladder short of the deck it climbs to', `${at}: its head at y ${yHi.toFixed(2)}, the tier's deck at ${B.deckY.toFixed(2)}`);
+          const outZ = P.filter(q => Math.abs(q.z) > B.half).length;
+          if (outZ) say(v.id, 'a ladder through the castle wall', `${at}: ${outZ} vertices outboard of |z| ${B.half.toFixed(2)}`);
+          const run = Math.abs(L.xHead - L.xFoot), wrong = P.filter(q => sgnX * (q.x - xEnd) > run + 0.05 || sgnX * (q.x - xEnd) < -0.05).length;
+          if (wrong) say(v.id, 'a ladder off the end it climbs', `${at}: ${wrong} vertices off the waist's side of x ${xEnd.toFixed(2)} or past its run ${run.toFixed(2)}`);
+        }
+      }
+    }
     /* ── A-ISLAND-WAIST-COVER (round 353): THE DECK UNDER A TIMBER ISLAND OPEN ON THE WAIST IS LIT AS COVERED.
        r345 opened the space under the 74's forecastle and quarterdeck on the waist (a timber island draws no bulkhead
        below its end), and r352 taught DECK_FRAG to shade a deck under a deck, but only under castles: the upper deck
@@ -13646,8 +13694,11 @@
              the head of a vertical step; any deck vertex within 0.5 m of either may lie on the step itself, so the mesh
              test is excused there and only there. The station still answers to its plate row and to hullSurface's sheer. */
           const atBreak = ((SR.trace && SR.trace.breakStations) || []).some(b => Math.abs(b - u) < 1e-6);
-          if (u > 0.02 && u < 0.98 && !inIsland(u) && !atBreak && !(Math.abs(near[j] - m) <= 0.15))
-            say(v.id, 'a deck built off its read deck line', `u ${u}: the deck's outermost vertex within 0.5 m of x ${xs[j].toFixed(2)} stands at ${near[j].toFixed(2)} m, the read ${m} m`);
+          /* r492: the read line is the SHEER, the top of the side. On a hull whose deck lies a recorded depth under it
+             (deck.belowSheerM, not level: the caravel's waist, 0.95 m under her cap) the deck's edge stands that much lower */
+          const drop = (H.deck && H.deck.belowSheerM > 0 && !H.deck.level) ? H.deck.belowSheerM : 0;
+          if (u > 0.02 && u < 0.98 && !inIsland(u) && !atBreak && !(Math.abs(near[j] - (m - drop)) <= 0.15))
+            say(v.id, 'a deck built off its read deck line', `u ${u}: the deck's outermost vertex within 0.5 m of x ${xs[j].toFixed(2)} stands at ${near[j].toFixed(2)} m, the read ${m} m${drop ? ` less the deck's ${drop} m under it` : ''}`);
         });
         /* ── A-SHEER-TRACE (round 309): THE TRACE STAYS ON ONE LINE, AND THE FIT STAYS ON THE TRACE.
            r299 traced Titanic's C deck letting each point move 4 rows from the last. At column 790
