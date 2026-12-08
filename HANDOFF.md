@@ -37512,4 +37512,4 @@ It reads as a rendered ship on the sea: a small wooden ship under two lateen sai
 
 **Build:** first paint 8.56 of 8.6 MB, 37,481 bytes under (r495: 37,497; the record grew by `transomRead` and its provenance). data-version 1796742814.
 
-**Live check:** __LIVE__
+**Live check:** stamp **1796742814** read at 07:17 on 8 December at https://augustg97.github.io/ships/index.html. The live `data/vessels.json` carries the caravel's `"transom":0.444`, and the live `data/provenance.json` carries her `transomRead` (the docs build moves read blocks there). The live `audit-hulls.js` carries 'a stern off its read transom'. The baselines were committed with the round; they are not served.
