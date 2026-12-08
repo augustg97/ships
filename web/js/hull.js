@@ -5405,7 +5405,17 @@ function buildRig(S, group, mats, FINE, FURLED, SET) {
          to that solid. A heel within 0.6 m is bowsed down by a lashing too short to draw, and is unchanged. */
       const tackFoot = (() => {
         if (PLC) return null;
-        if (heelOn.overDeckM !== undefined) return { x: heel[0] + 0.25, y: heelDeck + 0.06, z: OFF * 0.6, on: 'the deck' };   // r485, as drawn
+        /* r487: a recorded heel's tack comes down to the deck at the tack's OWN station. r485 stood it on heelDeck, the
+           highest deck between the heel and the mast. On the mizzen, in the flat waist, that is the deck under it. On the
+           caravel's main, whose heel r487 hangs off the plate over the bow, it is the deck at the stem head: the foot stood
+           0.13 m over the deck under it. The station is found in the loft's raked frame, x = (u − 0.5)·L + rake(u). */
+        if (heelOn.overDeckM !== undefined) {
+          const fx = heel[0] + 0.25, fz = OFF * 0.6;
+          let a = 0, b = 1;
+          for (let it = 0; it < 40; it++) { const m = (a + b) / 2; if ((m - 0.5) * L + H.rake(m) < fx) a = m; else b = m; }
+          const uF = (a + b) / 2;
+          return { x: fx, y: deckAt(uF) + deckCamberAt(S, H, uF, Math.abs(fz)) + 0.02, z: fz, on: 'the deck' };
+        }
         const fx = heel[0] + 0.25;
         let y = -Infinity, on = '';
         if (rdHeel) { y = rdHeel.y; on = rdHeel.what; }
@@ -21586,9 +21596,16 @@ function seatHatches(S, group, mats) {
   const add = (h, from, txt) => { h.from = from; h.what = PARTS.grating.what + size(h) + txt; cut.push(h); group.add(buildGrating(S, H, mats, h)); };
   if (R.list) { for (const h of hatchRows(S, H)) add(h, 'record', R.card || ''); seatBoat(S, H, group, mats, cut); return; }
   const lost = [], mx = (S.masts || []).map(m => (m.at - 0.5) * L + H.rake(m.at)).sort((a, b) => a - b);
+  /* r487: a fore hatch lies forward of the mainmast and an after hatch abaft it; the mainmast is the mast nearest
+     amidships. The caravel's read bow (r487 sheerRead) slopes 0.18 at u 0.19, more than a hatch's line allows, so her
+     fore hatch found no station forward of the capstan, searched aft past the mainmast and seated at u 0.486 in the
+     main hatch's place. The main hatch was then left out. A hatch that finds no station on its own side of the mast
+     is left out by name (hatchUnseated). */
+  const mMid = mx.length ? mx.reduce((a, b) => Math.abs(b) < Math.abs(a) ? b : a) : null;
   /* a count from the record is one hatch to each space between two masts, from the middle of the space outward */
   const want = R.count ? mx.slice(0, -1).map((a, i) => ({ name: 'Cargo hatch ' + (i + 1), x: (a + mx[i + 1]) / 2, lo: a, hi: mx[i + 1], s: Z.main }))
-    : [['Fore hatch', 0.30, Z.fore], ['Main hatch', 0.50, Z.main], ['After hatch', 0.70, Z.after]].map(([name, u, s]) => ({ name, x: (u - 0.5) * L, lo: -0.36 * L, hi: 0.38 * L, s }));
+    : [['Fore hatch', 0.30, Z.fore], ['Main hatch', 0.50, Z.main], ['After hatch', 0.70, Z.after]].map(([name, u, s]) => ({ name, x: (u - 0.5) * L,
+        lo: u > 0.5 && mMid !== null ? Math.max(-0.36 * L, mMid) : -0.36 * L, hi: u < 0.5 && mMid !== null ? Math.min(0.38 * L, mMid) : 0.38 * L, s }));
   for (const q of want) {
     let first = null, hit = null;
     for (const under of [false, true]) for (let k = 0; k <= 120 && !hit; k++) for (const sg of k ? [1, -1] : [1]) {

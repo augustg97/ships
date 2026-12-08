@@ -8682,14 +8682,17 @@
         if (over > 0.6 && !tacks.some(t => Math.hypot(t.top[0] - lo.x, t.top[1] - lo.y, t.top[2] - lo.z) < 0.35))
           say(v.id, 'a lateen heel hung on nothing', `masts[${mi}]: the yard's lower end stands ${isFinite(over) ? over.toFixed(2) + ' m over the ' + (keyOf(hit.object) || 'solid') + ' under it' : 'over nothing'} with no tack tackle at it`);
       });
-      /* r486: A TACK MADE FAST TO NOTHING. Every tack's foot stands on the first solid under it, within 0.12 m (a ray
+      /* r486: A TACK MADE FAST TO NOTHING. Every tack's foot stands on the first solid under it, within 0.06 m (a ray
          straight down from 0.3 m over the foot). A foot set from the deck's edge height over a cambered deck, or at the
-         stem head's height over a spur, floats or sinks by more than that. */
+         stem head's height over a spur, floats or sinks by more than that. r487 tightened it from 0.12 m: r485's recorded
+         heel stood its tack on the highest deck between the heel and the mast, 0.06 m up, and on the caravel's main,
+         hung over the bow off the plate, that is the stem head's deck, so the foot stood 0.13 m over the deck under it;
+         the mizzen's had stood 0.09 m over its deck since r485. Both feet now stand 0.02 m over their solid. */
       tacks.forEach(t => {
         rc.set(new THREE.Vector3(t.foot[0], t.foot[1] + 0.3, t.foot[2]), new THREE.Vector3(0, -1, 0)); rc.far = 30;
         const hit = rc.intersectObjects(solids, false)[0];
         const gap = hit ? t.foot[1] - hit.point.y : Infinity;
-        if (!(Math.abs(gap) <= 0.12))
+        if (!(Math.abs(gap) <= 0.06))
           say(v.id, 'a lateen tack made fast to nothing', `masts[${t.mast}]: the tack's foot stands ${isFinite(gap) ? gap.toFixed(2) + ' m over the ' + (keyOf(hit.object) || 'solid') + ' under it' : 'over nothing'}`);
       });
       (H.masts || []).forEach((mk, mi) => {
@@ -11694,7 +11697,12 @@
       const lost = g.userData.hatchUnseated || [], due = REC ? 3 : (H.hatchways && H.hatchways.count) || 3;
       if (hs.length + lost.length !== due) say(v.id, 'hatches miscounted', `${hs.length} drawn and ${lost.length} unseated, ${due} due`);
       if (H.hatchways && H.hatchways.count && hs.length !== due) say(v.id, 'a recorded hatch not cut', `${hs.length} of ${due}`);
-      for (const q of lost) { const x = (q.u - 0.5) * H.lwl, y = HSh.deck(q.u); if (!boxHit(new THREE.Box3(new THREE.Vector3(x - 0.7, y + 0.05, -0.7), new THREE.Vector3(x + 0.7, y + 1.2, 0.7)), true)) say(v.id, 'a hatch left out where nothing stands', `${q.name} at u ${q.u}`); }
+      /* r487: the solids skip the capstan (SK), and the builder clears a hatch from a capstan by the drum's radius and 0.3 m
+         for the bars' sweep, so a hatch the capstan's sweep reaches at its station is left out for a reason. The caravel's
+         fore hatch (r487): the capstan's drum stands 0.6 m forward of its class station. */
+      for (const q of lost) { const x = (q.u - 0.5) * H.lwl, y = HSh.deck(q.u);
+        const byCap = caps.some(([cx, D]) => Math.abs(cx - x) < 0.7 + D / 2 + 0.3);
+        if (!byCap && !boxHit(new THREE.Box3(new THREE.Vector3(x - 0.7, y + 0.05, -0.7), new THREE.Vector3(x + 0.7, y + 1.2, 0.7)), true)) say(v.id, 'a hatch left out where nothing stands', `${q.name} at u ${q.u}`); }
       got.sort((a, e) => a[0] - e[0]); for (let i = 0; i + 1 < got.length; i++) if (got[i][1] > got[i + 1][0] - 0.1) say(v.id, 'two hatches in one place', `${got[i][2]} and ${got[i + 1][2]}`);
     }
     /* ── A-STAY-ON-MAST (round 387): A STAYSAIL'S STAY ENDS ON ITS MASTS. Each end of the built rope (the middle of its
