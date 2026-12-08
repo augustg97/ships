@@ -7458,6 +7458,22 @@
         let skinPts = null;
         const skinHalfAt = (xq, yq) => { if (!skinPts) { skinPts = []; g.traverse(o => { const p = tagOf(o); if (o.isMesh && p && p.key === 'planking') skinPts.push(...pts(o)); }); }
           let w = 0; for (const q of skinPts) if (Math.abs(q.x - xq) < 0.3 && Math.abs(q.y - yq) < 0.15) w = Math.max(w, Math.abs(q.z)); return w; };
+        /* r497: A STRAIGHT TIMBER IS A CHORD, AND A CHORD LEAVES A SWELLING SIDE BETWEEN ITS ENDS. The
+           test above reads a stanchion's VERTICES, which are its corners at the foot and the head, so a
+           timber standing 0.10 m outside the caravel's swollen side half way up (under the tolda, r497)
+           read as inside: no vertex stands there. The outer face's centre line is sampled along the
+           timber (foot, the joint at the side's top where there is one, head) and read against the
+           skin at each point's OWN height: interpolated between the planking's vertex rows just under
+           and just over it, within 0.15 m of its x. */
+        let skinBx = null;
+        const skinAtH = (xq, yq) => { if (!skinBx) { skinHalfAt(0, 0); skinBx = new Map(); for (const q of skinPts) { const k = Math.round(q.x * 10); if (!skinBx.has(k)) skinBx.set(k, []); skinBx.get(k).push(q); } }
+          let lo = null, hi = null;
+          for (let k = Math.round(xq * 10) - 2; k <= Math.round(xq * 10) + 2; k++) for (const q of (skinBx.get(k) || [])) {
+            if (Math.abs(q.x - xq) >= 0.15) continue; const z = Math.abs(q.z);
+            if (q.y <= yq) { if (!lo || q.y > lo.y + 1e-3) lo = { y: q.y, z }; else if (Math.abs(q.y - lo.y) <= 1e-3) lo.z = Math.max(lo.z, z); }
+            if (q.y >= yq) { if (!hi || q.y < hi.y - 1e-3) hi = { y: q.y, z }; else if (Math.abs(q.y - hi.y) <= 1e-3) hi.z = Math.max(hi.z, z); } }
+          if (!lo || !hi) return null;
+          return hi.y - lo.y < 1e-6 ? Math.max(lo.z, hi.z) : lo.z + (hi.z - lo.z) * (yq - lo.y) / (hi.y - lo.y); };
         const year = H.year || 0, pinsDue = year >= 1600;
         if (!stM.length) say(v.id, 'a bulwark with no stanchions', `deck.belowSheerM ${H.deck.belowSheerM}, frames not drawn as timbers, and no Bulwark stanchion mesh: the wall is the planking's bare inner face`);
         const rec = stM.length ? stM[0].userData.bulwarkFurniture : null;
@@ -7479,6 +7495,12 @@
           else {
             if (yH > c.under + 0.02) say(v.id, 'a stanchion through the cap', `${at}: its head at y ${yH.toFixed(2)} stands ${(yH - c.under).toFixed(2)} m above the cap's underside (${c.under.toFixed(2)})`);
             if (yH < c.under - 0.25) say(v.id, 'a stanchion short of the cap', `${at}: its head at y ${yH.toFixed(2)} stops ${(c.under - yH).toFixed(2)} m under the cap's underside (${c.under.toFixed(2)}); a hand is the most`);
+            const SD = o.userData.bulwarkStanchion, md = (o.userData.bulwarkFurniture && o.userData.bulwarkFurniture.mouldedM) || 0.15;
+            if (SD && SD.foot && SD.head) { const line = SD.knee ? [SD.foot, SD.knee, SD.head] : [SD.foot, SD.head]; let wc = -1e9, wcAt = null;
+              for (let j = 1; j < line.length; j++) for (let i = 0; i <= 12; i++) { const t = i / 12, a = line[j - 1], b = line[j];
+                const x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t, zo = Math.abs(a[2] + (b[2] - a[2]) * t) + md / 2, sk = skinAtH(x, y);
+                if (sk != null && zo - sk > wc) { wc = zo - sk; wcAt = [y, zo, sk]; } }
+              if (wcAt && wc > 0.01) say(v.id, 'a stanchion across the side', `${at}: at y ${wcAt[0].toFixed(2)}, between its ends, its outer face at |z| ${wcAt[1].toFixed(3)} stands ${wc.toFixed(3)} m outside the planking at that height (${wcAt[2].toFixed(3)})`); }
             if (proudAt && proud > 0.01) say(v.id, 'a stanchion outside the planking', `${at}: at y ${proudAt[0].toFixed(2)} its outer face at |z| ${proudAt[1].toFixed(3)} stands ${proud.toFixed(3)} m outside the planking at that height (${proudAt[2].toFixed(3)})`);
           }
           bySide[sgn].push({ x, yF, yH, P });
@@ -13802,6 +13824,47 @@
           if (typeof u !== 'number' || typeof c[1] !== 'number') { say(v.id, 'a carried station that cannot be found', JSON.stringify(c)); continue; }
           const d = loftDeckX(H, u) - loftDeckX(H, 0);
           if (!(Math.abs(d - c[1]) <= 0.01)) say(v.id, 'a station moved by its waterline', `${c[0]} at u ${u} stands ${d.toFixed(3)} m from the stem head, read at ${c[1]} m`);
+        }
+      }
+    }
+
+    /* ── A-BREADTH-READ (round 497, the caravel): A READ GREATEST BREADTH IS THE SIDE THE BUILDER DRAWS.
+       Until r497 the side above the water was widest at the water at every station, so a fine run could carry no
+       breadth over it: the caravel's greatest breadth stood 0.12–0.30 m inside her owner's deck plan from 13 to
+       17 m from the stem head, and nothing measured it, because seen from any one bearing a side 0.2 m too narrow
+       is a side. A hull carrying breadthRead {plate, pxPerM, atK, stations: [metres from the stem head, greatest
+       half-breadth m]} must:
+       (1) carry the plate, pxPerM, atK between 0 and 1, at least four stations in order, and breadthProvenance;
+       (2) build a 'planking' mesh that reaches the read breadth: at every station from 2 m aft, the side's widest
+       vertex over the water within 0.10 m of the station (along the ship from the skin's forward end) stands within
+       0.06 m of the read half-breadth;
+       (3) and stands nowhere outside it: no vertex over the water stands more than 0.06 m outboard of the read
+       half-breadth at its own station, interpolated between stations. Silent on a hull with no breadthRead. */
+    if (H.breadthRead) {
+      const BR = H.breadthRead, st = Array.isArray(BR.stations) ? BR.stations : [];
+      if (!(typeof BR.plate === 'string' && BR.plate.length > 10 && BR.pxPerM > 0 && BR.atK > 0 && BR.atK < 1
+            && typeof H.breadthProvenance === 'string' && H.breadthProvenance.length > 80))
+        say(v.id, 'a read breadth with no source', 'hull.breadthRead needs plate, pxPerM and atK, and the hull breadthProvenance');
+      else if (!(st.length >= 4 && st.every((q, i) => i === 0 || q[0] > st[i - 1][0])))
+        say(v.id, 'a read breadth out of order', `breadthRead.stations must run aft in order (${st.length} stations)`);
+      else {
+        g.updateMatrixWorld(true);
+        const sk = []; g.traverse(o => { if (!o.isMesh) return; const pt = tagOf(o); if (!pt || pt.key !== 'planking') return;
+          const a = o.geometry.attributes.position, p = new THREE.Vector3();
+          for (let i = 0; i < a.count; i++) { p.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld); sk.push([p.x, p.y, p.z]); } });
+        if (!sk.length) say(v.id, 'a read breadth with no planking built', 'no mesh tagged planking');
+        else {
+          let x0 = Infinity; for (const q of sk) if (q[0] < x0) x0 = q[0];
+          const readAt = d => { if (d < st[0][0] || d > st[st.length - 1][0]) return null;
+            for (let i = 1; i < st.length; i++) if (d <= st[i][0]) { const a = st[i - 1], b = st[i]; return a[1] + (b[1] - a[1]) * (d - a[0]) / (b[0] - a[0]); } return null; };
+          const short = [], over = [];
+          for (const [d, r] of st) { if (d < 2) continue;
+            let m = -1; for (const q of sk) if (q[1] > 0.02 && Math.abs(q[0] - x0 - d) <= 0.10) m = Math.max(m, Math.abs(q[2]));
+            if (m >= 0 && !(m >= r - 0.06)) short.push(`${d} m: ${m.toFixed(2)} of ${r}`); }
+          let worst = null; for (const q of sk) { if (q[1] <= 0.02) continue; const r = readAt(q[0] - x0); if (r == null) continue;
+            const e = Math.abs(q[2]) - r; if (e > 0.06 && (!worst || e > worst[0])) worst = [e, q[0] - x0, Math.abs(q[2]), r]; }
+          if (short.length) say(v.id, 'a side short of its read breadth', `the side's widest over the water stands short of the plan at ${short.length} station(s): ${short.slice(0, 6).join('; ')}`);
+          if (worst) say(v.id, 'a side outside its read breadth', `${worst[1].toFixed(2)} m from the stem head the side stands ${worst[2].toFixed(3)} m out, the plan's outline ${worst[3].toFixed(3)} m`);
         }
       }
     }

@@ -475,8 +475,31 @@ function hullSurface(S) {
     if (S.deck.level) return S.freeboard - deckDrop;
     return sheer(u) - deckDrop;
   };
+  /* ── A READ GREATEST BREADTH STANDS OVER THE WATER, NOT AT IT (round 497, the caravel) ──
+     The section above the waterline (surfacePoint, v > 0.62) is widest AT the water and
+     narrows to the top of the side, so the model cannot carry a side that bulges out over
+     a fine run. Aporvela's deck plan of the Vera Cruz draws two lines along her side: the
+     outer is her greatest breadth, and the rail runs 0.17–0.30 m inside it the whole length.
+     The plan's own midship section is widest 0.97 m over the water, at the deck, half the
+     side's height, with the water and the cap each at 0.96 of it. Aft of 13 m from the stem
+     head the model's top of the side already stood on the plan's rail line, but its
+     greatest breadth (its waterline) stood 0.12–0.30 m inside the plan's outer line.
+     hull.breadthRead.stations are [metres from the stem head, greatest half-breadth m];
+     atK is the height of the greatest breadth as a fraction of the side over the water.
+     A point of the side stands at its own metres from the stem head, (u − ½)·lwl + rake(u)·k
+     from the loft's stem head, because the raked ends lean; a monotone cubic runs through the
+     stations in those metres. Without the field, null and every hull byte-identical. */
+  const BR = S.breadthRead && Array.isArray(S.breadthRead.stations) && S.breadthRead.stations.length >= 2 ? S.breadthRead : null;
+  let breadthAt = null, breadthK = 0;
+  if (BR) {
+    breadthK = BR.atK;
+    const x0 = -S.lwl / 2 + rake(0), pts = BR.stations.map(([d, r]) => ({ u: d, r })).sort((p, q) => p.u - q.u);
+    const f = pchip(pts), d0 = pts[0].u, d1 = pts[pts.length - 1].u;
+    /* the read greatest half-breadth at the point (u, k) of the side over the water; null off the read */
+    breadthAt = (u, k) => { const d = (u - 0.5) * S.lwl + rake(u) * k - x0; return (d < d0 || d > d1) ? null : f(d); };
+  }
   return { nExp, halfB, wl, keel, sheer, deck, tumble, rake, stepTop, islandTop, islandDeck, islandRailM, islandOf, poopU0, poopOf, poopDeck, topDeck, wellTop, section: sectionRows(S),
-           straightPost: SP, postTan, stemLine };
+           straightPost: SP, postTan, stemLine, breadthAt, breadthK };
 }
 
 /* the skin point at DECK height: where the deck's edge meets the planking. Above v 0.62
@@ -2199,7 +2222,7 @@ function surfacePoint(S, H, u, v) {
     const k = (v - 0.62) / 0.38;
     z = fb * k;
     rakeF = k;
-    y = flared ? flaredY(z + t, v) : b + (deckHalf - b) * Math.pow(k, 0.9);
+    const above = k => { let y = flared ? flaredY(fb * k + t, v) : b + (deckHalf - b) * Math.pow(k, 0.9);
     /* ── THE COUNTER ────────────────────────────────────────────────────────────────
        A square-sterned ship is FINE AT THE WATERLINE AND BROAD AT THE TAFFRAIL. The run
        tapers away underwater — it has to, or she drags a wake like a barn door — while the
@@ -2241,6 +2264,21 @@ function surfacePoint(S, H, u, v) {
       if (u > runStart) {
         const t = (u - runStart) / S.run;
         y *= 1 - S.sternRound * Math.pow(t, 2.0) * Math.pow(k, 1.5);
+      }
+    }
+    return y; };
+    y = above(k);
+    /* the read greatest breadth (hullSurface, breadthRead): the side swells from the
+       waterline to it at breadthK and falls back to the top of the side, so the waterplane
+       and the top of the side (deck edge, rails, castle walls) stand where they stood */
+    const G = !flared && H.breadthAt ? H.breadthAt(u, H.breadthK) : null;
+    if (G != null) {
+      const kG = H.breadthK, add = G - above(kG);
+      if (add > 0) {
+        const q = k <= kG ? 1 - k / kG : (k - kG) / (1 - kG), base = y, cap = H.breadthAt(u, k);
+        y += add * (1 - q * q);
+        /* the raked stern leans aft over the swell: no point stands outside the plan's outline at its own station */
+        if (cap != null) y = Math.max(base, Math.min(y, cap));
       }
     }
   }
@@ -9010,13 +9048,42 @@ function buildFittings(S, group, mats) {
       const foot = new THREE.Vector3(pf[0], st.yD, sgn * (Math.abs(pf[2]) - gap - moulded / 2));
       const head = new THREE.Vector3(ph[0], st.fb - 0.05, sgn * (Math.abs(ph[2]) - gap - moulded / 2));
       const dir = head.clone().sub(foot), h = dir.length(); dir.normalize();
-      const m = new THREE.Mesh(new THREE.BoxGeometry(sided, h, moulded), wood);
-      m.position.copy(foot).addScaledVector(dir, h / 2);
-      m.quaternion.setFromUnitVectors(UP, dir);
+      /* ── A TIMBER UNDER A CASTLE FOLLOWS THE SIDE TO ITS TOP (round 497) ───────────────
+         Under a castle the stanchion runs from the deck past the side's top to the castle's
+         deck. Drawn as one straight timber from its foot to its head, it is a chord across
+         the side, and on a side that swells out between the deck and its top (the caravel's
+         read greatest breadth, r497) the chord stood up to 0.10 m OUTSIDE the planking under
+         the tolda: a row of fins along her quarter. A frame's top timber follows the side, so
+         where the straight line leaves the side the timber is drawn in two lengths jointed at
+         the side's top, each a hand inside the planking at both its ends. A stanchion whose
+         line stays inside the side is drawn as before. */
+      const yS = H.sheer(st.u);
+      let kneeAt = null;
+      if (head.y > yS + 0.05 && foot.y < yS - 0.05) {
+        for (let i = 1; i < 8 && !kneeAt; i++) { const t = i / 8, y = foot.y + (head.y - foot.y) * t; if (y >= yS) break;
+          const zc = Math.abs(foot.z + (head.z - foot.z) * t) + moulded / 2;
+          if (zc > Math.abs(skinAt(st.u, y)[2]) - gap / 2) { const pk = skinAt(st.u, yS); kneeAt = new THREE.Vector3(pk[0], yS, sgn * (Math.abs(pk[2]) - gap - moulded / 2)); } }
+      }
+      let m;
+      if (kneeAt) {
+        const piece = (a, b) => { const d = b.clone().sub(a), l = d.length(); d.normalize();
+          const bg = new THREE.BoxGeometry(sided, l, moulded).toNonIndexed();
+          bg.applyMatrix4(new THREE.Matrix4().compose(a.clone().addScaledVector(d, l / 2), new THREE.Quaternion().setFromUnitVectors(UP, d), new THREE.Vector3(1, 1, 1)));
+          return bg; };
+        const A = piece(foot, kneeAt), B = piece(kneeAt, head), mg = new THREE.BufferGeometry();
+        for (const k of ['position', 'normal', 'uv']) { const a1 = A.attributes[k].array, b1 = B.attributes[k].array, c = new Float32Array(a1.length + b1.length);
+          c.set(a1); c.set(b1, a1.length); mg.setAttribute(k, new THREE.BufferAttribute(c, A.attributes[k].itemSize)); }
+        m = new THREE.Mesh(mg, wood);
+      } else {
+        m = new THREE.Mesh(new THREE.BoxGeometry(sided, h, moulded), wood);
+        m.position.copy(foot).addScaledVector(dir, h / 2);
+        m.quaternion.setFromUnitVectors(UP, dir);
+      }
       m.userData.bulwarkFurniture = read;
       m.userData.bulwarkStanchion = { u: +st.u.toFixed(4), side: sideName(sgn),
         foot: [+foot.x.toFixed(3), +foot.y.toFixed(3), +foot.z.toFixed(3)],
         head: [+head.x.toFixed(3), +head.y.toFixed(3), +head.z.toFixed(3)] };
+      if (kneeAt) m.userData.bulwarkStanchion.knee = [+kneeAt.x.toFixed(3), +kneeAt.y.toFixed(3), +kneeAt.z.toFixed(3)];
       group.add(tag(m, 'bulwarkStanchion', 'Bulwark stanchion',
         `A ${sided.toFixed(2)} by ${moulded.toFixed(2)} m timber standing inside the bulwark from the deck to a hand ` +
         `under the cap, one every ${pitch.toFixed(2)} m (${BW.stanchionPitchM ? 'the record’s pitch' : 'the class pitch; no plate of this ship has been read for it'}); ` +

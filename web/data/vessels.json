@@ -2492,7 +2492,182 @@
           "halfM": 1.619,
           "read": "The transom is the straight line square across the plan's after end, cols 274-278, from row 227 to row 389, its centre on the centreline (row 308). Its outer edges are 163 px apart, a half-breadth of 81.5 px. The plan's greatest half-breadth is 146 px, so the transom's half-breadth is 0.558 of the greatest. On the model's 5.80 m beam that is 1.619 m. At the plan's own 49.55 px/m on the model's 20 m it is 1.645 m; the two differ by a pixel."
         },
-        "transomProvenance": "PLATE READ, r496: the caravel's stern ends in a flat transom 3.24 m across at its top, 0.558 of her beam. Read off Aporvela's deck plan of the Vera Cruz (transomRead). The plan is drawn from above, so its outline is the hull's greatest breadth at each station, and aft of about 12 m from the stem head that is the top of the side. Aporvela's scale profile (keelRead.plate) draws the stern face upright from the tolda's rail down to a knuckle 2.74 m over the model's waterline; under the knuckle the planking turns in to the post. The model's sheer at the stern stands 2.42 m over the water, under the knuckle, so the whole flat face the profile draws stands at or above the sheer, where the tolda's wall carries the side up. Until r496 the record had no transom and the side closed to 0.33 m half-breadth at the stern's top: seen from above the model's stern ended in a point where the plan draws a transom half as wide as her beam. The builder's counter (hull.js, THE COUNTER) widens the side above the waterline over the after run, growing with the square of the distance into the run and with height; transom 0.444 puts the half-breadth at the top of the stern at 1.619 m. The waterplane is unchanged. BOUNDS: 1 px of the plan is 0.02 m. The counter's shape between the run's start and the stern is the class's, not read: the plan's outline at 15-18 m from the stem head stands 0.1-0.3 m wider than the model's (r496 HANDOFF). CONTESTED: no 15th-century caravela latina survives; this is the stern of Oliveira's reconstruction."
+        "transomProvenance": "PLATE READ, r496: the caravel's stern ends in a flat transom 3.24 m across at its top, 0.558 of her beam. Read off Aporvela's deck plan of the Vera Cruz (transomRead). The plan is drawn from above. Its outer line is the hull's greatest breadth at each station, which stands half way up the side (breadthProvenance, r497); the transom's ends meet the plan's inner line, the rail. Aporvela's scale profile (keelRead.plate) draws the stern face upright from the tolda's rail down to a knuckle 2.74 m over the model's waterline; under the knuckle the planking turns in to the post. The model's sheer at the stern stands 2.42 m over the water, under the knuckle, so the whole flat face the profile draws stands at or above the sheer, where the tolda's wall carries the side up. Until r496 the record had no transom and the side closed to 0.33 m half-breadth at the stern's top: seen from above the model's stern ended in a point where the plan draws a transom half as wide as her beam. The builder's counter (hull.js, THE COUNTER) widens the side above the waterline over the after run, growing with the square of the distance into the run and with height; transom 0.444 puts the half-breadth at the top of the stern at 1.619 m. The waterplane is unchanged. BOUNDS: 1 px of the plan is 0.02 m. The counter's shape between the run's start and the stern is the class's, not read; r497 found that over the run the model's top of the side stands on the plan's rail line within 0.04 m. CONTESTED: no 15th-century caravela latina survives; this is the stern of Oliveira's reconstruction.",
+        "breadthRead": {
+          "plate": "Aporvela's deck plan of the Vera Cruz ('Planta', Vercaruz-info1.png, aporvela.pt/2022/08/31/veracruz/; build/staging/r494/dl/aporvela/), bow at the RIGHT; the midship section on the same sheet ('Corte transversal')",
+          "pxPerM": 49.55,
+          "stemHeadCol": 1268,
+          "centreRow": 308,
+          "atK": 0.5,
+          "stations": [
+            [
+              0.5,
+              0.605
+            ],
+            [
+              1.0,
+              0.928
+            ],
+            [
+              1.5,
+              1.211
+            ],
+            [
+              2.0,
+              1.473
+            ],
+            [
+              2.5,
+              1.695
+            ],
+            [
+              3.0,
+              1.897
+            ],
+            [
+              3.5,
+              2.079
+            ],
+            [
+              4.0,
+              2.22
+            ],
+            [
+              4.5,
+              2.341
+            ],
+            [
+              5.0,
+              2.462
+            ],
+            [
+              5.5,
+              2.543
+            ],
+            [
+              6.0,
+              2.603
+            ],
+            [
+              6.5,
+              2.684
+            ],
+            [
+              7.0,
+              2.765
+            ],
+            [
+              7.5,
+              2.805
+            ],
+            [
+              8.0,
+              2.846
+            ],
+            [
+              8.5,
+              2.886
+            ],
+            [
+              9.0,
+              2.906
+            ],
+            [
+              9.5,
+              2.926
+            ],
+            [
+              10.0,
+              2.947
+            ],
+            [
+              10.5,
+              2.947
+            ],
+            [
+              11.0,
+              2.947
+            ],
+            [
+              11.5,
+              2.926
+            ],
+            [
+              12.0,
+              2.906
+            ],
+            [
+              12.5,
+              2.886
+            ],
+            [
+              13.0,
+              2.866
+            ],
+            [
+              13.5,
+              2.825
+            ],
+            [
+              14.0,
+              2.785
+            ],
+            [
+              14.5,
+              2.725
+            ],
+            [
+              15.0,
+              2.664
+            ],
+            [
+              15.5,
+              2.583
+            ],
+            [
+              16.0,
+              2.503
+            ],
+            [
+              16.5,
+              2.402
+            ],
+            [
+              17.0,
+              2.301
+            ],
+            [
+              17.5,
+              2.2
+            ],
+            [
+              18.0,
+              2.099
+            ],
+            [
+              18.5,
+              1.978
+            ],
+            [
+              19.5,
+              1.736
+            ],
+            [
+              19.75,
+              1.675
+            ],
+            [
+              20.0,
+              1.635
+            ]
+          ],
+          "dropped": [
+            18.75,
+            19.0
+          ],
+          "read": "The plan's outer line is read on its starboard (lower) half, the lowest red pixel under the centreline (row 308) at each column, every 0.25 m from the stem head (col 1268) at 49.55 px/m on the model's 20 m; the port half agrees within 0.02 m where no fitting is drawn over it. A reading more than 0.08 m off the median of its neighbours within 0.5 m is dropped (a fitting drawn over the line). A second line runs inside the outer one the whole length: 0.17-0.19 m inside it from 8 to 12 m, 0.24-0.30 m from 15 to 17 m, 0.11 m at 19.5 m, where it meets the transom's ends. The midship section, left half (centre col 413), is 145 px across at its widest, rows 851-862; 139 px at the cap (row 806) and about 139 px at the waterline. From the cap (row 806) to the keel's underside (row 1035) is 229 px, which is the model's 1.92 m freeboard and 2.45 m keel depth, 52.4 px/m. The widest row, 856, is 0.95 m under the cap and 0.97 m over the water: the deck's height, half the side's height over the water (atK)."
+        },
+        "breadthProvenance": "PLATE READ, r497: the caravel's greatest breadth stands over the water, half way up her side, and is read station by station off Aporvela's deck plan (breadthRead). The plan draws two lines along her side. The outer one is her greatest breadth; the one inside it is her rail, which stands 0.17-0.30 m inboard of it from the bow to the transom. The plan's midship section puts the greatest breadth 0.97 m over the water, at the deck, with the waterline and the cap each at 0.96 of it. Until r497 the model's side above the water was widest at the water at every station. Its top of the side already stood on the plan's rail line aft (2.33 m at 15 m from the stem head, against the plan's 2.30-2.36), but its greatest breadth stood 0.12-0.30 m inside the plan's outer line from 13 to 17 m: the run had no breadth over its fine waterline. The builder now swells the side from the waterline to the read breadth at half its height and back to the top of the side. The waterline and the top of the side are unchanged. BOUNDS: 1 px of the plan is 0.02 m. The plan is an owner's drawing, not a builder's lines plan: its horizontal and vertical scales differ by about 4% (the 25.00 m and 6.65 m dimensions), and the model takes its scale from the 20 m length. atK is read only at the midship section, the one section the sheet draws; the same height is used at every station. CONTESTED: no 15th-century caravela latina survives; this is the form of Oliveira's reconstruction."
       }
     },
     {
