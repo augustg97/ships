@@ -36849,3 +36849,5 @@ The model's waist deck lies at the sheer, so a head's height over the sheer is i
 6. r483 items 1 and 5 (the deck's edge on the tolda seam, the waterway on uncapped edges) and r481's items 1–3, in the Action, stand.
 
 **Survey state:** the caravel is still the vessel in hand. Item 1 above is her next step.
+
+**Live check:** stamp **1796705079** read at 21:05 on 7 December at https://augustg97.github.io/ships/index.html (Pages run 47991276658, started by the push 0cc90db4). The live `js/hull.js` carries `__lateenYardPlant`, and the live `data/vessels.json` carries the caravel's `lateenYard`.
