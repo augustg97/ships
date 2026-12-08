@@ -37246,3 +37246,5 @@ After the change no lateen yard on any hull, set or furled, comes within 1 m of 
 **Survey state:** the caravel is still the vessel in hand; items 1–5 are hers.
 
 **Build:** first paint 8.56 of 8.6 MB, 42,388 bytes under. data-version 1796728476.
+
+**Live check:** stamp **1796728476** read at 03:18 on 8 December at https://augustg97.github.io/ships/index.html (Pages run 48047976301, success). The live `data/vessels.json` carries the caravel's `hoodM`, the live `js/hull.js` carries `lidUnder`, and the live `audit-hulls.js` carries the rule text "a rope through a closed hatch".
