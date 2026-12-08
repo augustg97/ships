@@ -7467,13 +7467,26 @@
            and just over it, within 0.15 m of its x. */
         let skinBx = null;
         const skinAtH = (xq, yq) => { if (!skinBx) { skinHalfAt(0, 0); skinBx = new Map(); for (const q of skinPts) { const k = Math.round(q.x * 10); if (!skinBx.has(k)) skinBx.set(k, []); skinBx.get(k).push(q); } }
-          let lo = null, hi = null;
-          for (let k = Math.round(xq * 10) - 2; k <= Math.round(xq * 10) + 2; k++) for (const q of (skinBx.get(k) || [])) {
-            if (Math.abs(q.x - xq) >= 0.15) continue; const z = Math.abs(q.z);
-            if (q.y <= yq) { if (!lo || q.y > lo.y + 1e-3) lo = { y: q.y, z }; else if (Math.abs(q.y - lo.y) <= 1e-3) lo.z = Math.max(lo.z, z); }
-            if (q.y >= yq) { if (!hi || q.y < hi.y - 1e-3) hi = { y: q.y, z }; else if (Math.abs(q.y - hi.y) <= 1e-3) hi.z = Math.max(hi.z, z); } }
-          if (!lo || !hi) return null;
-          return hi.y - lo.y < 1e-6 ? Math.max(lo.z, hi.z) : lo.z + (hi.z - lo.z) * (yq - lo.y) / (hi.y - lo.y); };
+          /* r498: the skin is a plane fitted through the planking's vertices within 0.15 m of the point in x and 0.2 m
+             in height, refitted twice without those more than 0.015 m inside the fit (the inner face). Until r498 it took the
+             vertex row nearest in height within 0.15 m in x; at the bow the rows slope, and the nearest one was 0.13 m
+             forward of the timber, where the side is 0.05 m narrower, so two bow stanchions read 0.02 m outside a side
+             they stand 0.03 m inside. */
+          let Q = [];
+          for (let k = Math.round(xq * 10) - 2; k <= Math.round(xq * 10) + 2; k++) for (const q of (skinBx.get(k) || []))
+            if (Math.abs(q.x - xq) < 0.15 && Math.abs(q.y - yq) < 0.2) Q.push([q.x - xq, q.y - yq, Math.abs(q.z)]);
+          if (!Q.some(q => q[1] <= 0) || !Q.some(q => q[1] >= 0)) return null;
+          const fit = P2 => { let n = 0, sx = 0, sy = 0, sz = 0, xx = 0, xy = 0, yy = 0, xz = 0, yz = 0;
+            for (const [x, y, z] of P2) { n++; sx += x; sy += y; sz += z; xx += x * x; xy += x * y; yy += y * y; xz += x * z; yz += y * z; }
+            const M = [[n, sx, sy], [sx, xx, xy], [sy, xy, yy]], r = [sz, xz, yz];
+            const det = m => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+            const D = det(M); if (Math.abs(D) < 1e-12) return null;
+            const c = [0, 1, 2].map(j => det(M.map((row, i) => row.map((v2, jj) => jj === j ? r[i] : v2))) / D);
+            return c; };
+          let c = null;
+          for (let pass = 0; pass < 3; pass++) { c = fit(Q); if (!c) return null;
+            const keep = Q.filter(([x, y, z]) => z >= c[0] + c[1] * x + c[2] * y - 0.015); if (keep.length === Q.length || keep.length < 4) break; Q = keep; }
+          return c[0]; };
         const year = H.year || 0, pinsDue = year >= 1600;
         if (!stM.length) say(v.id, 'a bulwark with no stanchions', `deck.belowSheerM ${H.deck.belowSheerM}, frames not drawn as timbers, and no Bulwark stanchion mesh: the wall is the planking's bare inner face`);
         const rec = stM.length ? stM[0].userData.bulwarkFurniture : null;
@@ -13865,6 +13878,32 @@
             const e = Math.abs(q[2]) - r; if (e > 0.06 && (!worst || e > worst[0])) worst = [e, q[0] - x0, Math.abs(q[2]), r]; }
           if (short.length) say(v.id, 'a side short of its read breadth', `the side's widest over the water stands short of the plan at ${short.length} station(s): ${short.slice(0, 6).join('; ')}`);
           if (worst) say(v.id, 'a side outside its read breadth', `${worst[1].toFixed(2)} m from the stem head the side stands ${worst[2].toFixed(3)} m out, the plan's outline ${worst[3].toFixed(3)} m`);
+          /* (4) round 498: where the record carries the midship section's rows, the side is widest at the section's
+             height. The swell was added to a side already falling in by the tumblehome, so amidships the caravel's widest
+             stood 0.39 m over the water, where the section's planking is widest 0.66 m over it. At every station aft of
+             the forefoot where the read breadth stands 0.08 m clear of both the waterline and the top of the side, the mean height
+             of the planking's vertices within 5 mm of the station's widest must stand within 0.15 m of atK of the side's
+             height there. */
+          const SEC = BR.section;
+          if (SEC) {
+            const rs = Array.isArray(SEC.rows) ? SEC.rows : [];
+            if (!(rs.length >= 3 && rs.every((q, i) => q[0] >= 0 && q[0] <= 1 && (i === 0 || q[0] > rs[i - 1][0])) && typeof SEC.read === 'string' && SEC.read.length > 80))
+              say(v.id, 'a read section out of order', `breadthRead.section needs rows [k, px] rising in k from 0 to 1, and a read (${rs.length} rows)`);
+            else {
+              const low = [];
+              /* forward of the forefoot the side leans with the raked stem, so a vertical line through it crosses
+                 several stations and the widest it finds is not one station's; those stations are left out */
+              const dF = (H.forefoot || 0) * (H.lwl || 0);
+              for (const [d, r] of st) { if (d < Math.max(2, dF)) continue;
+                const near = sk.filter(q => q[1] > -0.02 && Math.abs(q[0] - x0 - d) <= 0.10); if (!near.length) continue;
+                const top = Math.max(...near.map(q => q[1])), m = Math.max(...near.map(q => Math.abs(q[2])));
+                const wlB = Math.max(0, ...near.filter(q => q[1] < 0.03).map(q => Math.abs(q[2]))), topB = Math.max(0, ...near.filter(q => q[1] > top - 0.03).map(q => Math.abs(q[2])));
+                if (r - Math.max(wlB, topB) < 0.08) continue;
+                const at = near.filter(q => Math.abs(q[2]) >= m - 0.005), hy = at.reduce((s2, q) => s2 + q[1], 0) / at.length;
+                if (!(Math.abs(hy - BR.atK * top) <= 0.15)) low.push(`${d} m: ${hy.toFixed(2)} m over the water, the section's ${(BR.atK * top).toFixed(2)}`); }
+              if (low.length) say(v.id, 'a greatest breadth off its read height', `the side's widest stands off the section's height at ${low.length} station(s): ${low.slice(0, 6).join('; ')}`);
+            }
+          }
         }
       }
     }

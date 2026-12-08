@@ -2498,7 +2498,7 @@
           "pxPerM": 49.55,
           "stemHeadCol": 1268,
           "centreRow": 308,
-          "atK": 0.5,
+          "atK": 0.34,
           "stations": [
             [
               0.5,
@@ -2665,9 +2665,66 @@
             18.75,
             19.0
           ],
-          "read": "The plan's outer line is read on its starboard (lower) half, the lowest red pixel under the centreline (row 308) at each column, every 0.25 m from the stem head (col 1268) at 49.55 px/m on the model's 20 m; the port half agrees within 0.02 m where no fitting is drawn over it. A reading more than 0.08 m off the median of its neighbours within 0.5 m is dropped (a fitting drawn over the line). A second line runs inside the outer one the whole length: 0.17-0.19 m inside it from 8 to 12 m, 0.24-0.30 m from 15 to 17 m, 0.11 m at 19.5 m, where it meets the transom's ends. The midship section, left half (centre col 413), is 145 px across at its widest, rows 851-862; 139 px at the cap (row 806) and about 139 px at the waterline. From the cap (row 806) to the keel's underside (row 1035) is 229 px, which is the model's 1.92 m freeboard and 2.45 m keel depth, 52.4 px/m. The widest row, 856, is 0.95 m under the cap and 0.97 m over the water: the deck's height, half the side's height over the water (atK)."
+          "read": "The plan's outer line is read on its starboard (lower) half, the lowest red pixel under the centreline (row 308) at each column, every 0.25 m from the stem head (col 1268) at 49.55 px/m on the model's 20 m; the port half agrees within 0.02 m where no fitting is drawn over it. A reading more than 0.08 m off the median of its neighbours within 0.5 m is dropped (a fitting drawn over the line). A second line runs inside the outer one the whole length: 0.17-0.19 m inside it from 8 to 12 m, 0.24-0.30 m from 15 to 17 m, 0.11 m at 19.5 m, where it meets the transom's ends. The midship section, left half (centre col 413), is 145 px across at its widest, rows 851-862; 139 px at the cap (row 806) and about 139 px at the waterline. From the cap (row 806) to the keel's underside (row 1035) is 229 px, which is the model's 1.92 m freeboard and 2.45 m keel depth, 52.4 px/m. The widest rows, 850-862, are a wale at the deck; the planking under it is widest at k 0.34, 0.66 m over the water (atK, r498; section.read).",
+          "section": {
+            "rows": [
+              [
+                0.0,
+                139.27
+              ],
+              [
+                0.1,
+                142.36
+              ],
+              [
+                0.2,
+                143.36
+              ],
+              [
+                0.3,
+                144.0
+              ],
+              [
+                0.4,
+                143.93
+              ],
+              [
+                0.5,
+                143.0
+              ],
+              [
+                0.6,
+                142.07
+              ],
+              [
+                0.7,
+                141.09
+              ],
+              [
+                0.8,
+                139.64
+              ],
+              [
+                0.9,
+                138.82
+              ],
+              [
+                1.0,
+                138.5
+              ]
+            ],
+            "centreCol": 413,
+            "capRow": 806,
+            "waterRow": 906.6,
+            "waleRows": [
+              849,
+              863
+            ],
+            "smoothRows": 11,
+            "read": "The midship section, left half (centre col 413): the outermost red pixel at every row from the cap (row 806) to the waterline (row 906.6, 1.92 m under the cap at 52.4 px/m), averaged over 11 rows and sampled at every tenth of the side's height over the water (k). Rows 849-863 are a wale at the deck, standing 1-2 px proud of the planking (145 px, against 142 px over it and 144 px under it); the planking is carried straight across them. The planking is widest, 144 px, from row 860 to row 884: k 0.23 to 0.46, with its middle at k 0.34, 0.66 m over the water. Its half-breadth at the cap is 138-139 px and at the waterline 139-140 px. The side between rises 3 px in the first tenth of its height over the water and falls 5 px over the upper half. The rows are 1 px steps; the 11-row average is what removes the staircase."
+          }
         },
-        "breadthProvenance": "PLATE READ, r497: the caravel's greatest breadth stands over the water, half way up her side, and is read station by station off Aporvela's deck plan (breadthRead). The plan draws two lines along her side. The outer one is her greatest breadth; the one inside it is her rail, which stands 0.17-0.30 m inboard of it from the bow to the transom. The plan's midship section puts the greatest breadth 0.97 m over the water, at the deck, with the waterline and the cap each at 0.96 of it. Until r497 the model's side above the water was widest at the water at every station. Its top of the side already stood on the plan's rail line aft (2.33 m at 15 m from the stem head, against the plan's 2.30-2.36), but its greatest breadth stood 0.12-0.30 m inside the plan's outer line from 13 to 17 m: the run had no breadth over its fine waterline. The builder now swells the side from the waterline to the read breadth at half its height and back to the top of the side. The waterline and the top of the side are unchanged. BOUNDS: 1 px of the plan is 0.02 m. The plan is an owner's drawing, not a builder's lines plan: its horizontal and vertical scales differ by about 4% (the 25.00 m and 6.65 m dimensions), and the model takes its scale from the 20 m length. atK is read only at the midship section, the one section the sheet draws; the same height is used at every station. CONTESTED: no 15th-century caravela latina survives; this is the form of Oliveira's reconstruction."
+        "breadthProvenance": "PLATE READ, r497: the caravel's greatest breadth stands over the water, half way up her side, and is read station by station off Aporvela's deck plan (breadthRead). The plan draws two lines along her side. The outer one is her greatest breadth; the one inside it is her rail, which stands 0.17-0.30 m inboard of it from the bow to the transom. The plan's midship section puts the planking's greatest breadth 0.66 m over the water, a third of the side's height (r498; r497 read 0.97 m, at the deck, which is the wale's row, standing 1-2 px proud of the planking). The waterline and the cap each stand at 0.96-0.97 of it. Until r497 the model's side above the water was widest at the water at every station. Its top of the side already stood on the plan's rail line aft (2.33 m at 15 m from the stem head, against the plan's 2.30-2.36), but its greatest breadth stood 0.12-0.30 m inside the plan's outer line from 13 to 17 m: the run had no breadth over its fine waterline. The builder swells the side from the waterline out to the read breadth at atK and back in to the top of the side, in the section's own shape (breadthRead.section, r498). Until r498 the swell was added to a side that already fell in by the tumblehome, so amidships the widest stood 0.39 m over the water. The waterline and the top of the side are unchanged. BOUNDS: 1 px of the plan is 0.02 m. The plan is an owner's drawing, not a builder's lines plan: its horizontal and vertical scales differ by about 4% (the 25.00 m and 6.65 m dimensions), and the model takes its scale from the 20 m length. atK and the section's shape are read only at the midship section, and the same shape is used at every station. The right half of the same drawing is a body plan with about a dozen stations, whose finer sections appear widest higher up; it has not been read (r498 NOT DONE). The section's rows are 1 px steps on a rise of 4-5 px, so the shape is good to about a fifth of the swell. CONTESTED: no 15th-century caravela latina survives; this is the form of Oliveira's reconstruction."
       }
     },
     {

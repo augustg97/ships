@@ -498,8 +498,18 @@ function hullSurface(S) {
     /* the read greatest half-breadth at the point (u, k) of the side over the water; null off the read */
     breadthAt = (u, k) => { const d = (u - 0.5) * S.lwl + rake(u) * k - x0; return (d < d0 || d > d1) ? null : f(d); };
   }
+  /* the midship section's own shape over the water (round 498): breadthRead.section.rows are [k, half-breadth px],
+     k the height over the water as a fraction of the side's. breadthShape(k, lo) is the fraction of the way from the
+     waterline (lo) or the top of the side (!lo) out to the greatest breadth at breadthK. null without the field. */
+  let breadthShape = null;
+  if (BR && BR.section && Array.isArray(BR.section.rows) && BR.section.rows.length >= 3) {
+    const sf = pchip(BR.section.rows.map(([k, r]) => ({ u: k, r })).sort((p, q) => p.u - q.u));
+    const f0 = sf(0), f1 = sf(1), fM = sf(breadthK);
+    breadthShape = (k, lo) => { const e = lo ? f0 : f1, den = fM - e;
+      return den > 1e-6 ? Math.max(0, Math.min(1, (sf(k) - e) / den)) : null; };
+  }
   return { nExp, halfB, wl, keel, sheer, deck, tumble, rake, stepTop, islandTop, islandDeck, islandRailM, islandOf, poopU0, poopOf, poopDeck, topDeck, wellTop, section: sectionRows(S),
-           straightPost: SP, postTan, stemLine, breadthAt, breadthK };
+           straightPost: SP, postTan, stemLine, breadthAt, breadthK, breadthShape };
 }
 
 /* the skin point at DECK height: where the deck's edge meets the planking. Above v 0.62
@@ -2277,6 +2287,25 @@ function surfacePoint(S, H, u, v) {
       if (add > 0) {
         const q = k <= kG ? 1 - k / kG : (k - kG) / (1 - kG), base = y, cap = H.breadthAt(u, k);
         y += add * (1 - q * q);
+        /* ── THE GREATEST BREADTH STANDS AT ITS READ HEIGHT (round 498) ──────────────────
+           The swell above is added to a side that already falls in from the waterline by the
+           tumblehome, so the sum peaked low: amidships the caravel's widest stood 0.39 m over
+           the water, where the plan's midship section draws it 0.97 m over, at the deck. Where
+           the read breadth stands clear of both the waterline and the top of the side, the side
+           is two arcs, each with its vertical tangent at breadthK: the waterline's half-breadth
+           up to G, and G down to the top of the side. Where the record carries the section's rows
+           (breadthRead.section) the arcs take the section's own shape, as a fraction of the way
+           from each end out to G; otherwise a parabola. The waterline and the top of the side are
+           the same two numbers as before;
+           only the height of the peak and the fill between them change. Where G stands within
+           0.05 m of the waterline or the top, the old swell is blended in, so the side is
+           continuous along the length. */
+        const W0 = above(0), T1 = above(1), w = Math.max(0, Math.min(1, (G - Math.max(W0, T1)) / 0.05));
+        if (w > 0) {
+          const lo = k <= kG, s = lo ? k / kG : (1 - k) / (1 - kG), e = lo ? W0 : T1;
+          const sh = H.breadthShape ? H.breadthShape(k, lo) : null, phi = sh != null ? sh : 1 - (1 - s) * (1 - s);
+          y += w * (e + (G - e) * phi - y);
+        }
         /* the raked stern leans aft over the swell: no point stands outside the plan's outline at its own station */
         if (cap != null) y = Math.max(base, Math.min(y, cap));
       }
@@ -9063,6 +9092,19 @@ function buildFittings(S, group, mats) {
         for (let i = 1; i < 8 && !kneeAt; i++) { const t = i / 8, y = foot.y + (head.y - foot.y) * t; if (y >= yS) break;
           const zc = Math.abs(foot.z + (head.z - foot.z) * t) + moulded / 2;
           if (zc > Math.abs(skinAt(st.u, y)[2]) - gap / 2) { const pk = skinAt(st.u, yS); kneeAt = new THREE.Vector3(pk[0], yS, sgn * (Math.abs(pk[2]) - gap - moulded / 2)); } }
+      } else {
+        /* round 498: a side whose upper part stands plumb over a swell (the caravel's midship section, read
+           at every row) is hollow against a straight line from the deck to the cap, and the chord left it by
+           0.02 m at the bow. Where the outer face passes outside the planking between its ends, the timber is
+           jointed at the height where it stands furthest out, a hand inside the planking there. */
+        /* the skin at the timber's own x: at a raked bow the skin at one u leans forward with height */
+        const skinX = (x, y) => { let u = st.u, p = skinAt(u, y);
+          for (let j = 0; j < 4; j++) { u = Math.max(0, Math.min(1, u + (x - p[0]) / S.lwl)); p = skinAt(u, y); } return p; };
+        let worst = 0, yW = 0, xW = 0;
+        for (let i = 1; i < 16; i++) { const t = i / 16, y = foot.y + (head.y - foot.y) * t, x = foot.x + (head.x - foot.x) * t;
+          const e = Math.abs(foot.z + (head.z - foot.z) * t) + moulded / 2 - Math.abs(skinX(x, y)[2]);
+          if (e > worst) { worst = e; yW = y; xW = x; } }
+        if (worst > 0) { const pk = skinX(xW, yW); kneeAt = new THREE.Vector3(pk[0], yW, sgn * (Math.abs(pk[2]) - gap - moulded / 2)); }
       }
       let m;
       if (kneeAt) {
