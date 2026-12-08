@@ -15274,7 +15274,14 @@
            cut fills by OSM has water beside it, OSM's line passes between them, within one cell of its centre. A stray is a piece of
            land of one to three cells in the sea (the sea round it within 127 m of the line), with a cell centre more than one cell
            pitch from the line. The page's count of strays may not exceed the record's (coast.strays.n). The planted fault
-           (window.__strayPlant) turns one cell of open water 40-80 m off the line into land 60 m from it. */
+           (window.__strayPlant) turns one cell of open water 40-80 m off the line into land 60 m from it.
+           r479: THE WHOLE COMPONENT, THEN ITS SIZE. Until r479 the flood stopped as soon as a piece passed three cells, and the cells it
+           had not reached stayed unseen. A later seed inside the same large piece then flooded only those cells, bounded by the cells
+           already seen, and counted them as a stray. 59 of r478's 66 strays were such fragments of coastlines and islands. Of the 7
+           real pieces, the 2 on Wight lie inside saltmarsh OSM maps (marsh-raise.py lifts it to its platform), and the 5 at Gravelines
+           lie on the patch's intertidal ground (patch B > 0), where the day's tide decides land from water. That land is placed by its
+           own record, so a piece whose every cell is on intertidal ground or in a mapped saltmarsh is not a stray. Counted this way,
+           every patch has 0, and r477's files have 3, all on Lepanto, one of them the rock off Cephalonia (column 668, row 620). */
       const strayRec = (sh, nm, Es) => {
         if (sh.coast && sh.coast.by === 'osm') {
           const st = sh.coast.strays;
@@ -15283,10 +15290,13 @@
           else if (Es && Es.cvC) {
             const W = Es.W, H = Es.H, pc = Es.cvC.getContext('2d').getImageData(0, 0, W, H).data, N = W * H, F = new Int16Array(N);
             for (let i = 0; i < N; i++) F[i] = pc[i * 4] - 128;
+            /* r479: intertidal ground (Es.TG, the patch's B byte) and mapped saltmarsh (Es.cvM, 128 + metres inside) */
+            const pm = Es.cvM && Es.cvM.width === W && Es.cvM.height === H ? Es.cvM.getContext('2d').getImageData(0, 0, W, H).data : null;
+            const onRec = k => (Es.TG && Es.TG[k] > 0) || (pm && pm[k * 4] > 128);
             if (window.__strayPlant) {
               plant: for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) {
                 const k = y * W + x; if (F[k] > -40 || F[k] < -80) continue;
-                let ok = true; for (let dy = -1; dy <= 1 && ok; dy++) for (let dx = -1; dx <= 1; dx++) { const f = F[k + dy * W + dx]; if (f > 0 || f <= -127) { ok = false; break; } }
+                let ok = !onRec(k); for (let dy = -1; dy <= 1 && ok; dy++) for (let dx = -1; dx <= 1; dx++) { const f = F[k + dy * W + dx]; if (f > 0 || f <= -127) { ok = false; break; } }
                 if (ok) { F[k] = 60; break plant; }
               }
             }
@@ -15299,8 +15309,9 @@
               let wn = 0; for (const j of [k0 - W, k0 + W, k0 - 1, k0 + 1]) if (F[j] <= 0) wn++;
               if (wn < 2) continue;
               const comp = [k0]; seen[k0] = 1; let big = false;
-              for (let qi = 0; qi < comp.length && !big; qi++) for (const j of nb(comp[qi])) if (F[j] > 0 && !seen[j]) { seen[j] = 1; comp.push(j); if (comp.length > 3) { big = true; break; } }
-              if (big) continue;
+              for (let qi = 0; qi < comp.length; qi++) for (const j of nb(comp[qi])) if (F[j] > 0 && !seen[j]) { seen[j] = 1; comp.push(j); }
+              big = comp.length > 3;
+              if (big || comp.every(onRec)) continue;
               let lake = false, fm = 0;
               for (const k of comp) { fm = Math.max(fm, F[k]); for (const j of nb(k)) if (F[j] <= 0 && F[j] <= -127) lake = true; }
               if (!lake && fm > pitch) { n++; if (first < 0) first = k0; }
@@ -15309,6 +15320,50 @@
               say(bid, 'A-SHORES a stray of land in the sea', `${nm}: ${n} pieces of land of one to three cells stand in the sea more than a cell (${pitch.toFixed(1)} m) from OSM's coastline, where the record allows ${st.n} (the first at column ${first % W}, row ${(first / W) | 0}); fill OSM's islands by the cell centres they hold (Research/osm-coast-cut.py island_cells)`);
           }
         }
+      };
+      /* r479: A POOL BETWEEN THE COASTLINE AND THE FLAT. OSM maps a beach as areas seaward of its coastline, traced apart from it, and
+         osm-coast-cut.py fills each area by PIL's polygon fill, so where a beach runs at an angle to the grid the flat's landward edge is
+         a staircase. Until r479 the cut cells left at each step stood at the -8 m floor between the land and the flat: a row of deep
+         pools along the dune foot of beaches dry at low water (85 pockets, 194 cells at Gravelines; r479 wit/wissant-before.png). A
+         pocket here is a piece of water off the intertidal ground (Es.TG) that touches it, does not reach the grid's edge, and has land
+         beside every cell (osm-coast-cut.py strip_pockets, the same test). Its cells may not exceed the record's flatsStrip.pageCells;
+         a patch with flats and no such record is convicted for its silence. On r479's grid the page counts 1. The same test on the
+         raster file alone (r479/pools.py's test, no closeBasins) gives 46 on r479's raster and 103 on r478's; the difference was not
+         traced. The planted fault
+         (window.__poolPlant) turns one flat cell beside the land into water at -8 m. */
+      const poolRec = (sh, nm, Es) => {
+        if (!Es || !Es.TG || !Es.G) return;
+        const W = Es.W, H = Es.H, N = W * H, G = Es.G.slice(), T = Es.TG.slice();
+        let any = false; for (let i = 0; i < N; i++) if (T[i] > 0) { any = true; break; }
+        if (!any) return;
+        const fs = sh.flatsStrip;
+        if (!fs || !(fs.pageCells >= 0) || typeof fs.note !== 'string') {
+          say(bid, 'A-SHORES a pool between the coastline and the flat', `${nm}: a patch with intertidal ground must record its pockets (flatsStrip: pageCells, note)`); return; }
+        const land = k => G[k] > 0, flat = k => T[k] > 0, wet = k => G[k] <= 0 && !(T[k] > 0);
+        if (window.__poolPlant) {
+          plant: for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) {
+            const k = y * W + x; if (!flat(k)) continue;
+            if (land(k - 1) || land(k + 1) || land(k - W) || land(k + W)) { G[k] = -8; T[k] = 0; break plant; }
+          }
+        }
+        const byL = k => land(k - 1) || land(k + 1) || land(k - W) || land(k + W);
+        const byF = k => flat(k - 1) || flat(k + 1) || flat(k - W) || flat(k + W);
+        const st = new Uint8Array(N); let n = 0;
+        for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+          const k0 = y * W + x;
+          if (st[k0] || !wet(k0) || !byL(k0) || !byF(k0)) continue;
+          const comp = [k0]; st[k0] = 1; let bad = false;
+          for (let qi = 0; qi < comp.length && !bad; qi++) {
+            const k = comp[qi], yy = (k / W) | 0, xx = k % W;
+            if (!byL(k) || yy === 0 || yy === H - 1 || xx === 0 || xx === W - 1) { bad = true; break; }
+            for (const j of [k - 1, k + 1, k - W, k + W]) if (wet(j)) { if (st[j] === 2) { bad = true; break; } if (!st[j]) { st[j] = 1; comp.push(j); } }
+          }
+          for (const k of comp) st[k] = bad ? 2 : 1;
+          if (!bad) n += comp.length;
+        }
+        (window.__POOLS = window.__POOLS || {})[nm] = n;
+        if (n > fs.pageCells)
+          say(bid, 'A-SHORES a pool between the coastline and the flat', `${nm}: ${n} cells of water stand between the land and the intertidal ground, off it, where the record allows ${fs.pageCells}; take them into the flat (Research/osm-coast-cut.py strip_pockets)`);
       };
       if (b.shore) {
         const sh = b.shore;
@@ -15377,6 +15432,7 @@
               say(bid, 'A-SHORES a lagoon floored in sand', `${b.shore.src}: shore.bed.sediment must say what the ${bed.cells} joined cells are floored in (joined "mud", flats "sand", by "default", note)`);
             if (b.shore.coast) marshRec(b.shore, b.shore.src, B.shoreCache && B.shoreCacheFor === b.id && B.shoreCache.get(b.shore));
             strayRec(b.shore, b.shore.src, B.shoreCache && B.shoreCacheFor === b.id && B.shoreCache.get(b.shore));
+            poolRec(b.shore, b.shore.src, B.shoreCache && B.shoreCacheFor === b.id && B.shoreCache.get(b.shore));
             for (const k of ['fine', 'wide']) if (fl[k] !== (k === 'fine' && bed ? bed.cells : 0))
               say(bid, 'A-FLOOR water above the floor that no record puts there',
                   `${fl[k]} cells of the ${k} patch read between -7.5 and 0 m and are not marked intertidal, where the record (shore.bed) puts ${k === 'fine' && bed ? bed.cells : 0}; the patch has no bathymetry, so the rest are ground the DEM put at sea level (built work or void-fill edges), not depths. Floor them (Research/osm-coast-cut.py, Research/floor-sea-level.py)`);
@@ -16138,6 +16194,7 @@
            grid the CPU grounds ships on at every cell, and the Action's land and sea shaders must draw the waterline at its zero
            (btLandAt, seaLandAt). The planted fault (window.__coastPlant) turns one land cell of the field to water. */
         strayRec(sh, nm, B.shoreCache && B.shoreCacheFor === b.id && B.shoreCache.get(sh));
+        poolRec(sh, nm, B.shoreCache && B.shoreCacheFor === b.id && B.shoreCache.get(sh));
         if (sh.coastCut && sh.coastCut.by === 'osm') {
           const cf = sh.coast;
           if (!cf || !((cf.by === 'osm' && typeof cf.src === 'string') || (typeof cf.reason === 'string' && cf.reason.length > 20)))

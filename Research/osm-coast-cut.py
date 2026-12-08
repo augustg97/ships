@@ -322,6 +322,17 @@ def main():
         # (wit/oye-zoom2.png). The harbour mouths it could close across are dug water, which the raster keeps as land.
         for _ in range(4): fm = grow(fm)
         for _ in range(4): fm = grow(fm, inv=True)
+        # r479: THE STRIP BETWEEN OSM'S COASTLINE AND THE FLAT'S TRACED EDGE IS THE FLAT. OSM's coastline is MHWS and the beach is
+        # mapped seaward of it, but the two are traced separately and area_mask fills the beach's ring by PIL's polygon fill, so along a
+        # beach that runs at an angle to the grid the mask's landward edge is a staircase. At each step one or two cut cells were left
+        # between the land and the mask, at the cut's -8 m floor: 85 pockets, 194 cells on the Gravelines patch, drawn as a row of
+        # deep blue pools along the dune foot of a beach dry at low water (r479 wit/wissant-r479.png). They also counted as open water
+        # in dO below, so the flat beside each one dropped toward MLWS. A piece of OSM sea off the mask that touches it, does not reach
+        # the patch's edge and lies against the land at every cell is that strip, and is taken into the flat. A channel across the
+        # beach (the Aa at Grand-Fort-Philippe, 70 and 18 cells) has cells clear of the land and stays water.
+        pk = strip_pockets((out <= 0) & sea & known & ~fm, fm, out > 0)
+        print(f'  r479 water between the coastline and the flat taken into it: {int(pk.sum())} cells')
+        fm |= pk
         fl = fm & sea & known & (out <= 0)   # seaward of the coastline only: a pond in the dunes is not intertidal
         # dO runs to the open water beyond the flat. To the area's edge it read the landward edge and the edges between
         # neighbouring areas as low water, and drew stripes of land across the flat at Oye (r413 wit/oye-zoom.png).
@@ -353,6 +364,31 @@ def main():
         o[..., 2] = 0; o[ok, 2] = 255
     Image.fromarray(o).save(a.out, optimize=True)
     if a.mask: np.save(a.mask, np.stack([sea, known, cut, newer]))
+
+
+def strip_pockets(wet, flat, land):
+    """r479: the cells of each 4-connected piece of wet that touches flat, does not reach the grid's edge, and has land beside every
+    one of its cells. A flood that meets a cell clear of the land, or the edge, or a cell an earlier flood refused, refuses its piece."""
+    H, W = wet.shape
+    def nb(m):
+        o = np.zeros_like(m); o[1:] |= m[:-1]; o[:-1] |= m[1:]; o[:, 1:] |= m[:, :-1]; o[:, :-1] |= m[:, 1:]; return o
+    byL = nb(land); byF = nb(flat)
+    st = np.zeros((H, W), np.int8)   # 0 unseen, 1 taken, 2 refused
+    res = np.zeros((H, W), bool)
+    for y0, x0 in zip(*np.nonzero(wet & byL & byF)):
+        if st[y0, x0]: continue
+        comp = [(y0, x0)]; st[y0, x0] = 1; q = deque(comp); bad = False
+        while q and not bad:
+            y, x = q.popleft()
+            if not byL[y, x] or y in (0, H - 1) or x in (0, W - 1): bad = True; break
+            for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                if wet[yy, xx]:
+                    if st[yy, xx] == 2: bad = True; break
+                    if st[yy, xx] == 0: st[yy, xx] = 1; comp.append((yy, xx)); q.append((yy, xx))
+        for c in comp: st[c] = 2 if bad else 1
+        if not bad:
+            for c in comp: res[c] = True
+    return res
 
 
 def island_cells(pts, out):

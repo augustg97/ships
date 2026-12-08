@@ -44,7 +44,10 @@ python3 "$T" "$IN/corfu.png"       "$OUT/corfu.png"       "$D/coast-corfu.json.g
 # foot side to a 1 m beach, only where the water is within 120 m of the line and the ground behind it stands as a face (10 m or
 # more, a grade of 0.3 or more to the water). No cell changes between land and water. Myeongnyang has no mapped cliff.
 S="$D/../cliff-steepen.py"
-python3 "$S" "$OUT/gravelines.png" "$OUT/gravelines.png" "$D/cliff-gravelines.json.gz" --lon0 1.55  --lat0 50.85 --lon1 2.55  --lat1 51.15
+# r479: --foreshore at Gravelines, the one patch with flats: its intertidal ground (B 255) counts as the water at a cliff's foot and
+# keeps the flat's slope. osm-coast-cut.py now takes the pockets of OSM sea between the coastline and the flat into the flat (77 cells),
+# so the flat in front of Cap Blanc-Nez dries at mean sea level, and without the flag all 40 of r454's face cells there went back to SRTM's smear.
+python3 "$S" "$OUT/gravelines.png" "$OUT/gravelines.png" "$D/cliff-gravelines.json.gz" --lon0 1.55  --lat0 50.85 --lon1 2.55  --lat1 51.15 --foreshore
 python3 "$S" "$OUT/salamis.png"    "$OUT/salamis.png"    "$D/cliff-salamis.json.gz"    --lon0 23.4  --lat0 37.84 --lon1 23.8  --lat1 38.08
 python3 "$S" "$OUT/lepanto.png"    "$OUT/lepanto.png"    "$D/cliff-lepanto.json.gz"    --lon0 20.311108386463953 --lat0 38.05 --lon1 21.65 --lat1 38.520219711236656
 python3 "$S" "$OUT/cornwall.png"   "$OUT/cornwall.png"   "$D/cliff-cornwall.json.gz"   --lon0 -4.95 --lat0 50.08 --lon1 -4.1  --lat1 50.42

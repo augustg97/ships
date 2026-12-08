@@ -53,6 +53,9 @@ def main():
     ap.add_argument('inp'); ap.add_argument('out'); ap.add_argument('cliff')
     for k in ('lon0', 'lat0', 'lon1', 'lat1'): ap.add_argument('--' + k, type=float, required=True)
     ap.add_argument('--mask', help='write the changed cells (int8: +1 raised, -1 lowered) here')
+    ap.add_argument('--foreshore', action='store_true', help="r479: the patch's B byte marks its intertidal ground (osm-coast-cut.py "
+                    "--flats, 255): it is the sea's at every high water, so it counts as the water at a cliff's foot, and its height "
+                    "is the flat's slope, which the pass does not lower")
     a = ap.parse_args()
     src = Image.open(a.inp); mode = src.mode
     px = np.array(src.convert('RGBA')).astype(np.int64)
@@ -128,7 +131,11 @@ def main():
     # as a 68 m spike in a 1 m beach under White Nothe. A foot cell lies between the line and the sea when the line, the cell
     # and the water are within FOOT_R in sum; a top cell's line is a sea cliff when the water is within FOOT_R past the line.
     slack = 1.5 * max(mxm, mym)
-    dW = chamfer(e <= 0, mxm, mym, int(math.ceil((2 * reach + slack) / min(mxm, mym))) + 2)[ys, xs]
+    # r479: with --foreshore the intertidal ground is water here. Without it, the flat's dry cells in front of Cap Blanc-Nez and Cap
+    # Gris-Nez decided whether those were sea cliffs: when r479 took the pockets between the coastline and the flat into the flat,
+    # the flat in front of them dried, none of r454's 40 face cells was drawn, and the smear came back 64 m high.
+    fore = (px[..., 2] == 255) if a.foreshore else np.zeros((H, W), bool)
+    dW = chamfer((e <= 0) | fore, mxm, mym, int(math.ceil((2 * reach + slack) / min(mxm, mym))) + 2)[ys, xs]
     wet_at = np.where(sd < 0, dd + dW, dW - dd)          # the line-to-water distance each cell implies
     sea = np.where(sd < 0, dd + dW <= FOOT_R + slack, dW <= dd + FOOT_R + slack)
     # r454: a stepped cliff. Branscombe's Hooken landslip, White Nothe and the Isle of Wight's Undercliff stand as a terrace
@@ -159,7 +166,7 @@ def main():
     rise = rise & (hT > hc + 0.05)
     out[ys[rise], xs[rise]] = hT[rise]; ch[ys[rise], xs[rise]] = 1
     # one cell of slack past the first water: a normal oblique to the shore finds the water before a cell beside the ray
-    foot = sea_f & (sd < 0) & (hc > FOOT_H + 0.05)
+    foot = sea_f & (sd < 0) & (hc > FOOT_H + 0.05) & ~fore[ys, xs]
     hF = hc + wt * (FOOT_H - hc)
     foot = foot & (hF < hc - 0.05)
     out[ys[foot], xs[foot]] = hF[foot]; ch[ys[foot], xs[foot]] = -1
