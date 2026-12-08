@@ -37051,7 +37051,7 @@ The heel now hangs clear, and the main has a tack tackle from the heel down to t
 **THE CODE (hull.js, the lateen block of `buildRig`).**
 - `heelUr`, the heel's station in the loft's raked frame, x = (u − 0.5)·L + rake(u), is the value the bisection for the castle reader (r351) already found. `deckMax`, `heelOn.u` and `heelOn.deckY` now take it. The old `heelU` is still declared and is no longer used.
 - r486's class branch of `tackFoot` found the deck under the tack's foot at fx / L + 0.5 too. It now bisects the same raked station.
-- The spur test was `heelU <= 0`, "the heel lies forward of x = −L/2". It is now `overStem`, the heel forward of the stem head at x(0). On the galleass that change took the fore tack off the spur. Her fore heel stands over loft u 0.001, between the stem head and −L/2. The deck there is 0.26 m wide at the centreline, and the heel stands 0.19 m off it, 4 cm forward of where the deck mesh ends at that offset (`/tmp` ray table, copied below). The solid straight under the heel is the spur, 1.33 m down. So the tack goes to the spur where the hull's half-breadth at the heel's own station, at deck height, is less than the heel's offset from the centreline. That keeps her tack where r486 put it.
+- The spur test was `heelU <= 0`, "the heel lies forward of x = −L/2". It is now `overStem`, the heel forward of the stem head at x(0). On the galleass that change took the fore tack off the spur. Her fore heel stands over loft u 0.001, between the stem head and −L/2. The deck there is 0.26 m wide at the centreline, and the heel stands 0.19 m off it, 4 cm forward of where the deck mesh ends at that offset (`scripts/ray.js`, copied below). The solid straight under the heel is the spur, 1.33 m down. So the tack goes to the spur where the hull's half-breadth at the heel's own station, at deck height, is less than the heel's offset from the centreline. That keeps her tack where r486 put it.
 
 | x (m) | z 0 | z 0.11 | z 0.19 |
 |---|---|---|---|
@@ -37081,7 +37081,7 @@ The other lateen heels (the dhow's mizzen, the caravel's mizzen, the galley's tw
 **WITNESS** (`r488/wit/`, a = HEAD's hull.js on :8150, c = after on :8149; Metal 1440×900, UI hidden). `dhow-heel-ac.png` (4×, the dhow's port beam at `b=90&l=4&z=1.0`, before over after): the main yard's heel comes down toward the bow's deck.
 
 **FRAMES** (`r488/af.log`, 17 frames checked one at a time: the dhow's frame and its berth neighbours, the galleys' frames and their neighbours, the six Shipwright frames on the 74, which berths next to the East Indiaman, `action-gravelines` and `action`).
-- `ship-dhow` **4.882% / 1.657, moved, accepted.** The heel's 0.13 m drop lowers the whole main yard, and its peak is the rig's top. The Shipwright camera is set from the rig's top, so the whole frame reframes, and the card's derived rig height reads 6.8 m where it read 6.9 m (`/tmp` crop checked; the diff image lights the card's digit). It reproduced to the same figure on a second check just before the accept (`acc-check-dhow.out`).
+- `ship-dhow` **4.882% / 1.657, moved, accepted.** The heel's 0.13 m drop lowers the whole main yard, and its peak is the rig's top. The Shipwright camera is set from the rig's top, so the whole frame reframes, and the card's derived rig height reads 6.8 m where it read 6.9 m (`wit/dhow-card-ab.png`, before over after). It reproduced to the same figure on a second check just before the accept (`acc-check-dhow.out`).
 - Under the gate: `ship-junk` 0.019%, `ship-treasure` 0.000, `ship-galley` 0.000, `ship-slave-ship` 0.001, `ship-galleass` 0.011, `ship-panokseon` 0.000, `ship-sekibune` 0.000, `ship-carrack` 0.049, `shipwright`, `shipwright-ahead`, `-astern`, `-furled`, `-hounds`, `-decks` all 0.000, `action-gravelines` 0.028, `action` 0.012%. The galleass's 3 mm and the fluyt's 1 cm are under a pixel at every committed camera.
 - The other 67 frames were not checked: the hash proof shows no other hull changes, no Sea frame sails a dhow, galleass, fluyt or East Indiaman voyage, and the galleass's 3 mm is far under a pixel in the Lepanto Action frames, which time out on SwiftShader (memory: Lepanto Action frames).
 
@@ -37099,4 +37099,4 @@ The other lateen heels (the dhow's mizzen, the caravel's mizzen, the galley's tw
 
 **Survey state:** the caravel is still the vessel in hand; item 2 is hers.
 
-**Live check:** __STAMP__
+**Live check:** stamp **1796718406** read at 00:51 on 8 December at https://augustg97.github.io/ships/index.html (Pages run 48023345396). The live `js/hull.js` carries `heelUr`, and the live `audit-hulls.js` carries A-LATEEN-HEEL-STATION.
