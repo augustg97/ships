@@ -22201,6 +22201,18 @@ function seatClassCapstans(S, group, mats) {
   }
 }
 
+/* ── WHAT HER BOTTOM WAS PAID WITH (r503) ─────────────────────────────────────────────
+   An unsheathed timber hull below the water shows the stuff she was paid with, and that is a
+   fact of her date and her yard. HULL_FRAG drew one class figure for all of them, the English
+   "white stuff" (tallow, rosin and sulphur over pitch), a pale grey. hull.bottomPay records a
+   hull's own: { stuff, colour '#rrggbb' } with bottomPayProvenance beside it. A plated or
+   coppered hull draws its own bottom and ignores the field. Returns the colour, or null. */
+function bottomPayColour(S) {
+  const p = S && S.bottomPay;
+  if (!p || S.iron || S.copper) return null;
+  return (typeof p.colour === 'string' && /^#[0-9a-fA-F]{6}$/.test(p.colour)) ? p.colour : null;
+}
+
 function buildShip(S, opts) {
   /* r399: A SHIP IN A FLEET IS THE WHOLE SHIP. opts.fleet builds every fine part (castles, oars, towers, guns, head, anchors) on the
      coarse skin, leaving out what is inside her or cut into her decks (frames, hatches, capstan), and welds them by material (weldShip). */
@@ -22305,6 +22317,9 @@ function buildShip(S, opts) {
          shows. That finish is the record's own fact about the builder, not a default. */
       uFaired: { value: S.faired ? 1 : 0 },
       uBottom: { value: bottom },
+      /* r503: an unsheathed timber bottom's pay, when the record reads it (bottomPayColour) */
+      uPay: { value: new THREE.Color(bottomPayColour(S) || '#6b6659') },
+      uPayOn: { value: bottomPayColour(S) ? 1 : 0 },
       uCove: { value: S.cove ? 1 : 0 },
       uBoot: { value: new THREE.Color(S.boot || '#ffffff') },
       uBootOn: { value: S.boot ? 1 : 0 },
@@ -22333,7 +22348,12 @@ function buildShip(S, opts) {
      have put the ribs of a ship that has none in plain sight. Same gate class as the
      posts and wales (r121). */
   const ONE_PIECE = S.build === 'dugout';
-  if (!ONE_PIECE) group.add(tag(new THREE.Mesh(buildKeelGeometry(S), timber), 'keel'));
+  /* r503: the keel hangs wholly under the waterline (on the caravel y −2.84 to −0.13 m), so on a hull whose record
+     gives her bottom's pay the keel is paid with it; a hull without the record keeps the class timber */
+  const keelMat = bottomPayColour(S)
+    ? (() => { const m = timber.clone(); m.color.set(bottomPayColour(S)); return m; })()
+    : timber;
+  if (!ONE_PIECE) group.add(tag(new THREE.Mesh(buildKeelGeometry(S), keelMat), 'keel'));
   /* a recorded frame (frames.roomAndSpaceM, r217) is a moulded timber seen from INSIDE the
      bulwark, so its material shows both faces; the class-default ribbon keeps the skeleton's */
   const frameMat = (S.frames && S.frames.roomAndSpaceM)
@@ -22468,7 +22488,10 @@ function buildShip(S, opts) {
 
   const hull = new THREE.Mesh(
     FINE && !FLEET ? buildHullGeometry(S, 420, 72) : buildHullGeometry(S), hullMat);
-  group.add(tag(hull, 'planking'));
+  /* r503: the card says what her bottom is paid with when the record reads it, and says the class figure is one when it does not */
+  group.add(tag(hull, 'planking', null, PARTS.planking.what + (bottomPayColour(S) && S.bottomPay.card
+    ? ' ' + S.bottomPay.card
+    : (!S.iron && !S.copper ? ' Below the water the hull is drawn in the English "white stuff" of tallow, rosin and sulphur, a pale grey. That is a class figure: no source has been read for what this hull was paid with.' : ''))));
 
   /* the weather deck keys off what the DECK was, not what the hull was: liners and
      battleships stayed planked to the end — Titanic's pine, Yamato's hinoki — but a flight

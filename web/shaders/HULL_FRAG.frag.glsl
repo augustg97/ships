@@ -26,6 +26,8 @@ uniform vec3  uTopside;      // the paint above the waterline
 uniform float uIron;         // 0 = wood, 1 = iron/steel plate
 uniform float uWeld;         // 0 = riveted lands, 1 = all-welded flush butts (≈1950 on)
 uniform vec3  uBottom;       // antifouling colour — an era fact, supplied by hull.js, not assumed here
+uniform vec3  uPay;          // r503: what an unsheathed timber bottom was paid with, from the record (hull.bottomPay)
+uniform float uPayOn;        // 0 = no record: the class "white stuff" below
 uniform float uCove;         // gilt cove line at the sheer — a documented per-ship fact, from the data
 uniform vec3  uBoot;         // boot-topping band at the waterline — per-ship livery, from the data
 uniform float uBootOn;       // 0 = no band; the record declares it ('boot'), the shader only paints it
@@ -113,10 +115,16 @@ void main(){
     c = mix(c, vec3(0.28, 0.44, 0.34), smoothstep(0.585, 0.615, v) * 0.55);
     col = c;
   } else if (underwater && uIron < 0.5) {
-    /* the unsheathed underwater body: "white stuff" — tallow, rosin and sulphur — over pitch */
-    col = vec3(0.42, 0.40, 0.35) * (0.80 + 0.22 * noise(vec2(u * 160.0, v * 70.0)));
+    /* the unsheathed underwater body. ⚠ WHAT IT WAS PAID WITH IS A FACT OF HER DATE AND HER
+       YARD (r503). The class figure is the English "white stuff" — tallow, rosin and sulphur
+       over pitch — and it was drawn on every timber hull from 1380 to 1800. A hull whose
+       record gives hull.bottomPay draws that colour (uPay); the others keep the class figure. */
+    vec3 pay = uPayOn > 0.5 ? uPay : vec3(0.42, 0.40, 0.35);
+    col = pay * (0.80 + 0.22 * noise(vec2(u * 160.0, v * 70.0)));
     col = mix(col, vec3(0.20, 0.24, 0.18),
-              smoothstep(0.35, 0.9, noise(vec2(u * 34.0, v * 15.0))) * 0.55);  // weed
+              smoothstep(0.35, 0.9, noise(vec2(u * 34.0, v * 15.0))) * (uPayOn > 0.5 ? 0.0 : 0.55));  // weed
+    /* r503: a recorded pay is the coat as laid; nothing records how fouled she ran, so it carries no weed. The class
+       weed is a fixed pale green (sRGB ~124/135/118) and over pitch it drew camouflage blotches across her bottom. */
   } else if (uIron > 0.5) {
     /* ── THE PLATED HULL, ABOVE WATER AND BELOW — ⚠ THIS PASS WAS UNREACHABLE FOR FOUR
        ROUNDS. Round 27 cut the early uniform-rivet branch down to col = uTopside and left

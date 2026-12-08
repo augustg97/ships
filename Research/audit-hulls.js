@@ -14288,6 +14288,33 @@
       }
     }
 
+    /* ── A-BOTTOM-PAY (round 503, the caravel): WHAT HER BOTTOM WAS PAID WITH IS HER RECORD'S, AND THE BUILT HULL'S.
+       HULL_FRAG drew every unsheathed timber bottom in one class figure, the English "white stuff" (tallow, rosin and
+       sulphur over pitch), on hulls from 1380 to 1800. On a hull whose record carries bottomPay: (1) the record must
+       give bottomPay.stuff, a #rrggbb bottomPay.colour and a bottomPayProvenance, and the hull must be unplated and
+       unsheathed (a plated or coppered hull draws its own bottom and would ignore the field); (2) every hull-shader
+       material in the build (uPay with uPayOn) must carry uPayOn 1 and the record's colour, and the keel, which hangs
+       wholly under the water, must be the record's colour. Silent without bottomPay. */
+    if (H.bottomPay !== undefined) {
+      const BP = H.bottomPay;
+      const ok = BP && typeof BP.stuff === 'string' && BP.stuff && typeof BP.colour === 'string' && /^#[0-9a-f]{6}$/i.test(BP.colour)
+                 && typeof H.bottomPayProvenance === 'string' && H.bottomPayProvenance.length > 40;
+      if (!ok) say(v.id, 'a bottom pay with no source', 'hull.bottomPay needs {stuff, colour #rrggbb} and a hull.bottomPayProvenance that says where it is read');
+      else if (H.iron || H.copper) say(v.id, 'a bottom pay the hull cannot draw', `hull.bottomPay is ${BP.stuff}, but the hull is ${H.iron ? 'plated' : 'coppered'} and draws its own bottom`);
+      else {
+        const want = new THREE.Color(BP.colour); let n = 0; const offs = [];
+        g.traverse(o => { if (!o.isMesh) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
+          if (!m || !m.uniforms || !m.uniforms.uPay || !m.uniforms.uPayOn) return; n++;
+          const c = m.uniforms.uPay.value;
+          if (m.uniforms.uPayOn.value !== 1 || Math.max(Math.abs(c.r - want.r), Math.abs(c.g - want.g), Math.abs(c.b - want.b)) > 1 / 255) {
+            const t = tagOf(o); offs.push(`${t ? t.key : '?'} ${m.uniforms.uPayOn.value ? '#' + c.getHexString() : 'class white stuff'}`); } }); });
+        g.traverse(o => { const t = tagOf(o); if (!o.isMesh || !t || t.key !== 'keel' || !o.material || !o.material.color) return;
+          const c = o.material.color;
+          if (Math.max(Math.abs(c.r - want.r), Math.abs(c.g - want.g), Math.abs(c.b - want.b)) > 1 / 255) offs.push(`keel #${c.getHexString()}`); });
+        if (!n || offs.length) say(v.id, 'a paid bottom not drawn', `${n ? '' : 'no hull material carries uPay; '}${offs.length} of ${n} hull materials and the keel draw another bottom than the record's ${BP.stuff} ${BP.colour}${offs.length ? ', e.g. ' + [...new Set(offs)].slice(0, 4).join('; ') : ''}`);
+      }
+    }
+
     /* ── A-WALE-PAINT (round 341, the 74): THE WALES RUN IN THE BLACK AND THE GUNS IN THE OCHRE.
        The chequer's bands were fixed in the shader and the wales at fixed fractions of the freeboard, two
        models of one side: on the 74 the upper wale crossed the top of the lower ochre band and both tiers of
