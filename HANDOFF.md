@@ -37808,3 +37808,56 @@ It reads as a rendered ship on the sea: a small wooden ship under two lateen sai
 **Build:** first paint 8.58 of 8.6 MB, 22,276 bytes under (1,194 bytes for `upperworks`). data-version 1796757462.
 
 **Live check:** stamp **1796757462** read at 11:53 on 8 December at https://augustg97.github.io/ships/index.html (Pages run 48145377704). The live `data/vessels.json` carries the caravel's `upperworks` with its eight parts, the live `data/provenance.json` carries `hull.upperworks.provenance`, the live `js/hull.js` carries `finishUpperworks`, and the live `audit-hulls.js` carries A-UPPERWORKS-FINISH ('upperworks off the hull's finish'). The baselines were committed with the round; they are not served.
+
+## Round 502 — 2026-12-08 — The caravel's decks are now the weathered grey of the Vera Cruz's deck in two photographs in direct sun: #b2a69c. Until this round they were the class colour of laid planking, #a08a66, a yellow tan. The deck covering's colour came from its kind ('wood') on every hull. The record now carries `deck.colour`, read off five sunlit boxes on two Rouen plates. `deckCovering()` gives that colour to every surface drawn in the covering: on the caravel, the waist deck and the tolda's deck.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r501's NOT DONE list. Item 1 (her antifouling) is declined below. Item 2 (the ladders) was already done. The deck colour follows from item 3, which notes that the rail tops read grey, "close to the deck". The round opened at 12:03 with 15 GB free and a load of 5.1.
+
+**ITEM 1 DECLINED: the orange-red band at her waterline is modern antifouling paint.** It is on the replica in 2023. The card depicts a caravel of 1440–1550, and a copper-oxide bottom paint is a fact about the replica, not about the ship the card describes. Painting it would put a 20th-century finish on a 15th-century hull. What the caravel's bottom should be is a separate question (NOT DONE 1).
+
+**ITEM 2 WAS ALREADY DONE.** r501 said the two ladders up to the tolda were drawn in the deck's shader and stayed light. They are not. They are timber meshes in the `castles` part (`castleLadder`, `railM` = `woodDark`), and r501's `finishUpperworks` stained them: r501's own probe (`r501/scripts/mats.js`) counts them among the 38 castle meshes at #53433d. They looked light in r501's witness because their flat treads face the sun.
+
+**THE READ** (`r502/scripts/deck.py`, `rec.py`; plates `r491/dl/c11.jpg` and `c09.jpg`, 1920×1440; crops `wit/c11-deck.png`, `wit/c11-hat.png`):
+- Five boxes of sunlit deck in linear light, each the mean of the pixels between the 10th and 90th percentile of luminance. The trim drops the black payed seams and the bolt holes.
+- c11 (the waist looking forward): `c11a` x 900–1300, y 1250–1420: 0.486/0.420/0.363, red/green 1.16, blue/green 0.87. `c11b` x 700–950, y 1300–1430: 1.16/0.87. `c11c` x 650–850, y 1150–1250: 1.17/0.89.
+- c09 (the waist looking aft): `c09a` x 667–833, y 1167–1267: 1.10/0.86. `c09b` x 1100–1350, y 1180–1300: 1.15/0.81.
+- White reference: a white hat on the table by the after hatch on c11, in the same sun (x 1250–1300, y 755–772). Its brightest tenth is linear 0.848/0.878/0.962, luminance 0.878; 6.7% of the box is clipped in some channel.
+- Deck = `c11a` × 0.80 / 0.878 = linear 0.443/0.383/0.331 = **#b2a69c**, luminance 0.39. The class 'wood' #a08a66 is luminance 0.26, red/green 1.39, blue/green 0.52.
+
+**BOUNDS.** The hat is not known to be white paint. Its brightest pixels read bluer than neutral (blue/green 1.10), so either it is pale lilac or the camera's balance is cool; in the second case the deck is a little warmer than read. Its crown faces the sky as the deck does, but its curve meets the sun at other angles, so the luminance is good to about a fifth. The hue is firmer: five boxes on two plates agree within 0.07 on each ratio. The provenance string says all of this.
+
+**WHY THE REPLICA'S DECK COLOUR CAN STAND FOR THE CARAVEL'S, WHEN HER ANTIFOULING CANNOT.** The grey is what untreated timber turns in sun and salt at any date. The antifouling is a paint that did not exist before the 19th century.
+
+**RECORD** (`vessels.json`, caravel, `hull.deck`): new `colour` #b2a69c; new `colourRead` (the two plates, the five boxes with their plates, their linear means, the trim, `from: 'c11a'`, the white with its box, linear light, reflectance 0.80 and clipped fraction, `bound: 'read'`); new `colourProvenance`. The build moves `colourRead` and `colourProvenance` to `provenance.json` (r442's rule: a `*Read` field the app does not read), so first paint carries only `colour`.
+
+**BUILDER** (`hull.js`): `deckCovering(S)` is now the kind's covering (`deckCoveringKind`, the old function unchanged) with `col` replaced by `deck.colour` where the record gives a `#rrggbb`. Every surface drawn in the covering's colour asks this one function: the weather deck (`deckShader(cover.col)`), the castle decks, the island decks, the liner roofs, the stair treads, and the two plank-mesh castle decks (`deckCovering(S).col × 0.88`). On the caravel the weather deck and the tolda's deck change. No other hull carries the field, so no other hull changes.
+- Node probe (`r502/scripts/ucol.js`): caravel `deck #b2a69c`, `castles #b2a69c` (HEAD: both #a08a66); carrack `deck #a08a66`, `castles #a08a66` in both builds.
+
+**AUDIT — A-DECK-READ (new).** On a hull whose record carries `deck.colour`: (1) the record must give `deck.colourRead` with boxes ({plate, box}), a linear mean for each, the `from` box, a white with its linear light and reflectance, and `deck.colourProvenance`; (2) `deck.colour` must be the `from` box's light × the white's reflectance ÷ the white's luminance, to 1/255 per sRGB channel; (3) every box must agree with the `from` box on red/green and blue/green within 0.15; (4) every deck-shader material in the build (`uCol` with `uMode`) must carry `deck.colour`.
+- `a1.out` (headed Metal, :8149): **33 hulls, 0 problems.**
+- Plant (`p1.out`, :8150 serving HEAD's `hull.js` with the new record and audit): 'a read deck not drawn', "2 of 2 deck materials carry another colour than the record's #b2a69c, e.g. deck #a08a66; castles #a08a66".
+
+**WITNESS** (`r502/wit/`, Shipwright, furled, Metal 1440×900, UI hidden; HEAD's builder on :8150, the new one on :8149, at the same cameras):
+- `wa-pair.png` (`b=65&l=48&z=0.3&y=5`, looking down into the waist): HEAD's waist and tolda decks are a yellow tan; the new decks are a pale warm grey with the dark seams, as on c11.
+- `qu-head.png` / `qu-new.png` (`b=120&l=40&z=0.4`): sunlit deck in the render, trimmed mean, sRGB 134/116/88 (red/green 1.38, blue/green 0.56) before and 149/138/130 (1.18, 0.87) after, on the tolda; 143/123/92 → 159/148/139 (1.17, 0.87) on the waist forward. The rendered hue is now the plate's 1.16/0.87.
+
+**FRAMES** (`r502/af.log`, one at a time; r501's list):
+- `ship-caravel` **0.161% / 0.038, moved, accepted.** The diff lies only on her two decks, x 1183–1875, rows 973–1125 (`wit/caravel-frame-ba.png`, baseline over new). The tolda's deck and the strip of waist deck seen over the bulwark are pale grey where they were tan. Her side, rail, rig, sails and the sea did not move. Re-checked at 0.161% and accepted.
+- Under the gate: `shipwright-ahead` 0.000%, `shipwright-astern` 0.000%, `shipwright-furled` 0.007%, `shipwright-hounds` 0.001%, `shipwright-decks` 0.013%, `ship-treasure` 0.004%, `ship-carrack` 0.005%, `ship-galley` 0.000%, `ship-galleass` 0.011%, `shipwright` 0.007%, `globe-crossing` 0.000%, `action-gravelines` 0.008%, `action-beachy` 0.001%, `action-night` 0.035%, `action-fireships` 0.040%, `action-otter` 0.021%, `action-fleet` 0.000%, `action-chichester` 0.007%, `action-portland` 0.008%, `action-lizard` 0.008%, `action` 0.012%. All are r501's figures to within 0.001%. Neither berth neighbour moved: the caravel's deck is out of their view.
+
+**RULE 0** (`ship-caravel`, full frame, `wit/caravel-frame-full.png`): the frame reads as a rendered ship at sea, not a chart: a small wooden ship under two lateen sails, with a hill coast behind her. Three facts a viewer can read off it:
+- she carries two lateen sails, the larger forward, and a raised deck at her stern inside an open rail;
+- her side and bulwark are dark reddish brown, and the deck of the raised stern is a pale weathered grey;
+- the card gives her as 20.0 m long, 5.80 m in beam and 2.85 m deep at the post.
+
+**NOT DONE, FOR r503:**
+1. **Her bottom, for her own date.** Below the water every unsheathed timber hull draws HULL_FRAG's "white stuff", a pale grey (0.42/0.40/0.35 with weed), whatever its date and place. That recipe of tallow, rosin and sulphur is an English one. A Portuguese caravel of 1500 was paid with pitch (*breu*) and greased with tallow (*sebo*), which may not read the same colour. Find a source that says what an Iberian hull was paid with below the water before drawing anything. A dated `bottomPay` record field would serve every timber hull, on the pattern of `S.bottom` for the plated ones. Mainwaring (r319/dl, line 5119, 'Breaming') describes burning off and new "stuff" but not its colour.
+2. **Weathered tops** (r501's item 3). The capping rail's and the taffrail's top faces read grey on c14 and c11. The decks are that grey now, so the rail tops are the one dark stripe left between the grey deck and the sky. A top-face colour is a builder change for every railed hull. Read more than one hull's photographs first.
+3. **Other hulls' decks.** `deck.colour` is silent on every other hull. Any hull with a photograph or a painted plate of her deck in direct light can take the same read and the same rule. The carrack and the treasure ship share the caravel's class 'wood' tan.
+4. **The seams.** On c11 the payed seams are black and about 15 mm wide on planks about 0.15 m wide. The shader draws them 15 mm wide (`lineCov` half-width 0.0075) on the class 'wood' plank of 0.15 m, so the seams may already be right. Read the plank width off c11 against a known length before recording it.
+5. r501's item 4 (other hulls' upperworks), r500's item 3, r499's items 2 and 3, r498's items 1–3, r497's items 2 and 3, r495's items 2 and 3, r494's items 2–4, and r492's items 1, 2, 4, 5 and 6 stand.
+
+**Survey state:** the caravel is still the vessel in hand.
+
+**Build:** first paint 8.58 of 8.6 MB, 22,045 bytes under (231 bytes for `deck.colour` and the builder; `colourRead` and `colourProvenance` go to `provenance.json`). The first build kept `colourRead` in first paint because a comment in `hull.js` named it, and the build keeps any `*Read` key whose name appears in the app's scripts (r442). The comment no longer names it. data-version 1796762178.
+

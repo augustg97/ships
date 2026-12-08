@@ -2236,7 +2236,109 @@
         "deck": {
           "covering": "wood",
           "belowSheerM": 0.95,
-          "provenance": "READ, r492. The waist deck lies 0.95 m under the cap rail, inside a solid bulwark. Until r492 the model laid the deck at the sheer, the top of the side, so the caravel had no bulwark: her waist deck ran out flush to the cap and nothing stood between the crew and the sea. Two deck plates of the replica Vera Cruz (Commons 'Navire Vera Cruz Armada Quai Jean Béthencourt - Rouen (FR76) - 2023-06-17', files 1 and 8, the 1920 px thumbnails (build/staging/r491/dl c09, c16)) read the height. c09 (looking aft from forward of the mainmast, 26 mm lens): a crewman leaning on the port bulwark has his feet at row 1210 and the top of his head at row 822, 388 px for about 1.70 m, and the cap behind him is at row 990, 220 px over his feet: 0.96 m. c16 (from the quay, looking at the tolda's open front): the two ladders from the waist to the tolda's deck carry seven treads each at about 0.28 m, about 2.0 m in all, which is the 1.1 m of the tolda's deck over the cap (r485) and this drop together. BOUND: about 0.1 m; the man's height is assumed. CONTESTED: r491's solve of c18 put the camera on the tolda 2.9 m over the waist, taking the tolda's deck at 1.1 m over the waist deck as the model then drew it; on this read the tolda's deck stands 2.05 m over the waist and the camera about 3.4 m, which moves the stations read off c18 by about a fifth. The cap's height over the water is read in r493, 1.92 m (hull.freeboardProvenance), so this deck stands 0.97 m over the load waterline. COVERING: planked, fore and aft, on c09 and c18; the model drew the same before r492 by inference."
+          "provenance": "READ, r492. The waist deck lies 0.95 m under the cap rail, inside a solid bulwark. Until r492 the model laid the deck at the sheer, the top of the side, so the caravel had no bulwark: her waist deck ran out flush to the cap and nothing stood between the crew and the sea. Two deck plates of the replica Vera Cruz (Commons 'Navire Vera Cruz Armada Quai Jean Béthencourt - Rouen (FR76) - 2023-06-17', files 1 and 8, the 1920 px thumbnails (build/staging/r491/dl c09, c16)) read the height. c09 (looking aft from forward of the mainmast, 26 mm lens): a crewman leaning on the port bulwark has his feet at row 1210 and the top of his head at row 822, 388 px for about 1.70 m, and the cap behind him is at row 990, 220 px over his feet: 0.96 m. c16 (from the quay, looking at the tolda's open front): the two ladders from the waist to the tolda's deck carry seven treads each at about 0.28 m, about 2.0 m in all, which is the 1.1 m of the tolda's deck over the cap (r485) and this drop together. BOUND: about 0.1 m; the man's height is assumed. CONTESTED: r491's solve of c18 put the camera on the tolda 2.9 m over the waist, taking the tolda's deck at 1.1 m over the waist deck as the model then drew it; on this read the tolda's deck stands 2.05 m over the waist and the camera about 3.4 m, which moves the stations read off c18 by about a fifth. The cap's height over the water is read in r493, 1.92 m (hull.freeboardProvenance), so this deck stands 0.97 m over the load waterline. COVERING: planked, fore and aft, on c09 and c18; the model drew the same before r492 by inference.",
+          "colour": "#b2a69c",
+          "colourRead": {
+            "plates": {
+              "c11": "Commons, Navire Vera Cruz Armada Quai Jean Béthencourt - Rouen (FR76) - 2023-06-17, the waist looking forward, 1920x1440 thumbnail (build/staging/r491/dl/c11.jpg)",
+              "c09": "the same set, the waist looking aft (r491/dl/c09.jpg)"
+            },
+            "boxes": {
+              "c11a": {
+                "plate": "c11",
+                "box": [
+                  900,
+                  1250,
+                  1300,
+                  1420
+                ]
+              },
+              "c11b": {
+                "plate": "c11",
+                "box": [
+                  700,
+                  1300,
+                  950,
+                  1430
+                ]
+              },
+              "c11c": {
+                "plate": "c11",
+                "box": [
+                  650,
+                  1150,
+                  850,
+                  1250
+                ]
+              },
+              "c09a": {
+                "plate": "c09",
+                "box": [
+                  667,
+                  1167,
+                  833,
+                  1267
+                ]
+              },
+              "c09b": {
+                "plate": "c09",
+                "box": [
+                  1100,
+                  1180,
+                  1350,
+                  1300
+                ]
+              }
+            },
+            "lin": {
+              "c11a": [
+                0.4857,
+                0.4198,
+                0.3634
+              ],
+              "c11b": [
+                0.4736,
+                0.4074,
+                0.3558
+              ],
+              "c11c": [
+                0.5013,
+                0.4291,
+                0.3821
+              ],
+              "c09a": [
+                0.4722,
+                0.4274,
+                0.3662
+              ],
+              "c09b": [
+                0.4487,
+                0.3887,
+                0.3157
+              ]
+            },
+            "trim": "mean of the pixels between the 10th and 90th percentile of luminance, in linear light",
+            "from": "c11a",
+            "white": {
+              "plate": "c11",
+              "box": [
+                1250,
+                755,
+                1300,
+                772
+              ],
+              "what": "a white hat on the table by the after hatch, in the same sun; the brightest 10% of the box",
+              "lin": [
+                0.8481,
+                0.8777,
+                0.9616
+              ],
+              "albedo": 0.8,
+              "clipped": 0.067
+            },
+            "bound": "read"
+          },
+          "colourProvenance": "PHOTO READ, r502: the weather deck of the replica Vera Cruz at Rouen in 2023, in direct midday sun. Five boxes of sunlit deck on two plates (c11, the waist looking forward; c09, the waist looking aft) are read in linear light, each the mean of its pixels between the 10th and 90th percentile of luminance, which drops the black payed seams and the bolt holes. The colour is c11's largest box (x 900-1300, y 1250-1420) scaled to a white hat on the table in the same sun, its brightest tenth taken as white at 0.80 reflectance: linear 0.443/0.383/0.331, #b2a69c, luminance 0.392. Until r502 the deck was the class covering 'wood', #a08a66, luminance 0.26 and much yellower (red/green 1.39, blue/green 0.52). All five boxes agree on the hue: red/green 1.10-1.17, blue/green 0.81-0.89, a weathered grey with a little warmth, which is what bare timber turns in sun and salt. BOUNDS: the hat is not known to be white paint; its brightest pixels read bluer than neutral (blue/green 1.10), so either the hat is a pale lilac or the camera's balance is cool, and in the second case the deck is a little warmer than read. Its top faces the sky as the deck does, but its curve catches the sun at other angles, so the luminance is good to about a fifth. The deck's light tone is a modern replica's weathered deck and the same thing an untreated deck of any date turns; the seams' black pitch is drawn by the deck shader already."
         },
         "freeboardProvenance": "PLATE READ, r493: the cap of the side stands 1.92 m over the water amidships. Read off the Tagus plate of the replica Vera Cruz (Commons 'Vera Cruz (53239380478).jpg', 2023, the 1920 px thumbnail, build/staging/r482/dl/, bow at the RIGHT), 16.65 px/m on the model's 20 m. In the waist, columns 760 to 855, the cap is at row 664 (r487's trace) and the waterline, the half-way crossing from the dark side to the water at each column, is at row 696.0 (96 columns, interquartile 695.6 to 696.5; build/staging/r493/scripts/wl2.py). That is 32.0 px, 1.92 m. The same plate puts the row of white dashes along her side 13.3 px under the cap and 18.7 px over the water; a second plate (Commons 'Vera Cruz MMSI 263804290 S Bremerhaven 13-08-2025 (1).jpg', port side) puts them in the same proportion, 0.56 of the freeboard over the water against 0.58 here (both read by eye off 2-3x crops), so the waterline read here is the ship's own and not a wave on one plate. The Bremerhaven plate cannot set the scale: the tolda's open front and its ladders show face-on on it, so the hull is turned about a third of a right angle from the camera and its length is foreshortened. Until r493 the freeboard was the class figure, 2.1 m; r485 read 1.8 m off this plate and r487 recorded the 0.3 m as a bound without taking it. BOUNDS: 1 px is 0.06 m. She is under sail, and her heel is not read: a heel toward the camera of 2 degrees lowers the near side's cap by 0.1 m. The plate's scale is the model's 20 m set on the stem head and the transom's head; if the camera is turned from her beam, her length is foreshortened and the freeboard is less than read. CONTESTED: this is the replica's freeboard as she floats with her ballast and stores; the freeboard of a 15th-century caravela latina is not known.",
         "keelRead": {

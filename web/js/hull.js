@@ -2572,7 +2572,19 @@ function capstanStations(S) {
   }));
 }
 
+/* ── A READ DECK IS ITS PHOTOGRAPH'S COLOUR (round 502) ───────────────────────────────────
+   The covering's colour was the class figure for its kind on every hull: 'wood' is #a08a66, a
+   yellow tan. The Vera Cruz's deck, in sun on two Rouen plates, is weathered grey (#b2a69c, red/
+   green 1.16, blue/green 0.87). deck.colour, read off the photographs (the boxes and the white stand beside it in the record), replaces the kind's
+   colour wherever the covering is drawn: the weather deck, the castle decks, the roofs and the
+   flights. Without it, the kind's colour. */
 function deckCovering(S) {
+  const C = deckCoveringKind(S);
+  if (S.deck && typeof S.deck.colour === 'string' && /^#[0-9a-f]{6}$/i.test(S.deck.colour))
+    return Object.assign(C, { col: S.deck.colour, colFrom: 'record' });
+  return C;
+}
+function deckCoveringKind(S) {
   const rec = S.deck && S.deck.covering;
   if (rec && DECK_COVERINGS[rec])
     return Object.assign({ kind: rec, recorded: true,

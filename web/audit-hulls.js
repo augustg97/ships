@@ -14254,6 +14254,40 @@
       }
     }
 
+    /* ── A-DECK-READ (round 502, the caravel): A READ DECK IS ITS PHOTOGRAPH'S LIGHT, AND THE BUILT DECK.
+       Every laid deck took its covering kind's class colour ('wood' #a08a66, a yellow tan); the Vera Cruz's deck in
+       sun is weathered grey. On a hull whose record carries deck.colour: (1) the record must give deck.colourRead
+       with boxes ({plate, box}), a linear-light mean for each, the box it is read 'from', and a white reference with
+       its linear light and reflectance, and a deck.colourProvenance; (2) deck.colour must be the 'from' box's light
+       times the white's reflectance over the white's luminance, to 1/255 in each sRGB channel; (3) every box must
+       agree with the 'from' box on red/green and blue/green within 0.15; (4) every deck-shader material in the build
+       (uCol with uMode) must carry deck.colour. Silent without deck.colour. */
+    if (H.deck && H.deck.colour !== undefined) {
+      const DK = H.deck, CR = DK.colourRead, B = CR && CR.boxes, L = CR && CR.lin, W = CR && CR.white;
+      const keys = B && typeof B === 'object' ? Object.keys(B) : [];
+      const ok = keys.length && L && keys.every(k => B[k] && B[k].plate && Array.isArray(B[k].box) && B[k].box.length === 4
+                   && Array.isArray(L[k]) && L[k].length === 3 && L[k].every(x => x > 0))
+                 && keys.includes(CR.from) && W && W.albedo > 0 && Array.isArray(W.lin) && W.lin.length === 3 && W.lin.every(x => x > 0)
+                 && Array.isArray(W.box) && typeof DK.colourProvenance === 'string' && /^#[0-9a-f]{6}$/i.test(DK.colour);
+      if (!ok) say(v.id, 'a deck colour with no read', 'hull.deck.colour needs deck.colourRead {boxes {k: {plate, box}}, lin {k: [r,g,b]}, from, white {box, lin, albedo}}, deck.colourProvenance, and a #rrggbb colour');
+      else {
+        const F = L[CR.from], wY = 0.2126 * W.lin[0] + 0.7152 * W.lin[1] + 0.0722 * W.lin[2], k0 = W.albedo / wY;
+        const want = new THREE.Color().setRGB(F[0] * k0, F[1] * k0, F[2] * k0), have = new THREE.Color(DK.colour);
+        const dif = ['r', 'g', 'b'].map(c => Math.abs(Math.round(255 * have.clone().convertLinearToSRGB()[c]) - Math.round(255 * want.clone().convertLinearToSRGB()[c])));
+        if (Math.max(...dif) > 1) say(v.id, 'a deck off its photograph', `hull.deck.colour ${DK.colour}, where the '${CR.from}' box reads #${want.getHexString()} at a white of ${W.albedo}`);
+        keys.forEach(k => {
+          const rg = L[k][0] / L[k][1], bg = L[k][2] / L[k][1], rg0 = F[0] / F[1], bg0 = F[2] / F[1];
+          if (Math.abs(rg - rg0) > 0.15 || Math.abs(bg - bg0) > 0.15) say(v.id, 'a deck read whose boxes disagree', `box '${k}' reads red/green ${rg.toFixed(2)} and blue/green ${bg.toFixed(2)}, against ${rg0.toFixed(2)} and ${bg0.toFixed(2)} in '${CR.from}'`);
+        });
+        let n = 0; const offs = [];
+        g.traverse(o => { if (!o.isMesh) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
+          if (!m || !m.uniforms || !m.uniforms.uCol || !m.uniforms.uMode) return; n++;
+          const c = m.uniforms.uCol.value;
+          if (Math.max(Math.abs(c.r - have.r), Math.abs(c.g - have.g), Math.abs(c.b - have.b)) > 1 / 255) { const t = tagOf(o); offs.push(`${t ? t.key : '?'} #${c.getHexString()}`); } }); });
+        if (!n || offs.length) say(v.id, 'a read deck not drawn', `${offs.length} of ${n} deck materials carry another colour than the record's ${DK.colour}${offs.length ? ', e.g. ' + [...new Set(offs)].slice(0, 4).join('; ') : ''}`);
+      }
+    }
+
     /* ── A-WALE-PAINT (round 341, the 74): THE WALES RUN IN THE BLACK AND THE GUNS IN THE OCHRE.
        The chequer's bands were fixed in the shader and the wales at fixed fractions of the freeboard, two
        models of one side: on the 74 the upper wale crossed the top of the lower ochre band and both tiers of

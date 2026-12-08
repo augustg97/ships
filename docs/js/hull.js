@@ -228,7 +228,9 @@ for(let j=0;j<NV;j++){const a=base+j*2;if(end===0)idx.push(a,a+2,a+1,a+1,a+2,a+3
 const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));g.setIndex(idx);return g;}
 const DECK_COVERINGS={teak:{mode:1,col:0x8a7250,plankW:.09,buttL:2.4,name:'Weather deck — laid teak'},hinoki:{mode:1,col:0xb3a17c,plankW:.127,buttL:7.0,name:'Weather deck — laid hinoki'},pine:{mode:1,col:0xc0ad84,plankW:.127,buttL:6.5,name:'Weather deck — laid pine'},wood:{mode:1,col:0xa08a66,plankW:.15,buttL:6.5,name:'Weather deck — laid planking'},steel:{mode:2,col:0x494e54,plankW:0,buttL:1,name:'Weather deck — painted steel'},bare:{mode:0,col:0xa08a66,plankW:0,buttL:1,name:'Deck — bare timber'},};function capstanStations(S){const C=S.capstan;if(!C||C.form==='spill')return[];const B=S.beam,clampN=(v,a,b)=>Math.max(a,Math.min(b,v));const list=C.stations&&C.stations.length?C.stations
 :[{atU:C.atU!=null?C.atU:.62,classStation:C.atU==null}];return list.map(st=>({name:st.name||null,what:st.what||null,u:st.atU,classStation:!!st.classStation,D:st.drumDiaM||C.drumDiaM||clampN(B*.11,.95,1.55),bars:st.bars||C.bars||6,}));}
-function deckCovering(S){const rec=S.deck&&S.deck.covering;if(rec&&DECK_COVERINGS[rec])
+function deckCovering(S){const C=deckCoveringKind(S);if(S.deck&&typeof S.deck.colour==='string'&&/^#[0-9a-f]{6}$/i.test(S.deck.colour))
+return Object.assign(C,{col:S.deck.colour,colFrom:'record'});return C;}
+function deckCoveringKind(S){const rec=S.deck&&S.deck.covering;if(rec&&DECK_COVERINGS[rec])
 return Object.assign({kind:rec,recorded:true,run:S.deck.plankRun==='athwart'?1:0,what:DECK_COVERINGS[rec].name.replace('Weather deck — ','The covering is ')
 +', from the record. '+(S.deck.provenance||'')},DECK_COVERINGS[rec]);const heurSteel=(S.build==='steel'||S.build==='iron')
 &&(S.deckSteel!==undefined?S.deckSteel:!!(S.flightDeck||S.containers));const kind=heurSteel?'steel':S.deckLaid===false?'bare':'wood';return Object.assign({kind,recorded:false,what:'INFERRED — no recorded covering: '+(heurSteel
