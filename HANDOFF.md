@@ -37146,3 +37146,5 @@ The other lateen heels (the dhow's mizzen, the caravel's mizzen, the galley's tw
 **Survey state:** the caravel is still the vessel in hand; item 2 is hers.
 
 **Build:** first paint 8.56 of 8.6 MB, 44,759 bytes under. data-version 1796722926.
+
+**Live check:** stamp **1796722926** read at 01:44 on 8 December at https://augustg97.github.io/ships/index.html (Pages run 48032156823). The live `js/hull.js` carries `unlashOverGratings`, and the live `audit-hulls.js` carries the rule text "a lateen heel bowsed to nothing" (the docs build strips the clause comment).
