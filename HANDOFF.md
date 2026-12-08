@@ -37576,3 +37576,68 @@ It reads as a rendered ship on the sea: a small wooden ship under two lateen sai
 **Build:** first paint 8.57 of 8.6 MB, 33,839 bytes under (r496: 37,481; the record grew by `breadthRead`, which the app reads, so it stays at first paint). data-version 1796746475.
 
 **Live check:** stamp **1796746475** read at 08:16 on 8 December at https://augustg97.github.io/ships/index.html. The live `data/vessels.json` carries the caravel's `breadthRead`, the live `js/hull.js` carries the stanchion joint (`kneeAt`), and the live `audit-hulls.js` carries 'a stanchion across the side'. The baselines were committed with the round; they are not served.
+
+## Round 498 — 2026-12-08 — The caravel's side over the water now has the shape of the midship section on Aporvela's sheet, read at every row, and its greatest breadth stands 0.6–0.75 m over the water along her whole length. Until this round the side between the waterline and the top was the class curve plus a swell (r497). The class curve already falls in from the waterline by the tumblehome, so the sum was capped flat: amidships the side stood at its greatest breadth over a band from 0.39 to about 0.96 m over the water, and aft of 14 m the widest point stood 0.86–1.17 m over the water. The section shows the widest rows at the deck, 0.97 m over the water, which is what r497 read. Those rows are a wale, 1–2 px proud of the planking. The planking under it is widest 0.66 m over the water, about a third of the side's height. From there the side runs in 3 px to the waterline and 5 px to the cap, and it stands almost plumb over its top third. The model now builds that shape at every station between the read waterline, the read greatest breadth and the unchanged top of the side.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r497's NOT DONE item 1, the height of the greatest breadth amidships. It opened at 08:27 with 16 GB free and a load of 1.8.
+
+**THE SECTION, ROW BY ROW** (`r498/scripts/section_shape.py` on `r494/dl/aporvela/Vercaruz-info1.png`, left half of 'Corte transversal', centre column 413):
+- The cap is row 806 and the keel's underside row 1035. At r497's 52.4 px/m the waterline is row 906.6.
+- Half-breadth in px from the centreline: 138–139 at the cap; 139 down to row 824; 140–142 from 826 to 848; **145 from 850 to 862**; 144 from 864 to 884; 143 to 896; 140 at the waterline.
+- Rows 850–862 stand 1 px out from the planking above and below them. On the drawing at 3x (`r497/wit/section3x.png`) that band is a timber at the deck's edge: a wale. r497 took its middle row, 856, as the greatest breadth and set atK 0.5.
+- The planking alone, with the wale rows carried straight between their neighbours, is widest (144 px) from row 860 to row 884. That is k 0.23–0.46 of the side's height, with its middle at **k 0.34, 0.66 m over the water**.
+- Sub-pixel reading does not help. The drawing has a white halo round its lines, and every row is a whole-pixel step. The record takes an 11-row average, sampled at every tenth of the height, which removes the staircase: `[0, 139.27] [0.1, 142.36] [0.2, 143.36] [0.3, 144.0] [0.4, 143.93] [0.5, 143.0] [0.6, 142.07] [0.7, 141.09] [0.8, 139.64] [0.9, 138.82] [1.0, 138.5]`.
+
+**RECORD** (`vessels.json`, caravel; `r498/scripts/rec.py`):
+- `breadthRead.atK` 0.5 → **0.34**.
+- New `breadthRead.section` `{rows, centreCol, capRow, waterRow, waleRows, smoothRows, read}`.
+- `breadthRead.read` and `breadthProvenance` now say the widest rows are the wale's, and that the same section shape is used at every station. They also say the right half of the drawing is a body plan that has not been read.
+
+**BUILDER** (`hull.js`):
+- `hullSurface` builds `breadthShape(k, lo)` from the section's rows: the fraction of the way from the waterline (lo) or the top of the side out to the greatest breadth at atK. It is null without the field.
+- `surfacePoint`, over the water: where the read breadth G stands clear of both the waterline's half-breadth W and the top's T, the side is now two arcs. Below atK it runs W + (G − W)·φ, and above atK it runs T + (G − T)·φ. φ is the section's shape, or a parabola with its vertical tangent at atK where a record has no section. W and T are the same numbers as before, so the waterplane, the deck's edge, the rails and the tolda's walls do not move. Where G stands within 0.05 m of W or T, the r497 swell is blended in, so the side is continuous along the length (at 9 m, G clears W by 0.02 m).
+- **Bulwark stanchions anywhere on the side** (r497's joint covered only stanchions under a castle). Where a stanchion's outer face, sampled at 15 points, passes outside the skin at the timber's own x and height, the timber is jointed at the point where it stands furthest out, a hand inside the planking there. The skin is read at the timber's own x because at a raked bow the skin at one u leans forward with height. On the caravel no stanchion needs it. **On the 74 it joints five waist stanchions a side.** Her straight timbers crossed her tumblehome side by 7 mm at 4.7 m over the water (`r498/scripts/knees.js`); each now runs in two lengths that follow the side.
+
+**MEASURED** (`r498/scripts/peak.js`, along each station's own line, the mean height of the side within 5 mm of its widest, HEAD → new):
+- 10 m from the stem head 0.64 → 0.60 m. HEAD's figure is the middle of a band 0.57 m tall over which the side stood at its greatest breadth, flattened by the plan's outline; the new side has a single rounded peak.
+- 13 m 0.77 → 0.64; 15 m 0.98 → 0.68; 16 m 1.12 → 0.71; 17 m 1.16 → 0.74; 18 m 1.17 → 0.76. The section's k 0.34 of the side's height is 0.65–0.77 m along that run.
+- The greatest half-breadths are unchanged to 0.01 m from 4 to 16 m. At 17 m it is 2.272 → 2.282, and at 18 m 2.046 → 2.063, against the plan's 2.30 and 2.10. The waterline and the top of the side are unchanged at every station.
+- At 10 m, from the waterline up in twentieths of the side's height (`r498/scripts/prof.js`): HEAD 2.900 2.916 2.930 2.943 2.947 ×7, then 2.936 … 2.697. New: 2.900 2.917 2.931 2.937 2.942 2.946 2.947 2.947 2.944 2.927 … 2.730 2.715 2.706 2.697. The top fifth of the new side falls in only 0.03 m, as the section's top third does.
+
+**PROOF OF REACH** (`r482/scripts/hash.js`, 99 builds): the new code on HEAD's record (`hash-mix.txt`) differs from HEAD in the caravel's three builds and in the 74's fine and furled builds (the jointed waist stanchions). The new code on the new record (`hash-new.txt`) differs in the same five, and nowhere else.
+
+**AUDIT:**
+- **A-BREADTH-READ clause (4), 'a greatest breadth off its read height'.** Where the record carries `breadthRead.section`, its rows must rise in k from 0 to 1 and carry a read. At every station aft of the forefoot where the read breadth clears the planking's waterline and top by 0.08 m, the mean height of the planking's vertices within 5 mm of the station's widest must stand within 0.15 m of atK of the side's height. Forward of the forefoot the side leans with the raked stem, so a vertical line through the mesh crosses several stations. The first run, with the clause testing from 2 m aft, flagged 2.5 m at 1.08 m against 0.89, where along its own station the side peaks at k 0.3–0.35. The audit was wrong there, and those stations are left out.
+- **'a stanchion across the side' read the wrong skin at the bow.** It took the vertex row nearest in height within 0.15 m in x. The planking's rows slope at the bow, and the nearest one stood 0.13 m forward of the timber, where the side is 0.05 m narrower. So two bow stanchions a side (x −8.74 and −7.42) read 0.018 m outside the side, where the mesh's own vertices put the side 0.03–0.05 m outboard of them (`r498/scripts/bowskin.js`: planking 0.78 at x −8.74, y 2.72, with the stanchion's face at 0.733). The rule now fits a plane through the planking's vertices within 0.15 m in x and 0.2 m in height, refitted twice without the inner face.
+- `a5.out` (headed Metal, :8149): **33 hulls, 0 problems.**
+- Plant 1 (`p1.out`, :8150, HEAD's builder on the new record): 'a greatest breadth off its read height' at six stations, 16–18.5 m, with the widest at 0.86–1.29 m against 0.70–0.77. Amidships HEAD's flat band has its middle near the section's height and passes.
+- Plant 2 (`p2.out`, :8150, the new builder with every joint switched off): 'a stanchion across the side' on the eight tolda stanchions, 0.039–0.098 m out. The plane fit still catches r497's fins.
+
+**WITNESS** (`r498/wit/`, Shipwright, furled, HEAD on :8150 over the new build on :8149):
+- `ab-pair.png` (broadside, b 90): the band of light along the side stands lower, just over the wale, and the side above it is flatter in tone, nearly plumb.
+- `qu-pair.png` (port quarter, b 140, from above): under the tolda the side's fullest part has moved down toward the water, and the side turns in more sharply under it. The rail, the tolda and its stanchions are unchanged.
+- `bw-pair.png` (bow, b 40): forward the change is small. The light band on the bow stands a little lower.
+- `w74-pair.png` (looking down into the 74's waist): no visible change; the joint moves the stanchions' middles 5 cm inboard behind the bulwark.
+
+**FRAMES** (`r498/af.log`, one at a time; r497's list plus the five `shipwright-*` frames, which show the 74):
+- `ship-caravel` **0.542% / 0.114, moved, accepted.** The diff lies only on her hull, x 1020–1885, rows 993–1175 (`wit/caravel-frame-ba.png`, baseline over new). The band of light on her side stands lower, the side over it is flatter in tone, and the bow's shading changes a little. The rail, the tolda and the rig did not move. Re-checked (0.542%) and accepted in the same call.
+- Under the gate: `shipwright-ahead` 0.000%, `shipwright-astern` 0.000%, `shipwright-furled` 0.007%, `shipwright-hounds` 0.001%, `shipwright-decks` 0.013%, `ship-treasure` 0.007%, `ship-carrack` 0.042%, `ship-galley` 0.000%, `ship-galleass` 0.011%, `shipwright` 0.007%, `globe-crossing` 0.000%, `action-gravelines` 0.003%, `action-beachy` 0.001%, `action-night` 0.032%, `action-fireships` 0.040%, `action-otter` 0.021%, `action-fleet` 0.000%, `action-chichester` 0.007%, `action-portland` 0.008%, `action-lizard` 0.008%, `action` 0.012%. The 74's jointed waist stanchions stand behind her bulwark and do not reach any frame.
+
+**RULE 0** (`ship-caravel`, full frame):
+It reads as a rendered ship on the sea: a small wooden ship under two lateen sails, with a hill coast behind her. Three facts a viewer can read off it:
+- her side is fullest a little over the water and stands nearly upright under the rail, and the raised deck at her stern stands inside an open rail;
+- she carries two lateen sails, the larger forward, and her bowsprit runs out over a nearly upright stem;
+- the card gives her as 20.0 m long, 5.80 m in beam and 2.85 m deep at the post.
+
+**NOT DONE, FOR r499:**
+1. **The body plan.** The right half of 'Corte transversal' is a body plan: about a dozen station curves from the keel to the sheer, nested inside the midship section. The finer ones look widest high up, near the sheer, and run nearly straight down to the keel. The model uses the midship shape at every station. Reading the body plan needs each curve matched to its station: the sheer line across the top of the curves rises toward the ends, and the read sheer (r487) gives each station's height. It also needs a decision on whether the half is the fore body or the after body, or both overlaid. Then the side over the water at each station would be read.
+2. **The top of the side amidships.** The model's top stands at 2.70 m half-breadth at 10 m from the stem head. The plan's inner line reads 2.76 there, and the section's cap 0.96 of the greatest, 2.83. Aft of the tolda's front the inner line (2.30–2.36 at 15 m) may be the tolda's rail and not the waist's cap. Until that is settled, the top is left on the class tumblehome.
+3. **The waterline amidships.** The section puts it at 0.966 of the greatest breadth (2.85 m); the model's waterline is 2.90 m. That is 2.5 px on the section, and it is the record's beam (5.80 m). It was not changed.
+4. **The wale at the deck.** The section draws a wale 1–2 px proud at the deck's edge (rows 850–862, 0.85–1.08 m over the water amidships). The model's two class wales stand at 0.09–0.25 m and 0.64–0.78 m over the water amidships (`r498/scripts/wales.js`), so the upper one stands 0.1–0.2 m under the section's. Its outer face is at 3.000 m half-breadth, 0.05 m outside the plan's outline (2.95 m). Seen from above, the plan's outline would be the wale's face, so the planking under the wale should stand about 0.05 m inside the read breadth. Both are class figures that the section can now replace.
+5. r497's items 2 (under the knuckle) and 3 (the bow stanchion's corner by the vertex test, which may also have been the bow's sloping rows) stand. So do r495's items 2 and 3, r494's items 2, 3 and 4, and r492's items 1, 2, 4, 5 and 6.
+
+**Survey state:** the caravel is still the vessel in hand.
+
+**Build:** first paint 8.57 of 8.6 MB, 31,710 bytes under (r497: 33,839; the record grew by `breadthRead.section`, which the builder reads). data-version 1796749084.
+
+**Live check:** written after the push, in the next commit.
