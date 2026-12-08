@@ -1593,6 +1593,31 @@ function waleFinish(S) {
   return { color: new THREE.Color(0x3d2f1f), finish: 'unknown', from: 'class fallback' };
 }
 
+/* ── THE UPPERWORKS' FINISH IS A FACT OF THE RECORD (round 501) ─────────────────────────
+   The timber above and inside the side (the capping rail, the stanchions, the castle's rails and
+   beams, the hatch coamings, the rudder's planks) took the class timber colours, woodPale #9c8259
+   and woodDark #54402a, on every hull, whatever the side was painted. On the Vera Cruz all of it is
+   finished in the same dark stain as her side (Rouen c09, c11, c14). hull.upperworks { finish:
+   'withHull', parts: ['key' | 'key:name'] } says which parts are finished with the hull: every timber
+   mesh of a listed part (a part key, or a part key and the mesh's name) takes hull.topside. Iron,
+   rope and shader-drawn surfaces (the shell, the decks) are not timber and keep their own. The
+   shared timber materials are not touched; each one a listed part uses is cloned once. Every
+   stained mesh says so in userData.finish. Without the field, nothing changes. */
+function finishUpperworks(S, group) {
+  const U = S.upperworks;
+  if (!(U && U.finish === 'withHull' && Array.isArray(U.parts) && U.parts.length && S.topside)) return;
+  const want = new Set(U.parts), col = new THREE.Color(S.topside), made = new Map();
+  const partOf = o => { for (let e = o; e; e = e.parent) if (e.userData && e.userData.part) return e.userData.part.key; return null; };
+  group.traverse(o => {
+    if (!o.isMesh || Array.isArray(o.material)) return;
+    const k = partOf(o), m = o.material;
+    if (!k || !(want.has(k) || (o.name && want.has(k + ':' + o.name)))) return;
+    if (m.type !== 'MeshStandardMaterial' || m.metalness > 0.3 || m.map) return;
+    if (!made.has(m)) { const c = m.clone(); c.color.copy(col); c.userData = Object.assign({}, m.userData, { finish: 'withHull', from: 'record' }); made.set(m, c); }
+    o.material = made.get(m); o.userData.finish = 'withHull';
+  });
+}
+
 /* ── A READ WALE IS LAID ON ITS PLATE'S LINE (round 337) ─────────────────────────────
    The class wales stand at a fixed fraction of the freeboard (v 0.655 and 0.760), so they
    rise aft in proportion to the rail. On the fluyt that drew her main wale climbing with the
@@ -22755,6 +22780,7 @@ function buildShip(S, opts) {
                           return Object.keys(byMi).map(Number).sort((a, b) => a - b).map(k => byMi[k]); })() };
       }
     } }
+  finishUpperworks(S, group);   // r501
   const coverLitN = FINE ? lightUnderCovers(group, deckMat) : 0;   // r354
   const capstanUnseated = group.userData.capstanUnseated;   // r346, set by seatClassCapstans
   const hatchUnseated = group.userData.hatchUnseated;       // r384, set by seatHatches

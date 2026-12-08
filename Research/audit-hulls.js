@@ -14218,6 +14218,42 @@
       }
     }
 
+    /* ── A-UPPERWORKS-FINISH (round 501, the caravel): TIMBER FINISHED WITH THE HULL IS THE HULL'S COLOUR.
+       Every rail, stanchion, coaming and rudder plank took a class timber colour (woodPale #9c8259, woodDark
+       #54402a) whatever the side was painted; on the Vera Cruz they are all the side's dark stain. On a hull whose
+       record carries upperworks: (1) the record must give finish 'withHull', a list of parts ('key' or 'key:name'),
+       a provenance, and hue reads each with red/green and blue/green; (2) every hue read must agree with the side's
+       hue (hue.rg, hue.bg) within 0.20 on each ratio (the reads are other faces in other photographs, so the
+       tolerance is wider than A-TOPSIDE-READ's 0.15 for boxes on one face); (3) every listed part must name at
+       least one built timber mesh, so a renamed part cannot leave the list pointing at nothing; (4) every timber
+       mesh of a listed part (MeshStandardMaterial, metalness at most 0.3, no map) must carry hull.topside, to
+       1/255 per channel. Silent without upperworks. */
+    if (H.upperworks) {
+      const UW = H.upperworks, PL = UW.parts, HU = UW.hue;
+      const rdOk = HU && HU.rg > 0 && HU.bg > 0 && HU.reads && typeof HU.reads === 'object' && Object.keys(HU.reads).length
+                   && Object.values(HU.reads).every(r => r && r.rg > 0 && r.bg > 0 && r.plate);
+      if (!(UW.finish === 'withHull' && Array.isArray(PL) && PL.length && PL.every(x => typeof x === 'string' && x) && rdOk && typeof UW.provenance === 'string' && H.topside))
+        say(v.id, 'an upperworks finish with no read', "hull.upperworks needs finish 'withHull', parts ['key' | 'key:name'], hue {rg, bg, reads {name: {plate, rg, bg}}}, provenance, and a hull.topside");
+      else {
+        Object.entries(HU.reads).forEach(([k, r]) => {
+          if (Math.abs(r.rg - HU.rg) > 0.20 || Math.abs(r.bg - HU.bg) > 0.20)
+            say(v.id, 'an upperworks hue off the side', `read '${k}' (${r.plate}) is red/green ${r.rg} and blue/green ${r.bg}, against the side's ${HU.rg} and ${HU.bg}`); });
+        const want = new THREE.Color(H.topside), hit = {}, offs = []; PL.forEach(x => hit[x] = 0);
+        const timber = m => m && m.type === 'MeshStandardMaterial' && !(m.metalness > 0.3) && !m.map;
+        g.traverse(o => {
+          if (!o.isMesh || Array.isArray(o.material) || !timber(o.material)) return;
+          const pt = tagOf(o); if (!pt) return;
+          const name = PL.includes(pt.key) ? pt.key : (o.name && PL.includes(pt.key + ':' + o.name)) ? pt.key + ':' + o.name : null;
+          if (!name) return; hit[name]++;
+          const c = o.material.color, d = Math.max(Math.abs(c.r - want.r), Math.abs(c.g - want.g), Math.abs(c.b - want.b));
+          if (d > 1 / 255) offs.push(`${name} #${c.getHexString()}`);
+        });
+        const none = PL.filter(x => !hit[x]);
+        if (none.length) say(v.id, 'an upperworks part the build lacks', `hull.upperworks.parts names ${none.join(', ')}, and no built timber mesh answers to it`);
+        if (offs.length) say(v.id, 'upperworks off the hull\'s finish', `${offs.length} timber meshes of the listed parts are not hull.topside ${H.topside}, e.g. ${[...new Set(offs)].slice(0, 4).join('; ')}`);
+      }
+    }
+
     /* ── A-WALE-PAINT (round 341, the 74): THE WALES RUN IN THE BLACK AND THE GUNS IN THE OCHRE.
        The chequer's bands were fixed in the shader and the wales at fixed fractions of the freeboard, two
        models of one side: on the 74 the upper wale crossed the top of the lower ochre band and both tiers of

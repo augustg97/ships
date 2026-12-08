@@ -4162,7 +4162,50 @@
           "from": "face",
           "bound": "upper"
         },
-        "topsideProvenance": "PHOTO READ, r500: the stern of the replica Vera Cruz at Rouen in 2023 (c14), in direct midday sun. Three boxes of planking are read in linear light, each as the mean of its pixels between the 10th and 90th percentile of luminance, which drops the caulked seams and the varnish highlights: the stern face under the name board (x 920-1480, y 640-685) and the counter either side of the rudder (x 840-1090 and 1270-1460, y 900-1150). The white letters of the name board stand on the same face as the first box. The topside is that box's light scaled to letters of white paint at 0.80 reflectance: linear 0.086/0.056/0.046, #53433d, luminance 0.062. Until r500 it was the class #6a4f30, luminance 0.089 and much yellower (red/green 1.84, blue/green 0.38). All three boxes agree on the hue: red/green 1.53-1.66 and blue/green 0.74-0.82, a reddish umber. BOUNDS: the letters are clipped at 255 in the photograph (99% of their brightest pixels), so the light on the face is at least what the scale assumes and the luminance is an upper bound; the counter boxes, turned further from the sun, read 0.045. The hue assumes the camera's white balance is neutral in noon sun. The near-black of the Tagus and Rouen views from the shade side (c00, c01, c20) is the side in shadow, and is not read as its colour."
+        "topsideProvenance": "PHOTO READ, r500: the stern of the replica Vera Cruz at Rouen in 2023 (c14), in direct midday sun. Three boxes of planking are read in linear light, each as the mean of its pixels between the 10th and 90th percentile of luminance, which drops the caulked seams and the varnish highlights: the stern face under the name board (x 920-1480, y 640-685) and the counter either side of the rudder (x 840-1090 and 1270-1460, y 900-1150). The white letters of the name board stand on the same face as the first box. The topside is that box's light scaled to letters of white paint at 0.80 reflectance: linear 0.086/0.056/0.046, #53433d, luminance 0.062. Until r500 it was the class #6a4f30, luminance 0.089 and much yellower (red/green 1.84, blue/green 0.38). All three boxes agree on the hue: red/green 1.53-1.66 and blue/green 0.74-0.82, a reddish umber. BOUNDS: the letters are clipped at 255 in the photograph (99% of their brightest pixels), so the light on the face is at least what the scale assumes and the luminance is an upper bound; the counter boxes, turned further from the sun, read 0.045. The hue assumes the camera's white balance is neutral in noon sun. The near-black of the Tagus and Rouen views from the shade side (c00, c01, c20) is the side in shadow, and is not read as its colour.",
+        "upperworks": {
+          "finish": "withHull",
+          "parts": [
+            "rail",
+            "bulwarkStanchion",
+            "frames",
+            "castles",
+            "grating:hatch-coaming",
+            "grating:hatch-board",
+            "rudder:rudder-plank",
+            "rudder:rudder-stock"
+          ],
+          "hue": {
+            "from": "Rouen c14 face (r500)",
+            "rg": 1.53,
+            "bg": 0.82,
+            "reads": {
+              "hatchFront": {
+                "plate": "Rouen c11",
+                "box": [
+                  980,
+                  840,
+                  1130,
+                  950
+                ],
+                "rg": 1.45,
+                "bg": 0.74
+              },
+              "rudderAft": {
+                "plate": "Rouen c14",
+                "box": [
+                  1222,
+                  900,
+                  1248,
+                  1150
+                ],
+                "rg": 1.35,
+                "bg": 0.85
+              }
+            }
+          },
+          "provenance": "PHOTO READ, r501: on the replica Vera Cruz the timber above and inside her side is finished in the same dark stain as the side. Rouen c14 (her stern in noon sun) shows the rudder, the tiller head, the taffrail and the tolda's stanchions dark; c09 and c11 (her waist, looking aft and forward) show the inner face of the bulwark, its stanchions, the capping rail, the tolda's front and rail and the hatch box dark. Two sunlit vertical faces were read for hue in linear light (mean of the pixels between the 10th and 90th percentile of luminance): the hatch box's front on c11 (x 980-1130, y 840-950) at red/green 1.45 and blue/green 0.74, and the rudder's after edge on c14 (x 1222-1248, y 900-1150) at 1.35 and 0.85, against the side's 1.53 and 0.82 (r500). Every listed part therefore takes hull.topside. BOUNDS: the parts in sun on a vertical face agree with the side on hue; their luminance is not read, because no white reference stands on the same face. Horizontal tops in sun read greyer: the taffrail's top on c14 at red/green 1.13 and blue/green 0.90, near the weathered deck's 1.09 and 0.93 on c11. The model gives each part one colour, so the tops of the capping rail and the taffrail take the side's stain and are darker and redder than the photographs show them."
+        }
       }
     },
     {
