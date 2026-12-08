@@ -12535,10 +12535,14 @@
        the parametrisation ever moves the skin floor off -draught, the waterlineY datum in
        hull.js userData becomes a lie and the whole fleet floats wrong while every frame still
        looks like a ship on water — the wrongness no picture ratchet can see. */
+    /* r494: a read keel line with drag bottoms the skin at its deepest rabbet, aft, and not at the draught,
+       which is the rabbet's depth amidships (A-KEEL-READ). The waterline stays local y = 0 either way. */
+    const skinFloor = H.keelRead && Array.isArray(H.keelRead.stations) && H.keelRead.stations.length
+      ? Math.max(...H.keelRead.stations.map(q => q[1])) - (0.055 * H.draught + 0.02) : H.draught;
     if (part.planking && H.draught &&
-        Math.abs(part.planking.y[0] + H.draught) > Math.max(0.02, H.draught * 0.01))
+        Math.abs(part.planking.y[0] + skinFloor) > Math.max(0.02, H.draught * 0.01))
       say(v.id, 'skin off her marks',
-          `skin bottoms at ${part.planking.y[0].toFixed(2)} m against a stated draught of ${H.draught} m`);
+          `skin bottoms at ${part.planking.y[0].toFixed(2)} m against ${H.keelRead ? `a read keel's deepest rabbet, ${skinFloor.toFixed(3)} m` : `a stated draught of ${H.draught} m`}`);
 
     /* ── THE KEEL IS THE DEEPEST THING ON THE SHIP. She dry-docks on blocks that take her
        weight on the keel, so nothing hangs below it — the container's bulb rode 0.97 m under
@@ -13742,6 +13746,62 @@
             if (Math.abs(SR.rows[j] - tr) > 2.0)
               say(v.id, 'a deck line station off its own trace', `u ${u}: the station's row ${SR.rows[j]} is ${(SR.rows[j] - tr).toFixed(2)} px off the trace's ${tr.toFixed(2)} at column ${c}`);
           });
+        }
+      }
+    }
+
+    /* ── A-KEEL-READ (round 494, the caravel): A READ KEEL LINE IS THE KEEL THE BUILDER DRAWS.
+       A hull carrying keelRead.stations ([u, depth of the keel timber's underside under the load waterline]) must:
+       (1) carry plate, pxPerM and provenance, and stations sorted by u from 0 to 1;
+       (2) carry a draught that is the rabbet's depth at u 0.50: the read depth there less the keel timber
+       (0.055 of the draught plus 0.02 m), within 0.01 m, so that the record's one number and its read line agree;
+       (3) build a 'keel' mesh whose underside, at every interior station from u 0.10 to 0.95, stands within
+       0.03 m of the read depth. The caravel's class keel stood 1.07 m shy of her drawing at the post's foot and
+       nothing measured it; a keel is under the water in every frame, so only a number can see it.
+       (4) build the rudder's lowest point within 0.10 m of the rabbet at u 0.90, where the post's foot stands: the
+       class hangs the blade's foot 0.92 of the draught down, and on a keel with drag that left the caravel's blade
+       0.5 m short of her post's heel. Silent on a hull with no keelRead. */
+    if (H.keelRead) {
+      const KR = H.keelRead, st = Array.isArray(KR.stations) ? KR.stations : [];
+      if (!(typeof KR.plate === 'string' && KR.plate.length > 10 && KR.pxPerM > 0 && typeof KR.provenance === 'string' && KR.provenance.length > 80))
+        say(v.id, 'a read keel line with no source', 'hull.keelRead needs plate, pxPerM and provenance');
+      if (!(st.length >= 4 && st[0][0] === 0 && st[st.length - 1][0] === 1 && st.every((q, i) => i === 0 || q[0] > st[i - 1][0])))
+        say(v.id, 'a read keel line out of order', `keelRead.stations must run from u 0 to u 1 in order (${st.length} stations)`);
+      else {
+        const mid = st.find(q => q[0] === 0.5);
+        if (!mid) say(v.id, 'a read keel line with no midship station', 'keelRead.stations needs u 0.5, where the draught is read');
+        else {
+          const want = (mid[1] - 0.02) / 1.055;
+          if (!(Math.abs(want - H.draught) <= 0.01))
+            say(v.id, 'a draught off its read keel', `the keel's underside ${mid[1]} m under the water at u 0.50 gives a rabbet ${want.toFixed(3)} m down; the record carries ${H.draught} m`);
+        }
+        const kv = []; g.updateMatrixWorld(true);
+        g.traverse(o => { if (!o.isMesh) return; const pt = tagOf(o); if (!pt || pt.key !== 'keel') return;
+          const a = o.geometry.attributes.position, p = new THREE.Vector3();
+          for (let i = 0; i < a.count; i++) { p.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld); kv.push([p.x, p.y]); } });
+        if (!kv.length) say(v.id, 'a read keel line with no keel built', 'no mesh tagged keel');
+        else {
+          const L = H.lwl, dx = L / 96 * 0.6;
+          /* the underside as a polyline: the lowest vertex at each of the keel's stations, read between them */
+          const byX = new Map(); for (const [x, y] of kv) { const k = Math.round(x * 1000); byX.set(k, Math.min(byX.has(k) ? byX.get(k) : Infinity, y)); }
+          const bot = [...byX.entries()].map(([k, y]) => [k / 1000, y]).sort((a, b) => a[0] - b[0]);
+          const under = x => { for (let i = 1; i < bot.length; i++) if (x <= bot[i][0]) { const [x0, y0] = bot[i - 1], [x1, y1] = bot[i]; return -(y0 + (y1 - y0) * (x - x0) / (x1 - x0)); } return NaN; };
+          for (const [u] of st) {
+            if (u < 0.1 || u > 0.95) continue;
+            const lo = under((u - 0.5) * L), want = st.find(q => q[0] === u)[1];
+            if (!(Math.abs(lo - want) <= 0.03))
+              say(v.id, 'a keel built off its read line', `u ${u}: the keel's underside stands ${lo.toFixed(3)} m under the water, the read ${want.toFixed(3)} m`);
+          }
+          const x9 = (0.9 - 0.5) * L, n9 = kv.filter(q => Math.abs(q[0] - x9) <= dx);
+          let rLo = Infinity;
+          g.traverse(o => { if (!o.isMesh) return; const pt = tagOf(o); if (!pt || pt.key !== 'rudder') return;
+            const a = o.geometry.attributes.position, p = new THREE.Vector3();
+            for (let i = 0; i < a.count; i++) { p.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld); rLo = Math.min(rLo, p.y); } });
+          if (n9.length && isFinite(rLo)) {
+            const r9 = Math.min(...n9.map(q => q[1])) + (0.055 * H.draught + 0.02);
+            if (!(Math.abs(rLo - r9) <= 0.10))
+              say(v.id, 'a rudder off a read keel', `the rudder's lowest point stands ${(rLo - r9).toFixed(2)} m from the rabbet at the post's foot (u 0.90)`);
+          }
         }
       }
     }

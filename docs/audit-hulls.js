@@ -2230,9 +2230,10 @@ say(v.id,'junk rudder',`foot at ${part.rudder.y[0].toFixed(1)} m never reaches b
 {const jm=(H.masts||[]).filter(m=>m.rig==='junk').length;if(jm&&jm===(H.masts||[]).length){const got=part.yard?part.yard.n:0;if(got!==jm*7)
 say(v.id,'junk spar census',`${got} spars across ${jm} junk masts (boom + five battens + yard = ${jm * 7})`);}
 }
-if(part.planking&&H.draught&&
-Math.abs(part.planking.y[0]+H.draught)>Math.max(.02,H.draught*.01))
-say(v.id,'skin off her marks',`skin bottoms at ${part.planking.y[0].toFixed(2)} m against a stated draught of ${H.draught} m`);if(part.keel){let floorY=1e9,floorPart=null;for(const k in part)if(part[k].y[0]<floorY){floorY=part[k].y[0];floorPart=k;}
+const skinFloor=H.keelRead&&Array.isArray(H.keelRead.stations)&&H.keelRead.stations.length
+?Math.max(...H.keelRead.stations.map(q=>q[1]))-(.055*H.draught+.02):H.draught;if(part.planking&&H.draught&&
+Math.abs(part.planking.y[0]+skinFloor)>Math.max(.02,H.draught*.01))
+say(v.id,'skin off her marks',`skin bottoms at ${part.planking.y[0].toFixed(2)} m against ${H.keelRead ? `a read keel's deepest rabbet, ${skinFloor.toFixed(3)} m` : `a stated draught of ${H.draught} m`}`);if(part.keel){let floorY=1e9,floorPart=null;for(const k in part)if(part[k].y[0]<floorY){floorY=part[k].y[0];floorPart=k;}
 const lowered=H.build==='bulkhead'&&floorPart==='rudder';if(floorPart!=='keel'&&!lowered&&floorY<part.keel.y[0]-.02)
 say(v.id,'hangs below the keel',`${floorPart} reaches ${floorY.toFixed(2)} m, keel bottom ${part.keel.y[0].toFixed(2)} m`);}
 if(H.flightDeck){if(!part.hangar)say(v.id,'flight deck stands on air','no hangar casing built');else if(part.flightdeck&&
@@ -2436,6 +2437,18 @@ if(worst>TR.maxStepRows)
 say(v.id,'a deck line trace that steps onto another line',`the trace steps ${worst.toFixed(2)} rows at column ${at}, over its limit of ${TR.maxStepRows}`);const lastCol=TR.fromCol+(TR.rows.length-1)*TR.stepCol,cMin=Math.min(TR.fromCol,lastCol),cMax=Math.max(TR.fromCol,lastCol);ST.forEach(([u],j)=>{const c=SR.cols[j];if(!(c>=cMin&&c<=cMax))return;const f=(c-TR.fromCol)/ TR.stepCol,i0=Math.min(TR.rows.length-2,Math.floor(f)),t=f-i0;let tr=TR.rows[i0]*(1-t)+TR.rows[i0+1]*t;if(TR.stationWindowCols>0){const nb=TR.rows.filter((_,k)=>Math.abs(TR.fromCol+k*TR.stepCol-c)<=TR.stationWindowCols).sort((x,y)=>x-y);if(nb.length)tr=nb.length%2?nb[(nb.length-1)/2]:(nb[nb.length/2-1]+nb[nb.length/2])/2;}
 if(Math.abs(SR.rows[j]-tr)>2.0)
 say(v.id,'a deck line station off its own trace',`u ${u}: the station's row ${SR.rows[j]} is ${(SR.rows[j] - tr).toFixed(2)} px off the trace's ${tr.toFixed(2)} at column ${c}`);});}
+}
+}
+if(H.keelRead){const KR=H.keelRead,st=Array.isArray(KR.stations)?KR.stations:[];if(!(typeof KR.plate==='string'&&KR.plate.length>10&&KR.pxPerM>0&&typeof KR.provenance==='string'&&KR.provenance.length>80))
+say(v.id,'a read keel line with no source','hull.keelRead needs plate, pxPerM and provenance');if(!(st.length>=4&&st[0][0]===0&&st[st.length-1][0]===1&&st.every((q,i)=>i===0||q[0]>st[i-1][0])))
+say(v.id,'a read keel line out of order',`keelRead.stations must run from u 0 to u 1 in order (${st.length} stations)`);else{const mid=st.find(q=>q[0]===.5);if(!mid)say(v.id,'a read keel line with no midship station','keelRead.stations needs u 0.5, where the draught is read');else{const want=(mid[1]-.02)/1.055;if(!(Math.abs(want-H.draught)<=.01))
+say(v.id,'a draught off its read keel',`the keel's underside ${mid[1]} m under the water at u 0.50 gives a rabbet ${want.toFixed(3)} m down; the record carries ${H.draught} m`);}
+const kv=[];g.updateMatrixWorld(true);g.traverse(o=>{if(!o.isMesh)return;const pt=tagOf(o);if(!pt||pt.key!=='keel')return;const a=o.geometry.attributes.position,p=new THREE.Vector3();for(let i=0;i<a.count;i++){p.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld);kv.push([p.x,p.y]);}});if(!kv.length)say(v.id,'a read keel line with no keel built','no mesh tagged keel');else{const L=H.lwl,dx=L/96*.6;const byX=new Map();for(const[x,y]of kv){const k=Math.round(x*1000);byX.set(k,Math.min(byX.has(k)?byX.get(k):Infinity,y));}
+const bot=[...byX.entries()].map(([k,y])=>[k/1000,y]).sort((a,b)=>a[0]-b[0]);const under=x=>{for(let i=1;i<bot.length;i++)if(x<=bot[i][0]){const[x0,y0]=bot[i-1],[x1,y1]=bot[i];return-(y0+(y1-y0)*(x-x0)/(x1-x0));}return NaN;};for(const[u]of st){if(u<.1||u>.95)continue;const lo=under((u-.5)*L),want=st.find(q=>q[0]===u)[1];if(!(Math.abs(lo-want)<=.03))
+say(v.id,'a keel built off its read line',`u ${u}: the keel's underside stands ${lo.toFixed(3)} m under the water, the read ${want.toFixed(3)} m`);}
+const x9=(.9-.5)*L,n9=kv.filter(q=>Math.abs(q[0]-x9)<=dx);let rLo=Infinity;g.traverse(o=>{if(!o.isMesh)return;const pt=tagOf(o);if(!pt||pt.key!=='rudder')return;const a=o.geometry.attributes.position,p=new THREE.Vector3();for(let i=0;i<a.count;i++){p.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld);rLo=Math.min(rLo,p.y);}});if(n9.length&&isFinite(rLo)){const r9=Math.min(...n9.map(q=>q[1]))+(.055*H.draught+.02);if(!(Math.abs(rLo-r9)<=.10))
+say(v.id,'a rudder off a read keel',`the rudder's lowest point stands ${(rLo - r9).toFixed(2)} m from the rabbet at the post's foot (u 0.90)`);}
+}
 }
 }
 {const SR=H.sheerRead,FR=H.freeboardRead;if(SR&&typeof SR.datumM==='number'&&SR.datumM>0&&!(Math.abs(SR.datumM-H.freeboard)<=.01))

@@ -1154,7 +1154,12 @@ function swOpen(vessel) {
     ['Length overall', L.toFixed(1) + ' m'],
     ['Beam', vessel.hull.beam.toFixed(2) + ' m'],
     /* r233: the load she floats at, when the record names it (hull.draughtCondition) */
-    ['Draught' + (vessel.hull.draughtCondition ? ', ' + vessel.hull.draughtCondition : ''), vessel.hull.draught.toFixed(2) + ' m'],
+    /* r494: a read keel line (hull.keelRead) gives the keel's underside under the water at each station. A ship's
+       draught is her keel's deepest point, which on a keel with drag is at the post; hull.draught is the rabbet's
+       depth amidships, the builder's datum. The card prints the deepest read point and says where it is. */
+    vessel.hull.keelRead && Array.isArray(vessel.hull.keelRead.stations)
+      ? ['Draught, at the post', Math.max(...vessel.hull.keelRead.stations.map(q => q[1])).toFixed(2) + ' m']
+      : ['Draught' + (vessel.hull.draughtCondition ? ', ' + vessel.hull.draughtCondition : ''), vessel.hull.draught.toFixed(2) + ' m'],
     /* ⚠ "deck to truck" is a MAST measurement, and it was being printed on ships with no
        masts — Titanic's 62.3 m is her funnels and superstructure. Say what is being measured.
        ⚠ AND MEASURED FROM THE DECK, WHICH IS WHAT BOTH LABELS SAY. rigTop is the bounding

@@ -37355,3 +37355,63 @@ Titanic's datum is her waterline (datumM 0), so the clause does not apply to her
 **Build:** first paint 8.56 of 8.6 MB, 39,979 bytes under. data-version 1796734213.
 
 **Live check:** stamp **1796734213** read at 04:52 on 8 December at https://augustg97.github.io/ships/index.html (Pages run 48063784562, success). The live `data/vessels.json` carries the caravel's `"freeboard":1.92`. The live `data/provenance.json` carries `freeboardRead`: the build moves an audit-only `*Read` key out of first paint (r442), and APP.loadProvenance merges it back. The live `audit-hulls.js` carries the new clause. The baselines were committed with the round; they are not served.
+
+## Round 494 — 2026-12-08 — The caravel's keel is now read off the owner's scale drawing of the Vera Cruz. It runs straight from the forefoot to the post and deepens aft, as the drawing draws it. Until this round her underwater body was the class shape: a keel level amidships at the class draught of 2.0 m, rising toward both ends. That put the keel's underside 2.13 m under the water amidships and 1.71 m under it at the sternpost's foot. Aporvela, the association that owns the replica, publishes a profile of her to scale, with her waterline, her keel, her rudder and a 1.70 m figure standing on the waterline. On it the keel is one straight line from u 0.16 to the post, falling aft: 2.21 m under the water at u 0.20, 2.45 m at u 0.50 and 2.85 m at the post, at the model's 20 m. Forward of u 0.16 the forefoot turns up to the stem. The model now builds that line. Her draught, the depth of the rabbet amidships, is 2.30 m. Both cards now give her draught as 2.85 m at the post, the depth of her keel at its deepest point.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r493's NOT DONE item 1 (her draught). It opened at 05:03 with 17 GB free and a load of 4.0.
+
+**THE SOURCE.** Aporvela's page for the ship (aporvela.pt/2022/08/31/veracruz/) carries two drawings: `Vercaruz-info1.png`, a plan of her deck (25.00 m overall, 6.65 m beam) with a section, and `Vercaruz-info2.png`, her profile (1379 × 1200 px). Both are in `r494/dl/aporvela/`. The profile is to scale. Its stem head (col 1114) to the tolda's after head (col 210) is 904 px, which gives 45.2 px/m on the model's 20 m, the same mapping as the Tagus plate. The 1.70 m figure is 65 px tall, 38.2 px/m, which makes the hull 23.6 m long. Sail Training International publishes her hull length as 23.82 m, so the drawing and the published length agree to 0.7%.
+
+**THE READ** (`r494/scripts/keel.py`, crops in `r494/wit/`).
+- The keel's underside was read in every column from 262 to 1092, as the lowest white pixel of the hull over the background. The drawing's left half has a navy background, so a navy-line test fails there; the read works from below.
+- Between cols 300 and 940, 641 columns lie within 0.63 px of one straight line, which falls 0.042 px per column toward the stern. That slope is the keel's drag.
+- Depths are measured from the waist's cap (row 907) less the freeboard read off the Tagus plate, 1.92 m. The hull's depth therefore comes from the drawing and the waterline from the photograph. The drawing's own waterline (row 998) stands 2.01 m under the cap, 0.09 m lower on the hull than the Tagus plate's.
+- u runs along the waterline: 0 at the stem's fore edge on the drawing's waterline (col 1092), 1 at the post's after face (col 243).
+- Cross-check: at the post's foot the keel stands 2.83 m under the model's water. At the replica's size that is 3.37 m. Her published draught is 3.30 m (pt.wikipedia, alernavios).
+- BOUND: 1 px is 0.022 m. Her trim on the Tagus plate is not read; the read assumes she floats level fore and aft.
+- CONTESTED: the drawing's waterline is 849 px, 18.8 m at model scale. The model's waterline is 17.2 m, the class length, with the class overhangs (stemRake 0.09, sternRake 0.06). The stations are mapped by fraction of the waterline, so the model's keel has the drawing's shape on a waterline 1.6 m shorter (NOT DONE 1).
+
+**RECORD (`vessels.json`, caravel, `r494/scripts/rec.py`).**
+- New `hull.keelRead`: `{stations, plate, pxPerM 45.2, capRow 907, keelRows, waterlineCols, read, provenance}`. The 19 stations are [u, depth of the keel's underside under the load waterline, m], from [0, 0] through [0.5, 2.449] to [1.0, 2.851].
+- `hull.draught` changes from 2.0 to **2.302**, the rabbet's depth at u 0.50: (2.449 − 0.02) / 1.055, since the keel timber hangs 0.055 of the draught plus 0.02 m under the rabbet. New `hull.draughtProvenance`.
+- `riseF`, `riseA`, `forefoot` and `run` are unchanged. The keel no longer reads them. The rake still reads `forefoot` and `run`.
+
+**THE CODE.**
+- `hull.js` `hullSurface`: where the record carries `keelRead.stations`, `keel(u)` is the rabbet through the stations, interpolated by pchip: (read − keel timber) / draught, clamped at 0.06 as before. Without the field nothing changes.
+- `hull.js` `buildTimberRudder`: on a read keel the blade's foot is the post's heel, `postPt(0)`. The class foot, 0.92 of the draught, would have left the caravel's blade 0.5 m short of her post's foot. Without the field nothing changes.
+- `shipwright.js` and `app.js` (the Shipwright card and the Sea card): with a read keel, the draught row reads "Draught, at the post" and gives the deepest read station, 2.85 m. Every other card still prints `hull.draught`.
+
+**NODE PROBE** (`r494/scripts/keelprobe.js`, keel underside under the water, HEAD → after): u 0.10: 1.66 → 1.85 (read 1.81); u 0.20: 1.98 → 2.21 (2.21); u 0.50: 2.13 → 2.45 (2.45); u 0.70: 2.13 → 2.60 (2.60); u 0.90: 1.71 → 2.78 (2.78); u 0.95: 1.49 → 2.81 (2.81). The lowest point of the rudder: 1.51 → 2.55 m.
+
+**PROOF THE CODE REACHES ONLY THE CARAVEL.** `r482/scripts/hash.js`, 99 builds, HEAD (`r494/head`) against the new code and record. The only 3 that differ are the caravel's fine, coarse and furled builds (`hash-old.txt`, `hash-new.txt`).
+
+**AUDIT.**
+- New clause **A-KEEL-READ**, in front of A-FREEBOARD-READ. It checks four things: (1) the read has its plate, scale and provenance, and its stations run in order from u 0 to u 1; (2) the draught is the read's rabbet at u 0.50, within 0.01 m; (3) the built keel's underside, interpolated between its vertices, stands within 0.03 m of the read at every station from u 0.10 to 0.95; (4) the rudder's lowest point stands within 0.10 m of the rabbet at the post's foot.
+- **THE SHIP FLOATS AT HER MARKS** ('skin off her marks'): the rule tested that the skin bottoms at the draught. On a read keel with drag the skin bottoms at the deepest rabbet, aft, so the rule now takes that depth. The waterline is local y = 0 either way. The first run (`a1.out`) gave 3 problems: the skin rule, (3) reading the lowest vertex in a window on the steep forefoot, and (4) measuring to the keel's underside where the builder hangs the blade to the rabbet. All three were faults in the audit.
+- Audit (`r494/a2.out`, headed Metal on :8149): **33 hulls, 0 problems**.
+- Plant 1 (`p1.out`, HEAD's hull.js on the new record, :8150): **12 problems**: 'skin off her marks' and 11 'a keel built off its read line', from u 0.10 to 0.95.
+- Plant 2 (`p2.out`, new code with the draught put back to 2.0): **1 problem**, 'a draught off its read keel'. Only the new clause sees it.
+
+**WITNESS** (`r494/wit/overlay-head.png`, `overlay-new.png`, `scripts/sil.js` + `overlay.py`): the built hull's side silhouette (keel, posts, rudder, planking, wales, castles, rail) in red over Aporvela's drawing, with the model's waterline in green. In HEAD the bottom rocks up at both ends and stands 0.5–1 m inside the drawing's keel aft. After the change the bottom lies on the drawing's keel line from the forefoot to the post. Both images also show the open contest. The model's bow, above the water, overhangs about 1.4 m further forward than the drawing's stem. Its stern ends about 1.6 m forward of the drawing's post.
+
+**FRAMES** (`r494/af.log`, one at a time: the caravel, her berth neighbours, the Shipwright overview, globe-crossing and every Armada Action frame, because the Action fleet carries four caravels.)
+- `ship-caravel` **21.383% / 5.743, moved, accepted.** The Shipwright camera frames the model's bounding box (`shipwright.js:847`, `viewBot = bb.min.y`). The keel's lowest point moved from 2.13 to 2.84 m under the water, so the aim drops and the camera stands back. The whole frame, water, coast and neighbours, shifts by a few pixels. The new frame (`ratchet/ship-caravel.png`) shows the caravel whole under both lateen sails. Her card reads "2.85 m, DRAUGHT, AT THE POST" where it read "2.00 m, DRAUGHT".
+- Under the gate: `ship-treasure` 0.005%, `ship-carrack` 0.029%, `ship-galley` 0.000%, `ship-galleass` 0.011%, `shipwright` 0.000%, `globe-crossing` 0.000%, `action-gravelines` 0.034%, `action-beachy` 0.001%, `action-night` 0.028%, `action-fireships` 0.038%, `action-otter` 0.021%, `action-fleet` 0.000%, `action-chichester` 0.007%, `action-portland` 0.008%, `action-lizard` 0.008%, `action` 0.012%. In r493 ship-treasure moved 0.060% because the caravel at its edge stood 0.18 m lower. Here her change is under the water, and the frame did not move.
+
+**RULE 0** (`ship-caravel`, full frame, from the starboard bow): it reads as a rendered ship on the sea, a small wooden ship under two lateen sails with a hill coast behind. Three facts a viewer can read off it:
+- she carries two lateen sails, the larger forward, and the after one is set from the raised deck at her stern;
+- her waist is low between the raised bow and the tolda, under an open rail on the tolda;
+- the card gives her draught as 2.85 m at the post, against a length of 20.0 m and a beam of 5.80 m.
+
+**NOT DONE, FOR r495:**
+1. **Her waterline length and overhangs.** The drawing's waterline is 18.8 m at model scale (cols 1092 to 243). The model's is the class figure, 17.2 m. On the drawing her stem overhangs the waterline by about 0.4 m and her stern hardly at all; the model's stem rakes 1.8 m (stemRake 0.09) and her stern 1.2 m (sternRake 0.06). Re-lofting would move the metre position of every u-field on her deck: masts, sheerRead stations, castles, hatches, outlicker, ladders, lashings. Each of those was read in metres off the Tagus plate and converted to u through the current loft, so each must be re-derived from its metres, not kept as a u. Start by listing every u-field in her record and its source in metres.
+2. **Her topside colour** (r493 item 2) stands: on both plates her side is a dark brown-black, and the model draws `topside '#6a4f30'`. Measure the side's colour on the plate against the render under the same light before changing the record.
+3. The rudder's blade foot stands at the post's heel, the rabbet. On the drawing the blade runs down to the keel's underside, 0.15 m lower.
+4. Aporvela's plan (`Vercaruz-info1.png`) draws her deck: two square hatches in the waist with a round fitting carrying bars between them, a second such fitting on the tolda, bitts forward and the tolda's ladders. r491 read the deck off four Rouen photographs and found no capstan. The plan may show the design and the photographs the ship as fitted. Not read this round.
+5. r492's items 1, 2, 4, 5 and 6 stand.
+
+**Survey state:** the caravel is still the vessel in hand.
+
+**Build:** first paint 8.56 of 8.6 MB, 38,867 bytes under. data-version 1796736768.
+
+**Live check:** __LIVE__

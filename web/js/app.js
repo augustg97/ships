@@ -3257,7 +3257,10 @@ function passageCard(tr, ves, lw) {
     ['Beam', H.beam.toFixed(1) + ' m'],
     /* r233: a record that names the load she floats at (hull.draughtCondition, the cog's
        'laden') says so beside the number; a draught with no condition is printed bare. */
-    ['Draught' + (H.draughtCondition ? ', ' + H.draughtCondition : ''), H.draught.toFixed(2) + ' m'],
+    /* r494: a read keel line prints the keel's deepest point, at the post, as the Shipwright's card does */
+    H.keelRead && Array.isArray(H.keelRead.stations)
+      ? ['Draught, at the post', Math.max(...H.keelRead.stations.map(q => q[1])).toFixed(2) + ' m']
+      : ['Draught' + (H.draughtCondition ? ', ' + H.draughtCondition : ''), H.draught.toFixed(2) + ' m'],
     /* ⚠ ves.polar.best does not exist — the same non-field that made every hull sail at the
        literal fallback of six knots two rounds ago. The card was still printing "6.0 kn" for
        a 400 m container ship while the pacing beside it used 16. One reading of one number. */

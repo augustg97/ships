@@ -251,7 +251,20 @@ function hullSurface(S) {
   const wl = u => plan ? plan(u) : fullness(u, S.wlPower, stemPlanEnd(S), sternPlanEnd(S));
   /* depth of the keel below the waterline, normalised. The forefoot rises and the run sweeps
      up to the sternpost; a flat-floored cog barely does either. */
+  /* ── A READ KEEL LINE OUTRANKS THE CLASS CURVE (keelRead, round 494, the caravel) ──────
+     The class keel is level over the middle and rises at both ends by riseF and riseA, so its
+     deepest point is amidships. The owner's scale profile of the replica Vera Cruz draws a
+     straight keel with DRAG: 2.21 m under the water at u 0.20, 2.45 m at u 0.50 and 2.85 m at
+     the post, and the forefoot turning up only in the forward sixth. The class curve put the
+     keel under her post's foot (u 0.90) 1.71 m under the water; the drawing puts it 2.78 m. A record carrying keelRead.stations ([u, depth of the
+     keel timber's UNDERSIDE under the load waterline, m], u along the waterline as the
+     underwater body takes it) draws the rabbet through them, the keel timber's own depth
+     (buildKeelGeometry) above the read underside. Record-gated: every other hull is
+     byte-identical. */
+  const KR = S.keelRead && Array.isArray(S.keelRead.stations) && S.keelRead.stations.length >= 2
+    ? pchip(S.keelRead.stations.map(([u, r]) => ({ u, r }))) : null;
   const keel = u => {
+    if (KR) return Math.max(0.06, (KR(Math.max(0, Math.min(1, u))) - (0.055 * S.draught + 0.02)) / S.draught);
     const fore = 1 - Math.pow(Math.max(0, (S.forefoot - u) / S.forefoot), 2) * S.riseF;
     const aft = 1 - Math.pow(Math.max(0, (u - (1 - S.run)) / S.run), 2) * S.riseA;
     return Math.max(0.06, Math.min(fore, aft));
@@ -1909,7 +1922,10 @@ function buildTimberRudder(S, group, timber, tag) {
   const chordF = R.chordFootM || 0.055 * S.lwl;
   const chordH = R.chordHeadM || chordF * 0.55;
   const nHang = R.hangings || (yr < 1500 ? 4 : yr < 1700 ? 5 : 6);
-  const yFoot = -S.draught * 0.92;
+  /* r494: on a read keel line with drag the post's foot stands far deeper than 0.92 of the
+     draught amidships (the caravel's by 0.5 m), and the owner's profile hangs the blade to the
+     post's heel. A read keel puts the blade's foot at the post's heel; the class keeps 0.92. */
+  const yFoot = S.keelRead ? postPt(0)[1] : -S.draught * 0.92;
   /* find the post parameter at the foot height: the blade begins where the post is that deep */
   let fFoot = 0.02;
   for (let f = 0.02; f < 1; f += 0.01) { if (postPt(f)[1] >= yFoot) { fFoot = f; break; } }

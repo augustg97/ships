@@ -306,7 +306,9 @@ function passageCard(tr,ves,lw){if(!PSGV.card){const d=document.createElement('d
 '<div class="pc-ship"></div><div class="pc-voy"></div>'+
 '<table class="pc-rows"></table>';document.body.appendChild(d);PSGV.card=d;d.querySelector('#psgBack').onclick=()=>leaveShip();if(typeof ResizeObserver!=='undefined')new ResizeObserver(syncPanelInsets).observe(d);}
 const c=PSGV.card;c.style.display='block';syncPanelInsets();c.querySelector('.pc-ship').textContent=ves.name;c.querySelector('.pc-voy').textContent=tr.name;const H=ves.hull;const rows=[
-['Length overall',H.loa.toFixed(1)+' m'],['Beam',H.beam.toFixed(1)+' m'],['Draught'+(H.draughtCondition?', '+H.draughtCondition:''),H.draught.toFixed(2)+' m'],ves.speedKn!==undefined
+['Length overall',H.loa.toFixed(1)+' m'],['Beam',H.beam.toFixed(1)+' m'],H.keelRead&&Array.isArray(H.keelRead.stations)
+?['Draught, at the post',Math.max(...H.keelRead.stations.map(q=>q[1])).toFixed(2)+' m']
+:['Draught'+(H.draughtCondition?', '+H.draughtCondition:''),H.draught.toFixed(2)+' m'],ves.speedKn!==undefined
 ?['Service speed',ves.speedKn.toFixed(1)+' kn']
 :['Best speed, moderate breeze',shipKn(ves).toFixed(1)+' kn'],];c.querySelector('.pc-rows').innerHTML=
 rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+
