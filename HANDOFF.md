@@ -36797,3 +36797,55 @@ One thing in the frame is not right: near the headland at the top, the waterline
 **Survey state:** the caravel is still the vessel in hand. Items 2–4 above are its next steps.
 
 **Live check:** stamp **1796701892** read at 20:16 on 7 December at https://augustg97.github.io/ships/index.html (Pages run 47985063376, started by the push 8108ac1b). The live `js/hull.js` carries the castle-seat change (`__castleSeatPlant` found).
+
+## Round 484 — 2026-12-07 — The caravel now carries two lateen masts where the replica Vera Cruz carries hers. Until this round she had three, at u 0.115, 0.556 and 0.85 from the stem head, read from no plate. The tallest stood nearly on the stem. Each mast was a pole about 5 m high under a yard as long as her waterline, set at 45°. That was the dhow rule. On a photograph of the Vera Cruz under sail on the Tagus, her mainmast steps 0.44 of her length from the stem head and its head stands 12.6 m over the sheer, raked 6° forward. It carries a 22.3 m yard at 51°, whose heel comes down near the stem. Her mizzen steps at 0.79, inside the tolda, with a 16.7 m yard whose peak stands 2.8 m past the transom. The model now carries both masts and both yards as read, at the model's 20 m length.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r483's item 2. It opened at 20:27 with 18 GB free and a load of 1.5.
+
+**THE PLATES.** `build/staging/r482/dl/` already held five photographs of the Vera Cruz.
+- **The measuring plate** is Commons 'Vera Cruz (53239380478).jpg' (2023), the 1920 px thumbnail. She is seen from abeam on her starboard side under all sail. Her hull is 333 px from the transom's head (x 645) to the stem head (x 978), 16.65 px/m on this model's 20.0 m, so a 2 px read is 0.12 m. Crops with pixel rulers: `r484/wit/tg-ship.png` (the hull and both masts, 3×), `tg-peaks.png` (both yard peaks, 5×) and `tg-tack.png` (the main yard's heel, 6×).
+- **Bremerhaven, 2025** (Commons 'Vera Cruz MMSI 263804290 …', 1125×1248) is at 38 px/m, and was read first (`wit/bh-*.png`). It shows two masts, and so does every other photograph in the folder. **It is not used for measurements:** the image is stretched vertically. Its main yard reads 56° over the horizontal where the Tagus plate reads 51°, and its masts stand 1.3 times as tall against the same hull. Its freeboard agrees with the Tagus plate, so the stretch is in the image and not in the ship. Its stations also disagree aft: the mizzen at 0.74 against 0.79, and the tolda's step at 0.74 against the 0.66 that r482 read off the Tagus plate. The mainmast agrees, 0.433 against 0.435.
+- **Contested:** no 15th-century caravela latina survives. The Vera Cruz is Rogério de Oliveira's reconstruction (APORVELA, 2000). Three-masted caravelas latinas are also drawn in the period. With no plate of one, the model follows the replica. The card's Rig row now reads "2–3 lateen masts (drawn: 2, after the replica Vera Cruz)".
+
+**THE READS** (Tagus plate, image px; bow at the right):
+
+| | main | mizzen |
+|---|---|---|
+| axis at the sheer | x 833 → u 0.435 | x 714.5 → u 0.791 |
+| head | (855, 443): 210 px = 12.6 m over the sheer | (702, 465): 181 px = 10.9 m over the waist's sheer line |
+| rake | 6° forward | 4° aft |
+| yard heel → peak | (948, 637.5) → (713.6, 349): 22.3 m at 50.9° | (778, 621.7) → (599, 409.4): 16.7 m at 49.9° |
+| heel ahead of the mast's foot | 7.0 m | 3.8 m |
+| sling (yard × mast axis) | 0.43 of the yard from the heel, 4.2 m under the head | 0.40 of the yard, 4.4 m under the head |
+
+The model's waist deck lies at the sheer, so a head's height over the sheer is its height over the deck (`heightM`).
+
+**RECORD (`vessels.json` caravel).** `hull.masts` is two masts: `{at 0.419, heightM 12.6, rake −6, shrouds 3, lateenYard {lengthM 22.3, angleDeg 50.9, heelAheadM 7.0}}` and `{at 0.802, heightM 10.9, rake 4, shrouds 2, lateenYard {16.7, 49.9, 3.8}}`, each with `atProvenance`, `heightMProvenance` and `lateenYard.provenance`. The `at` values are solved so the built mast's foot stands at the plate's station, read in the loft's own x (`r484/scripts/seat.js`). After the build: main foot at plate-u 0.435, head 12.61 m over the sheer, yard heel at 0.092; mizzen foot at 0.790, head 10.89 m, heel 0.589, peak 2.62 m past the transom (`r484/seat-after.txt`). All agree with the plate within 0.1 m.
+
+**THE CODE (hull.js, the lateen block in `buildRig`).** A mast on a hull with no square canvas that carries `lateenYard` takes the yard's length, angle and heel from it. The sling is still solved where the yard's line meets the raked axis (r255). The pole stands to the recorded `heightM` where that is above the class figure, and its hounds sit a masthead's room and a half under the head. `userData.lateen.yardFrom` says 'record lateenYard'. Without the field the code is byte-identical. **Proof:** `r482/scripts/hash.js` on HEAD's hull.js and the new one, both on the new vessels.json: of 99 builds (33 hulls × fine, coarse, fine furled) the 3 that differ are the caravel's.
+
+**THE BERTH (shipwright.js `swBuildYard`).** The first audit found 'a ship that reaches into the next berth': the carrack's bowsprit stood 1.7 m clear of the caravel's new mizzen peak, and the rule wants 2 m. r390 already centred a berth on the whole reach of a ship whose jib-boom runs past her stem. The same now applies at the stern: a ship whose `lateenYard` peaks past her transom moves forward by half that reach, 1.23 m for the caravel. The reach is computed from the record. No other ship has `lateenYard`, so no other berth moves.
+
+**NEW AUDIT RULE: A-LATEEN-YARD-READ**, after A-LATEEN-READ. A mast on a hull with no square canvas that carries `lateenYard` must carry `lateenYard.provenance`, `atProvenance` and `heightMProvenance`; if any is missing it convicts as 'a lateen yard read with no answer'. On the set build, read off the meshes: the yard's length within 0.1 m, its angle within 0.5°, its heel `heelAheadM` ahead of the pole's foot within 0.15 m ('a lateen yard off its read'), and the pole `heightM` from foot to head within 0.15 m ('a lateen pole off its read'). Its first run convicted itself: it took the pole's foot from the box centre with the rake's sign reversed, and the error equalled tan(rake) × height on both masts. Audit (`r484/a2.out`, headed Metal on :8149): **33 hulls, 0 problems**. Plant: `window.__lateenYardPlant` builds the old rule from the new record. It convicts on all four checks on both masts (`p1.out`): main yard 17.20 m at 44.98°, pole 4.70 m; mizzen 14.88 m, pole 4.59 m. Under the plant the builder also finds no clear station for the capstan, a fifth problem. The real build seats it.
+
+**WITNESS** (`r484/wit/`, a = before on :8150 with HEAD's hull.js and vessels.json, c = after on :8149; Metal 1440×900, UI hidden). The Shipwright's camera frames the rig's top, so the after shots stand further off.
+- `broad-a/c` (b 90, the port beam): before, three lateens with the tallest on a stub mast at the stem. After, the main stands amidships, raked forward, and its yard runs from near the stem head to a peak high over the tolda. The mizzen rises from inside the tolda, and its peak stands past the stern.
+- `pq-ac`, `bq-ac`, `top-ac` (before over after) and `pq-c-waist.png` (2×): the main stands between the two hatches, aft of the capstan, and its shroud tackles reach both rails.
+
+**FRAMES** (`r484/af.log`, 18 frames checked one at a time, the r483 set: the caravel's frame, her berth neighbours, the 10 Armada Action frames, `map-floor` and `descent-coast`). Each moved frame was checked again just before it was accepted, and reproduced to the same figure (`acc-*.out`).
+- `ship-caravel` **29.614% / 9.056, moved, accepted.** The Shipwright's camera keys to the rig's top, so the whole view reframes, and her berth moved 1.23 m. **Rule 0** (full frame, `r484/ratchet/ship-caravel.png`): it reads as a rendered ship on the sea, a small wooden ship under two lateen sails with a hill coast behind. Three facts a viewer can read off it: she carries two lateen sails and no square sail; the main mast stands amidships, raked forward, with its yard running down nearly to the stem; the mizzen rises out of a raised after deck with an open rail. The construction card reads "lateen sails on both masts".
+- `ship-carrack` 0.128% and `ship-treasure` 0.155%: accepted. Each diff lies only at the frame's edge, on the caravel in the next berth (`wit/frame-ship-*-ab.png`, before left): her tolda and mizzen at the carrack frame's left edge, her new mainmast through the card panel at the treasure frame's right edge.
+- Under the gate: `ship-galley` 0.000, `ship-galleass` 0.000, `shipwright` 0.000, `action-fleet` 0.000, `map-floor` 0.000, `descent-coast` 0.000% (mean 0.132, as in r483), `action-beachy` 0.001, `action-chichester` 0.007, `action-lizard` 0.007, `action-portland` 0.008, `action` 0.012, `action-night` 0.019, `action-otter` 0.021, `action-gravelines` 0.025, `action-fireships` 0.036%.
+- The other 66 frames were not checked. The hash proof shows no other hull changes, the berth change moves only the caravel, and no Sea frame sails a caravel voyage.
+
+**Build:** first paint 8.55 of 8.6 MB, 54,024 bytes under.
+
+**NOT DONE, FOR r485:**
+1. **The main sail's area and cut follow the class rule.** The sail is cut between the new yard and the deck, as the code cuts every lateen. On the Tagus plate the main's foot runs from the tack near the stem to a clew at the tolda's forward rail, about where the model puts it. The clew's height and the sail's foot are not yet read.
+2. **The tackle blocks on the four all-lateen hulls are boxes** (r482 item 3): 128 BoxGeometry meshes.
+3. **The horizontal pole near the tolda's forward end** (r482 item 4) is still not traced. In `wit/broad-c.png` a thin spar lies along the waist at x 600–690, y 523.
+4. **The tolda's step.** The Bremerhaven image puts the tolda's solid side at u 0.74, with an open rail forward of it to 0.57, against r482's 0.65 off the Tagus plate. The image is stretched vertically, which does not move a station, but it disagrees aft on the mizzen as well. A third plate from abeam would settle it.
+5. **The card labels the rig's height DERIVED.** "12.6 m DERIVED, rig, deck to truck" is now a read off the plate (`heightMProvenance` READ). The card's label logic does not yet look at a lateen mast's heightM provenance.
+6. r483 items 1 and 5 (the deck's edge on the tolda seam, the waterway on uncapped edges) and r481's items 1–3, in the Action, stand.
+
+**Survey state:** the caravel is still the vessel in hand. Item 1 above is her next step.
