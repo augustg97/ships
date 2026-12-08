@@ -37305,3 +37305,53 @@ After the change no lateen yard on any hull, set or furled, comes within 1 m of 
 **Build:** first paint 8.56 of 8.6 MB, 40,195 bytes under. data-version 1796730491.
 
 **Live check:** stamp **1796730491** read at 03:50 on 8 December at https://augustg97.github.io/ships/index.html (Pages run 48053423903, success). The live `data/vessels.json` carries the caravel's `ladders`, and the live `js/hull.js` carries `castleLadder`. The baselines were committed after it; they are not served.
+
+## Round 493 — 2026-12-08 — The caravel's side now stands 1.92 m over the water amidships, where the waterline on the Tagus plate of the Vera Cruz puts it. Until this round the model used the class freeboard, 2.1 m. r485 read 1.8 m off the same plate, and r487 recorded the difference as a bound and did not apply it. This round read the waterline at each of 96 columns along the waist. The side's cap is at row 664 and the waterline at row 696.0, which is 32.0 px, or 1.92 m. The read sheer from r487 had used the class freeboard as its zero, so every station on it now stands 0.18 m lower. The deck stays 0.95 m under the cap and now stands 0.97 m over the waterline. The masts keep their heights over the deck, so the mast heads also come down 0.18 m and stay where the plate reads them over the cap. A new audit clause, A-FREEBOARD-READ, checks that a read sheer and the record's freeboard use the same zero.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r492's NOT DONE item 3 (the cap's height over the water). It opened at 04:17 with 17 GB free and a load of 2.0.
+
+**THE READ** (`r493/scripts/wl2.py`, `r493/wit/plate-hull4.png`). The plate is the Tagus plate (Commons 'Vera Cruz (53239380478).jpg', the 1920 px thumbnail, `r482/dl/`, bow at the right), at 16.65 px/m on the model's 20 m.
+- In each column from 760 to 855, the waterline is the point halfway between the dark side and the lighter water. The median is row **696.0**, and the middle half of the columns lie between 695.6 and 696.5. The cap is r487's trace, row 664. Cap to water is 32.0 px, **1.92 m**. r485's 1.8 m was 30 px, read by eye.
+- Forward of column 860 the bow wave rises up the stem (rows 693 to 687), and abaft 755 the wake and the rudder hide the waterline. Only the waist is used.
+- A cross-check against a second plate, Bremerhaven 2025 ('Vera Cruz MMSI 263804290 S Bremerhaven 13 08 2025 (1).jpg', port side, about 38 px/m). On both plates a row of white dashes runs along the side. On the Tagus plate the dashes stand 0.58 of the freeboard over the water; on the Bremerhaven plate they stand 0.56 (`wit/brem-hull.png`). Both are read by eye off 2× and 3× crops, to about a pixel. So the two plates show the same waterline on the hull, and the Tagus waterline is not a passing wave.
+- The Bremerhaven plate cannot give the freeboard in metres. Its cap-to-water height is 0.117 of the stem-to-transom length, against 0.098 on the Tagus plate. The tolda's open front and the ladders inside it show face-on, so that hull is turned about 33° from the camera, and its length is foreshortened by cos 33°. The Tagus plate shows no face across the ship. If its camera were turned from her beam, the true freeboard would be less than 1.92 m, so 1.92 m is the upper limit of this read.
+- BOUND: 1 px is 0.06 m. Her heel under sail is not read; a heel of 2° toward the camera lowers the near cap by 0.1 m. CONTESTED: this is the replica's freeboard with her own ballast and stores. The freeboard of a 15th-century caravela latina is not known.
+
+**RECORD (`vessels.json`).**
+- Caravel: `hull.freeboard` 2.1 → **1.92**. New `hull.freeboardRead` `{plate, capRow 664, waterRow 696.0, pxPerM 16.65, cols [760, 855], read}`, and `hull.freeboardProvenance`. `sheerRead.datumM` 2.1 → 1.92, and every station is 0.18 m lower: 3.114 → 2.934 at the stem head, 2.1 → 1.92 in the waist, 2.6 → 2.42 at the transom. Each station's rise over the waist is unchanged. The sheerRead provenance's datum sentence and BOUND 1 now point to the read. The deck's provenance no longer calls the cap's height contested, and gives the deck's height over the load line as 0.97 m.
+- Fluyt: new `sheerRead.datumUnread`. Hollar's waves hide her waterline, so her rail stands at the record's 3.0 m, and her provenance already says so in prose. The new rule needs the reason in a field it can test.
+- `draught` (2.0, the class figure) is not read. No plate shows her keel.
+
+**THE CODE.** No change to hull.js. The builder draws the waterline at the sheer less the freeboard (`hull.js:21292`), and the sheer from the read stations, so the two record fields move together.
+
+**AUDIT.** New clause **A-FREEBOARD-READ** (in front of A-SHEER-TABLE):
+- (1) a sheerRead whose datum is a height over the water (datumM > 0) must stand on the record's freeboard, within 0.01 m;
+- (2) a `freeboardRead` must give the record's freeboard, (waterRow − capRow) / pxPerM, within 0.03 m, and must carry provenance;
+- (3) a sheerRead with datumM > 0 and no freeboardRead must give its reason in `datumUnread`.
+Titanic's datum is her waterline (datumM 0), so the clause does not apply to her.
+- Audit (`r493/a2.out`, headed Metal on :8149): **33 hulls, 0 problems**.
+- Plant 1 (`p1.out`, HEAD's record against the new rule on :8150): **2 problems**, the caravel and the fluyt, both 'a read deck line on an unstated freeboard'.
+- Plant 2 (`p2.out`, the new record with the freeboard put back to 2.1): **2 problems**, 'a read deck line on another freeboard' and 'a freeboard off its plate read'. On that plant A-SHEER-READ is silent, because it reads the stations, which are right, and it does not check the drawn waterline. Only the new clause sees the fault.
+
+**WITNESS** (`r493/wit/`, a = HEAD on :8150, c = after on :8149; Metal 1440×900, UI hidden). `broad-ac.png` (starboard side, furled): the side stands lower over the water, and the waist, the tolda and the rig keep their shapes. `frame-ac.png` (the Shipwright's own view): the same, from the starboard bow. `bow-ac.png` (from forward, high).
+
+**FRAMES** (`r493/af.log`, checked one at a time: the caravel, her berth neighbours, the Shipwright overview, globe-crossing, and every Armada Action frame, because the Action fleet carries four caravels.)
+- `ship-caravel` **7.040% / 2.585, moved, accepted.** The whole frame shifts a few pixels. The Shipwright camera aims at the rig's top, and rigTop came down 0.18 m with the hull (21.295 → 21.115 m, `scripts/tile.py`), so the water, the coast and both neighbouring ships move in the diff (`diff/ship-caravel.png`). The new frame (`ratchet/ship-caravel.png`) shows the caravel whole, under both lateen sails, with her card. It reproduced at the same figure on the re-check (`acc-check-ship-caravel.out`).
+- `ship-treasure` **0.060% / 0.026, accepted**: the diff is the caravel at the frame's right edge, behind the fleet panel (`wit/treasure-edge.png`).
+- Under the gate: `ship-carrack` 0.030%, `ship-galley` 0.000%, `ship-galleass` 0.011%, `shipwright` 0.000%, `globe-crossing` 0.000%, `action-gravelines` 0.030%, `action-beachy` 0.001%, `action-night` 0.028%, `action-fireships` 0.038%, `action-otter` 0.021%, `action-fleet` 0.000%, `action-chichester` 0.007%, `action-portland` 0.008%, `action-lizard` 0.008%, `action` 0.046%.
+
+**RULE 0** (`ship-caravel`, full frame, from the starboard bow): it reads as a rendered ship on the sea, a small wooden ship under two lateen sails with a hill coast behind. Three facts a viewer can read off it:
+- her side stands as a bulwark over her waist, about as high over the water as the bulwark is over the deck;
+- the raised deck at the stern, the tolda, carries an open rail and the mizzen;
+- the card names that deck the Tolda and gives her rig as 14.3 m from deck to truck. HEAD printed the same 14.3 m (`scripts/tile.py`, both servers). r492 wrote 14.2, which was a misread of the tile. This round moved rigTop and the deck by the same 0.18 m (21.295 → 21.115 and 1.131 → 0.951 m), so the figure did not change. The tile still says 'derived, not recorded: no mast height is recorded', although both masts' heights are read off the plate (r487 item 4, still open).
+
+**NOT DONE, FOR r494:**
+1. **Her draught** (2.0 m) is the class figure. With the freeboard read, her depth from keel to cap is 3.92 m. No plate shows her keel. The replica's published draught would bound it, at the model's 20 m scale.
+2. **Her topside colour**: on both plates her side is a dark brown-black. The model draws a mid brown (`topside '#6a4f30'`), and the frame shows a pale timber side with wales.
+3. r492's items 1 (the after end under the tolda), 2 (c18's stations re-solved with the tolda's deck at 2.05 m), 4 (the bell), 5 and 6 stand.
+
+**Survey state:** the caravel is still the vessel in hand.
+
+**Build:** first paint 8.56 of 8.6 MB, 39,979 bytes under. data-version 1796734213.
+
+**Live check:** __LIVE__

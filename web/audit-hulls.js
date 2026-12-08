@@ -13746,6 +13746,34 @@
       }
     }
 
+    /* ── A-FREEBOARD-READ (round 493, the caravel): A READ DECK LINE STANDS ON A STATED FREEBOARD.
+       A sheerRead whose datum is a height over the water (datumM > 0) gives every station as that height plus
+       a rise off the plate, and the builder draws the waterline at the sheer less the record's freeboard. The
+       caravel's datum was the class freeboard, 2.1 m, for six rounds while her own plate's waterline put the cap
+       1.92 m over the water, and nothing tested the datum. (1) datumM must equal the record's freeboard within
+       0.01 m, or the read line and the drawn waterline stand on two different freeboards. (2) A hull carrying
+       freeboardRead {plate, capRow, waterRow, pxPerM} must carry a freeboard of (waterRow - capRow) / pxPerM
+       within 0.03 m, and freeboardProvenance. (3) SILENCE: a sheerRead with datumM > 0 and no freeboardRead
+       must name why its freeboard is not read, in sheerRead.datumUnread (the fluyt: Hollar's waves hide the
+       waterline). Silent on a hull with no sheerRead and no freeboardRead. */
+    {
+      const SR = H.sheerRead, FR = H.freeboardRead;
+      if (SR && typeof SR.datumM === 'number' && SR.datumM > 0 && !(Math.abs(SR.datumM - H.freeboard) <= 0.01))
+        say(v.id, 'a read deck line on another freeboard', `sheerRead.datumM ${SR.datumM} m, the record's freeboard ${H.freeboard} m: the stations and the drawn waterline stand on different datums`);
+      if (FR) {
+        if (!(FR.pxPerM > 0 && FR.waterRow > FR.capRow && typeof FR.plate === 'string' && FR.plate.length > 5))
+          say(v.id, 'a freeboard read with no rows', 'hull.freeboardRead needs plate, capRow, waterRow (below it) and pxPerM');
+        else {
+          const want = (FR.waterRow - FR.capRow) / FR.pxPerM;
+          if (!(Math.abs(want - H.freeboard) <= 0.03))
+            say(v.id, 'a freeboard off its plate read', `the plate's cap at row ${FR.capRow} over its waterline at ${FR.waterRow} reads ${want.toFixed(2)} m at ${FR.pxPerM} px/m; the record carries ${H.freeboard} m`);
+        }
+        if (!(typeof H.freeboardProvenance === 'string' && H.freeboardProvenance.length > 40))
+          say(v.id, 'a freeboard read with no provenance', 'hull.freeboardRead needs hull.freeboardProvenance');
+      } else if (SR && typeof SR.datumM === 'number' && SR.datumM > 0 && !(typeof SR.datumUnread === 'string' && SR.datumUnread.length > 20))
+        say(v.id, 'a read deck line on an unstated freeboard', `sheerRead.datumM ${SR.datumM} m is the record's freeboard, and neither hull.freeboardRead nor sheerRead.datumUnread says where it comes from`);
+    }
+
     /* ── A-SHEER-TABLE (round 378, the 74): A TABLED DECK LINE RISES AS THE TABLE SAYS, AND ITS LEVEL IS STATED.
        Steel gives the gun deck's height over the rabbet at the foremost perpendicular, at dead-flat and at the
        after perpendicular, and the upper deck a constant height over it. On a hull whose record carries
