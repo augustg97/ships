@@ -37862,3 +37862,70 @@ It reads as a rendered ship on the sea: a small wooden ship under two lateen sai
 **Build:** first paint 8.58 of 8.6 MB, 22,045 bytes under (231 bytes for `deck.colour` and the builder; `colourRead` and `colourProvenance` go to `provenance.json`). The first build kept `colourRead` in first paint because a comment in `hull.js` named it, and the build keeps any `*Read` key whose name appears in the app's scripts (r442). The comment no longer names it. data-version 1796762178.
 
 **Live check:** stamp **1796762178** read at 12:38 on 8 December at https://augustg97.github.io/ships/index.html (Pages run 48155758792). The live `data/vessels.json` carries the caravel's `deck.colour` #b2a69c, the live `data/provenance.json` carries her `deck.colourRead`, the live `js/hull.js` carries `deckCoveringKind`, and the live `audit-hulls.js` carries A-DECK-READ ('a read deck not drawn'). The baselines were committed with the round; they are not served.
+
+## Round 503 — 2026-12-08 — The caravel's bottom and keel are now black pitch, #3f3c37. Until this round they were the class "white stuff", a pale grey (linear 0.42/0.40/0.35) with patches of pale green weed, and the keel under it was raw tan timber, #6b5334. The white stuff is an English mixture of tallow, rosin and sulphur. Its earliest dated recipe found is Mainwaring's, about 1620. The shader drew it on every unsheathed timber hull of any date or nation. Fernando Oliveira, writing in Lisbon about 1580, describes a Portuguese hull's side singed and then pitched twice. Lisbon building contracts delivered a ship "negro posto na água", black and in the water. The record now carries `hull.bottomPay`, and the builder draws the bottom and the keel in its colour.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r502's NOT DONE item 1, her bottom for her own date. It opened at 12:48 with 15 GB free and a load of 2.0.
+
+**THE SOURCES** (a research pass; quotations as the cited works give them; nothing below is read off a plate of a caravel's bottom, because none was found):
+- **Pitch, Portuguese, primary.** Oliveira, *Livro da Fábrica das Naus* (c.1580; Academia de Marinha ed. 1991, p. 72), quoted in Monteiro 1999 (Dialnet 750167): "queymálhe a superficie, não mays que quanto embeba em si o breu … sobre este chamusco lhe dão hũa mão de breu … então tornão a brear tudo muy inteyramente". He says this of the whole side (*costado*), not of the bottom alone. On fols. 38–39 he names "o breu e seuo" (pitch and tallow) as needed for the work.
+- **The contract formula.** Maria Leonor Freire Costa, *Naus e Galeões na Ribeira de Lisboa* (1997): a contract that included caulking delivered the ship "negro posto na água". The round has this only through Monteiro (p. 215) and Montalvão (p. 334); Costa's text itself was not seen.
+- **Tallow, Spanish, occasional.** Alonso de Chaves, *Espejo de Navegantes* (c.1537), quoted in Hormaechea, Rivera and Derqui, *Los barcos oceánicos del Atlántico ibérico* (2018), t. II p. 55: before a battle, "se debe despalmar y ensebar toda la nao por debajo hasta las cintas". This is a measure taken before action. It does not describe the ship's normal state.
+- **A drawing, as a check on the hue only.** In the *Livro das Armadas* (c.1568), Sodré's wreck (Commons, 850 px), the beached ship's exposed bottom is the grey-black of her side, with no pale band. It is a small stylised wash and cannot fix a value.
+- **The white stuff is English and later.** Mainwaring, *Seaman's Dictionary* (c.1620–23, `r319/dl`): "train oil, rosin and brimstone boiled together". Falconer (1769), STUFF: "tallow, sulphur, and rosin". No source found puts a sulphur-whitened bottom on an Iberian ship of 1450–1550.
+
+**THE COLOUR.** Pitch is black, but no reflectance of pine pitch has been read. The record draws it at reflectance 0.045, inside the 0.04–0.05 of fresh asphalt. It gives the colour a warm cast, red/green 1.10 and blue/green 0.85, for pine pitch's brown; that cast is also not read. Linear 0.049/0.0445/0.0379 = **#3f3c37**. The provenance says it is INFERRED and says both of these bounds.
+
+**CONTESTED** (`bottomPay.contested`, moved to `provenance.json` by the build):
+- Oliveira writes eighty years after the caravel's date.
+- Chaves's tallow could stand pale over the pitch for a time, and whether tallow was routine or occasional is not settled.
+- Hormaechea et al. say a whitish bottom shows in paintings of the period, but they cite no painting.
+
+**RECORD** (`vessels.json`, caravel):
+- `hull.bottomPay`: `stuff` 'pitch', `colour` #3f3c37, `albedo` 0.045, `card` (four sentences for the planking card), and `contested`.
+- `hull.bottomPayProvenance`, which the build moves to `provenance.json`.
+
+**BUILDER AND SHADER:**
+- `bottomPayColour(S)` (`hull.js`) returns the record's colour on an unplated, unsheathed hull, and null otherwise.
+- HULL_FRAG's wooden underwater branch takes `uPay` when `uPayOn` is 1. Otherwise it keeps the class grey, so every other hull is unchanged. `wallMat` spreads `hullMat.uniforms`, so the island walls carry the same pair and no shared-program value can leak.
+- **The keel** hangs wholly under her waterline (the probe reads y −2.84 to −0.13 m). On a hull with the record it takes a clone of the timber material in the pay colour.
+- **No weed on a recorded pay.** The class weed is a fixed pale green (sRGB about 124/135/118), mixed in at up to 55%. Over the pitch it drew large camouflage blotches across her bottom (first witness, `wit/dry-new` before the fix). The record describes the coat as laid, and nothing records how fouled she ran, so a recorded pay draws no weed.
+- **The planking card** now ends in `bottomPay.card`. On a timber hull without the record, the card now says that her bottom is drawn in the English white stuff, and that this is a class figure with no source read for her (rule 10).
+- Node probe (`r503/scripts/keel.js`): caravel `keel #3f3c37`, `planking pay 1 #3f3c37`, `castles pay 1 #3f3c37`. HEAD gave `keel #6b5334`, `pay 0`. The carrack is unchanged: `keel #6b5334`, `pay 0`.
+
+**AUDIT — A-BOTTOM-PAY (new).** On a hull whose record carries `bottomPay`:
+1. The record must give `stuff`, a #rrggbb `colour` and a `bottomPayProvenance`, and the hull must be unplated and unsheathed.
+2. Every hull-shader material (`uPay` with `uPayOn`) must carry `uPayOn` 1 and the colour.
+3. The keel must be the colour.
+
+Runs:
+- `a2.out` (headed Metal, :8149): **33 hulls, 0 problems.**
+- Plant (`p2.out`, :8150 serving HEAD's `hull.js` and `shaders.js` with the new record and audit): 'a paid bottom not drawn', "no hull material carries uPay; … e.g. keel #6b5334".
+
+**WITNESS** (`r503/wit/`; Shipwright at stage 6, where the hull stands dry on the slip, set with `SW.stage=6; swApplyStage()` through `shot.py`'s new `JS` hook; Metal 1440×900, UI hidden; HEAD on :8150, the new build on :8149):
+- `dry-pair.png` (`b=80&l=6&z=0.55`, HEAD over new): HEAD's bottom is pale grey under the dark side, with a tan keel strip along it and up the forefoot. The new bottom and keel are a near-black brown, darker than the stained side above it. The wale line separates the two.
+- `dryq-new.png` (`b=130`): the run and the deadwood aft are the same pitch black, with no weed.
+
+**FRAMES** (`r503/af.log`, one at a time, r502's list): 
+- `ship-caravel` **0.081% / 0.046, moved, accepted.** The diff lies only in a strip one or two pixels high along her waterline, x 1102–1748, rows 1146–1181 (`wit/caravel-frame-ba.png`, baseline over new). That strip is the edge of her bottom showing over the water: pale grey before, dark pitch now. Her side, rail, rig, sails and the sea did not move. Re-checked at 0.081% and accepted.
+- Under the gate: `shipwright-ahead` 0.000%, `shipwright-astern` 0.000%, `shipwright-furled` 0.007%, `shipwright-hounds` 0.001%, `shipwright-decks` 0.013%, `ship-treasure` 0.008%, `ship-carrack` 0.005%, `ship-galley` 0.000%, `ship-galleass` 0.011%, `shipwright` 0.007%, `globe-crossing` 0.000%, `action-gravelines` 0.009%, `action-beachy` 0.001%, `action-night` 0.035%, `action-fireships` 0.040%, `action-otter` 0.021%, `action-fleet` 0.000%, `action-chichester` 0.007%, `action-portland` 0.008%, `action-lizard` 0.008%, `action` 0.012%. All are within 0.004% of r502's figures. Neither berth neighbour moved, because the bottom is under the water in their views.
+
+**RULE 0** (`ship-caravel`, full frame): the frame reads as a rendered ship at sea, not a chart: a small wooden ship under two lateen sails, with a hill coast behind her. Three facts a viewer can read off it:
+- she carries two lateen sails, the larger forward;
+- she has a raised deck at her stern inside an open rail, and that deck is pale weathered grey over a dark reddish-brown side;
+- the card gives her as 20.0 m long, 5.80 m in beam and 2.85 m deep at the post.
+
+The black bottom is under the water in that frame. It shows at stages 0–6, where she stands on the slip.
+
+**NOT DONE, FOR r504:**
+1. **The stem, the sternpost and the rudder below the water.** Each is one mesh that crosses the waterline (the rudder runs y −2.55 to 0.87 m), so each is still drawn above and below in one colour: the stem and post in raw timber, the rudder in the side's stain. They need a colour split at the waterline, which a per-vertex colour can give.
+2. **Every other timber hull's bottom.** The dugout, voyaging canoe, trireme, corbita, dhow, junk, treasure ship, cog, carrack, galley, galleass, panokseon, sekibune and fluyt all draw the English white stuff, and their cards now say it is a class figure. The carrack is the next: she is Portuguese and of the same date, so Oliveira and Costa cover her, and she can take the same record. The galley and galleass (Mediterranean), the cog (Hanseatic tar) and the Asian hulls (the *galagala* of lime, oil and oakum; the junk's tung oil and lime) each need their own source.
+3. **Fouling.** A ship in service carried weed, and a fouling record (how long out of dock) would put it back on a recorded pay in a dark slime colour. The class weed's pale green has no source either.
+4. **The topsides.** Oliveira pitched the whole *costado*. The caravel's side is the replica's stain read in r500, not a 1500 finish. Whether her side above the water was black too is the same question as her bottom, and it is open.
+5. r502's items 2–5 stand.
+
+**Survey state:** the caravel is still the vessel in hand.
+
+**Build:** first paint 8.58 of 8.6 MB, 20,802 bytes under (1,243 bytes for `bottomPay` with its card, `bottomPayColour` and the shader branch; the provenance and `contested` go to `provenance.json`). data-version 1796763851.
+
+**Live check:** stamp **1796763851**, see the commit after this one.
