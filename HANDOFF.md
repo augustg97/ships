@@ -37807,4 +37807,4 @@ It reads as a rendered ship on the sea: a small wooden ship under two lateen sai
 
 **Build:** first paint 8.58 of 8.6 MB, 22,276 bytes under (1,194 bytes for `upperworks`). data-version 1796757462.
 
-**Live check:** __LIVE__ (filled by the live-stamp commit)
+**Live check:** stamp **1796757462** read at 11:53 on 8 December at https://augustg97.github.io/ships/index.html (Pages run 48145377704). The live `data/vessels.json` carries the caravel's `upperworks` with its eight parts, the live `data/provenance.json` carries `hull.upperworks.provenance`, the live `js/hull.js` carries `finishUpperworks`, and the live `audit-hulls.js` carries A-UPPERWORKS-FINISH ('upperworks off the hull's finish'). The baselines were committed with the round; they are not served.
