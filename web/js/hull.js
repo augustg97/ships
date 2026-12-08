@@ -18269,8 +18269,18 @@ function shroudFeet(S, H, mk, FINE) {
      block is 0.03 B long held to 0.12–0.30 m. Both are class figures read from no plate, as the
      deadeye's radius is. The r245 probe left these 72 feet at the deck edge on nothing drawn. */
   const capH = S.capM ? S.capM : B * 0.016 * 1.6;
+  /* ── r482: AND A TACKLE ON A MAST INSIDE A CASTLE HOOKS TO THE CASTLE'S RAIL. The seat was the hull's
+     cap at the main-deck sheer whatever stood there, so when the caravel took her tolda (r482) the
+     mizzen's four tackles hooked under the tolda's deck and the shrouds ran up through its wall
+     (audit "a shroud through a castle", 4 of 16). The deadeye class has gone to the castle since r244;
+     a tackle-class foot now takes the castle's rail cap at its own station (castleTopAt: the cap bar
+     buildCastles lays railH over the tier's deck at the wall's half-breadth), so the shroud leaves
+     from over the rail and never crosses it. FINE only, as CT is: the coarse build draws no castle. */
   const capSeat = xf => {
     const uf = Math.max(0.02, Math.min(0.98, u + (xf - x) / L));
+    const ct = CT && !(typeof window !== 'undefined' && window.__tackleCastlePlant) ? castleTopAt(S, H, uf) : null;   // the plant seats it on the old cap, for the audit's proof
+    if (ct) { const yC = ct.y + ct.railH + B * 0.006;
+      return { x: xf, y: yC, z: ct.half, timber: { what: 'castleRail', x: xf, yTop: yC, yBot: yC - B * 0.012, lenX: 0.12, end: ct.end, tier: ct.tier } }; }
     return { x: xf, y: H.sheer(uf) + capH, z: Math.abs(surfacePoint(S, H, uf, 1)[2]),
              timber: { what: 'cap', x: xf, yTop: H.sheer(uf) + capH, yBot: H.sheer(uf), lenX: 0.12 } };
   };
@@ -22326,4 +22336,4 @@ function weldShip(group) {
 }
 
 window.SHIPS_HULL = { ShipMaterial, setLight, SHIP_LIGHT, castShadows, fitSun, spritOf, sheerTableFn, cheekLines, hawseCentres, sideBands, tierPortRows, tierPortStations, steelPerpendiculars, waleFinish, PARTS, readWaleV, buildKeelGeometry, buildFramesGeometry, buildShip, buildHullGeometry, hullSurface, exponentForCm,
-                      superellipseFullness, surfacePoint, landingStrip, islandSide, sideOver, sideName, linerHouse, netDefenceGeom };
+                      superellipseFullness, surfacePoint, landingStrip, islandSide, sideOver, sideName, linerHouse, netDefenceGeom, castleTopAt };

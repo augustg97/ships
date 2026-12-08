@@ -9412,7 +9412,10 @@
           if (t.upper) continue;
           let uf = 0.5 + t.c[0] / H.lwl;
           for (let k = 0; k < 2; k++) uf = Math.max(0.02, Math.min(0.98, 0.5 + (t.c[0] - HSt.rake(uf)) / H.lwl));
-          const top = HSt.sheer(uf) + capH, hb = Math.abs(SHIPS_HULL.surfacePoint(H, HSt, uf, 1)[2]);
+          /* r482: under a castle the lower block hooks to the castle's rail cap (shroudFeet's capSeat), not the
+             main-deck cap under the castle's deck — a block there is the fault the tolda found */
+          const ct = SHIPS_HULL.castleTopAt ? SHIPS_HULL.castleTopAt(H, HSt, uf) : null;
+          const top = ct ? ct.y + ct.railH + H.beam * 0.006 : HSt.sheer(uf) + capH, hb = ct ? ct.half : Math.abs(SHIPS_HULL.surfacePoint(H, HSt, uf, 1)[2]);
           const dy = t.c[1] - top, dz = Math.abs(t.c[2]) - hb;
           if (dy < -0.05 || dy > t.len * 1.5 + 0.1 || Math.abs(dz) > 0.35) { offR++; if (!firstR) firstR = { t, dy, dz }; }
         }

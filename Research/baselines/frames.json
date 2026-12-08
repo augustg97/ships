@@ -398,6 +398,11 @@
    "note": "Added r243 with the castles: until this frame the carrack appeared in no committed view (the r114/r128/r131 one-view-blindness class), which is how a nau stood flush-decked for 243 rounds. Berth 10, between the caravel and the war galley. The walled forecastle and the two-tiered aftcastle in the hull's own planking, the waist open at the mainmast."
   },
   {
+   "name": "ship-caravel",
+   "path": "/?frozen=1#v=ship&s=caravel",
+   "note": "Added r482 with the tolda: until this frame the caravel appeared in no committed view, the r243 one-view-blindness class that left the carrack flush-decked. The tolda over her after third, read off the replica Vera Cruz, and the mizzen's shroud tackles hooked to the tolda's rail."
+  },
+  {
    "name": "action-beachy",
    "path": "/?frozen=1#v=action&bt=armada&day=6&ct=0.244,50.735&cb=190&cd=1200&ch=4",
    "note": "r454: Beachy Head from 1.2 km at sea, 5 Aug 1588. Watches the sea-cliff face (Research/cliff-steepen.py) and the camera-centred land mesh."
