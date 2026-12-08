@@ -1712,7 +1712,7 @@
         "chequer": false,
         "gunDecks": 0,
         "iron": false,
-        "topside": "#6a4f30",
+        "topside": "#53433d",
         "bowsprit": 0.14,
         "steeve": 20,
         "masts": [
@@ -4104,7 +4104,65 @@
           "finish": "withHull",
           "proudProvenance": "PLATE READ, r499: on the midship section ('Corte transversal', breadthRead.section) the wale's rows, 849-863, stand at 145 px half-breadth, where the planking at the same height, carried straight across, stands at 143 px: 2 px proud, 0.04 m at the section's scale. Until r499 it was the class default, 1.8% of the half-breadth, 0.053 m. Its outer face then stands about 0.02 m (1 px of the plan) outside the plan's outline, which r497 set the planking's greatest breadth on. The 1 px difference is not separated.",
           "finishProvenance": "PLATE READ, r499: Commons 'Navire Vera Cruz Armada Quai Jean Béthencourt - Rouen (FR76) - 2023-06-17', the bow view (build/staging/r491/dl/c20.jpg, 1920 px; crop build/staging/r499/wit/c20-side.png). Both wales show on the bow in the side's own near-black tone, standing proud as timbers: each is read by a pale line of light along its top and a shadow under it, and neither carries a band of another colour. The Tagus plate (freeboardRead.plate, 16.65 px/m) shows the same two faint lines on the dark side. NOT READ: the model's topside, #6a4f30, is a mid brown; on both plates the side is near-black. The wales take the topside's colour, so they will follow it when it is read."
-        }
+        },
+        "topsideRead": {
+          "plate": "Rouen c14 (Armada de Rouen, 2023; build/staging/r491/dl/c14.jpg, 1920x1440), the stern and starboard counter in direct sun",
+          "boxes": {
+            "face": [
+              920,
+              640,
+              1480,
+              685
+            ],
+            "counterStbd": [
+              840,
+              900,
+              1090,
+              1150
+            ],
+            "counterPort": [
+              1270,
+              950,
+              1460,
+              1150
+            ]
+          },
+          "lin": {
+            "face": [
+              0.1077,
+              0.0702,
+              0.0579
+            ],
+            "counterStbd": [
+              0.0839,
+              0.0505,
+              0.0389
+            ],
+            "counterPort": [
+              0.0842,
+              0.0507,
+              0.0377
+            ]
+          },
+          "trim": [
+            10,
+            90
+          ],
+          "white": {
+            "box": [
+              1000,
+              500,
+              1440,
+              625
+            ],
+            "what": "the white letters of the name board, on the stern face",
+            "albedo": 0.8,
+            "clippedFrac": 0.99
+          },
+          "from": "face",
+          "bound": "upper"
+        },
+        "topsideProvenance": "PHOTO READ, r500: the stern of the replica Vera Cruz at Rouen in 2023 (c14), in direct midday sun. Three boxes of planking are read in linear light, each as the mean of its pixels between the 10th and 90th percentile of luminance, which drops the caulked seams and the varnish highlights: the stern face under the name board (x 920-1480, y 640-685) and the counter either side of the rudder (x 840-1090 and 1270-1460, y 900-1150). The white letters of the name board stand on the same face as the first box. The topside is that box's light scaled to letters of white paint at 0.80 reflectance: linear 0.086/0.056/0.046, #53433d, luminance 0.062. Until r500 it was the class #6a4f30, luminance 0.089 and much yellower (red/green 1.84, blue/green 0.38). All three boxes agree on the hue: red/green 1.53-1.66 and blue/green 0.74-0.82, a reddish umber. BOUNDS: the letters are clipped at 255 in the photograph (99% of their brightest pixels), so the light on the face is at least what the scale assumes and the luminance is an upper bound; the counter boxes, turned further from the sun, read 0.045. The hue assumes the camera's white balance is neutral in noon sun. The near-black of the Tagus and Rouen views from the shade side (c00, c01, c20) is the side in shadow, and is not read as its colour."
       }
     },
     {

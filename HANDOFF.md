@@ -37704,3 +37704,53 @@ It reads as a rendered ship on the sea: a small wooden ship under two lateen sai
 **Build:** first paint 8.58 of 8.6 MB, 23,470 bytes under (r498: 31,710; the record grew by the two wale reads and their traces). data-version 1796751899.
 
 **Live check:** stamp **1796751899** read at 10:11 on 8 December at https://augustg97.github.io/ships/index.html (Pages run 48126729032). The live `data/vessels.json` carries the caravel's `waleRead.lower`, and the live `js/hull.js` and `audit-hulls.js` carry `waleReadLower`. The baselines were committed with the round; they are not served.
+
+## Round 500 — 2026-12-08 — The caravel's side is now the colour of the Vera Cruz's planking in a photograph of her stern in direct sun: #53433d, a dark reddish umber. Until this round it was the class figure #6a4f30, a yellow-brown with 40% more luminance and a much yellower hue. The colour is read off Rouen c14, the stern and counter in noon sun, with the white letters of her name board on the same face as the white reference. Her wales take the side's colour (r499), so they changed with it. The tolda's rails, stanchions and rudder are a different material (`woodPale`) and did not change; on c14 they are the same stain as the side (NOT DONE 1).
+
+**Queue check: August's second list stands worked in full (r57).** The round took r499's NOT DONE item 1, her topside colour. It opened at 10:21 with 16 GB free and a load of 4.6.
+
+**WHY NOT "NEAR-BLACK".** r499 described her side as near-black on the Tagus plate and on Rouen c12 and c20. On the Tagus views (c00, c01) the camera looks into the sun, whose glare lies on the water beyond her, so her side is in shadow. c20 is her bow in the shade of the quay. c12 is the same sunlit stern as c14, and there it is brown, not black. A side in shadow is not the side's colour. Only c14 has planking in direct sun with a white reference on the same face, so the read is taken there.
+
+**THE READ** (`r500/scripts/tone.py`, `r500/scripts/rec.py` on `r491/dl/c14.jpg`, 1920×1440; crop `wit/c14-stern.png`):
+- Three boxes of planking, each in linear light, averaged over the pixels between the 10th and 90th percentile of luminance. The trim drops the caulked seams and the varnish highlights.
+- `face`, the stern face under the name board (x 920–1480, y 640–685): linear 0.108/0.070/0.058, luminance 0.077. Red/green 1.53, blue/green 0.82.
+- `counterStbd` (x 840–1090, y 900–1150): 0.084/0.051/0.039, luminance 0.057. Red/green 1.66, blue/green 0.77.
+- `counterPort` (x 1270–1460, y 950–1150, right of the rudder): 0.084/0.051/0.038, luminance 0.057. Red/green 1.66, blue/green 0.74.
+- White reference: the name board's letters (x 1000–1440, y 500–625), on the same face as `face`. 99% of their brightest pixels are clipped at 255.
+- Topside = `face` × 0.80 (white paint's reflectance) = linear 0.086/0.056/0.046 = **#53433d**, luminance 0.062. The class figure #6a4f30 is luminance 0.089, red/green 1.84, blue/green 0.38.
+
+**BOUNDS.** The letters are clipped, so the light on the face is at least what the 0.80 scale assumes, and the luminance is an upper bound. The counter, turned further from the sun, would give 0.045. The hue is the firmer part of the read: all three boxes agree on red/green 1.53–1.66 and blue/green 0.74–0.82. That agreement assumes the phone's white balance is neutral in noon sun; no unclipped neutral in the frame checks it. The provenance string says all of this.
+
+**RECORD** (`vessels.json`, caravel): `topside` #6a4f30 → #53433d; new `topsideRead` (plate, the three boxes, their linear means, the trim, the white box with its reflectance and clipped fraction, `from: 'face'`, `bound: 'upper'`); new `topsideProvenance`. The build moves `topsideRead` to `provenance.json` with the other reads the app does not use (r442), so first paint is unchanged.
+
+**BUILDER:** unchanged. The shell, the wales (`withHull`) and every part that already took `S.topside` take the new colour.
+
+**AUDIT — A-TOPSIDE-READ (new).** On a hull whose record carries `topsideRead`: (1) the read must give boxes, a linear mean for each, the box it is read from, and a white reference with its reflectance; (2) `hull.topside` must be the `from` box's light times the white's reflectance, to 1/255 per sRGB channel; (3) every box must agree with the `from` box on red/green and blue/green within 0.15; (4) every hull-shell material (one carrying `uTopside`) must carry `hull.topside`.
+- `a1.out` (headed Metal, :8149): **33 hulls, 0 problems.**
+- Plant (`p1.out`, :8150, the new record with `topside` put back to #6a4f30): 'a topside off its photograph', "hull.topside #6a4f30, where the 'face' box reads #53433d at a white of 0.8".
+
+**WITNESS** (`r500/wit/`, Shipwright, furled, Metal 1440×900, UI hidden; HEAD captured on :8149 before the edit, the new build after, at the same cameras):
+- `qu-pair.png` (the port quarter from above): HEAD's side is a light orange-tan; the new side is a dark reddish brown, the tone of c14's counter. The tolda's rail and stanchions stay light tan in both.
+- `st-pair.png` (the stern): the transom and counter now read dark brown; the rudder and the inner face of the bulwark stay light tan.
+
+**FRAMES** (`r500/af.log`, one at a time; r499's list):
+- `ship-caravel` **1.907% / 0.207, moved, accepted.** The diff lies only on her hull, x 1057–1885, rows 974–1172 (`wit/caravel-frame-ba.png`, baseline over new). Her side and wales are dark reddish brown where they were mid brown; the rail, the tolda, the deck and the rig did not move. Re-checked at 1.907% and accepted in the same call.
+- `ship-carrack` **0.057% / 0.030, moved, accepted.** The caravel is the carrack's berth neighbour. The diff is her stern at the panel's edge, x 696–761, rows 935–1039 (`wit/carrack-frame-ba.png`), which now reads dark. The carrack did not move. Re-checked at 0.057% and accepted.
+- Under the gate: `ship-treasure` 0.048% (r499 0.010%; the diff is a strip at the right edge, x 2844–2879, rows 1220–1301, where the caravel stands at the panel's edge as her neighbour and now reads darker, `wit/treasure-edge-ba.png`), `shipwright-ahead` 0.000%, `shipwright-astern` 0.000%, `shipwright-furled` 0.007%, `shipwright-hounds` 0.001%, `shipwright-decks` 0.013%, `ship-galley` 0.000%, `ship-galleass` 0.011%, `shipwright` 0.007%, `globe-crossing` 0.000%, `action-gravelines` 0.006%, `action-beachy` 0.001%, `action-night` 0.034%, `action-fireships` 0.040%, `action-otter` 0.021%, `action-fleet` 0.000%, `action-chichester` 0.007%, `action-portland` 0.008%, `action-lizard` 0.008%, `action` 0.012%. Apart from the treasure ship, these are r499's figures to within 0.003%.
+
+**RULE 0** (`ship-caravel`, full frame): it reads as a rendered ship on the sea: a small wooden ship under two lateen sails, with a hill coast behind her. Three facts a viewer can read off it:
+- she carries two lateen sails, the larger forward, and a raised deck at her stern inside an open rail;
+- her side is a dark reddish brown from the water to the cap, darker than her deck, her masts and her rail;
+- the card gives her as 20.0 m long, 5.80 m in beam and 2.85 m deep at the post.
+
+**NOT DONE, FOR r501:**
+1. **Her upperworks' stain.** The tolda's rail, its stanchions, the knees, the inner face of the bulwark and the rudder are `woodPale` #9c8259 or another class timber colour. On c14 the rail, the stanchions and the rudder are the same dark stain as the side, and on c09 and c11 the inner face of the bulwark and the hatch box are too. `woodPale` has 30 call sites across every hull, so the fix is a record field saying which parts are finished with the hull (on the pattern of `wale.finish: 'withHull'`), not a change to the shared material.
+2. **Her bottom and boot-top.** c12 and c14 show a band of orange-red antifouling at the waterline, about 0.1 m above it at the stern. The builder has `boot` and `uBoot` (a boot-top colour) and `uBottom`; the caravel's record carries neither. Read the band's height and colour off c14 (the white letters again for the scale of light), and the draught marks at the post (38, 40) give a scale.
+3. **Other hulls' topsides.** Every other topside is still a class colour. A hull with a photograph or a painted plate in direct light can take the same read and the same audit rule. Start with the hulls whose plates are already in the staging dirs.
+4. r499's items 2 (the two lines under the cap) and 3 (the wale's section) stand. So do r498's items 1–3, r497's items 2 and 3, r495's items 2 and 3, r494's items 2–4, and r492's items 1, 2, 4, 5 and 6.
+
+**Survey state:** the caravel is still the vessel in hand.
+
+**Build:** first paint 8.58 of 8.6 MB, 23,470 bytes under (unchanged; `topsideRead` and `topsideProvenance` go to `provenance.json`). data-version 1796754683.
+
+**Live check:** see the next commit.

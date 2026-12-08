@@ -14188,6 +14188,36 @@
       }
     }
 
+    /* ── A-TOPSIDE-READ (round 500, the caravel): A READ TOPSIDE IS ITS PHOTOGRAPH'S LIGHT, AND THE BUILT SIDE.
+       Every hull's topside was a class colour until r500, and the caravel's class figure was a yellow-brown that
+       her photographs do not show. On a hull whose record carries topsideRead: (1) the record must give boxes,
+       a linear-light mean for each box, the box it is read 'from', and a white reference with its reflectance;
+       (2) hull.topside must be the 'from' box's light times the white's reflectance, to 1/255 in each sRGB
+       channel; (3) every box must agree with the 'from' box on the hue, red/green and blue/green each within
+       0.15 (a box that disagrees has caught paint, rope or shadow, and the read is not one colour); (4) every
+       hull-shell material (one carrying uTopside) must carry hull.topside. Silent without topsideRead. */
+    if (H.topsideRead) {
+      const TR = H.topsideRead, B = TR.boxes, L = TR.lin, W = TR.white;
+      const keys = B && typeof B === 'object' ? Object.keys(B) : [];
+      if (!(keys.length && L && keys.every(k => Array.isArray(B[k]) && B[k].length === 4 && Array.isArray(L[k]) && L[k].length === 3 && L[k].every(x => x > 0))
+            && keys.includes(TR.from) && W && W.albedo > 0 && Array.isArray(W.box) && (TR.bound === 'upper' || TR.bound === 'read')))
+        say(v.id, 'a topside read with no light', 'hull.topsideRead needs boxes, lin [r,g,b] for each box, from (one of the boxes), white {box, albedo} and bound');
+      else {
+        const F = L[TR.from], want = new THREE.Color().setRGB(F[0] * W.albedo, F[1] * W.albedo, F[2] * W.albedo);
+        const have = new THREE.Color(H.topside || '#000000');
+        const dif = ['r', 'g', 'b'].map(c => Math.abs(Math.round(255 * have.clone().convertLinearToSRGB()[c]) - Math.round(255 * want.clone().convertLinearToSRGB()[c])));
+        if (Math.max(...dif) > 1) say(v.id, 'a topside off its photograph', `hull.topside ${H.topside}, where the '${TR.from}' box reads #${want.getHexString()} at a white of ${W.albedo}`);
+        keys.forEach(k => {
+          const rg = L[k][0] / L[k][1], bg = L[k][2] / L[k][1], rg0 = F[0] / F[1], bg0 = F[2] / F[1];
+          if (Math.abs(rg - rg0) > 0.15 || Math.abs(bg - bg0) > 0.15) say(v.id, 'a topside read whose boxes disagree', `box '${k}' reads red/green ${rg.toFixed(2)} and blue/green ${bg.toFixed(2)}, against ${rg0.toFixed(2)} and ${bg0.toFixed(2)} in '${TR.from}'`);
+        });
+        let n = 0, off = 0;
+        g.traverse(o => { if (!o.isMesh || !o.material || !o.material.uniforms || !o.material.uniforms.uTopside) return; n++;
+          if (!o.material.uniforms.uTopside.value.equals(new THREE.Color(H.topside))) off++; });
+        if (!n || off) say(v.id, 'a read topside not drawn', `${off} of ${n} hull-shell materials carry another topside than the record's ${H.topside}`);
+      }
+    }
+
     /* ── A-WALE-PAINT (round 341, the 74): THE WALES RUN IN THE BLACK AND THE GUNS IN THE OCHRE.
        The chequer's bands were fixed in the shader and the wales at fixed fractions of the freeboard, two
        models of one side: on the 74 the upper wale crossed the top of the lower ochre band and both tiers of
