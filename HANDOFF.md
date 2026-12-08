@@ -36639,3 +36639,5 @@ One thing in the frame is not right: near the headland at the top, the waterline
 2. **Green triangles at the foot of Cap Blanc-Nez** (`wit/blancnez2-ab.png`): land cells at the face's foot that are neither flats nor lowered. Find them with `cliff-steepen.py --mask` and the B byte.
 3. **The Newtown estuary on the Wight patch** (`wit/newtown-r479.png`) shows pale rectangles with straight edges on the land beside the channel, and a straight water strip down the middle of the estuary. Neither was traced. Start from the patch's B byte, the marsh field and the band test r471 wrote.
 4. r478's items 2 (Zea harbour joined at 2 m), 3 (OSM land on raster water at Cephalonia's headland tips) and 5 (r477's items 3–7) stand.
+
+**Live check:** Stamp **1796691144** read at 16:55 on 7 December at https://augustg97.github.io/ships/index.html (Pages run 47957732879, started by the push). The live `battles.json` has the Gravelines shore's `flatsStrip` (77 cells, `pageCells` 1), `coast.strays.n` 0 with no `note` in first paint, and `cliffFace.raisedCells` 173.
