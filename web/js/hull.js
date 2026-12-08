@@ -21650,14 +21650,18 @@ function unlashOverGratings(group) {
       h.unlashed = 'r489: the heel lies ' + (l.top[1] - b.max.y).toFixed(3) + ' m over a hatch grating at its lashing, which is the solid under it'; } });
   for (const o of drop) { o.parent.remove(o); if (o.geometry) o.geometry.dispose(); }
 }
-/* nothing is tested that lies under the deck, or that moves: ropes, sails and the spars they hang from */
+/* nothing is tested that lies under the deck, or that moves: ropes, sails and the spars they hang from.
+   r490: except a lateen yard. Its heel is bowsed down to one place on the deck and does not move, and the dhow's mizzen
+   heel came down into her main hatchway, its underside 0.18 m under the coaming's top (r489/heelon.js: 'unlashed'); the
+   slave ship's mizzen heel cleared her after hatch's coaming by 0.04 m. A lateen yard is tested like any fitting: no
+   part of it within 0.5 m over a hatch's coaming (the box in why()), so only its low end can move a hatch. */
 const HATCH_SKIP = new Set(['capstan', 'deck', 'planking', 'frames', 'keel', 'waterway', 'wale', 'rail', 'grating', 'sail', 'yard', 'boom', 'gaff', 'sprit', 'crossbeam', 'oar']);
 function seatHatches(S, group, mats) {
   const H = hullSurface(S), L = S.lwl, Z = hatchClass(S), R = S.hatchways || {}, P = new THREE.Vector3(), M = new THREE.Matrix4();
   group.updateMatrixWorld(true);
   const inv = new THREE.Matrix4().copy(group.matrixWorld).invert(), cut = [];
   const tris = [];
-  for (const o of capObstacles([group], inv, pt => !HATCH_SKIP.has(pt.key) && !CAP_CLEAR_ROPE.test(pt.key))) {
+  for (const o of capObstacles([group], inv, (pt, m) => (!HATCH_SKIP.has(pt.key) || !!m.userData.lateen) && !CAP_CLEAR_ROPE.test(pt.key))) {
     const boat = /^boat\/(Ship's boat|Boat skids|Skid beam)/.test(o.key);
     const I = o.I, n = I ? I.count : o.n, v = [0, 1, 2].map(() => new THREE.Vector3());
     for (let i = 0; i < n; i += 3) {

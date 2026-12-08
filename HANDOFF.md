@@ -37148,3 +37148,47 @@ The other lateen heels (the dhow's mizzen, the caravel's mizzen, the galley's tw
 **Build:** first paint 8.56 of 8.6 MB, 44,759 bytes under. data-version 1796722926.
 
 **Live check:** stamp **1796722926** read at 01:44 on 8 December at https://augustg97.github.io/ships/index.html (Pages run 48032156823). The live `js/hull.js` carries `unlashOverGratings`, and the live `audit-hulls.js` carries the rule text "a lateen heel bowsed to nothing" (the docs build strips the clause comment).
+
+## Round 490 — 2026-12-08 — The hatches are now seated clear of a lateen yard's heel. The dhow's mizzen heel no longer stands in her main hatch, and the slave ship's mizzen heel no longer lies on her after hatch's coaming. Every hatch the class rule places is searched for a station clear of the fittings around it, and until this round that search skipped every yard, on the reasoning that a yard moves. A lateen yard's heel does not move: it is bowsed down to one place on the deck. The dhow's mizzen heel came down at u 0.504, in the middle of her main hatch, and its underside lay 0.18 m below the top of the hatch's coaming. On the frame the heel's end stuck up through the grating. The slave ship's mizzen heel lay 0.04 m over her after hatch's coaming. The dhow's main hatch now stands 1.2 m further forward, and the slave ship's after hatch 1.0 m further forward. Both heels now stand over bare deck, so each has the heel lashing r489 draws: four turns round the yard, down to an eyebolt in the deck.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r489's NOT DONE item 1. It opened at 01:55 with 17 GB free and a load of 1.9.
+
+**THE CODE (hull.js, `seatHatches`).** The obstacle filter passes a part whose key is in `HATCH_SKIP` if the mesh carries `userData.lateen`, which only a lateen yard does. A lateen yard is then tested like any other fitting: no part of it may lie inside the box `why()` tests, which reaches 0.5 m over the hatch's coaming. So only the low end of a lateen yard can move a hatch. `unlashOverGratings` (r489) stays, for hatches a record places, which are not searched. The East Indiaman carries such a list and a lateen mizzen; her mizzen yard clears every hatch on her list (the audit below). On this round's builds `unlashOverGratings` takes off no lashing.
+
+**MEASURED** (`r490/scripts/yardhatch.js`, Node, the fine set and fine furled builds of every hull; `heelon.js` from r489):
+
+| hull | hatch | x before → after | the mizzen yard's underside over the coaming's top | the mizzen heel |
+|---|---|---|---|---|
+| dhow | Main hatch | 0.00 → −1.20 m | −0.18 m → more than 1 m | unlashed → lashing 0.229 m to the deck |
+| slave ship | After hatch | 5.20 → 4.20 m | 0.04 m → more than 1 m | unlashed → lashing 0.451 m to the deck |
+
+After the change no lateen yard on any hull, set or furled, comes within 1 m of the top of any grating it lies over, and no furled lateen roll does either (`rollhatch.js`). The dhow's other two hatches stay where they were, at x −4.50 and +4.50; the slave ship's at −5.20 and 0.00.
+
+**PROOF THE CODE REACHES ONLY THESE.** `r482/scripts/hash.js` on HEAD's hull.js (`r490/w/`) and on the new one (`hash-old.txt`, `hash-new.txt`): of 99 builds, 4 differ, the dhow's and the slave ship's fine set and fine furled builds. No non-fine build differs, so the Action fleets and the globe markers are untouched.
+
+**AUDIT.** New clause **A-LATEEN-HATCH, 'a lateen yard in a hatchway'**: on the set build, every vertex of a lateen yard over a grating's footprint, the grating part's whole box, board and coaming, stands at least 0.3 m over that box's top.
+- Audit (`r490/a1.out`, headed Metal on :8149): **33 hulls, 0 problems.**
+- Plant: HEAD's hull.js on :8150 (`r490/w2/`, `p1.out`): 2 problems, the dhow's mizzen at −0.18 m over her main hatch's coaming, and the slave ship's mizzen at 0.04 m over her after hatch's coaming.
+
+**WITNESS** (`r490/wit/`, a = HEAD's hull.js on :8150, c = after on :8149; Metal 1440×900, UI hidden; `-zoom-ac` crops at 3×, before over after).
+- `dhow-lo-zoom-ac.png` (`b=70&l=12&z=0.5`): before, the mizzen yard's heel sticks up through the main hatch's grating at its after edge. After, the hatch stands forward of the heel, and the heel's lashing runs down to a ring bolt in the bare deck.
+- `slave-hi-zoom-ac.png` (`b=120&l=40&z=0.4`): before, the mizzen yard's heel lies on the after hatch's grating. After, the hatch stands forward of it and the heel is lashed to the deck.
+
+**FRAMES** (`r490/af.log`, 11 frames checked one at a time: the two changed hulls' frames, their berth neighbours, and two frames of the 74, which berths beside the slave ship).
+- `ship-dhow` **0.080% / 0.021, moved, accepted.** In the baseline the mizzen yard's heel comes down into the main hatch's grating. In the new frame the hatch stands forward of the heel, and the heel's lashing runs to the deck (`wit/frame-dhow-ac.png`, 4×, baseline over new). The frame also carries r489's lashing at the main heel by the stem, which was under the gate by itself. It reproduced at the same figure on a second check just before the accept (`acc-check-dhow.out`).
+- Under the gate: `ship-slave-ship` 0.038%, `ship-junk` 0.019% (r489: 0.019%), `ship-carrack` 0.050% (r489: 0.050%), `ship-treasure`, `ship-trireme`, `ship-wyoming`, `ship-preussen`, `ship-caravel`, `shipwright`, `shipwright-astern` all 0.000%. The slave ship's hatch moves 1.0 m, but the committed camera sees her after deck under her mizzen sail and shrouds.
+- The other frames were not checked: the hash proof shows no other hull and no non-fine build changes, and no Sea frame sails a dhow or a slave-ship voyage at close range.
+
+**RULE 0** (`ship-dhow`, full frame, from the port bow): it reads as a rendered ship on the sea, a sewn-plank trader under two lateen sails with a hill coast behind. Three facts a viewer can read off it:
+- she carries two masts, the main forward of amidships and the shorter mizzen aft, each with a long yard raked down toward the bow;
+- three hatch gratings lie along her deck, two between the masts and one abaft the mizzen, and the mizzen yard's heel comes down on bare deck just abaft the second of them;
+- the card gives her length as 26.0 m, her beam as 6.40 m and her rig as 6.8 m deck to truck, the last labelled DERIVED.
+
+**NOT DONE, FOR r491:**
+1. r487's items 2 (the caravel's hatches), 3 (the datum's 0.3 m) and 4 (r486's items 1, 3, 4, 5, 6) stand.
+
+**Survey state:** the caravel is still the vessel in hand; item 1 is hers.
+
+**Build:** first paint 8.56 of 8.6 MB, 44,732 bytes under. data-version 1796725375.
+
+**Live check:** __LIVE__

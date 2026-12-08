@@ -8724,6 +8724,22 @@
             say(v.id, 'a heel lashing made fast to nothing', `masts[${t.mast}]: the lashing's foot stands ${isFinite(gap) ? gap.toFixed(2) + ' m over the ' + (keyOf(h.object) || 'solid') + ' under it' : 'over nothing'}`);
         });
       }
+      /* ── A-LATEEN-HATCH (round 490): A LATEEN YARD DOES NOT LIE IN A HATCHWAY. The hatches were seated with every yard
+         skipped, as a spar that moves, and the dhow's mizzen heel, bowsed down at one place, came down into her main
+         hatchway: its underside 0.18 m under the coaming's top. BUILT, on the set build: every vertex of a lateen yard
+         over a grating's footprint (its board and coaming, from the grating part's box) stands at least 0.3 m over the
+         box's top ('a lateen yard in a hatchway'). Plant: HEAD's hull.js of r489: the dhow's main hatch and the slave
+         ship's after hatch (0.04 m). */
+      {
+        const grb = {}; g.traverse(o => { if (!o.isMesh || keyOf(o) !== 'grating') return;
+          let n = ''; for (let e = o; e; e = e.parent) if (e.userData && e.userData.part) { n = e.userData.part.name; break; }
+          const b = new THREE.Box3().setFromObject(o, true); if (grb[n]) grb[n].union(b); else grb[n] = b; });
+        Object.entries(ly).forEach(([mi, o]) => { const P = o.geometry.attributes.position, q = new THREE.Vector3();
+          for (const [n, b] of Object.entries(grb)) { let lo = Infinity;
+            for (let i = 0; i < P.count; i++) { q.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld);
+              if (q.x >= b.min.x && q.x <= b.max.x && q.z >= b.min.z && q.z <= b.max.z) lo = Math.min(lo, q.y - b.max.y); }
+            if (lo < 0.3) say(v.id, 'a lateen yard in a hatchway', `masts[${mi}]: the yard's underside stands ${lo.toFixed(2)} m over the top of the ${n}'s coaming`); } });
+      }
       (H.masts || []).forEach((mk, mi) => {
         const R = mk.lateenYard; if (mixedH || mk.rig !== 'lateen' || !R) return;
         const at = `masts[${mi}] (station ${mk.at}, lateen)`;
