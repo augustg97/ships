@@ -8663,7 +8663,12 @@ function buildFittings(S, group, mats) {
     const NU = 90; let base = 0;
     const T = S.decks ? linerHouse(S) : null;
     const t0 = T && T.tiers.length ? T.tiers[0] : null;
+    /* r483: a castle's lowest tier is the side carried up (castleTiers), so inside its span the
+       side has no edge at the sheer for a capping to cap: the run stops at the castle's end wall.
+       The castle's own rail caps the castle. Both are built in the FINE build only. */
+    const C0 = (typeof window !== 'undefined' && window.__castleSeatPlant) ? [] : castleTiers(S, H).filter(T => T.t === 0);
     const open = (u) => {
+      if (C0.some(T => u > T.u0 + 1e-6 && u < T.u1 - 1e-6)) return false;
       /* a terraced stern owns its own deck edge: the bulwark and its cap are built by
          buildSternTerraces, and a second capping ridden along the old sheer line here
          would hang in the air over the lowered decks */
@@ -8719,6 +8724,7 @@ function buildFittings(S, group, mats) {
       if (S.bodies) for (const u of hullStations(S, 420)) if (u < 0.035 || u > 0.965) Ucap.push(u);   // r388: round the bow to the stem, and aft to the stern
       if (timberIsland) for (const isl of ((S.islands && S.islands.list) || [])) for (const ue of (isl.poop ? [...isl.u, H.poopU0(isl)] : isl.u))
         if (ue > 0 && ue < 1) Ucap.push(ue - 0.08 / L, ue + 0.08 / L);
+      for (const T of C0) for (const ue of [T.u0, T.u1]) if (ue > 0.035 && ue < 0.965) Ucap.push(ue);   // r483: each run reaches the castle's end wall
       Ucap.sort((a, b) => a - b);
       for (let i = 0; i < Ucap.length; i++) {
         const u = Ucap[i];
@@ -9019,11 +9025,18 @@ function buildFittings(S, group, mats) {
     const pos = [], idx = [];
     const NU = 90; let vbase = 0;
     const w = Math.min(Math.max(B * 0.02, 0.15), 0.45);   // a plank's width, from the beam
+    /* ⚠ r483: INSIDE A CASTLE THE WATERWAY STANDS INSIDE THE WALL. Its outer face is the skin's, and
+       it stands 3.4 cm proud of a deck whose edge is the sheer; the capping rail encloses that face
+       everywhere else. Inside a castle's lowest tier the side is carried up as the castle's wall and
+       there is no capping, so the face lay in the wall's own plane and drew a dark, broken line along
+       the sheer under the caravel's tolda (r483 wit/cv-seam-c.png, gone with the waterway hidden,
+       wit/cv-seam-noww.png). There it stands 2 cm inside the wall. */
+    const C0w = castleTiers(S, H).filter(T => T.t === 0);
     for (const sgn of [-1, 1]) {
       for (let i = 0; i <= NU; i++) {
         const u = 0.035 + (i / NU) * 0.93;
         const e = deckEdge(S, H, u);          // the DECK's edge, not the skin's top (r215)
-        const x = e[0], fb = e[1], hb = e[2];
+        const x = e[0], fb = e[1], hb = e[2] - (C0w.some(T => u >= T.u0 && u <= T.u1) ? 0.02 : 0);
         const wu = Math.min(w, hb * 0.55);
         const yT = fb + 0.034, yB = fb - 0.012;           // proud of the deck, heel buried
         pos.push(x, yT, sgn * (hb - wu), x, yT, sgn * hb,
@@ -17929,7 +17942,16 @@ function castleTiers(S, H) {
       /* each tier is shorter than the one under it: the break steps toward the end */
       const a = aft ? u0 + span * 0.40 * t : u0;
       const b = aft ? u1 : u1 - span * 0.40 * t;
-      const inset = B * (0.02 + 0.035 * t);
+      /* ⚠ r483: TIER 0 IS THE SIDE CARRIED UP, SO IT HAS NO INSET. r243 set every tier in B·0.02
+         from the skin, and the main deck's capping rail, built on the skin's top the whole length,
+         then ran along the outside of the castle wall 0.12–0.22 m proud of it: a pale timber at the
+         foot of the wall on the caravel's tolda and both the carrack's castles, so each castle read
+         as a box set down on the deck. On the replica Vera Cruz the side runs straight up into the
+         tolda's wall (r482 wit/vc-crop.png), and on the Mataró model the side runs up into the half
+         deck's wall. Tier 0 now stands on the skin's own half-breadth at the sheer, and each tier
+         above steps in B·0.035 from the one under it, as before. */
+      const plant = typeof window !== 'undefined' && window.__castleSeatPlant;   // the old inset, for the audit's proof
+      const inset = B * (0.035 * t + (plant ? 0.02 : 0));
       out.push({ end, t, u0: a, u1: b, inset, dh,
                  half: u => Math.max(halfAt(u) * 0.5, halfAt(u) - inset),
                  yB: u => H.deck(cl(u)) + dh * t,          // this tier stands on the deck below
@@ -18536,22 +18558,48 @@ function buildTieredCastles(S, group, mats, hullMat) {
       for (let k = N; k >= 0; k--) { const u = a + (b - a) * k / N; path.push({ u, x: xAt(u), z: -half(u) }); }
       path.push(path[0]);
       /* the wall: base sunk a tenth of a deck into what it stands on (no coplanar cap to
-         fight), head at the tier's deck; uv in the hull shader's own frame */
+         fight), head at the tier's deck; uv in the hull shader's own frame.
+         ⚠ r483: four runs, each its own vertices: the port side (path 0..N), the after end (N, N+1),
+         the starboard side (N+1..2N+1) and the forward end (2N+1, 2N+2). Tier 0's sides stand on the
+         skin's top edge, the very vertices the planking ends on (the skin's half-breadth and height at
+         the sheer, at the same x), so the planking runs on up the wall with no step and no strip of
+         wall lying against the skin. Its ends still stand on the deck, sunk a tenth of a deck into it,
+         each base corner held inside the skin at its own height, for where the side flares. */
       const tp = [], tuv = [], ti = [];
-      let run = 0;
-      for (let k = 0; k < path.length; k++) {
-        const p = path[k];
-        if (k) run += Math.hypot(p.x - path[k - 1].x, p.z - path[k - 1].z);
-        const y0 = yB(p.u) - dh * 0.10, y1 = yT(p.u);
-        const uu = 0.5 + (p.x / L);
-        tp.push(p.x, y0, p.z, p.x, y1, p.z);
-        tuv.push(uu, vOf(p.u, y0), uu, vOf(p.u, y1));
-      }
-      /* the waist-facing end of an open tier: the aftcastle's forward end is the closing segment
-         (starboard at u0 round to port at u0), the forecastle's after end the segment at u1 */
+      const skinHalfAt = (u, y) => {
+        const uc = cl(u); if (y >= H.sheer(uc)) return Math.abs(surfacePoint(S, H, uc, 1.0)[2]);
+        let lo = 0, hi = 1;
+        for (let j = 0; j < 24; j++) { const m = (lo + hi) / 2; if (surfacePoint(S, H, uc, m)[1] < y) lo = m; else hi = m; }
+        return Math.abs(surfacePoint(S, H, uc, (lo + hi) / 2)[2]);
+      };
       const endName = aft ? 'aft' : 'fore', open = t === 0 && openW.has(endName);
-      const skipK = open ? (aft ? path.length - 2 : N) : -1;
-      for (let k = 0; k + 1 < path.length; k++) { if (k === skipK) continue; const q = k * 2, r = q + 2; ti.push(q, r, q + 1, q + 1, r, r + 1); }
+      /* ⚠ AND A BAND BEHIND THE SEAM. The skin is sampled at its own stations and the wall at its
+         own, so the two edges agree only at shared stations and a crack a pixel wide opened along
+         the sheer under the tolda (r483 wit/cv-seam-c.png). Tier 0's side carries a band 0.10 m down
+         behind the skin, 0.02 m inside it, in the same planking, so the crack shows planking. */
+      const strip = (pts, side) => {
+        const s0 = tp.length / 3, rows = t === 0 && side ? 3 : 2;
+        for (const p of pts) {
+          const y1 = yT(p.u), uu = 0.5 + (p.x / L), R = [];
+          if (t === 0 && side) {
+            const ys = H.sheer(cl(p.u)), yb = ys - 0.10;
+            R.push([yb, Math.sign(p.z) * (skinHalfAt(p.u, yb) - 0.02)], [ys, p.z]);
+          } else {
+            const y0 = yB(p.u) - dh * 0.10;
+            R.push([y0, t === 0 ? Math.sign(p.z) * Math.min(Math.abs(p.z), skinHalfAt(p.u, y0) - 0.01) : p.z]);
+          }
+          R.push([y1, p.z]);
+          for (const [y, z] of R) { tp.push(p.x, y, z); tuv.push(uu, vOf(p.u, y)); }
+        }
+        for (let k = 0; k + 1 < pts.length; k++) for (let j = 0; j + 1 < rows; j++) {
+          const q = s0 + k * rows + j, r = q + rows; ti.push(q, r, q + 1, q + 1, r, r + 1); }
+      };
+      strip(path.slice(0, N + 1), true);
+      /* the waist-facing end of an open tier is left out: the aftcastle's forward end (starboard at
+         u0 round to port at u0), the forecastle's after end (port at u1 round to starboard) */
+      if (!(open && !aft)) strip(path.slice(N, N + 2), false);
+      strip(path.slice(N + 1, 2 * N + 2), true);
+      if (!(open && aft)) strip(path.slice(2 * N + 1, 2 * N + 3), false);
       const wg = new THREE.BufferGeometry();
       wg.setAttribute('position', new THREE.Float32BufferAttribute(tp, 3));
       wg.setAttribute('uv', new THREE.Float32BufferAttribute(tuv, 2));

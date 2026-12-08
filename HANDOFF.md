@@ -36752,3 +36752,46 @@ One thing in the frame is not right: near the headland at the top, the waterline
 **Survey state:** the caravel is the vessel in hand. Items 1–3 above are its next three steps, in that order.
 
 **Live check:** stamp **1796699538** read at 19:24 on 7 December at https://augustg97.github.io/ships/index.html (Pages run 47976982059, started by the push 82fa3814). The live `data/vessels.json` carries the caravel's `castles` (aft [0.65, 0.995, 1]), and the live `js/hull.js` carries the castle seat for the tackles (`__tackleCastlePlant` found once). ⚠ For the next poller: the stamp in index.html is not written as `data-version="N"`. Grep for the number itself.
+
+## Round 483 — 2026-12-07 — A castle's lowest tier now rises flush from the ship's side, and the main deck's capping rail no longer runs along it. Until this round every castle's lowest wall stood B·0.02 inside the skin: 0.12 m on the caravel and 0.22 m on the carrack. The main deck's capping rail ran the whole length on the skin's top, so along each castle a pale timber lay outside the foot of the wall, and the castle read as a box set down on the deck. On the replica Vera Cruz the side runs straight up into the tolda's wall, and on the Mataró model it runs up into the half deck's wall. The caravel's tolda and the carrack's forecastle and quarterdeck now stand on the skin's own half-breadth at the sheer, and the capping rail runs only where the deck's edge is open. The carrack's poop steps in B·0.035 from the quarterdeck, as before.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r482's item 1. It opened at 19:33 with 18 GB free and a load of 1.6.
+
+**THE CHANGE (hull.js).** Four parts, all on the two castled hulls.
+- `castleTiers`: inset is `B·0.035·t`. It was `B·(0.02 + 0.035·t)`, so tier 0 now has no inset and every tier above keeps its step from the one under it.
+- `buildTieredCastles`: the wall is built as four runs with their own vertices: port side, after end, starboard side, forward end. Tier 0's sides stand on the skin's top edge, at the skin's half-breadth and height at the sheer and the same x; the Node probe found the skin's x and the castle's xAt identical. The planking shader's v is 1.0 there, so the strakes run on up the wall. The ends still stand on the deck, sunk a tenth of a deck into it, and each base corner is held 1 cm inside the skin at its own height, because the carrack's stern flares. The corners now have hard normals; they were averaged before.
+- The skin and the wall are sampled at different stations, so their edges agree only at shared stations. Tier 0's side carries a band 0.10 m down behind the skin, 2 cm inside it, in the same planking, so the seam shows planking.
+- The capping rail's `open(u)` is false inside a tier-0 span. Stations are added at each tier-0 end so every run reaches the castle's end wall.
+- **The waterway.** The first after-shot showed a dark, broken line along the sheer under the tolda (`wit/cv-seam-c.png`). `scripts/near.js` (Node) listed every part with vertices within 6 cm of the seam: planking, deck, waterway, castle wall. `hide.py` hid the deck and the line stayed (`wit/cv-seam-nodeck.png`); it hid the waterway and the line went (`wit/cv-seam-noww.png`). The waterway stands 3.4 cm proud of a deck whose edge is the sheer, with its outer face on the skin, and the capping rail encloses that face everywhere else. Inside a tier-0 span it now stands 2 cm inside the wall (`wit/cv-seam-c2.png`).
+- The rig reads `castleTopAt`'s half-breadth in every build, so the carrack's forecastle channels and the caravel's tolda tackles moved out with the wall, in the coarse builds too.
+
+**PROOF THE CODE REACHES ONLY THE TWO HULLS.** `r482/scripts/hash.js` hashed all 33 hulls in three builds (fine, coarse, fine furled), once on HEAD's hull.js (`r483/old/`) and once on the new one. Of 99 builds, 93 are identical. The 6 that differ are the caravel's and the carrack's three builds each. `scripts/seat.js`, before → after: rail vertices inside the tier-0 spans, caravel 248 → 0 and carrack 472 → 0; the tier-0 wall's inset from the skin, 0.116 → 0.000 m and 0.220 → 0.000 m.
+
+**NEW AUDIT RULE: (5) A-CASTLE-SEATING**, in the D-CASTLES block. It is the island rule A-ISLAND-SEATING (r295) applied to castles. (a) Every vertex of tier 0's wall more than 0.2 m over the sheer and 0.5 m clear of the tier's ends stands on the skin's half-breadth at the sheer within 0.05 m. (b) No 'rail' vertex 0.5 m clear of the tier's ends lies within 0.6 m of the sheer. Audit (`r483/a1.out`, headed Metal on :8149): **33 hulls, 0 problems.** Plant: `window.__castleSeatPlant` restores the old inset and the full-length capping. It convicts exactly the three tier-0 walls, each on both rules (`p1.out`: caravel aft 0.12 m and 224 rail vertices; carrack fore 0.22 m and 168; carrack aft 0.22 m and 288).
+
+**WITNESS** (`r483/wit/*-ab.png`, before on top; before = the plant; Metal 1440×900, UI hidden). `ck-broad`: the carrack from abeam. Both castles now rise from the side as one surface, and the pale rail runs only along the waist. `ck-fc` and `ck-ac`: the castles from the bow and the quarter, with the rail ending at each castle's end wall. `cv-broad` and `cv-q`: the caravel's tolda is the side carried up.
+
+**FRAMES** (`r483/af.log`, 18 frames checked one at a time): the two hulls' frames, their berth neighbours, the 10 Armada Action frames, `map-floor` and `descent-coast` (era 4).
+- `ship-caravel` 0.443%, `ship-carrack` 0.930%: moved and accepted. The diffs lie only on the castles, the waist rail's ends and the carrack's forecastle channels (`wit/frame-ship-*-ab.png`).
+- `ship-galley` 0.066%: accepted. The carrack in the next berth shows at the frame's left edge and through the translucent card panel.
+- `action-gravelines` 0.055%: accepted. The diff lies only on the fleet's hulls and is under a pixel at that distance.
+- `action-night` 0.096%: accepted. It reproduced to the pixel on a second run. With HEAD's hull.js swapped back in, the frame reads 0.044%, the same as r482. Its 1,602 px all lie on the horizon's land line (y < 560): older drift that this change does not reach. HEAD vs this round differs by 2,427 px, all on the fleet's hulls. The reason in FRAME-LOG says both.
+- Under the gate: `ship-galleass` 0.000, `shipwright` 0.000, `action-fleet` 0.000, `map-floor` 0.000, `descent-coast` 0.000% (mean 0.132), `action-beachy` 0.001, `action-portland` 0.006, `action-lizard` 0.006, `action-chichester` 0.007, `action` 0.012, `action-otter` 0.021, `action-fireships` 0.028, `ship-treasure` 0.037% (the caravel's bow at the frame's right edge).
+- The other 66 frames were not checked. The hash proof shows no other hull changes, and no Sea frame sails a caravel or carrack voyage (dias, columbus, dagama, magellan… are in no frame).
+
+**RULE 0** (`ship-carrack`, full frame): it reads as a rendered ship on the sea, a three-masted nau in afternoon light with a hill coast behind. Three facts a viewer can read off it:
+- she carries square sails on her two forward masts and a lateen on the mizzen;
+- a forecastle and an aftcastle rise from the hull's own side, and the aftcastle steps up again to a poop;
+- a ship's boat is stowed in the waist between the two castles.
+
+**Build:** first paint 8.55 of 8.6 MB, 54,846 bytes under. Stamp 1796701892.
+
+**NOT DONE, FOR r484:**
+1. **A faint dotted line remains along the seam under the tolda** (`wit/cv-seam-c2.png`, at 3×). It is the main deck's own edge, which lies on the seam line. `buildDeckGeometry` runs the deck out to the skin. An inset there would have to be FINE-gated, and the deck geometry does not know FINE. It is under a pixel at the frames' scale.
+2. **The caravel's mainmast stands at u 0.115** (r482 item 2). On the Vera Cruz it stands at about 0.42 of her length from the stem. Read the replica's deck plan, or a second plate, before moving it.
+3. **The tackle blocks on the four all-lateen hulls are boxes** (r482 item 3): 128 BoxGeometry meshes.
+4. The horizontal pole near the tolda's forward end (r482 item 4): it is in `wit/cv-q-c.png` too, at x 395–560, y 440–455, and is still not traced.
+5. **The waterway's outer face lies on the skin wherever the capping is absent.** That is islands on timber hulls with the deck at the sheer, and bulwarked hulls (deck below the sheer), where it lies against the skin's inner face. Not surveyed. `scripts/near.js` lists candidates.
+6. r481's items 1–3, in the Action, stand.
+
+**Survey state:** the caravel is still the vessel in hand. Items 2–4 above are its next steps.

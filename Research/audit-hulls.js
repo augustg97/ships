@@ -9242,6 +9242,38 @@
           if (lift > 0.30)
             say(v.id, 'a castle standing off the ship', `${c.end} tier ${c.tier}: base ${lift.toFixed(2)} m over ${c.tier === 0 ? 'the skin' : 'the tier beneath'} at x ${where.toFixed(1)}`);
         }
+        /* (5) A-CASTLE-SEATING (round 483): A CASTLE'S LOWEST TIER IS THE SIDE CARRIED UP. The island rule's
+           shape (A-ISLAND-SEATING, r295) applied to castles. Until r483 tier 0 stood B·0.02 inside the skin and the
+           main deck's capping rail ran along the outside of its wall, 0.12 m proud on the caravel and 0.22 m on the
+           carrack, so each castle read as a box set on the deck. Read off the meshes in hull space: (a) FLUSH: every
+           vertex of tier 0's wall more than 0.2 m over the sheer and 0.5 m clear of the tier's ends stands on the
+           skin's half-breadth at the sheer at its own station within 0.05 m; (b) NO CAPPING inside it: no 'rail'
+           vertex 0.5 m clear of the tier's ends lies within 0.6 m of the sheer. Record-blind past the castle plan. */
+        {
+          const HC = SHIPS_HULL.hullSurface(H), Lc = H.lwl;
+          const uAtXc = x => { let a = 0, b = 1; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (loftDeckX(H, m) < x) a = m; else b = m; } return (a + b) / 2; };
+          const P6 = new THREE.Vector3();
+          for (const o of walls) {
+            const c = o.userData.castle; if (c.tier !== 0) continue;
+            const xa = loftDeckX(H, c.u0) + 0.5, xb = loftDeckX(H, c.u1) - 0.5;
+            let worstIn = 0, atX = 0;
+            for (const q of worldC(o)) {
+              if (q[0] < xa || q[0] > xb) continue;
+              const u = uAtXc(q[0]); if (q[1] < HC.sheer(u) + 0.2) continue;
+              const d = Math.abs(Math.abs(SHIPS_HULL.surfacePoint(H, HC, u, 1)[2]) - Math.abs(q[2]));
+              if (d > worstIn) { worstIn = d; atX = q[0]; }
+            }
+            if (worstIn > 0.05) say(v.id, "a castle's side off the skin", `${c.end} tier 0: a wall vertex at x ${atX.toFixed(1)} stands ${worstIn.toFixed(2)} m off the skin's half-breadth at the sheer`);
+            let capped = 0, capX = 0;
+            g.traverse(r => { if (!r.isMesh) return; const pt = tagOf(r); if (!pt || pt.key !== 'rail') return;
+              r.updateMatrixWorld(true); const pa = r.geometry.attributes.position;
+              const inv6 = new THREE.Matrix4().copy(g.matrixWorld).invert();
+              for (let i = 0; i < pa.count; i++) { P6.fromBufferAttribute(pa, i).applyMatrix4(r.matrixWorld).applyMatrix4(inv6);
+                if (P6.x < xa || P6.x > xb) continue;
+                if (Math.abs(P6.y - HC.sheer(uAtXc(P6.x))) < 0.6) { capped++; capX = P6.x; } } });
+            if (capped) say(v.id, "a capping ridden along a castle's side", `${c.end} tier 0: ${capped} 'rail' vertices within 0.6 m of the sheer inside its span, one at x ${capX.toFixed(1)}`);
+          }
+        }
         /* (4) A MAST'S SHROUDS SET UP ON THE STRUCTURE THAT STANDS AT THEIR STATION (round 244).
            Read from the rope mesh's own geometry — ropeMesh lays 8 vertices a segment, the
            foot's 4 then the head's — each lower shroud is sampled foot to head; the first
