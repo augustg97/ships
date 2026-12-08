@@ -36795,3 +36795,5 @@ One thing in the frame is not right: near the headland at the top, the waterline
 6. r481's items 1–3, in the Action, stand.
 
 **Survey state:** the caravel is still the vessel in hand. Items 2–4 above are its next steps.
+
+**Live check:** stamp **1796701892** read at 20:16 on 7 December at https://augustg97.github.io/ships/index.html (Pages run 47985063376, started by the push 8108ac1b). The live `js/hull.js` carries the castle-seat change (`__castleSeatPlant` found).
