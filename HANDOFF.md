@@ -37641,3 +37641,66 @@ It reads as a rendered ship on the sea: a small wooden ship under two lateen sai
 **Build:** first paint 8.57 of 8.6 MB, 31,710 bytes under (r497: 33,839; the record grew by `breadthRead.section`, which the builder reads). data-version 1796749084.
 
 **Live check:** stamp **1796749084** read at 09:18 on 8 December at https://augustg97.github.io/ships/index.html. The live `data/vessels.json` carries the caravel's `breadthRead.section`, the live `js/hull.js` carries `breadthShape`, and the live `audit-hulls.js` carries 'a greatest breadth off its read height'. The baselines were committed with the round; they are not served.
+
+## Round 499 — 2026-12-08 — The caravel's two wales now run where Aporvela's scale profile of the Vera Cruz draws them, and they take the side's own tone. Until this round both were the class wales: bands at fixed fractions of the freeboard, 0.09–0.25 m and 0.64–0.78 m over the water amidships, painted the class dark brown and standing 0.053 m proud. The profile draws two wales along the whole side, each as a pair of solid lines, from the post to the stem's inner line. Amidships the main wale's centre stands 0.96 m over the water and the lower wale's 0.27 m. Both rise toward the ends, the main wale to 2.00 m one metre aft of the stem head and to 1.56 m at 18.5 m. The midship section on the same sheet draws the main wale at the same height and 0.04 m proud of the planking. A photograph of her bow taken at Rouen in 2023 shows both wales in the side's near-black tone, read by the light along their tops and the shadow under them.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r498's NOT DONE item 4, the wale at the deck. The profile turned out to draw the lower wale as well, so the round read both. It opened at 09:28 with 16 GB free and a load of 1.9.
+
+**THE PROFILE, LINE BY LINE** (`r499/scripts/trace.py` on `r494/dl/aporvela/Vercaruz-info2.png`):
+- At col 675 the side carries, from the cap down: the cap (row 907), two lines just under it, then the main wale's top and bottom lines (rows 947.5, 956.5), then the lower wale's (981.5, 988.8), then the waterline's dots (998). Crops: `wit/profile2x.png`, `wit/profile-mid5x.png`.
+- The trace follows the four lines from col 675 outward, column by column, taking the dark-pixel centroid within 3 rows of the last point. A column where a dashed vertical line lights the whole window is skipped. It runs clean from col 262 (the post) to col 1088. Two single columns, 536 and 1086, lost one line under a dashed vertical and are carried across from their neighbours.
+- The lines are 9 px apart for the main wale, 7.6 px for the lower, and 25 px between the two wales, at every column.
+- At the bow the lower wale's bottom line runs into the stem's inner line at col 1088 (`wit/bowend8x.png`). The first audit run caught the trace's last step there (1.82 rows, against a limit of 1.5). The trace now stops at col 1084, and the first station is at col 1068.8, so no station moved.
+
+**SCALE.** Along the length, the profile's 45.2 px/m (r494) and the stem head at col 1114. Stations every 0.5 m from the stem head are converted to u through the loft's deck line, as r495 did. Heights use a vertical scale of 47.396 px/m. At that scale the drawing's waist freeboard, 91 px from the waterline (row 998) to the cap (row 907), equals the record's 1.92 m, which was read off the Tagus plate (r493). At the drawing's own 45.2 px/m every height would be 4.8% greater. One row is 0.02 m.
+
+**RECORD** (`vessels.json`, caravel; `r499/scripts/rec.py`):
+- New `waleRead` (the main wale): 36 stations from u 0.046 to 0.935, with rows, datum rows, columns, `pxPerM` 47.396, `depthM` 0.189 (9 px), and the trace every 2 columns from col 262 to 1084. Its fields have the same form as the fluyt's (r337).
+- New `waleRead.lower`, of the same form, for the lower wale: `depthM` 0.16 (7.6 px).
+- New `wale`: `proudM` 0.04 and `finish` 'withHull', each with a provenance. The proud is read off the midship section: the wale's rows (849–863) stand at 145 px half-breadth, where the planking at that height, carried straight across, stands at 143 px. The finish is read off Rouen c20 (`wit/c20-side.png`).
+- Amidships, main wale 0.87–1.06 m over the water (was 0.64–0.78), lower 0.19–0.35 m (was 0.09–0.25).
+
+**BUILDER** (`hull.js`): `readWaleV(S, H, lower)` reads `waleRead.lower` when `lower` is set. Its class depth is the lower wale's own (0.030 of v, against the main wale's 0.026). The lower wale is built on it when the record carries it, and its mesh carries `userData.waleReadLower`. Without the field the lower wale is the class one. Nothing else changed.
+
+**MEASURED** (`r499/scripts/wales.js`, the port vertices of each wale within 0.15 m of x, HEAD → new):
+- 10 m from the stem head: lower 0.09–0.25 → 0.19–0.35 m; main 0.64–0.77 → 0.87–1.07 m. The read lines are 0.19–0.35 and 0.87–1.06 m.
+- 2 m: lower 0.13–0.37 → 1.01–1.21; main 0.91–1.11 → 1.70–1.94.
+- 18 m: lower 0.08–0.30 → 0.75–0.91; main 0.72–0.90 → 1.42–1.64.
+- Outer face at 10 m: main 3.000 → 2.964 m, lower 2.991 → 2.980 m. The plan's outline there is 2.947 m. The main wale's face stands 0.017 m outside it and the lower's 0.033 m, which is one to two pixels of the plan (49.55 px/m). The section draws no proud band at the lower wale's height. At 1 px to 0.02 m it could not show a band 0.02 m proud.
+
+**PROOF OF REACH** (`r482/scripts/hash.js`, 99 builds): the new code on HEAD's record (`hash-mix.txt`) is byte-identical to HEAD on all 99. The fluyt's `waleRead` builds as before. The new record (`hash-new.txt`) differs only in the caravel's fine and furled builds. Wales are built only in fine builds, so the coarse build does not change.
+
+**AUDIT:**
+- **A-WALE-READ now applies to `waleRead.lower`.** Every clause (the stations against their rows, the trace's step limit, the stations against their own trace, and the built wale against the read line) runs for the lower read too. It checks the one mesh carrying `userData.waleReadLower`. Messages name the lower read.
+- `a1.out`: the first record wrote the rows in the reverse order to the stations. The audit convicted 56 stations, 'a wale station off its plate read'. The rows were reversed a second time in `rec.py`, and are now asserted to run with the stations.
+- `a2.out`: 1 problem, the lower trace's step into the stem's line at col 1088 (above).
+- `a3.out` (headed Metal, :8149): **33 hulls, 0 problems.**
+- Plant (`p1.out`, :8150, HEAD's builder on the new record): 'a read wale not drawn', with 0 lower wale meshes carrying the read.
+
+**WITNESS** (`r499/wit/`, Shipwright, furled, Metal 1440×900, UI hidden; HEAD's builder and record on :8150 on top, the new build on :8149 underneath):
+- `ab-pair.png`, `ab-crop.png` (broadside): HEAD draws two dark brown bands low on the side, the upper one about a third of the way up. The new side carries two faint lines in its own tone, the upper one about half way up, both rising toward the bow and the stern as the profile draws them.
+- `lo-crop.png` (low, from forward of the beam): the same. The dark bands are gone. The wales show as two thin lines of light with shadow under them.
+- `cb-pair.png` (the tolda's quarter): the dark band near the water is gone. The main wale rises aft under the tolda as a faint line.
+- At Shipwright distances the new wales are hard to see. Their top face is 0.04 m deep, about one pixel, and their tone matches the side. On Rouen c20 they stand out because the side is near-black and their tops catch the light. The model's side is mid brown (next item).
+
+**FRAMES** (`r499/af.log`, one at a time; r498's list): 
+- `ship-caravel` **0.260% / 0.061, moved, accepted.** The diff lies only on her hull, x 1063–1817, rows 1061–1175 (`wit/caravel-frame-ba.png`, baseline over new). The two dark brown bands low on her side are gone, and the side reads in one tone with the wales as faint lines. The rail, the tolda and the rig did not move. Re-checked (0.260%) and accepted in the same call.
+- Under the gate: `shipwright-ahead` 0.000%, `shipwright-astern` 0.000%, `shipwright-furled` 0.007%, `shipwright-hounds` 0.001%, `shipwright-decks` 0.013%, `ship-treasure` 0.010%, `ship-carrack` 0.042%, `ship-galley` 0.000%, `ship-galleass` 0.011%, `shipwright` 0.007%, `globe-crossing` 0.000%, `action-gravelines` 0.004%, `action-beachy` 0.001%, `action-night` 0.032%, `action-fireships` 0.040%, `action-otter` 0.021%, `action-fleet` 0.000%, `action-chichester` 0.007%, `action-portland` 0.008%, `action-lizard` 0.008%, `action` 0.012%. These are r498's figures to within 0.003%.
+
+**RULE 0** (`ship-caravel`, full frame): 
+It reads as a rendered ship on the sea: a small wooden ship under two lateen sails, with a hill coast behind her. Three facts a viewer can read off it:
+- she carries two lateen sails, the larger forward, and a raised deck at her stern inside an open rail;
+- her side is planked in one brown from the water to the rail, with no painted band along it;
+- the card gives her as 20.0 m long, 5.80 m in beam and 2.85 m deep at the post.
+
+**NOT DONE, FOR r500:**
+1. **Her topside colour.** The model's side is `topside` #6a4f30, a mid brown, a class figure. On the Tagus plate and on every Rouen photograph (c12, c20) her side is near-black, a dark tarred brown, from the waterline to the cap. Her stern carvings and name boards stand out pale against it. This is the largest difference left between the model and the photographs of her. The wales take the topside's colour (`withHull`), so they will follow. Read the tone off c20 and c12 with the sky's white balance, and check what the hull shader does with `topside`.
+2. **The two lines under the cap.** The profile draws two lines 4–10 px under the cap along the waist (col 675: rows 911–912 and 917). They may be the rail's capping and a rubbing strake, or the bulwark's planksheer. They were not read.
+3. **The wale's section.** Rouen c20 shows the wales as rounded timbers. The model's wale is a rectangle 0.04 m proud.
+4. r498's items 1 (the body plan), 2 (the top of the side amidships) and 3 (the waterline amidships) stand. So do r497's items 2 and 3, r495's items 2 and 3, r494's items 2, 3 and 4, and r492's items 1, 2, 4, 5 and 6.
+
+**Survey state:** the caravel is still the vessel in hand.
+
+**Build:** first paint 8.58 of 8.6 MB, 23,470 bytes under (r498: 31,710; the record grew by the two wale reads and their traces). data-version 1796751899.
+
+**Live check:** pending at commit; the next commit records it.
