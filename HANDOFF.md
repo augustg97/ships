@@ -36713,3 +36713,5 @@ One thing in the frame is not right: near the headland at the top, the waterline
 2. **Every other patch's floor is still 60 m deep to the sea shader.** EMODnet covers the Channel patches (Cornwall, Torbay, Portland, Wight, Beachy), Salamis, Lepanto, Corfu and Messina, but not Myeongnyang (KHOA). The bed now lives in the flats field, which only Gravelines has. Extending it to the other patches needs a bed field of their own: one more decode in `btShoreDecode`, and a uniform in place of `uFlatF.b`.
 3. **The sand on the flat is drawn in blocks one pixel-cell across** (`wit/oye-after.png`, `wit/grav-ab.png`): the palette's sand noise reads as a checkerboard close up. Not traced.
 4. r480's items 2–4 stand.
+
+**Live check:** stamp **1796696904** read at 18:30 on 7 December at https://augustg97.github.io/ships/index.html (Pages run 47971118791, started by the push). The live `battles.json` carries the Gravelines shore's `flatEdge.bed` (heldAtMLWS 9,450), and `data/terrain/gravelines-flat.png` answers 200 at 608,757 bytes.
