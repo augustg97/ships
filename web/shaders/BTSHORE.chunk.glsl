@@ -46,6 +46,8 @@ float btShoreAt(sampler2D sF, vec4 bF, vec2 d){
 uniform sampler2D uCoast;
 uniform float uHasCoast;
 uniform float uHasBeach;   /* r458: the coast field's G byte holds OSM's mapped beaches (Research/coast-field.py --beach) */
+uniform sampler2D uFlatF;  /* r480: the flat's landward edge (Research/coast-field.py --flats-field, shore.flatEdge): R the coastline's */
+uniform float uHasFlatF;   /*   distance signed + on the flat, G 1 where that line is within 45 m. BT_LAND and the sea set it; ?fe=0 */
 /* r457: btCoastM is the field itself, in metres from OSM's line (land positive), or BT_NO_COAST wherever btLandAt hands back
  * the height. BT_LAND_FRAG lays the beach out by it. */
 #define BT_NO_COAST 1.0e4
@@ -66,6 +68,14 @@ vec2 btFieldUV(vec4 bF, vec2 d){
    intertidal ground when the day has a tide, where the water's edge is the tide's and not OSM's mean high water */
 vec2 btCoastUV(sampler2D sF, vec4 bF, vec2 d){
   vec2 uv = btFieldUV(bF, d);
+  /* r480: the intertidal ground is the flat's side of its edge, OSM's coastline. Tested as the B byte read bilinearly above 0, the
+     gate also closed over the land within a cell of every flat cell, a staircase: the dune foot's sand (BT_LAND_FRAG rockFoot,
+     keyed on this field) stopped at it and left teeth of grass along the whole of Wissant bay (r480 wit/wis-crop-dbg). Where the
+     flat's edge field holds, the side of the line decides. */
+  if (uv.x >= 0.0 && uTide != 0.0 && uHasFlatF > 0.5) {
+    vec2 f = texture2D(uFlatF, uv).rg;
+    if (f.y > 0.5) return f.x * 255.0 >= 128.0 ? vec2(-1.0) : uv;
+  }
   if (uv.x >= 0.0 && uTide != 0.0 && texture2D(sF, uv).b > 0.002) return vec2(-1.0);
   return uv;
 }

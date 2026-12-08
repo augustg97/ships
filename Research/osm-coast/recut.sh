@@ -83,6 +83,8 @@ for P in "gravelines 1.55 50.85 2.55 51.15" "salamis 23.4 37.84 23.8 38.08" "lep
          "messina 15.38 37.93 15.78 38.32" "corfu 19.72 39.42 20.18 39.82"; do
   set -- $P
   M=""; case "$1" in wight|corfu|portland|beachy|torbay|lepanto) M="--marsh $D/marsh-$1.json.gz";; esac
+  # r480: a patch with intertidal ground also gets <patch>-flat.png, the coastline's distance signed by the flat (the B byte)
+  [ "$1" = gravelines ] && M="$M --flats-field $OUT/$1-flat.png"
   python3 -W ignore "$F" "$OUT/$1.png" "$D/coast-$1.json.gz" "$OUT/$1-coast.png" --lon0 "$2" --lat0 "$3" --lon1 "$4" --lat1 "$5" \
       --beach "$D/beach-$1.json.gz" --cliff "$D/cliff-$1.json.gz" $M
 done

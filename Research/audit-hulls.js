@@ -15365,6 +15365,34 @@
         if (n > fs.pageCells)
           say(bid, 'A-SHORES a pool between the coastline and the flat', `${nm}: ${n} cells of water stand between the land and the intertidal ground, off it, where the record allows ${fs.pageCells}; take them into the flat (Research/osm-coast-cut.py strip_pockets)`);
       };
+      /* r480: THE FLAT'S EDGE IS A LINE, NOT A ROW OF CELLS. The Action laid the intertidal ground's sand by the patch's B byte read
+         bilinearly, and closed the coast field over every point within a cell of a flat cell by the same byte, so along Wissant bay
+         the sand met the dune grass in 30 m steps and the dune foot's sand stopped in teeth (r480 wit/wis-crop-ab.png). A patch with
+         intertidal ground must carry flatEdge: a field the size of its patch whose R byte is above 128 on exactly the cells the B
+         byte marks (Research/coast-field.py --flats-field), so its zero falls between a flat centre and a land centre, on OSM's
+         coastline where that runs between them. A missing record, a field that did not load, or a cell on the wrong side convicts.
+         The planted fault (window.__flatEdgePlant) puts one flat cell on the land's side. */
+      const flatEdgeRec = (sh, nm, Es) => {
+        if (!Es || !Es.TG) return;
+        const W = Es.W, H = Es.H, N = W * H, T = Es.TG;
+        let nf = 0; for (let i = 0; i < N; i++) if (T[i] > 0) nf++;
+        if (!nf) return;
+        const fe = sh.flatEdge;
+        if (!fe || typeof fe.src !== 'string' || fe.by !== 'osm' || typeof fe.note !== 'string' || !(fe.flatCells >= 0)) {
+          say(bid, "A-SHORES the flat's edge drawn by its cells", `${nm}: a patch with intertidal ground must carry flatEdge (src, by "osm", flatCells, note)`); return; }
+        if (!Es.cvF || Es.cvF.width !== W || Es.cvF.height !== H) {
+          say(bid, "A-SHORES the flat's edge drawn by its cells", `${nm}: the flat's edge field ${fe.src} did not load or is not the size of its patch`); return; }
+        const pf = Es.cvF.getContext('2d').getImageData(0, 0, W, H).data;
+        let bad = 0, first = -1, planted = !window.__flatEdgePlant;
+        for (let i = 0; i < N; i++) {
+          let inF = pf[i * 4] > 128;
+          if (!planted && T[i] > 0) { inF = false; planted = true; }
+          if (inF !== (T[i] > 0)) { bad++; if (first < 0) first = i; }
+        }
+        (window.__FLATEDGE = window.__FLATEDGE || {})[nm] = { flat: nf, wrongSide: bad };
+        if (bad) say(bid, "A-SHORES the flat's edge drawn by its cells", `${nm}: ${bad} cells of the flat's edge field lie on the other side from the B byte (the first at column ${first % W}, row ${(first / W) | 0}); rewrite it from this patch (Research/coast-field.py --flats-field)`);
+        else if (nf !== fe.flatCells) say(bid, "A-SHORES the flat's edge drawn by its cells", `${nm}: the patch holds ${nf} intertidal cells, the record ${fe.flatCells}`);
+      };
       if (b.shore) {
         const sh = b.shore;
         if (!sh.src || ![sh.lon0, sh.lat0, sh.lon1, sh.lat1].every(isFinite)
@@ -15433,6 +15461,7 @@
             if (b.shore.coast) marshRec(b.shore, b.shore.src, B.shoreCache && B.shoreCacheFor === b.id && B.shoreCache.get(b.shore));
             strayRec(b.shore, b.shore.src, B.shoreCache && B.shoreCacheFor === b.id && B.shoreCache.get(b.shore));
             poolRec(b.shore, b.shore.src, B.shoreCache && B.shoreCacheFor === b.id && B.shoreCache.get(b.shore));
+            flatEdgeRec(b.shore, b.shore.src, B.shoreCache && B.shoreCacheFor === b.id && B.shoreCache.get(b.shore));
             for (const k of ['fine', 'wide']) if (fl[k] !== (k === 'fine' && bed ? bed.cells : 0))
               say(bid, 'A-FLOOR water above the floor that no record puts there',
                   `${fl[k]} cells of the ${k} patch read between -7.5 and 0 m and are not marked intertidal, where the record (shore.bed) puts ${k === 'fine' && bed ? bed.cells : 0}; the patch has no bathymetry, so the rest are ground the DEM put at sea level (built work or void-fill edges), not depths. Floor them (Research/osm-coast-cut.py, Research/floor-sea-level.py)`);
@@ -16195,6 +16224,7 @@
            (btLandAt, seaLandAt). The planted fault (window.__coastPlant) turns one land cell of the field to water. */
         strayRec(sh, nm, B.shoreCache && B.shoreCacheFor === b.id && B.shoreCache.get(sh));
         poolRec(sh, nm, B.shoreCache && B.shoreCacheFor === b.id && B.shoreCache.get(sh));
+        flatEdgeRec(sh, nm, B.shoreCache && B.shoreCacheFor === b.id && B.shoreCache.get(sh));
         if (sh.coastCut && sh.coastCut.by === 'osm') {
           const cf = sh.coast;
           if (!cf || !((cf.by === 'osm' && typeof cf.src === 'string') || (typeof cf.reason === 'string' && cf.reason.length > 20)))

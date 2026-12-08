@@ -124,6 +124,7 @@ function btInit() {
                 uHasDepth: { value: 0 }, uShoreB: { value: new THREE.Vector4() },
                 uShoreW: { value: null }, uBW: { value: new THREE.Vector4() },   // r407: BTSHORE's wide patch; uBW all 0 is none
                 uCoast: { value: null }, uHasCoast: { value: 0 }, uHasBeach: { value: 0 },   // r456: BTSHORE's coast field
+                uFlatF: { value: null }, uHasFlatF: { value: 0 },   // r480: BTSHORE's flat edge, so the sea's land test (seaLandAt) is the land's
                 uShoreTx: { value: new THREE.Vector2() }, uBedC: { value: new THREE.Vector3() }, uMudC: { value: new THREE.Vector3() },   // r462: SEA_FRAG btBedDepth, btBedShow; r466 uMudC
                 /* r422: the stream's field (btStreamField): R is the rate over the day's, over 4; uStreamB the corner, the span and the
                    day's rate in m/s, its z 0 where there is no field; uStreamTo the day's set */
@@ -1582,8 +1583,9 @@ function btShoreDecode(battle, sh) {
   const E = {}, dec = b => createImageBitmap(b, { colorSpaceConversion: 'none' });
   E.p = Promise.all([window.fetchRetry(sh.src, 'blob').then(dec), sh.wide ? window.fetchRetry(sh.wide.src, 'blob').then(dec) : null,
                      sh.coast ? window.fetchRetry(sh.coast.src, 'blob').then(dec) : null,
-                     sh.marsh && sh.marsh.src ? window.fetchRetry(sh.marsh.src, 'blob').then(dec) : null])
-    .then(([img, imgW, imgC, imgM]) => {
+                     sh.marsh && sh.marsh.src ? window.fetchRetry(sh.marsh.src, 'blob').then(dec) : null,
+                     sh.flatEdge && sh.flatEdge.src ? window.fetchRetry(sh.flatEdge.src, 'blob').then(dec) : null])
+    .then(([img, imgW, imgC, imgM, imgF]) => {
       /* r407: the wide patch, decoded and basin-closed as the fine one is below */
       let cvW = null;
       if (imgW) {
@@ -1631,6 +1633,12 @@ function btShoreDecode(battle, sh) {
         cm.getContext('2d', { willReadFrequently: true }).drawImage(imgM, 0, 0);
         E.cvM = cm;
       } else if (imgM) console.warn('marsh field ' + sh.marsh.src + ' is not the size of its patch; no marsh is drawn');
+      /* r480: the flat's landward edge (Research/coast-field.py --flats-field), drawn as it is shipped */
+      if (imgF && imgF.width === cv.width && imgF.height === cv.height) {
+        const cf = document.createElement('canvas'); cf.width = imgF.width; cf.height = imgF.height;
+        cf.getContext('2d', { willReadFrequently: true }).drawImage(imgF, 0, 0);
+        E.cvF = cf;
+      } else if (imgF) console.warn('flats field ' + sh.flatEdge.src + ' is not the size of its patch; the flat is laid by its cells');
       E.G = G; E.TG = TG; E.W = cv.width; E.H = cv.height; E.cv = cv; E.cvW = cvW; E.ok = true;
       return E;
     });
@@ -1703,6 +1711,7 @@ function btShoreUse(battle, sh) {
           uShoreW: { value: null }, uBW: { value: new THREE.Vector4() },   // r407: BTSHORE's wide patch
           uCoast: { value: null }, uHasCoast: { value: 0 }, uHasBeach: { value: 0 },                // r456: BTSHORE's coast field
           uMarsh: { value: null }, uHasMarsh: { value: 0 }, uMarshC: { value: new THREE.Vector3() }, uCreekC: { value: new THREE.Vector3() },   // r468: the saltmarsh field
+          uFlatF: { value: null }, uHasFlatF: { value: 0 },   // r480: the flat's landward edge
         },
       }));
     BT.land.rotation.x = -Math.PI / 2;
@@ -1744,6 +1753,14 @@ function btShoreUse(battle, sh) {
     tm.generateMipmaps = false; tm.colorSpace = THREE.NoColorSpace; tm.flipY = false;   // the same rows as uShore
     U.uMarsh.value = tm; U.uHasMarsh.value = 1;
   } else { U.uMarsh.value = null; U.uHasMarsh.value = 0; }
+  /* r480: the flat's landward edge, where the patch carries it (shore.flatEdge) and the coast field holds; ?fe=0 lays the flat by its
+     cells, for the A/B */
+  if (E.cvF && E.cvC && !/[?&]fe=0\b/.test(location.search)) {
+    const tf = E.texF || (E.texF = new THREE.CanvasTexture(E.cvF));
+    tf.minFilter = tf.magFilter = THREE.LinearFilter; tf.wrapS = tf.wrapT = THREE.ClampToEdgeWrapping;
+    tf.generateMipmaps = false; tf.colorSpace = THREE.NoColorSpace; tf.flipY = false;   // the same rows as uShore
+    U.uFlatF.value = US.uFlatF.value = tf; U.uHasFlatF.value = US.uHasFlatF.value = 1;
+  } else { U.uFlatF.value = US.uFlatF.value = null; U.uHasFlatF.value = US.uHasFlatF.value = 0; }
   U.uMarshC.value.fromArray(BT_MARSH); U.uCreekC.value.fromArray(BT_MUD.map(c => c * Math.pow(0.3, 1 / 2.2)));   // wet mud at the creek's floor, under a film of water
   if (cvW) {
     const tw = E.texW || (E.texW = new THREE.CanvasTexture(cvW));

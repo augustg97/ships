@@ -121,6 +121,8 @@ def main():
     for k in ('lon0', 'lat0', 'lon1', 'lat1'): ap.add_argument('--' + k, type=float, required=True)
     ap.add_argument('--beach', help='r458: OSM beach/shingle areas; writes the G byte')
     ap.add_argument('--cliff', help='r458: OSM cliff lines; writes the B byte (needs --beach)')
+    ap.add_argument('--flats-field', help="r480: writes a second PNG beside OUT for a patch with intertidal ground (B > 0): R is 128 + "
+                    "the distance to OSM's coastline signed POSITIVE on the flat, G is 255 where that line is within 45 m of the cell's centre")
     ap.add_argument('--marsh', help="r469: OSM saltmarsh areas (fetch_marsh.py). marsh-raise.py lifts the marsh OSM maps seaward of its "
                     "coastline out of the sea, and there the waterline is the marsh's edge, not OSM's coastline behind it")
     a = ap.parse_args()
@@ -177,6 +179,22 @@ def main():
               f'{int(((bf > 0) & (e > 0)).sum())} of them land')
     else:
         Image.fromarray(b, 'L').save(a.out, optimize=True)
+    if a.flats_field:
+        # r480: THE FLAT'S LANDWARD EDGE IS OSM'S COASTLINE, INSIDE THE CELL. The patch's B byte marks the intertidal cells, and the
+        # Action laid the flat's sand by that byte read bilinearly, so the sand met the grass in 30 m steps along the dune foot (r479
+        # wit/wissant-ab.png). The flat is the ground OSM maps seaward of its coastline (osm-coast-cut.py --flats), so between a flat
+        # cell and a land cell beside it OSM's line is the edge: it runs between the two centres on 84% of such pairs at Gravelines
+        # (r480 edge.py). R is that line's distance signed by the flat, so its zero falls where the line crosses between them. G says
+        # where the line is near enough to be the edge (45 m, a cell and a half); elsewhere (the flat's seaward edge, a pier or a
+        # groyne the raster draws as land) the edge is the cell mask's, and the shader keeps the bilinear B there.
+        fb = px[..., 2] > 0
+        dd = np.abs(f)
+        fr = np.clip(np.round(128 + np.where(fb, dd, -dd)), 1, 255).astype(np.uint8)
+        fg = np.where(dd < 45.0, 255, 0).astype(np.uint8)
+        assert ((fr > 128) == fb).all(), 'a cell changed sides of the flat'
+        Image.fromarray(np.dstack([fr, fg, np.zeros_like(fr)]), 'RGB').save(a.flats_field, optimize=True)
+        ed = fb & ~np.pad(fb, 1)[2:, 1:-1] | fb & ~np.pad(fb, 1)[:-2, 1:-1] | fb & ~np.pad(fb, 1)[1:-1, 2:] | fb & ~np.pad(fb, 1)[1:-1, :-2]
+        print(f'  r480 flats field: {int(fb.sum())} flat cells, {int(ed.sum())} on its edge, {int((ed & (dd < 45)).sum())} of them within 45 m of the coastline')
     near = (np.abs(f) < D)
     print(f'{a.out}: {e.shape[1]}x{e.shape[0]} cells of {mx:.1f} x {my:.1f} m, {nseg} segments, '
           f'{int(near.sum())} cells within {D:.0f} m of the line')
