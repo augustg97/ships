@@ -36678,4 +36678,4 @@ One thing in the frame is not right: near the headland at the top, the waterline
 3. **The Newtown estuary** (r479 item 3) and r478's items 2, 3 and 5 stand.
 4. **The CPU still reads the flat by its cells.** `battle.js btShoreElev` and the audit's probes use the B byte as before; the field changes only what the Action draws and where the sea's shore break lies, both within a cell of the flat's landward edge.
 
-**Live check:** in the commit that follows this one.
+**Live check:** Stamp **1796694346** read at 17:49 on 7 December at https://augustg97.github.io/ships/index.html (Pages run 47965351949, started by the push). The live `battles.json` carries the Gravelines shore's `flatEdge` (flatCells 43,241, edgeCells 4,412, coastEdgeCells 2,048), and `data/terrain/gravelines-flat.png` answers 200 at 57,850 bytes.
