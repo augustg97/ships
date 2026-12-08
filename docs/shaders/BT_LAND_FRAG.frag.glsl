@@ -55,6 +55,24 @@ float btMarshM(vec2 d){
 float btMarshM(vec2 d){ return BT_NO_COAST; }
 #endif
 
+/* r480: THE FLAT ENDS AT OSM'S COASTLINE, INSIDE THE CELL. The tide's ground was laid by the patch's B byte read bilinearly, a mask
+   of 30 m cells, so the sand met the dune grass in steps along the whole coast at Gravelines (r479 wit/wissant-ab.png). The flat
+   is the ground OSM maps seaward of its coastline, so its landward edge is that line. uFlatF's R is the line's distance signed by
+   the flat, G is 1 where the line is within 45 m of the cell's centre: there the edge is R's zero, drawn over the ground one pixel
+   covers (foot), and elsewhere (the flat's drowned seaward edge, a pier) the cells' bilinear mask as before. 0..1, 1 on the flat. */
+#ifdef BT_TIDE
+float btFlatAt(vec2 d, float foot){
+  float tb = btTidalAt(uShore, uB, d);
+  vec2 uv = btFieldUV(uB, d);
+  if (uv.x < 0.0 || uHasFlatF < 0.5) return tb;
+  vec2 f = texture2D(uFlatF, uv).rg;
+  float w = max(3.0, foot);
+  return mix(tb, smoothstep(-w, w, f.r * 255.0 - 128.0), f.g);
+}
+#else
+float btFlatAt(vec2 d, float foot){ return btTidalAt(uShore, uB, d); }
+#endif
+
 float shoreElevF(vec2 ll){ return btShoreAt(uShore, uB, ll * 57.29577951); }
 
 float hashB(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -221,8 +239,9 @@ void main(){
   float clM = btCliffM(uShore, uB, vLL * 57.29577951);
   /* a steep face ends the beach only near a mapped cliff: a dune's front is steep and is sand (at Gravelines the face test left
      an olive seam in cell steps between the mapped beach and the dune top, r458 wit-grav-ab.png) */
+  float kB = 1.0;   /* r480: the mapped beach's own share, laid over the cliff's foot below */
   if (bM < 0.5 * BT_NO_COAST)
-    keep = min(keep, 1.0 - smoothstep(-8.0, -2.0, bM) * (1.0 - wF * (1.0 - smoothstep(95.0, 125.0, clM))));
+    kB = 1.0 - smoothstep(-8.0, -2.0, bM) * (1.0 - wF * (1.0 - smoothstep(95.0, 125.0, clM)));
   else if (cM < 0.5 * BT_NO_COAST)
     keep = min(keep, 1.0 - (1.0 - smoothstep(0.6 * uBeachM, uBeachM, cM)) * (1.0 - smoothstep(uShoreHi + 4.0, uShoreHi + 10.0, e0)) * (1.0 - wF) * smoothstep(0.0, 2.0, by));
   col = mix(uShoreC, col, keep);
@@ -230,11 +249,20 @@ void main(){
      the low ground r454 laid between the face and the water then wore grass. Within 110 m of a mapped cliff line (its top edge)
      and 75 m of the waterline, on ground less than a few metres above the shore band, where no beach is mapped, the ground is the
      face's rock: fallen chalk and the platform the sea cuts. */
+  /* r480: THE FOOT IS LAID OVER THE BAND AND UNDER THE MAPPED BEACH. It was laid after both, faded out by the same edge term (bM,
+     -8 to -2 m) that faded the beach's sand in, so half way across that edge each covered half and a quarter of the ground showed
+     the grass between: an olive line along every mapped beach's edge inside a foot, the length of Wissant bay where OSM maps the
+     dune front as a cliff (r480 wit/wis-crop-dbg2). The ground is now laid in the order it lies: the height band's sand, then the
+     foot's fallen rock over it, then the mapped beach over both by its own share (kB), so the foot and the beach make whole
+     ground across the beach's edge. Under Beachy Head, where OSM maps no beach, the foot's chalk still covers the band's sand.
+     On a face near the cliff, where the beach gives way to the face, the foot keeps r458's fade. */
   if (bM < 0.5 * BT_NO_COAST) {
-    float rockFoot = (1.0 - smoothstep(95.0, 125.0, clM)) * (1.0 - smoothstep(60.0, 90.0, cM))
-               * (1.0 - smoothstep(uShoreHi + 2.0, uShoreHi + 6.0, e0)) * (1.0 - smoothstep(-8.0, -2.0, bM));
+    float cN = 1.0 - smoothstep(95.0, 125.0, clM);
+    float rockFoot = cN * (1.0 - smoothstep(60.0, 90.0, cM)) * (1.0 - smoothstep(uShoreHi + 2.0, uShoreHi + 6.0, e0))
+               * (1.0 - smoothstep(-8.0, -2.0, bM) * wF * cN);
     col = mix(col, uFootC, rockFoot);
   }
+  col = mix(uShoreC, col, kB);
   /* r468: A MAPPED SALTMARSH IS MARSH, NOT PASTURE. r467 took the beach off the banks of the lagoons and creeks and left them the
      palette's grass to the water. Where the bank floods at the spring tides it is saltmarsh: a low sward of cordgrass, sea purslane
      and glasswort over grey mud, cut by creeks a few metres wide that drain it at every ebb, with bare pans where the water stands.
@@ -260,7 +288,7 @@ void main(){
   }
   /* r413: the ground the tide uncovers is sand or mud however far the water has fallen below it. By height above the water the
      band went to grass more than 4 m up, and at low water the Platier d'Oye's flats read as fields (r413 wit/grav-base-vs-final.png). */
-  col = mix(col, uShoreC, btTidalAt(uShore, uB, vLL * 57.29577951));
+  col = mix(col, uShoreC, btFlatAt(vLL * 57.29577951, foot));   /* r480: to OSM's line inside the cell */
   /* r455: a face's grain runs along it and up it. Sampled in plan, every height of a wall read one value and the grain fell
      down the face in stripes. A chalk or limestone face is bedded: its layers run level along the cliff a few metres
      apart (the Seven Sisters' flint bands, Portland's beds), so on a face the grain is drawn on the face's own (along, up)

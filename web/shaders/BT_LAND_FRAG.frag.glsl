@@ -239,26 +239,30 @@ void main(){
   float clM = btCliffM(uShore, uB, vLL * 57.29577951);
   /* a steep face ends the beach only near a mapped cliff: a dune's front is steep and is sand (at Gravelines the face test left
      an olive seam in cell steps between the mapped beach and the dune top, r458 wit-grav-ab.png) */
+  float kB = 1.0;   /* r480: the mapped beach's own share, laid over the cliff's foot below */
   if (bM < 0.5 * BT_NO_COAST)
-    keep = min(keep, 1.0 - smoothstep(-8.0, -2.0, bM) * (1.0 - wF * (1.0 - smoothstep(95.0, 125.0, clM))));
+    kB = 1.0 - smoothstep(-8.0, -2.0, bM) * (1.0 - wF * (1.0 - smoothstep(95.0, 125.0, clM)));
   else if (cM < 0.5 * BT_NO_COAST)
     keep = min(keep, 1.0 - (1.0 - smoothstep(0.6 * uBeachM, uBeachM, cM)) * (1.0 - smoothstep(uShoreHi + 4.0, uShoreHi + 10.0, e0)) * (1.0 - wF) * smoothstep(0.0, 2.0, by));
+  col = mix(uShoreC, col, keep);
   /* r458: THE FOOT OF A MAPPED CLIFF IS ITS FALLEN ROCK. OSM maps no beach under most of Beachy Head and the Seven Sisters, and
      the low ground r454 laid between the face and the water then wore grass. Within 110 m of a mapped cliff line (its top edge)
      and 75 m of the waterline, on ground less than a few metres above the shore band, where no beach is mapped, the ground is the
      face's rock: fallen chalk and the platform the sea cuts. */
-  /* r480: THE FOOT IS LAID UNDER THE BEACH. It was laid after the beach, faded out by the same edge term (bM, -8 to -2 m) that
-     faded the beach's sand in, so half way across that edge each covered half and a quarter of the ground showed the grass between:
-     an olive line drawn along every mapped beach's edge inside a foot, the length of Wissant bay where OSM maps the dune front as
-     a cliff (r480 wit/wis-crop-dbg2). Laid first, the beach covers it by its own amount and the two make whole sand. On a face
-     near the cliff, where the beach gives way to the face, the foot keeps r458's fade, as before. */
+  /* r480: THE FOOT IS LAID OVER THE BAND AND UNDER THE MAPPED BEACH. It was laid after both, faded out by the same edge term (bM,
+     -8 to -2 m) that faded the beach's sand in, so half way across that edge each covered half and a quarter of the ground showed
+     the grass between: an olive line along every mapped beach's edge inside a foot, the length of Wissant bay where OSM maps the
+     dune front as a cliff (r480 wit/wis-crop-dbg2). The ground is now laid in the order it lies: the height band's sand, then the
+     foot's fallen rock over it, then the mapped beach over both by its own share (kB), so the foot and the beach make whole
+     ground across the beach's edge. Under Beachy Head, where OSM maps no beach, the foot's chalk still covers the band's sand.
+     On a face near the cliff, where the beach gives way to the face, the foot keeps r458's fade. */
   if (bM < 0.5 * BT_NO_COAST) {
     float cN = 1.0 - smoothstep(95.0, 125.0, clM);
     float rockFoot = cN * (1.0 - smoothstep(60.0, 90.0, cM)) * (1.0 - smoothstep(uShoreHi + 2.0, uShoreHi + 6.0, e0))
                * (1.0 - smoothstep(-8.0, -2.0, bM) * wF * cN);
     col = mix(col, uFootC, rockFoot);
   }
-  col = mix(uShoreC, col, keep);
+  col = mix(uShoreC, col, kB);
   /* r468: A MAPPED SALTMARSH IS MARSH, NOT PASTURE. r467 took the beach off the banks of the lagoons and creeks and left them the
      palette's grass to the water. Where the bank floods at the spring tides it is saltmarsh: a low sward of cordgrass, sea purslane
      and glasswort over grey mud, cut by creeks a few metres wide that drain it at every ebb, with bare pans where the water stands.
