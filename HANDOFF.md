@@ -36922,3 +36922,55 @@ The card still labels the rig's height '12.6 m DERIVED' (NOT DONE item 5).
 **Survey state:** the caravel is still the vessel in hand. Items 2–4 above are hers.
 
 **Live check:** stamp **1796708315** read at 21:57 on 7 December at https://augustg97.github.io/ships/index.html (Pages run 47997994879, started by the push c1cc6c25). The live `js/hull.js` carries `__lateenClewPlant`, and the live `data/vessels.json` carries the mizzen's `heelUnderHeadM` 9.41.
+
+## Round 486 — 2026-12-07 — Four lateen yards whose heels hung in the air now have a tack tackle running down from the heel. Every lateen yard's lower end, its heel, was held down by a tackle called the tack. The model drew one on only one yard, the caravel's mizzen (r485). The builder sets every other heel a little over the highest deck between the heel and its mast. That keeps the yard clear of a deck that rises toward the mast, but the deck directly under the heel can be lower. On four hulls the gap was more than 0.6 m, with nothing joining the heel to the ship. The galley's foremast yard runs out past her stem, and its heel stood 0.61 m over her spur, the ram-like spar at her bow. The galleass's foremast heel stood 1.33 m over her spur. The fluyt's lateen mizzen heel stood 0.65 m over her deck, and so did the East Indiaman's. Each of the four now has a tack tackle from a block under the heel to a block at the solid under it: on the galley and galleass the spur, and on the fluyt and East Indiaman the deck. The tack's rig is the class figure r485 drew for the caravel, three parts of rope between a double and a single block; no plate of these four hulls has been read for it.
+
+**Queue check: August's second list stands worked in full (r57).** The round took r485's NOT DONE item 1. It opened at 22:08 with 17 GB free and a load of 1.7.
+
+**THE CODE (hull.js).**
+- `spurAxis(S, H)`, a new top-level function, gives the spur's axis, its taper, and the height of its top face at any x. The spur builder in `buildGalleyWorks` now takes its heel and tip from it; the spur's mesh is unchanged (hash proof below). The rig reads the spur's top from the same function, so the tack's foot and the spur cannot drift apart.
+- In the lateen block of `buildRig`, `tackFoot` finds the solid under the heel, 0.25 m aft of it: the raised deck the heel sits on (r351), or the spur's top face where the heel overhangs the stem, or the deck at that station with its camber at the tack's offset from the centreline. If the heel stands more than 0.6 m over that solid, the tack is drawn down to it. A heel within 0.6 m is held by a lashing too short to draw, and is unchanged. The caravel's r485 tack keeps its own foot and is byte-identical.
+- `heelOn` on the yard's userData now also carries `tack`, `tackOverM` and `tackFrom` where the class tack is drawn; the tack mesh's `userData.lateenTack.on` names the solid.
+- The audit's plant `__lateenClewPlant` draws no tack, as before; a new plant `__tackFootPlant` lifts every tack's foot 0.3 m.
+
+**MEASURED** (`r486/scripts/heel.js`, Node, the set build; the ray runs straight down from the yard's lower end past rope, cloth and spars):
+
+| hull, mast | heel over the solid under it | solid | tack drawn, heel over its foot |
+|---|---|---|---|
+| galley, fore (masts[1]) | 0.61 m | spur | 0.60 m |
+| galleass, fore (masts[1]) | 1.33 m | spur | 1.32 m |
+| fluyt, mizzen (masts[2]) | 0.65 m | deck | 0.59 m |
+| East Indiaman, mizzen (masts[2], on a square mast) | 0.65 m | deck | 0.62 m |
+
+No other set lateen heel in the fleet stands more than 0.6 m clear: the dhow's two at 0.41 and 0.20 m, the caravel's main at 0.51 m, the carrack's mizzen 0.49 m over her aftcastle, the galley's main 0.17 m, the galleass's main and mizzen 0.36 m over the gun deck, the slave ship's mizzen 0.10 m. The East Indiaman was found by the hash proof, not the probe: the probe first selected hulls whose record has a `rig: 'lateen'` mast, and her lateen mizzen stands on a mast the record calls square.
+
+**PROOF THE CODE REACHES ONLY THESE FOUR.** `r482/scripts/hash.js` on HEAD's hull.js (`r486/old/`) and on the new one: of 99 builds (33 hulls × fine, coarse, fine furled), the 12 that differ are the galley's, the galleass's, the fluyt's and the East Indiaman's (`r486/hash-*.txt`).
+
+**AUDIT.** The clause 'a lateen heel hung on nothing' (r485), scoped to heels a record hangs clear, now runs on every hull, including the lateen mizzens of square-rigged ships. A new clause, **'a lateen tack made fast to nothing'**, casts a ray straight down from 0.3 m over each tack's foot; the first solid it meets must lie within 0.12 m of the foot.
+- Audit (`r486/a2.out`, headed Metal on :8149): **33 hulls, 0 problems.**
+- Plant `__lateenClewPlant` (`p1.out`): 8 problems, the caravel's four from r485 and 'a lateen heel hung on nothing' on the galley (0.61 m over the spur), the galleass (1.33 m), the fluyt (0.65 m over the deck) and the East Indiaman (0.65 m).
+- Plant `__tackFootPlant` (`p2.out`): 5 problems, every tack's foot 0.28–0.38 m over the solid under it.
+
+**WITNESS** (`r486/wit/`, a = before on :8150 with HEAD's hull.js, c = after on :8149; Metal 1440×900, UI hidden).
+- `galley-ac.png` (4×, from the port bow): before, the yard's lower end hangs in the air ahead of the bow; after, the tack runs from it down to the spur.
+- `galleass-ac.png` (3×): the tack runs from the fore heel down to where the spur meets the bow.
+- `fluyt-ac.png` (4×) and `eic-ac.png` (4×): the tack runs from the mizzen heel down to the deck, with its lower block on the deck.
+
+**FRAMES** (`r486/af.log`, 33 frames checked one at a time: the two galleys' frames, their berth neighbours from the carrack to the slave ship, the six Shipwright frames on and beside the 74, which berths next to the East Indiaman, all 20 Action frames, since galleasses sail at the Armada and at Lepanto, and `map-floor`). **All 33 under the gate; none moved, none accepted.** `ship-galley`, `ship-galleass`, `ship-panokseon`, `ship-sekibune`, `shipwright` and its five 74 frames 0.000%; `ship-carrack` 0.042% (as in r485); `ship-slave-ship` 0.001%; the Action frames 0.000–0.037%, at their r485 figures where r485 checked them. The tack is a rope 0.03 m thick, under a pixel at every committed camera; the witness crops above are where it is seen. The other 51 frames were not checked: the hash proof shows no other hull changes, and no Sea frame sails a voyage of these four hulls.
+
+**RULE 0** (`wit/galley-c.png`, full frame, the galley from the port bow): it reads as a rendered ship on the sea, a long low oared hull under two lateen sails with a hill coast behind. Three facts a viewer can read off it:
+- she is driven by oars as well as sail: a row of about 25 oars stands out from each side, from a frame wider than the hull;
+- a long spar, the spur, projects forward from her bow just over the water, and a battery of guns points forward from the platform over it;
+- her foremast yard comes down to the bow, and its tack runs from the yard's lower end down to the spur (visible at 4×, `galley-ac.png`; at this size it is a few pixels).
+
+**Build:** first paint 8.55 of 8.6 MB, 50,100 bytes under.
+
+**NOT DONE, FOR r487:**
+1. **No committed frame shows a tack.** `ship-galley` and `ship-galleass` frame the whole ship, where the tack is under a pixel, and the fluyt and the East Indiaman have no `ship-` frame at all. A close frame of the galley's bow from the port bow (`#v=ship&s=galley&b=35&l=10&z=0.7`) would watch the class.
+2. **The caravel's sheer** (r485 item 2): the plate's rail drops 1.05 m from the stem head to the main and the model's sheer 0.77 m. Read the sheer off the plate at five stations before changing the mast.
+3. **The tackle blocks on the four all-lateen hulls are boxes** (r482 item 3): 128 BoxGeometry meshes.
+4. **The horizontal pole along the caravel's waist** (r482 item 4), `r485/wit/broad-c-crop.png` x 175–290, y 470.
+5. **The tolda's step** (r484 item 4) and **the card's DERIVED label on a read rig height** (r484 item 5).
+6. r483 items 1 and 5 and r481's items 1–3, in the Action.
+
+**Survey state:** the caravel is still the vessel in hand; items 2–5 are hers.
