@@ -5033,7 +5033,16 @@ function buildRig(S, group, mats, FINE, FURLED, SET) {
       let lo = 0, hi = 1;
       for (let it = 0; it < 40; it++) { const m = (lo + hi) / 2; if ((m - 0.5) * L + H.rake(m) < heelX) lo = m; else hi = m; }
       const rdHeel = raisedDeckAt(S, H, (lo + hi) / 2);
-      const heelDeck = Math.max(deckMax(heelU, u), rdHeel ? rdHeel.y : -Infinity);
+      /* ── r488: AND THE HULL'S OWN DECK AT THAT SAME STATION ─────────────────────────────────────────
+         `heelU` above is heelX / L + 0.5, a station in the unraked frame. The deck readers take u in the raked
+         frame, x = (u − 0.5)·L + rake(u), and forward of the forefoot a raked stem puts the deck at a station
+         well forward of x / L + 0.5. On the caravel's main the heel stands over loft u 0.071 and heelU read
+         0.012, the stem head, so deckMax took the deck 0.15 m over the deck under the heel. The hull's deck is
+         now read from the heel's raked station, the one the castle reader above already used. Clamped to the
+         ends as before: a heel forward of the stem head reads the stem head. */
+      const heelUr = Math.max(0, Math.min(1, (lo + hi) / 2));
+      const overStem = heelX <= (0 - 0.5) * L + H.rake(0);
+      const heelDeck = Math.max(deckMax(heelUr, u), rdHeel ? rdHeel.y : -Infinity);
       /* ── r485: A HEEL THAT HANGS CLEAR OF THE DECK ─────────────────────────────────────────
          Every lateen heel is bowsed down onto the deck under it. On the Tagus plate the Vera Cruz's
          mizzen heel hangs in the air over her waist, forward of the tolda, 9.41 m under the mizzen's
@@ -5045,11 +5054,11 @@ function buildRig(S, group, mats, FINE, FURLED, SET) {
       const hRead = (!PLC && LY && LY.heelUnderHeadM > 0 && mk.heightM > 0) ? base + mk.heightM - LY.heelUnderHeadM : -Infinity;
       const heel = [heelX, Math.max(heelDeck + B * 0.045, hRead)];
       const heelOn = hRead > heelDeck + B * 0.045
-        ? { on: 'its tack tackle, clear of the deck', u: +heelU.toFixed(4), deckY: +heelDeck.toFixed(3), overDeckM: +(heel[1] - heelDeck).toFixed(3),
+        ? { on: 'its tack tackle, clear of the deck', u: +heelUr.toFixed(4), deckY: +heelDeck.toFixed(3), overDeckM: +(heel[1] - heelDeck).toFixed(3),
             from: 'record lateenYard.heelUnderHeadM (r485)' }
-        : rdHeel && rdHeel.y > deckMax(heelU, u)
-        ? { on: rdHeel.what, u: +heelU.toFixed(4), deckY: +rdHeel.y.toFixed(3), from: 'r351: the highest deck under the heel' }
-        : { on: 'the hull’s own deck', u: +heelU.toFixed(4), deckY: +deckMax(heelU, u).toFixed(3) };
+        : rdHeel && rdHeel.y > deckMax(heelUr, u)
+        ? { on: rdHeel.what, u: +heelUr.toFixed(4), deckY: +rdHeel.y.toFixed(3), from: 'r351: the highest deck under the heel' }
+        : { on: 'the hull’s own deck', u: +heelUr.toFixed(4), deckY: +deckMax(heelUr, u).toFixed(3) };
       const peakPt = [heel[0] + dir[0] * yardLen, heel[1] + dir[1] * yardLen];
 
       const ylen = Math.hypot(peakPt[0] - heel[0], peakPt[1] - heel[1]);
@@ -5419,9 +5428,19 @@ function buildRig(S, group, mats, FINE, FURLED, SET) {
         const fx = heel[0] + 0.25;
         let y = -Infinity, on = '';
         if (rdHeel) { y = rdHeel.y; on = rdHeel.what; }
-        else if (S.spur && heelU <= 0) { const t = spurAxis(S, H).topAt(fx); if (t !== null) { y = t; on = 'the spur'; } }
-        else { const fz = OFF * 0.6, uF = Math.max(0, Math.min(1, fx / L + 0.5));
-          y = deckAt(uF) + deckCamberAt(S, H, uF, Math.abs(fz)); on = 'the deck'; }
+        else {
+          /* r488: the tack's station in the raked frame, as the recorded branch. At the stem head the hull is
+             narrower than the heel's offset from the centreline, and no deck lies under the heel itself: the
+             galleass's fore heel stands over loft u 0.001, 4 cm forward of where her deck ends at its offset, and
+             the solid straight under it is the spur. Where the spur runs under such a heel, the tack goes to it. */
+          const fz = OFF * 0.6;
+          let a = 0, b = 1;
+          for (let it = 0; it < 40; it++) { const m = (a + b) / 2; if ((m - 0.5) * L + H.rake(m) < fx) a = m; else b = m; }
+          const uF = Math.max(0, Math.min(1, (a + b) / 2));
+          const yD = deckAt(uF) + deckCamberAt(S, H, uF, Math.abs(fz));
+          if (S.spur && (overStem || halfAtHeight(S, H, heelUr, deckAt(heelUr)) < OFF)) {
+            const t = spurAxis(S, H).topAt(fx); if (t !== null) { y = t; on = 'the spur'; } }
+          else { y = yD; on = 'the deck'; } }
         if (!(heel[1] - y > 0.6)) return null;
         return { x: fx, y: y + 0.02, z: on === 'the spur' ? 0 : OFF * 0.6, on, class: true };
       })();

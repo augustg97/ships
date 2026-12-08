@@ -10852,10 +10852,17 @@
        were resampled by run alone, so a perimeter corner fell between two posts and each end rail ran as a chord from one
        side's last post to the other side's corner, 0.4 m askew on the carrack's poop. TEST, on every horizontal rail bar of
        a 'castles' or 'islandRail' part that crosses the centreline (its ends on opposite sides, each over 0.5 m out): its two
-       ends stand at the same x to 0.05 m. */
+       ends stand at the same x to 0.05 m.
+       ── A-LATEEN-HEEL-STATION (round 488): A HEEL READS THE DECK AT ITS OWN STATION. The builder took the heel's station
+       as x / lwl + 0.5, which ignores the stem's rake, and read the deck between that station and the mast. Forward of
+       the forefoot that station lies forward of the heel: on the caravel's main it was the stem head (u 0.012 for a heel
+       over loft u 0.071), and the dhow's main heel stood 0.13 m over the deck it should have been bowsed onto. TEST, on
+       every yard mesh that carries userData.heelOn: heelOn.u is within 0.01 of the loft station of the heel's lowest
+       vertex, x = (u − 0.5)·lwl + rake(u), clamped to [0, 1]. */
     {
       g.updateMatrixWorld(true);
       const invG = new THREE.Matrix4().copy(g.matrixWorld).invert(), V3 = new THREE.Vector3();
+      const HSh8 = SHIPS_HULL.hullSurface(H), uAtH8 = x => { let a = 0, b = 1; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if ((m - 0.5) * H.lwl + HSh8.rake(m) < x) a = m; else b = m; } return (a + b) / 2; };
       const DECKS = new Set(['castles', 'gundeck', 'forecast']), decks = [], bars = [];
       g.traverse(o => {
         if (!o.isMesh) return;
@@ -10875,6 +10882,9 @@
         const at = `heel at x ${loH.x.toFixed(2)} y ${loH.y.toFixed(2)}, bowsed onto ${o.userData.heelOn.on}`;
         if (hit) say(v.id, 'a lateen heel under a deck', `${at}: a deck stands ${hit.distance.toFixed(2)} m over it`);
         if (loH.y < o.userData.heelOn.deckY - 0.02) say(v.id, 'a lateen heel under the deck it is bowsed onto', `${at}: that deck is at y ${o.userData.heelOn.deckY}`);
+        const uH8 = uAtH8(loH.x);
+        if (typeof o.userData.heelOn.u === 'number' && Math.abs(o.userData.heelOn.u - uH8) > 0.01)
+          say(v.id, 'a lateen heel reading its deck at another station', `${at}: heelOn.u ${o.userData.heelOn.u}, the heel stands over loft u ${uH8.toFixed(4)}`);
       });
       for (const b of bars) {
         const h = b.geometry.parameters.height, P0 = new THREE.Vector3(0, -h / 2, 0).applyMatrix4(b.matrixWorld).applyMatrix4(invG),
