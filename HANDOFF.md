@@ -37354,4 +37354,4 @@ Titanic's datum is her waterline (datumM 0), so the clause does not apply to her
 
 **Build:** first paint 8.56 of 8.6 MB, 39,979 bytes under. data-version 1796734213.
 
-**Live check:** __LIVE__
+**Live check:** stamp **1796734213** read at 04:52 on 8 December at https://augustg97.github.io/ships/index.html (Pages run 48063784562, success). The live `data/vessels.json` carries the caravel's `"freeboard":1.92`. The live `data/provenance.json` carries `freeboardRead`: the build moves an audit-only `*Read` key out of first paint (r442), and APP.loadProvenance merges it back. The live `audit-hulls.js` carries the new clause. The baselines were committed with the round; they are not served.
